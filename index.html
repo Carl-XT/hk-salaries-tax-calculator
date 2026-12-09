@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
-<meta name="description" content="A simple Hong Kong salaries tax calculator for the 2025/26 and 2026/27 years of assessment, switchable between Simplified Chinese, Traditional Chinese (Cantonese) and English. Enter salary and bonus, optionally family allowances and deductions, and see tax payable, auto-calculated MPF, quick money-saving tips, a downloadable PDF computation sheet, side-by-side columns for you and a spouse with separate versus joint assessment, and the next tax bill. Deep blue result panel with a magenta stacked bar of income by tax band; each tricky field has a ? note with official links.">
+<meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hksalarytax.pages.dev/">
@@ -14,21 +14,16 @@
 <meta property="og:description" content="免費、免註冊的香港薪俸稅估算工具，支援 2020/21 至 2026/27。Free Hong Kong salaries tax estimates; figures stay on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1f4b'/%3E%3Crect x='7' y='17' width='4' height='8' rx='1' fill='%23ffffff'/%3E%3Crect x='14' y='12' width='4' height='13' rx='1' fill='%23f7a8c4'/%3E%3Crect x='21' y='7' width='4' height='18' rx='1' fill='%23e0115f'/%3E%3C/svg%3E">
 <style>
-/* VOICE work: a money tool for anyone, calm and exact, plain words first
-   IDEA an accountant's tax computation schedule: ruled lines, figures right-aligned, the bill at the bottom
-   PICTURE the live result: big tax figure over one stacked bar of income → deductions → allowances → 2/6/10/14/17% bands
-   COLOUR white ground, oxford blue #0b1f4b band and result panel, magenta #e0115f for the tax; night #070f26
-   TYPE Red Hat Display for figures + Red Hat Text / Noto Sans TC·SC for text
-   LAYOUT laptop: steps left, sticky blue result right; phone: title, result, steps, slim sticky tax bar */
+
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0e1530,#e8ecf6);--mute:light-dark(#56607a,#9aa6c4);--line:light-dark(#dde2ec,#1f2b52);--panel:light-dark(#f6f7fb,#0c1736);--ox2:light-dark(#0b1f4b,#0f2560);--mag:#e0115f;--ded:light-dark(#9aa6bd,#53618a);--alw:light-dark(#cdd5e6,#2e3c68);--line2:light-dark(#edf0f5,#16214a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* Safari before 17.5 has no light-dark(): same palette, chosen by system setting or the theme button. */
 @supports not (color:light-dark(#fff,#000)){:root{--bg:#ffffff;--ink:#0e1530;--mute:#56607a;--line:#dde2ec;--panel:#f6f7fb;--ox2:#0b1f4b;--ded:#9aa6bd;--alw:#cdd5e6;--line2:#edf0f5}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070f26;--ink:#e8ecf6;--mute:#9aa6c4;--line:#1f2b52;--panel:#0c1736;--ox2:#0f2560;--ded:#53618a;--alw:#2e3c68;--line2:#16214a}}:root[data-theme=dark]{--bg:#070f26;--ink:#e8ecf6;--mute:#9aa6c4;--line:#1f2b52;--panel:#0c1736;--ox2:#0f2560;--ded:#53618a;--alw:#2e3c68;--line2:#16214a}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.6 "Red Hat Text","Noto Sans TC","Noto Sans SC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
-:root:lang(zh-Hans) body{font-family:"Red Hat Text","Noto Sans SC","Noto Sans TC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-h1,h2,h3{font-family:"Red Hat Display","Noto Sans TC","Noto Sans SC",sans-serif;margin:0;letter-spacing:-.02em;line-height:1.1}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC","Noto Sans SC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+:root:lang(zh-Hans) body{font-family:"Noto Sans SC","Noto Sans TC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+h1,h2,h3{font-family:"Noto Sans TC","Noto Sans SC",sans-serif;margin:0;letter-spacing:-.02em;line-height:1.1}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -37,10 +32,16 @@ h1,h2,h3{font-family:"Red Hat Display","Noto Sans TC","Noto Sans SC",sans-serif;
 
 <style>
 .top{background:#0b1f4b;color:#fff;padding-block:clamp(18px,2.4vw,28px)}
-.top .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
-.top h1{font-size:clamp(24px,3vw,31px);font-weight:700}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.top h1{font-size:clamp(20px,3vw,31px);font-weight:700;line-height:1.2;min-height:1.2em;overflow-wrap:break-word}
+@media(max-width:900px){.top h1{min-height:2.4em}}
 .top p{margin:6px 0 0;color:#b8c3de;max-width:40em;font-size:14px}
-.ctl{display:flex;flex-wrap:wrap;gap:10px}
+.ctl{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.top .ctl .seg{flex:none;flex-wrap:nowrap;height:44px;align-items:center}
+.top .ctl .seg button{height:36px;min-height:36px;line-height:20px}
+#langSeg button{width:38px;min-width:38px;padding-inline:0;white-space:nowrap}
+#yearSelect{flex:none;width:120px;height:44px;padding:0 8px;border:1px solid #ffffff33;border-radius:11px;background:#fff;color:#0b1f4b;font:600 14px/1.2 system-ui,sans-serif;color-scheme:light;cursor:pointer;font-variant-numeric:tabular-nums}
+@media(max-width:360px){.ctl{gap:6px}#langSeg button{width:34px;min-width:34px}#yearSelect{width:108px}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;background:var(--bg)}
 .seg button{font:inherit;font-size:14px;font-weight:500;min-height:36px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ink);cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
@@ -71,9 +72,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
         <button data-v="en" aria-pressed="false" lang="en" title="English">EN</button>
       </div>
       <div class="seg"><button type="button" id="themeBtn" class="themeBtn" aria-label="Dark mode"></button></div>
-      <div class="seg" role="group" aria-label="Year of assessment" id="yearSeg">
-
-      </div><select autocomplete="off" id="historicalYear" class="overlap-select" aria-label="Historical year"></select>
+      <select autocomplete="off" id="yearSelect" aria-label="Year of assessment"></select>
     </div>
   </div>
 </header>
@@ -93,7 +92,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .card h2{font-size:18px;font-weight:700;letter-spacing:-.01em}
 .chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;min-height:32px}
 .sh{display:flex;align-items:center;gap:10px}
-.sn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px "Red Hat Display",sans-serif;color:var(--ink);border:1.5px solid var(--ink)}
+.sn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px sans-serif;color:var(--ink);border:1.5px solid var(--ink)}
 .card.done .sn{background:var(--mag);border-color:var(--mag);color:#fff}
 .chead .st{font-size:13px;color:var(--mute)}.chead .st.need{color:var(--mag);color:light-dark(#e0115f,#ff5c93);font-weight:600}
 .card>p.hint{margin-left:36px}
@@ -115,7 +114,7 @@ summary .st.on{color:var(--mag);font-weight:600}
 .row small{display:block;color:var(--mute);font-size:12.5px;font-weight:400;line-height:1.4}
 .money{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);height:40px;padding-inline:10px}
 .money span{color:var(--mute);font-size:12.5px;margin-right:6px;white-space:nowrap}
-.money input{border:0;background:none;color:var(--ink);font:500 16px "Red Hat Display",sans-serif;width:100%;text-align:right;outline:none;font-variant-numeric:tabular-nums}
+.money input{border:0;background:none;color:var(--ink);font:500 16px sans-serif;width:100%;text-align:right;outline:none;font-variant-numeric:tabular-nums}
 .money.sample input{color:var(--mute);font-weight:400}
 .money.filled{background:var(--bg);border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
 .money.filled input{font-weight:600}
@@ -134,26 +133,25 @@ body.stale #rBig{opacity:.35}
 .chip:disabled{border-color:transparent;background:none;color:var(--mute);cursor:default}
 .step{display:flex;align-items:center;justify-content:flex-end;gap:6px}
 .step button{width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 18px sans-serif;cursor:pointer}
-.step output{width:2em;text-align:center;font:600 16px "Red Hat Display",sans-serif}
+.step output{width:2em;text-align:center;font:600 16px sans-serif}
 .chk{display:flex;align-items:center;justify-content:flex-end;min-height:44px}
 .chk input{width:22px;height:22px;accent-color:var(--mag);cursor:pointer}
 .row:has(.chk) label{cursor:pointer}
 .money{cursor:text}
-.q{position:relative;display:inline-grid;place-items:center;width:19px;height:19px;margin-left:6px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:600 11px "Red Hat Text",sans-serif;cursor:pointer;vertical-align:1px;padding:0}
+.q{position:relative;display:inline-grid;place-items:center;width:19px;height:19px;margin-left:6px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:600 11px sans-serif;cursor:pointer;vertical-align:1px;padding:0}
 .q::after{content:"";position:absolute;inset:-10px}
 .q[aria-expanded=true]{background:var(--ox2);border-color:var(--ox2);color:#fff}
 .tip{grid-column:1/-1;background:var(--panel);border-left:2px solid var(--mag);border-radius:3px 8px 8px 3px;padding:10px 14px;font-size:13.5px;line-height:1.6}
 .tip ul{margin:0 0 6px;padding-left:1.2em}.tip li{margin:3px 0}
 .tip a{color:var(--ink);font-weight:500;text-underline-offset:3px;margin-right:12px}
 .hide,.modeOff{display:none!important}
-#historicalYear{max-width:100%;color:var(--ink);background:var(--panel);margin-inline-start:4px}
-#mSeg{max-width:100%;flex-wrap:wrap;justify-content:flex-end}
-#mSeg button{white-space:normal;text-align:center}
+#mSeg{display:inline-flex;max-width:100%;flex-wrap:nowrap;justify-content:flex-end;justify-self:end!important}
+#mSeg button{white-space:nowrap;min-width:68px;text-align:center}
 #marJointHint{margin:0;line-height:1.45}
 #leaseList .row{border-radius:8px;padding:10px 0}
 #leaseList label{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(100px,150px);align-items:center;gap:8px}
 #leaseList .money{min-width:0;width:100%;margin-top:3px}
-@media(max-width:560px){#mSeg{justify-self:stretch!important;justify-content:stretch}#mSeg button{flex:1}#historicalYear{margin-inline-start:0}#leaseList label{grid-template-columns:minmax(0,1fr) minmax(90px,42%)}}
+@media(max-width:560px){#mSeg{justify-self:end!important}#mSeg button{min-width:60px}#leaseList label{grid-template-columns:minmax(0,1fr) minmax(90px,42%)}}
 .row.two .c2{display:none}
 body.mar .row.two{grid-template-columns:minmax(0,1fr) minmax(100px,150px) minmax(100px,150px)}
 body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .colh>.c2{display:block}
@@ -188,31 +186,21 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   <section class="card" id="c1">
     <div class="chead"><div class="sh"><span class="sn" id="sn1">1</span><h2 data-t="s1">你嘅收入</h2></div></div>
     <p class="hint" id="yrRange"></p>
-    <div class="row marital"><div class="lb"><span data-t="l_mar">婚姻狀況</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></div><div class="seg" role="group" id="mSeg" style="justify-self:end"><button data-v="single" aria-pressed="true" data-t="single">單身</button><button data-v="married" aria-pressed="false" data-t="married">已婚</button></div><p id="marJointHint" class="hint" style="grid-column:1/-1" hidden></p><div class="row mOnly" id="partMarriageRow" style="grid-column:1/-1"><label for="partMarriage" id="partMarriageLabel"></label><div class="chk"><input type="checkbox" autocomplete="off" id="partMarriage"></div></div>
+    <div class="row marital"><div class="lb"><span data-t="l_mar">婚姻狀況</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></div><div class="seg" role="group" id="mSeg" style="justify-self:end"><button data-v="single" aria-pressed="true" data-t="single">單身</button><button data-v="married" aria-pressed="false" data-t="married">已婚</button></div>
       <div class="tip" hidden data-h="t_mar"><ul><li>另一半冇要交薪俸稅嘅入息：直接申索已婚人士免稅額，唔使揀合併評稅。</li><li>兩個都有收入：預設分開評稅。如果其中一個收入低過自己嘅免稅額，合併評稅通常會慳啲。呢度兩種都會計，顯示較低嗰個。</li><li>合併評稅要兩個人都同意，每年揀一次。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/salariestax/jointassessment.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
+    <details class="more mOnly" id="partMarriageMore"><summary id="partMarriageTitle"></summary><p id="marJointHint" class="hint" style="grid-column:1/-1" hidden></p><div class="row mOnly" id="partMarriageRow" style="grid-column:1/-1"><label for="partMarriage" id="partMarriageLabel"></label><div class="chk"><input type="checkbox" autocomplete="off" id="partMarriage"></div></div></details>
     <details class="more sOnly" id="marChangeMore"><summary id="marChangeTitle"></summary><div class="row"><label for="marChange" id="marChangeLabel"></label><select autocomplete="off" id="marChange" class="overlap-select"></select></div><div class="row" id="partialMpaRow" hidden><label for="partialMpa" id="partialMpaLabel"></label><input type="checkbox" autocomplete="off" id="partialMpa"></div><div class="row" id="partialSpouseDdRow" hidden><label for="partialSpouseDd" id="partialSpouseDdLabel"></label><div class="chk"><input type="checkbox" autocomplete="off" id="partialSpouseDd"></div></div><p class="hint" id="marChangeHint"></p></details>
     <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-    <div class="row two ym"><label for="inc_y"><span data-t="l_y">全年總入息</span> <small id="incomeSample" data-t="s1h">示例，可直接改。</small><small data-t="h_y">未扣強積金；人工、花紅、雙糧、OT、佣金、津貼都計</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_y" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_y_s" inputmode="numeric"></div></div>
-    <div class="row income-helper"><div class="lb"><button type="button" class="chip" id="incHelp"></button></div></div>
-    <div class="row mm"><div class="lb"><b id="helpH"></b></div></div>
-    <div class="row jobH hide mm" id="job1H"><b data-t="job1">第 1 份工</b></div>
-    <div class="row two mm"><label for="inc_m"><span data-t="l_m">每月人工</span><small data-t="h_m">未扣強積金嘅底薪</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_m" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_m_s" inputmode="numeric"></div></div>
-    <div class="row two mm"><label for="inc_n"><span data-t="l_n">課稅年度內做咗幾多個月</span><small data-t="h_n">4 月 1 日至翌年 3 月 31 日；唔足一個月可以填小數，例如 2.5</small></label><div class="money"><input autocomplete="off" id="inc_n" inputmode="decimal" placeholder="12"></div><div class="money c2"><input autocomplete="off" id="inc_n_s" inputmode="decimal" placeholder="12"></div></div>
-    <div class="row two mm"><label for="inc_b"><span data-t="l_b">花紅、雙糧、津貼</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_b">課稅年度內加埋，冇就填 0</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_b" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_b_s" inputmode="numeric"></div>
-      <div class="tip" hidden data-h="t_b"><ul><li>要報稅嘅入息包括人工、花紅、佣金、各種津貼、假期旅費，同埋老闆幫你俾嘅開支。</li><li>公司提供宿舍嘅話，要另外加「租值」（一般係嗰份工入息扣除開支後嘅 10%），請喺下面「公司提供住所／報銷租金」嗰項填寫。</li><li>法定範圍內嘅遣散費、長期服務金，同埋老闆供嘅強積金，一般唔使課稅。</li></ul></div></div>
-    <div id="jobList" class="mm"></div>
-    <div class="row mm"><div class="lb"><button type="button" class="chip addJob" id="jobAdd" data-t="jobAdd">＋ 加一份工</button><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_job">轉過工、同時做兼職，每份工分開填</small></div>
-      <div class="tip" hidden data-h="t_job"><ul><li>轉過工：每份工分開填，月數填喺嗰份工做咗幾耐。</li><li>同時做幾份工（例如正職加兼職）都係咁填，月數可以重疊。</li><li>時薪或者每月收入唔定：填平均每月收入；或者月薪填 0，全年總數填喺「花紅」，再對住糧單改強積金。</li><li>強積金每份工分開計，全年最多扣 18,000。</li><li>自僱或者做生意嘅收入唔屬薪俸稅，呢度唔計。</li></ul></div></div>
-    <div class="row mm"><div class="lb"><b id="helpSum"></b></div></div>
-    <div class="row mm"><div class="lb"><button type="button" class="chip" id="helpUse"></button><button type="button" class="vhx" id="helpCancel"></button></div></div>
+    <div class="row two"><label for="inc_y"><span data-t="l_y">全年總入息</span> <small id="incomeSample" data-t="s1h">示例，可直接改。</small><small data-t="h_y">未扣強積金；人工、花紅、雙糧、OT、佣金、津貼都計</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_y" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_y_s" inputmode="numeric"></div></div>
+
+    <div class="row two"><label for="d_mpf"><span data-t="l_mpf">強積金強制性供款</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_mpf">按全年入息平均12個月估算；請按實際合資格供款修改</small></label><div class="cell"><div class="money auto" id="mpfBox"><span>HK$</span><input autocomplete="off" id="d_mpf" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip"></button></div><div class="cell c2"><div class="money auto" id="mpfBox_s"><span>HK$</span><input autocomplete="off" id="d_mpf_s" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip_s"></button></div>
+      <div class="tip" hidden data-h="t_mpf"><ul><li>按每月人工 5% 計，每月最多 1,500，全年最多 18,000；月入低過 7,100 唔使供。</li><li>出花紅嗰個月按人工加花紅計，但同樣每月最多 1,500。</li><li>自願性供款（VC）唔扣得稅，要供入 TVC 戶口先得。老闆供嗰份同你個稅無關。</li><li>新入職頭 30 日（同其後唔完整嘅糧期）唔使供；自動計當每個月都有供，同糧單唔同就直接改。</li></ul><a href="https://www.ird.gov.hk/eng/pdf/pam40e.pdf" target="_blank" rel="noopener">稅務局扣除指南 ↗</a></div></div>
     <div class="hint" data-t="extraH">大部分人唔使理下面兩項，有相關情況先填。</div>
     <details class="more" id="housingMore"><summary data-t="hbTitle">公司提供住所或者報銷租金？</summary><div id="housingJobs"></div></details>
     <details class="more" id="otherMore"><summary data-t="otherAsk">有股份期權收益或者董事袍金？</summary>
       <div class="row two"><label for="inc_other"><span data-t="otherLabel">股份期權收益、董事袍金等</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="otherHint">全年總額；冇就唔使填</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_other" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_other_s" inputmode="numeric"></div>
-        <div class="tip" hidden data-h="t_other"><ul><li>填已確定要交薪俸稅、但唔計入住所租值同 MPF 入息基數嘅全年總額，例如已實現股份期權收益、獨立非執行董事袍金（唔屬提供住所嘅僱主或其關聯公司入息）。</li><li>一般佣金、津貼、受僱董事薪酬及應計入租值嘅股份獎勵等，請按所屬工作填寫；如有需要，手動修正 MPF 同住所嗰項嘅入息。唔好重複填寫。</li><li>呢度唔會幫你計期權收益、判斷豁免或者分攤海外收入。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">稅務局說明 ↗</a></div>
+        <div class="tip" hidden data-h="t_other"><ul><li>填已確定要交薪俸稅、但唔計入住所租值同 MPF 入息基數嘅全年總額，例如已實現股份期權收益、獨立非執行董事袍金（唔屬提供住所嘅僱主或其關聯公司入息）。</li><li>一般佣金、津貼、受僱董事薪酬及應計入租值嘅股份獎勵等，請計入全年總入息；如有需要，手動修正 MPF 同住所嗰項嘅入息。唔好重複填寫。</li><li>呢度唔會幫你計期權收益、判斷豁免或者分攤海外收入。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">稅務局說明 ↗</a></div>
       </div></details>
-    <div class="row two"><label for="d_mpf"><span data-t="l_mpf">強積金強制性供款</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_mpf">按每月人工自動估算；請同糧單核對，唔同就直接改</small></label><div class="cell"><div class="money auto" id="mpfBox"><span>HK$</span><input autocomplete="off" id="d_mpf" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip"></button></div><div class="cell c2"><div class="money auto" id="mpfBox_s"><span>HK$</span><input autocomplete="off" id="d_mpf_s" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip_s"></button></div>
-      <div class="tip" hidden data-h="t_mpf"><ul><li>按每月人工 5% 計，每月最多 1,500，全年最多 18,000；月入低過 7,100 唔使供。</li><li>出花紅嗰個月按人工加花紅計，但同樣每月最多 1,500。</li><li>自願性供款（VC）唔扣得稅，要供入 TVC 戶口先得。老闆供嗰份同你個稅無關。</li><li>新入職頭 30 日（同其後唔完整嘅糧期）唔使供；自動計當每個月都有供，同糧單唔同就直接改。</li></ul><a href="https://www.ird.gov.hk/eng/pdf/pam40e.pdf" target="_blank" rel="noopener">稅務局扣除指南 ↗</a></div></div>
   </section>
 
   <details class="card" id="c2" open>
@@ -361,11 +349,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .panel{background:var(--ox2);color:#fff;border-radius:14px;padding:clamp(18px,2.2vw,26px)}
 .panel .lab{color:#b8c3de;font-size:13.5px}
 .smp{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:#ffffff26;color:#fff;font-size:11.5px;font-weight:600;white-space:nowrap}
-.big{font-family:"Red Hat Display",sans-serif;font-weight:700;font-size:clamp(36px,4.6vw,50px);line-height:1;letter-spacing:-.02em;margin:8px 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font-family:sans-serif;font-weight:700;font-size:clamp(36px,4.6vw,50px);line-height:1;letter-spacing:-.02em;margin:8px 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .big b{color:#ff4d8a;font-weight:700}
 .sub{color:#b8c3de;font-size:12.5px;min-height:1.5em}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 16px;padding:12px 0;border-block:1px solid #ffffff1f}
-.stats div{font-size:12px;color:#b8c3de}.stats .num{display:block;margin-top:2px;font-family:"Red Hat Display","Noto Sans TC",sans-serif;font-size:17px;font-weight:500;color:#fff;white-space:nowrap}
+.stats div{font-size:12px;color:#b8c3de}.stats .num{display:block;margin-top:2px;font-family:"Noto Sans TC",sans-serif;font-size:17px;font-weight:500;color:#fff;white-space:nowrap}
 .bar{display:flex;height:30px;border-radius:6px;overflow:hidden;background:#ffffff14}
 .bar i{display:block;height:100%;transition:flex-basis .35s ease;flex:0 0 0}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:9px 0 18px;font-size:12px;color:#c9d2e8}
@@ -401,7 +389,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .sched tr.final td{padding:10px 0 2px;color:#fff;font-weight:700;font-size:15px;border-top:1.5px solid #ffffffb3}
 .sched tr.final td:last-child{color:#ff5c93;font-size:17px}
 .sched tr.key td{color:#fff;font-weight:600}
-.sched td:last-child{text-align:right;font-family:"Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px}
+.sched td:last-child{text-align:right;font-family:sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px}
 
 
 .sched td small{color:#9fb0d6}
@@ -417,7 +405,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .mbar{display:flex;position:fixed;right:var(--pillR,24px);bottom:20px;z-index:5;align-items:center;gap:14px;background:var(--ox2);color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .vhx{font:inherit;font-size:12px;color:var(--mute);background:none;border:0;cursor:pointer;margin-left:8px;text-decoration:underline;padding:4px}
 #printArea{display:none}
-@media print{@page{size:A4;margin:14mm}body>*:not(#printArea){display:none!important}#printArea{display:block;color:#0e1530;font:10pt/1.4 "Red Hat Text","Noto Sans TC","Noto Sans SC",sans-serif}
+@media print{@page{size:A4;margin:14mm}body>*:not(#printArea){display:none!important}#printArea{display:block;color:#0e1530;font:10pt/1.4 "Noto Sans TC","Noto Sans SC",sans-serif}
 #printArea h1{font-size:18pt;margin:0}#printArea .pm{color:#6b7489;font-size:9pt;margin-top:3px}
 #printArea .pk{display:flex;flex-wrap:wrap;row-gap:8px;background:#f3f5fa;border-radius:8px;padding:10px 14px;margin:12px 0 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea .pk div{flex:1 1 22%;padding:0 10px;border-left:1px solid #dfe3ec}#printArea .pk div:first-child{flex:2.2;border:0;padding-left:0}#printArea .pk span{display:block;color:#6b7489;font-size:8pt}#printArea .pk b{display:block;font-size:11pt;margin-top:3px}#printArea .pk .big b{font-size:20pt;color:#c40e53}
 #printArea .pd{color:#9aa2b5;font-size:9pt;font-weight:700;border-bottom:1px solid #d5dae5;padding-bottom:4px;margin-bottom:8px}
@@ -426,7 +414,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 #printArea tr.tot td{font-weight:700;color:#0e1530;border-top:.6px solid #d5dae5;padding-top:3px}#printArea tr.alt td{color:#9aa2b5;font-size:9pt}#printArea tr.pay td{font-weight:700;color:#0e1530;font-size:11pt;border-top:1.2px solid #0e1530;padding-top:4px}#printArea tr.pay td+td{color:#c40e53}
 #printArea tr.note td{color:#6b7489;font-size:8.5pt;padding-top:5px}#printArea small{color:#9aa2b5;font-size:7.5pt;margin-left:5px}#printArea em{font-style:normal;color:#c40e53;font-size:7.5pt;font-weight:700;margin-left:5px}
 #printArea .pb{background:#f3f5fa;border-radius:8px;padding:8px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea .pn{color:#9aa2b5;font-size:8pt;margin-top:12px;border-top:.6px solid #d5dae5;padding-top:6px}#printArea .pn b{color:#6b7489}}
-@media(max-width:1050px){.res{position:static;max-height:none}.mbar{display:flex;position:sticky;bottom:0;right:auto;width:100%;border-radius:0;box-shadow:none;border-top:2px solid var(--mag);z-index:5;justify-content:space-between;align-items:center;gap:12px;background:var(--ox2);color:#fff;padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom,0px))}.mbar .num{font-family:"Red Hat Display",sans-serif;font-size:19px;font-weight:700}}
+@media(max-width:1050px){.res{position:static;max-height:none}.mbar{display:flex;position:sticky;bottom:0;right:auto;width:100%;border-radius:0;box-shadow:none;border-top:2px solid var(--mag);z-index:5;justify-content:space-between;align-items:center;gap:12px;background:var(--ox2);color:#fff;padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom,0px))}.mbar .num{font-family:sans-serif;font-size:19px;font-weight:700}}
 </style>
 <aside class="res" aria-live="polite">
   <div class="panel">
@@ -463,7 +451,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .scroll{overflow-x:auto}
 .rt{width:100%;border-collapse:collapse;font-size:13px}
 .rt th,.rt td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.rt td:nth-child(n+2),.rt th:nth-child(n+2){text-align:right;font-family:"Red Hat Display","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+.rt td:nth-child(n+2),.rt th:nth-child(n+2){text-align:right;font-family:"Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
 .rt th{color:var(--mute);font-weight:500}
 .rt td.chg::before{content:"▲ ";font-size:9px;color:var(--mute);vertical-align:1px}
 .rtLeg{font-size:12px;color:var(--mute);margin-top:8px}
@@ -504,7 +492,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <ul>
         <li data-t="n1">稅款取兩者較低：累進稅率計「應課稅入息實額」（扣除之後再減免稅額），或者標準稅率計「入息淨額」（只減扣除，唔減免稅額）。</li>
         <li data-t="n2">已婚而另一半有收入，會同時計分開評稅同合併評稅，顯示較低嗰個。分開評稅時，子女同供養類免稅額、每位長者嘅院費、租金同自願醫保，會自動揀最慳稅嘅分法；合併評稅就先合併兩個人嘅入息淨額，再扣除。</li>
-        <li data-t="n3">強積金按每月人工計，假設花紅喺同一個月出；同糧單唔同可以自己改。</li>
+        <li data-t="n3">強積金按全年入息平均12個月估算；請按實際合資格供款修改。</li>
         <li data-t="n4">2026/27 嘅寬減要等 2027 年 2 月預算案先知，呢度當 0。暫繳稅分期按一般 75%／25% 估算，以稅單為準。</li>
         <li data-t="n5">已知限制：未支援個人入息課稅、跨境受僱按在港日數比例分攤入息、海外入息豁免及雙重課稅寬免。新入職 MPF 供款假期請按糧單手動調整；複雜夫婦扣除分配未保證全局最優。</li>
       </ul>
@@ -524,7 +512,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   </div>
 </section>
 
-<footer class="foot"><div class="wrap"><span data-t="ftD">唔會保存填寫資料；如要留底，請自行下載 PDF 或 CSV。</span><span id="releaseVersion">v0.1.0-beta.1</span><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator" target="_blank" rel="noopener" id="repoLink">GitHub 原始碼</a><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">GitHub 提出建議／報告問題</a><a id="feedbackEmail" href="mailto:carl.xutao@outlook.com">電郵：carl.xutao@outlook.com</a><span id="fontPrivacy">使用裝置字型；計算及匯出無須連接第三方服務。</span></div></footer>
+<footer class="foot"><div class="wrap"><span data-t="ftD">唔會保存填寫資料；如要留底，請自行下載 PDF 或 CSV。</span><span id="releaseVersion">v0.1.0-beta.2</span><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator" target="_blank" rel="noopener" id="repoLink">GitHub 原始碼</a><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">GitHub 提出建議／報告問題</a><a id="feedbackEmail" href="mailto:carl.xutao@outlook.com">電郵：carl.xutao@outlook.com</a><span id="fontPrivacy">使用裝置字型；計算及匯出無須連接第三方服務。</span></div></footer>
 <div id="printArea"></div>
 <button type="button" class="mbar away" id="mbar"><span><span id="mLab"></span><span class="smp hide" id="mSample"></span></span><span class="mR"><span class="num" id="mBig">HK$ 0</span><small data-t="mGo">睇明細</small></span></button>
 
@@ -630,7 +618,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       extraH: '大部分人不用管下面两项，有相关情况才填。',
       otherLabel: '股份期权收益、董事袍金等',
       otherHint: '全年总额，没有就不用填',
-      t_other: '<ul><li>填写已确认须缴薪俸税、但不计入住所租值和 MPF 收入基数的全年总额，例如已实现的股份期权收益、独立非执行董事袍金（不属于提供住所的雇主或其关联公司收入）。</li><li>一般佣金、津贴、受雇董事薪酬及应计入租值的股份奖励等，请按所属工作填写；必要时手动修正 MPF 和住所一项的收入。不要重复填写。</li><li>本工具不计算期权收益、不判断豁免或分摊海外收入。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">税务局说明 ↗</a>',
+      t_other: '<ul><li>填写已确认须缴薪俸税、但不计入住所租值和 MPF 收入基数的全年总额，例如已实现的股份期权收益、独立非执行董事袍金（不属于提供住所的雇主或其关联公司收入）。</li><li>一般佣金、津贴、受雇董事薪酬及应计入租值的股份奖励等，请计入全年总收入；必要时手动修正 MPF 和住所一项的收入。不要重复填写。</li><li>本工具不计算期权收益、不判断豁免或分摊海外收入。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">税务局说明 ↗</a>',
       l_b: '花红、双粮、津贴',
       h_b: '课税年度内合计，没有就填 0',
       t_b: '<ul><li>需要报税的入息包括工资、花红、佣金、各种津贴、假期旅费，以及雇主代你支付的开支。</li><li>公司提供住所的话，要另加"租值"（一般为该份工作入息扣除开支后的 10%），请在下面「公司提供住所／报销租金」一项填写。</li><li>法定范围内的遣散费、长期服务金，以及雇主的强积金供款，一般不用课税。</li></ul>',
@@ -672,7 +660,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         A(GOV + 'salaries/allowances/allowances/allowances.htm#dpa', '官方说明'),
       colYou: '你',
       colSp: '配偶',
-      h_mpf: '按每月工资自动估算；请与工资单核对，不同可直接修改',
+      h_mpf: '按全年收入平均12个月估算；请与工资单核对，不同可直接修改',
       t_p60:
         '<ul><li>父母或祖父母通常在香港居住，60 岁或以上、55–59 岁，或合资格领取政府伤残津贴。</li><li>年内与你连续同住最少 6 个月而没有付足费用，或你／配偶给予不少于 12,000 生活费。</li><li>全年同住而没有付足费用，可多一份"额外"免税额。</li><li>同一位长者只可由一人申请；已申请其长者住宿照顾开支，就不能再申请这项。</li></ul>' +
         A(GOV + 'salaries/allowances/allowances/allowances.htm#dpa', '官方说明'),
@@ -829,7 +817,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       nh2: '计算方法与限制',
       n1: '税款取两者较低：累进税率计算"应课税入息实额"（扣除后再减免税额），或标准税率计算"入息净额"（只减扣除，不减免税额）。',
       n2: '已婚而配偶有收入时，同时计算分开评税和合并评税，显示较低者。分开评税时，子女及供养类免税额、每位长者的院费、租金和自愿医保，会自动选择最省税的分法；合并评税则先合并两人的入息净额，再作扣除。',
-      n3: '强积金按每月工资计算，假设花红在同一个月发放；与工资单不同可自行修改。',
+      n3: '强积金按全年收入平均12个月估算；请按实际合资格供款修改。',
       n4: '2026/27 的减免要等 2027 年 2 月预算案才知道，这里按 0 计。暂缴税分期按一般 75%／25% 估算，以税单为准。',
       n5: '已知限制：未支持个人入息课税、跨境受雇按在港日数比例分摊收入、海外收入豁免及双重课税宽免。新入职 MPF 供款假期请按工资单手动调整；复杂夫妻扣除分配未保证全局最优。',
       nh3: '官方资料',
@@ -1093,8 +1081,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       red: (r, g) => '已經扣咗一次性寬減 ' + f(r) + '（寬減前 ' + f(g) + '）',
       nored: '2026/27 寬減未公布，當 0 計',
       numberError: '請填 0 或正數，例如 1200。', numberLimit: '請填一萬億或以下嘅數字。',
-      careLimit: '超過四位重疊長者，未逐項比較所有組合。',
-      keepHousing: '請沿用按月輸入，以保留每份工嘅住所期間同租值。',
+      careLimit: '重疊長者申索組合過多，未能比較所有方案。',
       familyCap: '夫婦合計',
       badIn: '紅色欄位嘅數字格式唔啱，改好之前稅款唔會更新',
       rfx: {
@@ -1129,12 +1116,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       vhDel: '移除',
       filled: n => '揀咗 ' + n + ' 項',
       req: '先改做你嘅數字',
-      helpY: "按月薪同花紅計",
-      helpM: '改返直接填全年收入',
-      helpUse: '用按月計法',
-      helpH: '按月計全年入息：撳「用按月計法」之前，結果唔會變。',
-      helpCancel: '取消',
-      helpSum: (a, b, m1, m2, mar) => '按月計：全年入息 ' + f(a) + (mar ? '／' + f(b) : '') + '；強積金估算 ' + f(m1) + (mar ? '／' + f(m2) : ''),
       smp: '示例數字',
       ok: '已填',
       empty: '唔適用就跳過',
@@ -1231,8 +1212,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       red: (r, g) => '已扣一次性减免 ' + f(r) + '（减免前 ' + f(g) + '）',
       nored: '2026/27 减免未公布，按 0 计',
       numberError: '请输入 0 或正数，例如 1200。', numberLimit: '请输入一万亿以内的数字。',
-      careLimit: '超过四位重叠长者，未逐项比较所有组合。',
-      keepHousing: '请沿用按月输入，以保留各份工作的住所期间和租值。',
+      careLimit: '重叠长者申索组合过多，未能比较所有方案。',
       familyCap: '夫妻合计',
       badIn: '红色栏位的数字格式不对，改好之前税款不会更新',
       rfx: {
@@ -1267,12 +1247,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       vhDel: '移除',
       filled: n => '已选 ' + n + ' 项',
       req: '先改成你的数字',
-      helpY: "按月薪和花红计算",
-      helpM: '改回直接填全年收入',
-      helpUse: '使用按月计法',
-      helpH: '按月计算全年收入：点击「使用按月计法」之前，结果不会改变。',
-      helpCancel: '取消',
-      helpSum: (a, b, m1, m2, mar) => '按月计算：全年收入 ' + f(a) + (mar ? '／' + f(b) : '') + '；强积金估算 ' + f(m1) + (mar ? '／' + f(m2) : ''),
       smp: '示例数字',
       ok: '已填',
       empty: '不适用可跳过',
@@ -1369,8 +1343,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       red: (r, g) => 'After the one-off reduction of ' + f(r) + ' (' + f(g) + ' before)',
       nored: 'Any 2026/27 reduction is not yet announced; taken as nil',
       numberError: 'Enter zero or a positive number, for example 1200.', numberLimit: 'Enter a number no greater than one trillion.',
-      careLimit: 'More than four overlapping elderly dependants: not all claim combinations were compared.',
-      keepHousing: 'Keep monthly entry to preserve the housing periods and rental values for these jobs.',
+      careLimit: 'Too many overlapping care claim combinations to compare all alternatives.',
       familyCap: 'Household total',
       badIn: 'A number in red is not valid; the tax will update once it is fixed',
       rfx: {
@@ -1407,12 +1380,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       vhDel: 'Remove',
       filled: n => n + ' selected',
       req: 'Start here',
-      helpY: "Calculate from monthly pay and bonus",
-      helpM: 'Enter the yearly total instead',
-      helpUse: 'Use this working',
-      helpH: 'Working out the yearly total by month: the result does not change until you choose “Use this working”.',
-      helpCancel: 'Cancel',
-      helpSum: (a, b, m1, m2, mar) => 'By month: income ' + f(a) + (mar ? ' / ' + f(b) : '') + '; MPF estimate ' + f(m1) + (mar ? ' / ' + f(m2) : ''),
       smp: 'Sample figures',
       ok: 'Done',
       empty: 'Skip if not applicable',
@@ -1517,9 +1484,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
    3. FORM STATE: keys, defaults, small helpers
    ================================================================ */
   const HX = {
-    yue:{title:'公司提供住所或者報銷租金？',intro:'每份工分開填。現金人工及花紅唔好包括合資格租金報銷；普通現金津貼要照計入人工。租值按實際提供住所期間嘅入息計。',rent:'你或另一半獲僱主提供住所／全數或部分報銷租金期間，唔可以扣住宅租金。只填其餘合資格期間嘅租金同月數。',link:'稅務局房屋福利說明 ↗',dis:'另一半係合資格傷殘人士',type:'住所種類',none:'無／普通現金津貼（已計入人工）',flat:'住宅／服務式住宅（10%）',two:'酒店／旅舍等兩房（8%）',one:'酒店／旅舍等一房（4%）',months:'提供住所月數',income:'期間應課稅現金入息（留空按平均估算）',exp:'期間可扣工作開支（亦要填全年工作開支）',own:'自己承擔租金（扣除報銷後）',rv:'期間應課差餉租值（選填）',overlap:'此長者亦包括喺供養免稅額？選擇後比較兩種扣除',ov:['唔重複','60+ 非全年同住','60+ 全年同住'],dd:'佢合資格攞政府傷殘津貼（另加傷殘受養人免稅額）',approx:'複雜家庭嘅分開評稅分配係估算，未必係全局最優。',rvLabel:'僱主住所租值',household:'家庭全年入息',prov:'基本暫繳稅估算沿用本年度資料；新生子女額外免稅額須核實下一年資格。'},
-    hans:{title:'公司提供住所或报销租金？',intro:'每份工作分开填。现金工资和花红不要包含合资格租金报销；普通现金津贴应计入工资。租值按实际提供住所期间收入计算。',rent:'本人或配偶获雇主提供住所／全额或部分报销租金的期间，不能扣住宅租金。只填其余合资格期间的租金和月数。',link:'税务局房屋福利说明 ↗',dis:'配偶为合资格残疾人士',type:'住所类型',none:'无／普通现金津贴（已计入工资）',flat:'住宅／服务式住宅（10%）',two:'酒店／旅舍等两间房（8%）',one:'酒店／旅舍等一间房（4%）',months:'提供住所月数',income:'期间应课税现金收入（留空按平均估算）',exp:'期间可扣工作开支（也需填全年工作开支）',own:'自行承担租金（扣除报销后）',rv:'期间应课差饷租值（选填）',overlap:'此长者是否也包含在供养免税额中？选中后比较两种扣除',ov:['不重复','60+ 非全年同住','60+ 全年同住'],dd:'其合资格领取政府伤残津贴（另加伤残受养人免税额）',approx:'复杂家庭的分开评税分配为估算，不保证全局最优。',rvLabel:'雇主住所租值',household:'家庭全年入息',prov:'基本暂缴税估算沿用本年度资料；新生子女额外免税额须核实下一年资格。'},
-    en:{title:'Housing or rent paid by your employer?',intro:'Enter each job separately. Exclude qualifying rent reimbursements from cash salary and bonus; include ordinary cash housing allowances. Use income earned during the actual housing period.',rent:'Domestic rent is not deductible while either spouse receives employer housing or any rental reimbursement. Enter only rent and months for other eligible periods.',link:'IRD housing benefits ↗',dis:'Spouse is eligible for disability allowance',type:'Accommodation type',none:'None / cash allowance (included in salary)',flat:'Flat / serviced apartment (10%)',two:'Hotel / hostel etc., two rooms (8%)',one:'Hotel / hostel etc., one room (4%)',months:'Months of employer housing',income:'Cash income during housing period (blank = average estimate)',exp:'Allowable expenses in period (also enter annual expenses)',own:'Rent borne personally (after reimbursement)',rv:'Rateable value for period (optional)',overlap:'Is this person included in parent allowances? Select to compare both options',ov:['No overlap','60+ not full-year co-resident','60+ full-year co-resident'],dd:'Eligible for the Disability Allowance (adds the disabled dependant allowance)',approx:'Separate-assessment allocation for complex households is an estimate, not guaranteed globally optimal.',rvLabel:'Employer housing rental value',household:'Household annual income',prov:'The baseline provisional estimate reuses current-year figures; verify next-year newborn allowance eligibility.'}
+    yue:{title:'公司提供住所或者報銷租金？',intro:'填全年住所福利。現金人工及花紅唔好包括合資格租金報銷；普通現金津貼要照計入人工。租值按實際提供住所期間嘅入息計。',rent:'你或另一半獲僱主提供住所／全數或部分報銷租金期間，唔可以扣住宅租金。只填其餘合資格期間嘅租金同月數。',link:'稅務局房屋福利說明 ↗',dis:'另一半係合資格傷殘人士',type:'住所種類',none:'無／普通現金津貼（已計入人工）',flat:'住宅／服務式住宅（10%）',two:'酒店／旅舍等兩房（8%）',one:'酒店／旅舍等一房（4%）',months:'提供住所月數',income:'期間應課稅現金入息（留空按平均估算）',exp:'期間可扣工作開支（亦要填全年工作開支）',own:'自己承擔租金（扣除報銷後）',rv:'期間應課差餉租值（選填）',overlap:'此長者亦包括喺供養免稅額？選擇後比較兩種扣除',ov:['唔重複','60+ 非全年同住','60+ 全年同住'],dd:'佢合資格攞政府傷殘津貼（另加傷殘受養人免稅額）',approx:'複雜家庭嘅分開評稅分配係估算，未必係全局最優。',rvLabel:'僱主住所租值',household:'家庭全年入息',prov:'基本暫繳稅估算沿用本年度資料；新生子女額外免稅額須核實下一年資格。'},
+    hans:{title:'公司提供住所或报销租金？',intro:'填写全年住所福利。现金工资和花红不要包含合资格租金报销；普通现金津贴应计入工资。租值按实际提供住所期间收入计算。',rent:'本人或配偶获雇主提供住所／全额或部分报销租金的期间，不能扣住宅租金。只填其余合资格期间的租金和月数。',link:'税务局房屋福利说明 ↗',dis:'配偶为合资格残疾人士',type:'住所类型',none:'无／普通现金津贴（已计入工资）',flat:'住宅／服务式住宅（10%）',two:'酒店／旅舍等两间房（8%）',one:'酒店／旅舍等一间房（4%）',months:'提供住所月数',income:'期间应课税现金收入（留空按平均估算）',exp:'期间可扣工作开支（也需填全年工作开支）',own:'自行承担租金（扣除报销后）',rv:'期间应课差饷租值（选填）',overlap:'此长者是否也包含在供养免税额中？选中后比较两种扣除',ov:['不重复','60+ 非全年同住','60+ 全年同住'],dd:'其合资格领取政府伤残津贴（另加伤残受养人免税额）',approx:'复杂家庭的分开评税分配为估算，不保证全局最优。',rvLabel:'雇主住所租值',household:'家庭全年入息',prov:'基本暂缴税估算沿用本年度资料；新生子女额外免税额须核实下一年资格。'},
+    en:{title:'Housing or rent paid by your employer?',intro:'Enter annual housing benefits. Exclude qualifying rent reimbursements from cash salary and bonus; include ordinary cash housing allowances. Use income earned during the actual housing period.',rent:'Domestic rent is not deductible while either spouse receives employer housing or any rental reimbursement. Enter only rent and months for other eligible periods.',link:'IRD housing benefits ↗',dis:'Spouse is eligible for disability allowance',type:'Accommodation type',none:'None / cash allowance (included in salary)',flat:'Flat / serviced apartment (10%)',two:'Hotel / hostel etc., two rooms (8%)',one:'Hotel / hostel etc., one room (4%)',months:'Months of employer housing',income:'Cash income during housing period (blank = average estimate)',exp:'Allowable expenses in period (also enter annual expenses)',own:'Rent borne personally (after reimbursement)',rv:'Rateable value for period (optional)',overlap:'Is this person included in parent allowances? Select to compare both options',ov:['No overlap','60+ not full-year co-resident','60+ full-year co-resident'],dd:'Eligible for the Disability Allowance (adds the disabled dependant allowance)',approx:'Separate-assessment allocation for complex households is an estimate, not guaranteed globally optimal.',rvLabel:'Employer housing rental value',household:'Household annual income',prov:'The baseline provisional estimate reuses current-year figures; verify next-year newborn allowance eligibility.'}
   };
   const hx = () => HX[S.lang] || HX.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{hbTitle:HX[lg].title,hbIntro:HX[lg].intro,hbRent:HX[lg].rent,hbLink:HX[lg].link,spDis:HX[lg].dis});
@@ -1537,9 +1504,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   };
   const ft = () => FORECAST[S.lang] || FORECAST.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{forecastTitle:FORECAST[lg].title,forecastHint:FORECAST[lg].hint});
-  const P2 = ['inc_y', 'inc_m', 'inc_n', 'inc_b', 'inc_other', 'd_mpf', 'd_tvc', 'd_qdap', 'd_edu', 'd_exp', 'd_ars', 'd_don'];
+  const P2 = ['inc_y', 'inc_other', 'd_mpf', 'd_tvc', 'd_qdap', 'd_edu', 'd_exp', 'd_ars', 'd_don'];
   const MONEY = [...P2, ...P2.map(k => k + '_s'), 'd_rent', 'rentEligible', 'monthsEligible', 'd_hli', 'h_m', 'c_paid', 'h_share', 'h_share_s'],
-    RAW = ['inc_n', 'inc_n_s', 'h_m', 'monthsEligible'];
+    RAW = ['h_m', 'monthsEligible'];
   const STEPS = ['a_kid', 'a_new', 'a_kidd', 'a_p60', 'a_p60l', 'a_p60d', 'a_p55', 'a_p55l', 'a_sib', 'a_sibd', 'h_ro', 'h_ho'];
   const CHKS = ['a_dis', 'a_dis_s', 'a_sp', 'd_kidlive'];
   const FAM = ['fk', 'fp', 'fo'],
@@ -1553,16 +1520,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     incMode: 'y',
     c_paidK: 'u',
     inc_y: '390000',
-    inc_m: '30000',
-    inc_n: '12',
-    inc_b: '30000',
-    inc_n_s: '12',
     h_m: '12',
     h_rwho: 'a',
     h_hwho: 'a',
     h_ro: 0,
     h_ho: 0,
-    jobs: [],
     hb: {},
     touched: {},
     a_p60ld: '',
@@ -1614,9 +1576,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       run();
     });
   }
-  $('yearSeg').innerHTML = [FINAL,PROV]
-    .map(y => '<button data-v="' + y + '" aria-pressed="false">' + y + '</button>')
-    .join('');
+  $('yearSelect').innerHTML = Object.keys(Y).reverse().map(y=>'<option value="'+y+'">'+y+'</option>').join('');
   const SUBS = [
     ['a_new', 'a_kid'],
     ['a_kidd', 'a_kid'],
@@ -1964,16 +1924,39 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     });
     const finish=r=>{if(m.adjusted){r.careAdjusted=true;r.careAmbiguous=true;}if(m.omitted.size)r.careOmitted=true;if(ambiguous)r.careAmbiguous=true;if(split.ambiguous)r.parentAmbiguous=true;return r;};
     if(!candidates.length)return finish(computeCore(yr,{...st,el:st.on_eld?rows:st.el}));
-    if(candidates.length>4){const r=computeCore(yr,{...st,el:rows});r.careLimit=true;return finish(r);}
-    let best=null;
-    for(let mask=0;mask<(1<<candidates.length);mask++){
-      const excluded=new Set(candidates.filter((_,i)=>mask>>i&1));
-      const r=computeCore(yr,{...st,el:rows.filter(e=>!excluded.has(e._matchIndex))});
-      if(!best||r.tax<best.tax||(r.tax===best.tax&&r.gross<best.gross))best=r;
+    // Choosing care costs at least as large as the forgone parent allowance can
+    // only improve tax (same disability identity). Other identical choices are grouped.
+    const groupsOfChoices=new Map();
+    for(const row of rows){
+      if(row._matchIndex==null)continue;
+      const allowed=Math.min(rule.eld,num(row,'a')+(st.mar==='married'?num(row,'s'):0));
+      const allowance=rule.p60*(row.overlap===2?2:1);
+      if(allowed>=allowance)continue;
+      const key=[row.overlap,!!row.dd,allowed].join('|');
+      if(!groupsOfChoices.has(key))groupsOfChoices.set(key,[]);
+      groupsOfChoices.get(key).push(row._matchIndex);
     }
+    const choices=[...groupsOfChoices.values()];
+    const count=choices.reduce((n,g)=>n*(g.length+1),1);
+    if(count>128){const r=computeCore(yr,{...st,el:rows});r.careLimit=true;return finish(r);}
+    let best=null,approx=false;
+    const visit=(i,excluded)=>{
+      if(i===choices.length){
+        const r=computeCore(yr,{...st,el:rows.filter(e=>!excluded.has(e._matchIndex))},Math.floor(300000/count));
+        approx=approx||r.approx;
+        if(!best||r.tax<best.tax||(r.tax===best.tax&&r.gross<best.gross))best=r;
+        return;
+      }
+      const group=choices[i];
+      visit(i+1,excluded);
+      for(const id of group){excluded.add(id);visit(i+1,excluded);}
+      for(const id of group)excluded.delete(id);
+    };
+    visit(0,new Set());
+    best.approx=approx&&best.tax>0;
     best.careCompared=true;return finish(best);
   }
-  function computeCore(yr, st) {
+  function computeCore(yr, st, searchLimit=300000) {
     st = mig(st);
     const R = Y[yr],
       H = housing(st, R),
@@ -2101,82 +2084,72 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       push('dd', dn, dn * C.dis);
       return out;
     };
-    const m = EL.length,
-      masks = m <= 6 ? [...Array(1 << m).keys()] : [0, -1];
-    const tRed = nciForTax(R.red, R),
-      TH = [...RULES.rates.map((_, i) => i * RULES.bw), tRed], stdRed=R.red/RULES.std;
-
-    // Very large households (many dependants and elderly rows) are thinned to keep the page responsive.
-    const capF = Math.max(2, Math.floor(400 / masks.length)),
-      FU =
-        FO.length <= capF
-          ? FO
-          : [
-              ...new Set(
-                Array.from({ length: capF }, (_, i) => Math.round((i * (FO.length - 1)) / (capF - 1)))
-              )
-            ].map(i => FO[i]);
-    base.approx = m>6 || FO.length>capF; // Whole-dollar allocation; large discrete searches are thinned.
-    const combos = [];
-    for (const mask of masks) {
-      let eY = 0,
-        cY = 0,
-        dY = 0;
-      EL.forEach((r, i) => {
-        if (mask===-1 || (mask >> i) & 1) {
-          eY += r.a;
-          cY += r.c;
-          dY += r.d;
-        }
-      });
-      const eS = Etot.a - eY;
-      for (const fo of FU) {
-        const aY = R.basic + fo.aF + Dt + dY,
-          aS = R.basic + (Ft - Etot.d - fo.aF) + Ds + Etot.d - dY,
-          rY = bY.raw - eY,
-          rS = bS.raw - eS;
-        const cost = x =>
-          person(Math.max(0, rY - x), aY, R.red, R).net + person(Math.max(0, rS - (P - x)), aS, R.red, R).net;
-        const cb = { cost: Infinity, x: lo, mask, fo: { ...fo, dY, dS: Etot.d - dY }, eY, cY, cost_: cost, edges: [] },
-          done = new Set();
-        const tryX = x => {
-          x = Math.min(hi, Math.max(lo, Math.round(x)));
-          if (done.has(x)) return;
-          done.add(x);
-          const c = cost(x);
-          // On a tie, prefer the split nearest to "all to one spouse": it reads more naturally on the sheet.
-          const edge = v => Math.min(v - lo, hi - v);
-          if (c < cb.cost - 1e-9 || (c < cb.cost + 1e-9 && edge(x) < edge(cb.x))) {
-            cb.cost = c;
-            cb.x = x;
-          }
+    // Equal deduction and disability totals produce identical tax; retain one real allocation.
+    let careStates = new Map([['0|0',{eY:0,cY:0,dY:0}]]);
+    const maxCare=Math.max(2,Math.min(20000,Math.floor(searchLimit/Math.max(1,FO.length))));
+    for(const row of EL){
+      const next=new Map(careStates);
+      for(const a of careStates.values()){
+        const b={eY:a.eY+row.a,cY:a.cY+row.c,dY:a.dY+row.d};
+        const key=b.eY+'|'+b.dY;
+        if(!next.has(key))next.set(key,b);
+      }
+      if(next.size>maxCare){
+        base.approx=true;
+        const all=[...next.values()].sort((a,b)=>a.eY+a.dY-b.eY-b.dY);
+        careStates=new Map(Array.from({length:maxCare},(_,i)=>{const a=all[Math.round(i*(all.length-1)/(maxCare-1))];return [a.eY+'|'+a.dY,a];}));
+      }else careStates=next;
+    }
+    const tRed=nciForTax(R.red,R), TH=[...RULES.rates.map((_,i)=>i*RULES.bw),tRed], stdRed=R.red/RULES.std;
+    // Tax is piecewise linear before whole-dollar rounding. Check its breakpoints,
+    // then the nearby 100 whole-dollar residues (rates are integer percentages).
+    const rawTax=(income,allow)=>{
+      income=Math.max(0,income);
+      let n=Math.max(0,income-allow),p=0;
+      for(let i=0;i<RULES.rates.length-1;i++){const a=Math.min(n,RULES.bw);p+=a*RULES.rates[i];n-=a;}
+      p+=n*RULES.rates[RULES.rates.length-1];
+      const std=R.standardTier===false?income*RULES.std:RULES.std*Math.min(income,RULES.stdCut)+RULES.std2*Math.max(0,income-RULES.stdCut);
+      return Math.max(0,Math.min(p,std)-R.red);
+    };
+    let best=null;
+    search: for(const {eY,cY,dY} of careStates.values()){
+      const rY=bY.raw-eY,rS=bS.raw-(Etot.a-eY);
+      for(const fo of FO){
+        const aY=R.basic+fo.aF+Dt+dY,aS=R.basic+Ft-fo.aF+Ds-dY;
+        const raw=x=>[rawTax(rY-x,aY),rawTax(rS-(P-x),aS)];
+        const cost=x=>{const [a,b]=raw(x);return Math.floor(a+1e-6)+Math.floor(b+1e-6);};
+        const clamp=x=>Math.min(hi,Math.max(lo,x));
+        const cb={cost:Infinity,x:lo,fo:{...fo,dY,dS:Etot.d-dY},eY,cY};
+        const tryX=v=>{
+          const x=clamp(v),c=cost(x),edge=t=>Math.min(t-lo,hi-t);
+          if(c<cb.cost||c===cb.cost&&edge(x)<edge(cb.x)){cb.cost=c;cb.x=x;}
         };
-        if (hi > lo) {
-          const cand = new Set([lo, hi, rY-RULES.stdCut, P-rS+RULES.stdCut, rY-stdRed, P-rS+stdRed]);
-          for (const t of TH) {
-            cand.add(rY - aY - t);
-            cand.add(P - (rS - aS - t));
+        const cand=new Set([lo,hi]);
+        if(hi>lo){
+          [rY-RULES.stdCut,P-rS+RULES.stdCut,rY-stdRed,P-rS+stdRed,rY,P-rS].forEach(x=>cand.add(clamp(x)));
+          for(const t of TH){cand.add(clamp(rY-aY-t));cand.add(clamp(P-rS+aS+t));}
+        }
+        let lower=Infinity;
+        for(const x of cand){
+          const [a,b]=raw(x);lower=Math.min(lower,a+b);
+          tryX(clamp(Math.floor(x)));tryX(clamp(Math.ceil(x)));
+        }
+        const bound=Math.max(0,Math.floor(lower+1e-6)-1);
+        if(hi>lo&&bound<Math.min(cb.cost,best?.cost??Infinity)){
+          for(const x of cand){
+            const [a,b]=raw(x);
+            if(a+b>Math.min(cb.cost,best?.cost??Infinity)+2)continue;
+            for(let v=Math.floor(x)-100;v<=Math.ceil(x)+100;v++){
+              tryX(v);if(cb.cost===bound)break;
+            }
+            if(cb.cost===bound)break;
           }
-          cand.add(rY);
-          cand.add(P - rS);
-          cb.edges=[...new Set([...cand].map(x=>Math.min(hi,Math.max(lo,x))))];
-          for (const x0 of cb.edges) for (const d of [-1, 0, 1]) tryX(x0 + d);
-        } else tryX(lo);
-        cb.done = done;
-        cb.tryX = tryX;
-        combos.push(cb);
+        }
+        if(!best||cb.cost<best.cost)best=cb;
+        if(best.cost===0)break search;
       }
     }
-    // Each spouse's tax is rounded down separately, so nearby whole dollars can save HK$1 more.
-    const top = Math.min(...combos.map(c => c.cost));
-    if (hi > lo)
-      for (const cb of combos)
-        if (cb.cost <= top + 2 + 1e-9) {
-          for(const edge of cb.edges) if(cb.cost_(Math.min(hi,Math.max(lo,Math.round(edge))))<=top+2+1e-9)
-            for(let x=Math.round(edge)-100;x<=Math.round(edge)+100;x++) cb.tryX(x);
-        }
-    let best = null;
-    for (const cb of combos) if (!best || cb.cost < best.cost - 1e-9) best = cb;
+    if(best.cost===0)base.approx=false;
     const B=best, alloc={}, other={}; let remain=B.x-lo;
     for(const pool of pools){const extra=Math.min(pool.hi-pool.lo,Math.max(0,remain));alloc[pool.k]=pool.lo+extra;other[pool.k]=pool.v-alloc[pool.k];remain-=extra;}
     const me=side(st,'',R,{...alloc,hli:hliY,eld:{c:B.cY,a:B.eY}}), sp=side(st,'_s',R,{...other,hli:hliS,eld:{c:Etot.c-B.cY,a:Etot.a-B.eY}});
@@ -2341,7 +2314,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     return [l.sep, tx('colYou') + ' · ' + rate, tx('colSp') + ' · ' + spouseRate].join(' / ');
   }
   function incomeEntered(st) {
-    return Object.keys(st.touched || {}).some(k => k.startsWith('inc_') && (!k.endsWith('_s') || st.mar==='married') && (st.incMode !== 'y' || /^inc_(y|other)(_s)?$/.test(k))) || (st.incMode !== 'y' && (st.jobs || []).length > 0);
+    return Object.keys(st.touched || {}).some(k => /^inc_(y|other)(_s)?$/.test(k) && (!k.endsWith('_s') || st.mar==='married'));
   }
   function render() {
     housingSync();
@@ -2386,11 +2359,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     for (const e of [...BAD]) if (!e.isConnected || e.closest('[hidden], .hide, .modeOff') || (e.closest('.c2') && S.mar!=='married')) clearInvalidDraft(e);
     updateFieldErrors();
     const careNote=CARE_NOTES[S.lang]||CARE_NOTES.yue;
-    const bad = [...BAD].filter(e => !e.closest('.modeOff') && !(S.incMode === 'y' && e.closest('.mm')));
-    $('helpUse').disabled = [...BAD].some(e => e.closest('.mm'));
-    const mj = x => monthlyJobs(S, x), mtot = x => mj(x).reduce((t, j) => t + j.m * j.n + j.b, 0),
-      mmpf = x => mj(x).reduce((t, j) => t + autoMpf(j.m, j.n, j.b), 0);
-    $('helpSum').textContent = l.helpSum(mtot(''), mtot('_s'), mmpf(''), mmpf('_s'), S.mar === 'married');
+    const bad = [...BAD].filter(e => !e.closest('.modeOff'));
     document.body.classList.toggle('stale', bad.length > 0 || !!r.careOmitted || !!r.careAmbiguous || !!r.careLimit || !!r.home?.rent?.needsConfirmation||!!r.home?.hli?.needsConfirmation || !!r._bill?.invalid || !!r._bill?.forecast?.invalid);
     if (bad.length) $('rSub').textContent = bad.every(e => e.id.startsWith('h_share')) ? $('shareError').textContent : l.badIn;
     for (const e of bad) for (let d = e.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
@@ -2591,7 +2560,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     markFields();
   }
   // Field states: sample figure (grey) / typed by you (white, bold) / worked out for you (dashed) / error (red).
-  const SAMPLE = ['inc_y', 'inc_m', 'inc_n', 'inc_b'];
+  const SAMPLE = ['inc_y'];
   function markFields() {
     document.querySelectorAll('.money input').forEach(el => {
       const box = el.closest('.money'),
@@ -2640,7 +2609,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       $(id)
         .querySelectorAll('button')
         .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === val)));
-    segSet('yearSeg', S.year);
+    $('yearSelect').value=S.year;
     advancedSync();
     fillRef();
     segSet('mSeg', S.mar);
@@ -2664,23 +2633,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     document.querySelectorAll('.mOnly').forEach(e => e.classList.toggle('hide', S.mar !== 'married'));
     document.querySelectorAll('.sOnly').forEach(e => e.classList.toggle('hide', S.mar !== 'single'));
     $('cashCard').classList.toggle('hide', S.year !== FINAL);
-    // Yearly mode: the monthly rows are a helper that previews a total without changing the result.
-    const yearly = S.incMode === 'y', open = yearly && !!S.incHelp, l = L();
-    document.querySelectorAll('.mm').forEach(e => e.classList.toggle('modeOff', yearly && !open));
-    document.querySelectorAll('.ym').forEach(e => e.classList.toggle('modeOff', !yearly));
-    $('incHelp').closest('.row').classList.toggle('modeOff', !yearly || open);
-    $('incHelp').textContent = l.helpY;
-    $('helpUse').textContent = yearly ? l.helpUse : l.helpM;
-    $('helpCancel').textContent = l.helpCancel;
-    $('helpCancel').classList.toggle('modeOff', !open);
-    $('helpH').textContent = l.helpH;
-    $('helpH').closest('.row').classList.toggle('modeOff', !open);
   }
   function advancedWords(){
     return ({
-      yue:{past:'歷史課稅年度',title:'年中搬屋／多份租約？',mode:'租金計算方式',simple:'單一租約（預設）',segments:'按租約分段',actual:'已核實可扣除租金',hint:'填不重疊期間、完整租約嘅合資格租金及其他租客。婚姻變動按婚前、同住及分居後分段，填本人合法申索比例。複雜僱主住所或額外扣除請用已核實金額。',months:'合約期月數',rent:'全份租約合資格租金',other:'其他租客',who:'租約上嘅租客',a:'本人',s:'另一半',b:'兩位',claim:'本人申索比例（%）',add:'新增期間',del:'移除',actualLabel:'已按法例核實嘅最終住宅租金扣除（本人／夫婦合計）',invalid:'請核對租約資料、申索比例及全年上限。期間不可重疊或超過12個月；有僱主住所或婚姻變動兼額外扣除請用已核實金額。',marTitle:'年中結婚、離婚或分居？',marLabel:'婚姻狀態變動',marOpts:['冇／不適用','年中結婚','年中離婚','年中分居','年中喪偶'],mpa:'已確認符合全年已婚人士免稅額（包括另一半全年冇應評稅薪俸入息、冇獨立選擇個人入息課稅，及其他法定條件）',marHint:'只計本人；填已確認屬本人嘅合資格申索。變動當年不計單親免稅額；如屬喪偶或有特殊資格須核對稅務局。暫不支援變動當年自動合併評稅。'},
-      hans:{past:'历史课税年度',title:'年中搬家／多份租约？',mode:'租金计算方式',simple:'单一租约（默认）',segments:'按租约分段',actual:'已核实可扣除租金',hint:'填写不重叠期间、整份租约的合资格租金及其他租客。婚姻变动按婚前、同住及分居后分段，填写本人合法申索比例。复杂雇主住所或额外扣除请使用已核实金额。',months:'合同期月数',rent:'整份租约合资格租金',other:'其他租客',who:'租约上的租客',a:'本人',s:'配偶',b:'双方',claim:'本人申索比例（%）',add:'新增期间',del:'移除',actualLabel:'已按法例核实的最终住宅租金扣除（本人／夫妻合计）',invalid:'请核对租约资料、申索比例及全年上限。期间不可重叠或超过12个月；有雇主住所或婚姻变动兼额外扣除请使用已核实金额。',marTitle:'年中结婚、离婚或分居？',marLabel:'婚姻状态变动',marOpts:['无／不适用','年中结婚','年中离婚','年中分居','年中丧偶'],mpa:'已确认符合全年已婚人士免税额（包括配偶全年无应评税薪俸收入、无独立选择个人入息课税及其他法定条件）',marHint:'只计算本人；填写已确认属于本人的合资格申索。变动当年不计单亲免税额；丧偶或特殊资格须核对税务局。暂不支持变动当年的自动合并评税。'},
-      en:{past:'Historical year',title:'Moved home / multiple tenancies?',mode:'Rent calculation method',simple:'Single tenancy (default)',segments:'Tenancy segments',actual:'Verified rent deduction',hint:'Enter non-overlapping periods, eligible rent for the whole tenancy and other tenants. For marital changes split pre-marriage, cohabiting and post-separation periods, and enter your lawful claim share. Use the verified amount for complex employer housing or additional elections.',months:'Contract months',rent:'Eligible rent for whole tenancy',other:'Other tenants',who:'Tenants on agreement',a:'Self',s:'Spouse',b:'Both',claim:'Your claim share (%)',add:'Add period',del:'Remove',actualLabel:'Verified final domestic rent deduction (individual / household total)',invalid:'Check tenancy periods, claim shares and annual ceiling. Periods must not overlap or exceed 12 months; use a verified amount for employer housing or additional elections with marital changes.',marTitle:'Married, divorced or separated during the year?',marLabel:'Marital change',marOpts:['None / not applicable','Married during year','Divorced during year','Separated during year','Widowed during year'],mpa:'I confirm eligibility for the full married person’s allowance (including no chargeable salaries income or separate personal assessment election by spouse for the year and other statutory conditions)',marHint:'Individual computation only; enter confirmed eligible claims belonging to you. No single parent allowance in the year of change; check widowhood or special eligibility with IRD. Automatic joint assessment in the year of change is not supported.'}
+      yue:{title:'年中搬屋／多份租約？',mode:'租金計算方式',simple:'單一租約（預設）',segments:'按租約分段',actual:'已核實可扣除租金',hint:'填不重疊期間、完整租約嘅合資格租金及其他租客。婚姻變動按婚前、同住及分居後分段，填本人合法申索比例。複雜僱主住所或額外扣除請用已核實金額。',months:'合約期月數',rent:'全份租約合資格租金',other:'其他租客',who:'租約上嘅租客',a:'本人',s:'另一半',b:'兩位',claim:'本人申索比例（%）',add:'新增期間',del:'移除',actualLabel:'已按法例核實嘅最終住宅租金扣除（本人／夫婦合計）',invalid:'請核對租約資料、申索比例及全年上限。期間不可重疊或超過12個月；有僱主住所或婚姻變動兼額外扣除請用已核實金額。',marTitle:'年中結婚、離婚、分居或喪偶？',marLabel:'婚姻狀態變動',marOpts:['冇／不適用','年中結婚','年中離婚','年中分居','年中喪偶'],mpa:'已確認符合全年已婚人士免稅額（包括另一半全年冇應評稅薪俸入息、冇獨立選擇個人入息課稅，及其他法定條件）',marHint:'只計本人；填已確認屬本人嘅合資格申索。變動當年不計單親免稅額；如屬喪偶或有特殊資格須核對稅務局。暫不支援變動當年自動合併評稅。'},
+      hans:{title:'年中搬家／多份租约？',mode:'租金计算方式',simple:'单一租约（默认）',segments:'按租约分段',actual:'已核实可扣除租金',hint:'填写不重叠期间、整份租约的合资格租金及其他租客。婚姻变动按婚前、同住及分居后分段，填写本人合法申索比例。复杂雇主住所或额外扣除请使用已核实金额。',months:'合同期月数',rent:'整份租约合资格租金',other:'其他租客',who:'租约上的租客',a:'本人',s:'配偶',b:'双方',claim:'本人申索比例（%）',add:'新增期间',del:'移除',actualLabel:'已按法例核实的最终住宅租金扣除（本人／夫妻合计）',invalid:'请核对租约资料、申索比例及全年上限。期间不可重叠或超过12个月；有雇主住所或婚姻变动兼额外扣除请使用已核实金额。',marTitle:'年中结婚、离婚、分居或丧偶？',marLabel:'婚姻状态变动',marOpts:['无／不适用','年中结婚','年中离婚','年中分居','年中丧偶'],mpa:'已确认符合全年已婚人士免税额（包括配偶全年无应评税薪俸收入、无独立选择个人入息课税及其他法定条件）',marHint:'只计算本人；填写已确认属于本人的合资格申索。变动当年不计单亲免税额；丧偶或特殊资格须核对税务局。暂不支持变动当年的自动合并评税。'},
+      en:{title:'Moved home / multiple tenancies?',mode:'Rent calculation method',simple:'Single tenancy (default)',segments:'Tenancy segments',actual:'Verified rent deduction',hint:'Enter non-overlapping periods, eligible rent for the whole tenancy and other tenants. For marital changes split pre-marriage, cohabiting and post-separation periods, and enter your lawful claim share. Use the verified amount for complex employer housing or additional elections.',months:'Contract months',rent:'Eligible rent for whole tenancy',other:'Other tenants',who:'Tenants on agreement',a:'Self',s:'Spouse',b:'Both',claim:'Your claim share (%)',add:'Add period',del:'Remove',actualLabel:'Verified final domestic rent deduction (individual / household total)',invalid:'Check tenancy periods, claim shares and annual ceiling. Periods must not overlap or exceed 12 months; use a verified amount for employer housing or additional elections with marital changes.',marTitle:'Married, divorced, separated or widowed during the year?',marLabel:'Marital change',marOpts:['None / not applicable','Married during year','Divorced during year','Separated during year','Widowed during year'],mpa:'I confirm eligibility for the full married person’s allowance (including no chargeable salaries income or separate personal assessment election by spouse for the year and other statutory conditions)',marHint:'Individual computation only; enter confirmed eligible claims belonging to you. No single parent allowance in the year of change; check widowhood or special eligibility with IRD. Automatic joint assessment in the year of change is not supported.'}
     })[S.lang];
   }
   function officialWords(){return ({yue:{spdd:'配偶符合傷殘受養人免稅額資格',rentFixed:'按已協議申索金額計算（選填）',rentSelf:'本人已核實申索額',rentHint:'另一半申索餘額；唔剔就繼續自動慳稅分配。',hliTitle:'已知道可扣除嘅供樓利息？',hliMode:'直接輸入已核實扣除額',hliSelf:'本人合資格扣除',hliSp:'另一半合資格扣除',hliHint:'只填已按業權、法定上限及提名核實嘅最終扣除額，唔係整筆利息。唔會重新分配俾另一半。',invalid:'請核對已核實供樓利息扣除額同資格；改動資料後須重新輸入確認。',spFact:'另一半合資格攞傷殘津貼（按評稅方式計個人或受養人免稅額）',married:'已婚（全年或年內結婚）',single:'單身／分居／離婚／喪偶',yearNote:'如年內結婚且合資格合併評稅，選已婚並填兩位全年入息；租金用已核實申索額分開婚前及婚後資格。'},hans:{spdd:'配偶符合伤残受养人免税额资格',rentFixed:'按已协商申索金额计算（选填）',rentSelf:'本人已核实申索额',rentHint:'配偶申索余额；不勾选则继续自动节税分配。',hliTitle:'已知道可扣除的房贷利息？',hliMode:'直接输入已核实扣除额',hliSelf:'本人合资格扣除',hliSp:'配偶合资格扣除',hliHint:'只填已按业权、法定上限及提名核实的最终扣除额，不是整笔利息。不会重新分配给配偶。',invalid:'请核对已核实房贷利息扣除额及资格；修改资料后须重新输入确认。',spFact:'配偶符合伤残津贴资格（按评税方式计个人或受养人免税额）',married:'已婚（全年或年内结婚）',single:'单身／分居／离婚／丧偶',yearNote:'若年内结婚且符合合并评税资格，选已婚并填两人全年收入；租金用已核实申索额区分婚前及婚后资格。'},en:{spdd:'Spouse qualifies for disabled dependant allowance',rentFixed:'Use agreed claim amounts (optional)',rentSelf:'Your verified claim',rentHint:'The spouse claims the balance. Leave unchecked for automatic lawful optimisation.',hliTitle:'Know your allowable home loan interest?',hliMode:'Enter verified deduction directly',hliSelf:'Your qualifying deduction',hliSp:'Spouse’s qualifying deduction',hliHint:'Enter the final allowable deduction after ownership, statutory limits and nomination, not the whole loan interest. It will not be reassigned to your spouse.',invalid:'Check the verified home loan interest and eligibility; re-enter to confirm after relevant changes.',spFact:'Spouse qualifies for Disability Allowance (personal or dependant allowance according to assessment)',married:'Married (full or part year)',single:'Single / separated / divorced / widowed',yearNote:'If married during the year and eligible for joint assessment, select Married and enter both full-year incomes. Use verified rent claims to distinguish pre- and post-marriage eligibility.'}})[S.lang];}
@@ -2691,13 +2649,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('partMarriageLabel').textContent=({yue:'年內結婚：已確認兩位全年入息及合併評稅資格',hans:'年内结婚：已确认双方全年收入及合并评税资格',en:'Married during the year: confirm full-year incomes and joint-assessment eligibility'})[S.lang];$('partMarriage').checked=!!S.partMarriage;
     $('hliDirectTitle').textContent=o.hliTitle;$('hliDirectLabel').textContent=o.hliMode;$('hliActualLabel').textContent=o.hliSelf;$('hliActualSpouseLabel').textContent=o.hliSp;$('hliDirectHint').textContent=o.hliHint;$('hliDirect').checked=!!S.hliDirect;$('hliDirectFields').hidden=!S.hliDirect;
     for(const id of ['rentActualSelf','hliActual','hliActual_s']){const e=$(id);if(document.activeElement!==e&&!BAD.has(e))e.value=S[id]??'';}
-    $('mSeg').querySelector('[data-v="single"]').textContent=o.single;$('mSeg').querySelector('[data-v="married"]').textContent=o.married;$('marJointHint').textContent=o.yearNote;
+    $('partMarriageTitle').textContent=({yue:'今年先結婚？',hans:'今年才结婚？',en:'Married during this tax year?'})[S.lang];$('marJointHint').textContent=o.yearNote;
     document.querySelector('label[for="a_dis_s"] span').textContent=o.spFact;
-    $('marJointHint').hidden=!mar;
+    $('marJointHint').hidden=!mar||!S.partMarriage;
     for(const e of [$('d_hli').closest('.row'),$('hWhoSeg').closest('.row'),document.querySelector('.step[data-k="h_ho"]').closest('.row'),$('shareMore')]) e.classList.toggle('modeOff',!!S.hliDirect);
-    $('historicalYear').setAttribute('aria-label',l.past);
-    $('historicalYear').innerHTML='<option value="">'+l.past+'</option>'+Object.keys(Y).filter(y=>y!==FINAL&&y!==PROV).reverse().map(y=>'<option value="'+y+'">'+y+'</option>').join('');
-    $('historicalYear').value=S.year===FINAL||S.year===PROV?'':S.year;
+    const yearLabel=({yue:'課稅年度',hans:'课税年度',en:'Year of assessment'})[S.lang];
+    $('yearSelect').setAttribute('aria-label',yearLabel);$('yearSelect').title=yearLabel;
     for(const [k,allowed] of [['rent',Y[S.year].rentEnabled!==false],['ars',Y[S.year].arsEnabled!==false]])document.querySelector('.tg[data-on="'+k+'"]').closest('.it').hidden=!allowed;
     for(const id of ['d_kidlive','d_kidlive2'])$(id).closest('.row').hidden=Y[S.year].adc===false;
     if(Y[S.year].adc===false)for(const id of ['kidElectionRent','kidElectionHli'])$(id).closest('.row').hidden=true;
@@ -2788,42 +2745,22 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   function vhRender() {
     listRender('vh');
     listRender('el');
-    jobRender();
-  }
-  // Extra jobs: one block of three rows per job, with you / spouse columns like the main job.
-  const tx = k => (T[S.lang] || {})[k] || Y0[k];
-  const jobName = n => (S.lang === 'yue' || !T[S.lang] ? '第 ' + n + ' 份工' : T[S.lang].jobN(n));
-  function jobRender() {
-    if (!Array.isArray(S.jobs)) S.jobs = [];
-    const cell = (i, f, money, lab) =>
-      '<div class="money' + (f.endsWith('_s') ? ' c2' : '') + '">' + (money ? '<span>HK$</span>' : '') +
-      '<input autocomplete="off" inputmode="' + (f.startsWith('n') ? 'decimal' : 'numeric') + '" data-j="' + i + '" data-f="' + f + '" aria-label="' + lab + '"></div>';
-    const row = (i, f, k, money) =>
-      '<div class="row two"><div class="lb"><span>' + tx(k) + '</span></div>' +
-      cell(i, f, money, jobName(i + 2) + ' · ' + tx(k)) + cell(i, f + '_s', money, jobName(i + 2) + ' · ' + tx(k) + ' · ' + tx('colSp')) + '</div>';
-    $('jobList').innerHTML = S.jobs
-      .map((j, i) =>
-        '<div class="row jobH"><div><b>' + jobName(i + 2) + '</b><button type="button" class="vhx" data-jdel="' + i + '">' + L().vhDel + '</button></div></div>' +
-        row(i, 'm', 'l_m', true) + row(i, 'n', 'l_n', false) + row(i, 'b', 'l_b', true))
-      .join('');
-    $('job1H').classList.toggle('hide', !S.jobs.length);
-    jobSync();
     housingRender();
   }
-  const jobCount = () => (S.incMode === 'y' ? 0 : (S.jobs || []).length);
+  const tx = k => (T[S.lang] || {})[k] || Y0[k];
   function housingRender(){
     const h=hx(); if(!S.hb||typeof S.hb!=='object') S.hb={};
     const ui={
-      yue:{title:'僱主提供住所或者報銷租金',desc:'普通現金房屋津貼照計入人工',known:'已確定嘅應評稅租值（選填）',knownHint:'填呢份工喺本課稅年度嘅最終租值，人工欄唔好重複計入。留空會自動估算，填 0 就用零。',months:'提供住所嘅月數',income:'呢段期間嘅現金入息',incomeHint:'留空就按月數估算；唔包括合資格租金報銷',exp:'呢段期間嘅工作開支',expHint:'亦要喺「可以扣稅嘅支出」填全年開支',own:'自己俾嘅租金',ownHint:'扣除公司報銷後嘅金額',rv:'應課差餉租值',rvHint:'呢段期間嘅租值；唔知可以留空',none:'冇',explain:'說明：'},
-      hans:{title:'雇主提供住所或报销租金',desc:'普通现金住房津贴仍计入工资',known:'已确定的应评税租值（选填）',knownHint:'填写这份工作在本课税年度的最终租值，工资栏不要重复计入。留空自动估算，填 0 则采用零。',months:'提供住所的月数',income:'这段期间的现金收入',incomeHint:'留空按月数估算；不含合资格租金报销',exp:'这段期间的工作开支',expHint:'也要在「可扣税的支出」填全年开支',own:'自己支付的租金',ownHint:'扣除公司报销后的金额',rv:'应课差饷租值',rvHint:'这段期间的租值；不清楚可留空',none:'没有',explain:'说明：'},
-      en:{title:'Employer-provided housing or rent reimbursement',desc:'Include ordinary cash housing allowances in salary',known:'Known taxable rental value (optional)',knownHint:'Enter the final value for this job and tax year. Exclude it from salary. Leave blank for an estimate or enter 0 for zero.',months:'Months of housing provided',income:'Cash income during this period',incomeHint:'Leave blank to estimate by months; exclude qualifying reimbursements',exp:'Work expenses during this period',expHint:'Also enter annual expenses in deductions',own:'Rent you paid yourself',ownHint:'After employer reimbursement',rv:'Rateable value',rvHint:'For this period; leave blank if unknown',none:'None',explain:'Explain: '}
+      yue:{title:'僱主提供住所或者報銷租金',desc:'普通現金房屋津貼照計入人工',known:'已確定嘅應評稅租值（選填）',knownHint:'填本課稅年度嘅合計最終租值，人工欄唔好重複計入。留空會自動估算，填 0 就用零。',months:'提供住所嘅月數',income:'呢段期間嘅現金入息',incomeHint:'留空就按月數估算；唔包括合資格租金報銷',exp:'呢段期間嘅工作開支',expHint:'亦要喺「可以扣稅嘅支出」填全年開支',own:'自己俾嘅租金',ownHint:'扣除公司報銷後嘅金額',rv:'應課差餉租值',rvHint:'呢段期間嘅租值；唔知可以留空',none:'冇',explain:'說明：'},
+      hans:{title:'雇主提供住所或报销租金',desc:'普通现金住房津贴仍计入工资',known:'已确定的应评税租值（选填）',knownHint:'填写本课税年度合计的最终租值，工资栏不要重复计入。留空自动估算，填 0 则采用零。',months:'提供住所的月数',income:'这段期间的现金收入',incomeHint:'留空按月数估算；不含合资格租金报销',exp:'这段期间的工作开支',expHint:'也要在「可扣税的支出」填全年开支',own:'自己支付的租金',ownHint:'扣除公司报销后的金额',rv:'应课差饷租值',rvHint:'这段期间的租值；不清楚可留空',none:'没有',explain:'说明：'},
+      en:{title:'Employer-provided housing or rent reimbursement',desc:'Include ordinary cash housing allowances in salary',known:'Known taxable rental value (optional)',knownHint:'Enter the total final value for this tax year. Exclude it from salary. Leave blank for an estimate or enter 0 for zero.',months:'Months of housing provided',income:'Cash income during this period',incomeHint:'Leave blank to estimate by months; exclude qualifying reimbursements',exp:'Work expenses during this period',expHint:'Also enter annual expenses in deductions',own:'Rent you paid yourself',ownHint:'After employer reimbursement',rv:'Rateable value',rvHint:'For this period; leave blank if unknown',none:'None',explain:'Explain: '}
     }[S.lang]||{};
     const input=(id,k,label,help,v,money=true)=>'<div class="row"><label for="hb-'+id+'-'+k+'"><span>'+label+'</span>'+(help?'<small>'+help+'</small>':'')+'</label><div class="money">'+(money?'<span>HK$</span>':'')+'<input autocomplete="off" id="hb-'+id+'-'+k+'" inputmode="'+(money?'decimal':'numeric')+'" data-hbid="'+id+'" data-hbf="'+k+'" value="'+(v==null||v===''?'':money?f(num({v},'v')):num({v},'v'))+'"></div></div>';
     const startText={yue:['開始提供住所嘅月份','唔肯定（按不重疊估算）','如同時有幾份工／夫妻都有住所，填開始月份先可以準確扣除重疊月份。'],hans:['开始提供住所的月份','不确定（按不重叠估算）','若同时有多份工作／夫妻均有住所，请填开始月份以准确处理重叠月份。'],en:['Housing start month','Unknown (assume no overlap)','For concurrent jobs or housing for both spouses, enter start months to count overlapping months only once.']}[S.lang]||[];
     const startField=(id,b)=>'<div class="row"><label for="hb-'+id+'-start"><span>'+startText[0]+'</span><small>'+startText[2]+'</small></label><div class="hb-select"><select autocomplete="off" id="hb-'+id+'-start" data-hbid="'+id+'" data-hbf="start"><option value="">'+startText[1]+'</option>'+Array.from({length:12},(_,i)=>'<option value="'+i+'" '+(String(b.start??'')===String(i)?'selected':'')+'>'+new Intl.DateTimeFormat(S.lang==='en'?'en-HK':'zh-HK',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,(i+3)%12,1)))+'</option>').join('')+'</select></div></div>';
-    const html=[]; for(const x of ['',...(S.mar==='married'?['_s']:[])]) for(let i=0;i<=jobCount();i++){
-      const id=i+x,b=S.hb[id]||{},t=String(b.type||0),j=jobsOf(S,x)[i],mShown=housingDuration(j),label=jobName(i+1)+(S.mar==='married'?' · '+tx(x?'colSp':'colYou'):'');
-      html.push('<div class="housing-job">'+((jobCount()||S.mar==='married')?'<div class="row jobH"><b>'+label+'</b></div>':'')+
+    const html=[]; for(const x of ['',...(S.mar==='married'?['_s']:[])]) for(let i=0;i<1;i++){
+      const id=i+x,b=S.hb[id]||{},t=String(b.type||0),j=jobsOf(S,x)[i],mShown=housingDuration(j),label=tx(x?'colSp':'colYou');
+      html.push('<div class="housing-job">'+((S.mar==='married')?'<div class="row jobH"><b>'+label+'</b></div>':'')+
         '<div class="row"><label for="hb-'+id+'-type"><span>'+ui.title+'</span><button type="button" class="q" aria-label="'+ui.explain+ui.title+'" aria-expanded="false">?</button><small>'+ui.desc+'</small></label><div class="hb-select"><select autocomplete="off" id="hb-'+id+'-type" data-hbid="'+id+'" data-hbf="type">'+[[0,ui.none],[.1,h.flat],[.08,h.two],[.04,h.one]].map(([v,l])=>'<option value="'+v+'" '+(String(v)===t?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="tip" hidden><ul><li>'+h.intro+'</li><li>'+h.rent+'</li></ul><a href="https://www.ird.gov.hk/chi/tax/ere_house.htm" target="_blank" rel="noopener">'+h.link+'</a></div></div><div class="hb-fields" '+(t==='0'?'hidden':'')+'>'+startField(id,b)+input(id,'months',ui.months,'',mShown,false)+input(id,'knownValue',ui.known,ui.knownHint,b.knownValue)+'<div class="hb-estimate" '+(hasKnownRentalValue(b)?'hidden':'')+'>'+input(id,'income',ui.income,ui.incomeHint,b.income)+input(id,'exp',ui.exp,ui.expHint,b.exp)+input(id,'own',ui.own,ui.ownHint,b.own)+'<div class="hb-rv" '+(t==='0.1'?'':'hidden')+'>'+input(id,'rv',ui.rv,ui.rvHint,b.rv)+'</div></div></div></div>');
     } $('housingJobs').innerHTML=html.join('');
   }
@@ -2853,41 +2790,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     }
   }
   $('housingJobs').addEventListener('focusout',e=>{const el=e.target,k=el.dataset.hbf;if(!k||el.tagName!=='INPUT'||el.getAttribute('aria-invalid')==='true')return;const v=(S.hb[el.dataset.hbid]||{})[k];if(k==='months')housingSync(true);else el.value=v==null||v===''?'':f(+v||0);markFields();});
-  function jobSync() {
-    document.querySelectorAll('#jobList input').forEach(el => {
-      if (document.activeElement === el || el.getAttribute('aria-invalid') === 'true') return;
-      const v = ((S.jobs || [])[+el.dataset.j] || {})[el.dataset.f];
-      el.value = !v ? '' : el.dataset.f[0] === 'n' ? v : f(parseFloat(v) || 0);
-    });
-  }
-  $('jobList').addEventListener('input', e => {
-    const el = e.target;
-    if (el.dataset.j == null) return;
-    if (flag(el)) return render();
-    let v = norm(el.value).replace(/[^\d.]/g, '');
-    if (el.dataset.f[0] === 'n' && v !== '') v = String(Math.min(12, Math.round((parseFloat(v) || 0) * 100) / 100)); // part months allowed
-    S.jobs[+el.dataset.j][el.dataset.f] = v;
-    run();
-  });
-  $('jobList').addEventListener('focusout', jobSync);
-  $('jobList').addEventListener('click', e => {
-    const b = e.target.closest('[data-jdel]');
-    if (!b) return;
-    const idx=+b.dataset.jdel+1; S.jobs.splice(idx-1, 1); for(const x of ['','_s']){delete S.hb[idx+x];for(let j=idx;j<=S.jobs.length;j++){S.hb[j+x]=S.hb[(j+1)+x];delete S.hb[(j+1)+x];}}
-    jobRender();
-    run();
-  });
-  $('jobAdd').addEventListener('click', () => {
-    S.jobs.push({ m: '', n: '12', b: '', m_s: '', n_s: '12', b_s: '' });
-    jobRender();
-    run();
-    const ins = $('jobList').querySelectorAll('input[data-f="m"]');
-    ins[ins.length - 1].focus();
-  });
   function vhSync() {
     listSync('vh');
     listSync('el');
-    jobSync();
   }
   for (const key in LISTS) {
     const cfg = LISTS[key],
@@ -2998,7 +2903,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         const v = parseFloat(S[k]) || 0, part = RAW.includes(k); // months worked may be part months
         S[k] = String(Math.min(max, part ? Math.round(v * 100) / 100 : Math.round(v)));
       }
-      if (k === 'inc_y' || k === 'inc_y_s') { delete S['monthlyMpf' + (k.endsWith('_s') ? '_s' : '')]; if(incomeDraft){cancelIncomeDraft();sync();} }
       if(k==='rentEligible') S.rentConfirmedContext=rentContext(S);
       if (k === 'd_mpf') S.mpfMan = true;
       (S.touched = S.touched || {})[k] = 1;
@@ -3057,7 +2961,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   function changeForecast(enter){
     if(document.body.classList.contains('stale')){alert(ft().invalid);return;}
     for (const el of [...BAD]) clearInvalidDraft(el);
-    if (incomeDraft) cancelIncomeDraft();
     const lang=S.lang,theme=S.theme;
     if(enter){
       const original=forecastInputs(S), saved=forecastState(S);
@@ -3076,13 +2979,18 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   $('forecastEdit').addEventListener('click',()=>changeForecast(true));
   $('forecastBack').addEventListener('click',()=>changeForecast(false));
   $('forecastClear').addEventListener('click',()=>{delete S.nextInputs;run();});
-  $('historicalYear').addEventListener('change',e=>{const y=e.target.value;if(!Y[y]){sync();return;}if(S.forecastEditing){changeForecast(false);if(S.forecastEditing){sync();return;}}if(incomeDraft)cancelIncomeDraft();S.year=y;sync();run();});
-  $('yearSeg').addEventListener('click',e=>{
-    const b=e.target.closest('button');if(!b||b.dataset.v===S.year)return;
-    if(S.forecastEditing&&b.dataset.v===FINAL)return changeForecast(false);
-    if(S.year===FINAL&&b.dataset.v===PROV&&forecastState(S))return changeForecast(true);
-    if (incomeDraft) cancelIncomeDraft();
-    S.year=b.dataset.v;sync();run();
+  $('yearSelect').addEventListener('change',e=>{
+    const y=e.target.value;
+    if(!Y[y]||y===S.year){sync();return;}
+    if(S.forecastEditing){
+      changeForecast(false);
+      if(S.forecastEditing){sync();return;}
+      if(y===FINAL)return;
+    }
+    if(S.year===FINAL&&y===PROV&&forecastState(S)){
+      changeForecast(true);sync();return;
+    }
+    S.year=y;sync();run();
   });
   segBind('mSeg', 'mar', housingRender);
   segBind('rWhoSeg', 'h_rwho');
@@ -3105,55 +3013,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   segBind('langSeg', 'lang', applyLang);
   segBind('paidSeg', 'c_paidK');
   // A helper draft owns only the monthly income fields and extra employment rows.
-  // Other annual-form changes remain committed when the helper is cancelled.
-  let incomeDraft = null;
-  const monthlyKeys = ['inc_m','inc_n','inc_b','inc_m_s','inc_n_s','inc_b_s'];
-  function openIncomeDraft() {
-    incomeDraft = {values:Object.fromEntries(monthlyKeys.map(k=>[k,S[k]])),jobs:clone(S.jobs||[]),extraHousing:clone(Object.fromEntries(Object.entries(S.hb||{}).filter(([k])=>parseInt(k)>0))),touched:Object.fromEntries(monthlyKeys.filter(k=>S.touched?.[k]).map(k=>[k,S.touched[k]]))};
-    S.incHelp = true;
-    for (const x of ['', '_s']) {
-      const annual = num(S,'inc_y'+x), monthly = monthlyJobs(S,x).reduce((a,j)=>a+j.m*j.n+j.b,0);
-      if (annual === monthly) continue;
-      const m = Math.floor(annual/12);
-      S['inc_m'+x]=String(m); S['inc_n'+x]='12'; S['inc_b'+x]=String(annual-12*m);
-      for (const job of S.jobs) for (const k of ['m','n','b']) delete job[k+x];
-      for (const k of Object.keys(S.hb||{})) if (parseInt(k)>0 && k.endsWith('_s') === (x==='_s')) delete S.hb[k];
-    }
-    // Keep row indices stable so a spouse's housing record cannot move to another job.
-    jobRender();
-  }
-  function cancelIncomeDraft() {
-    if (!incomeDraft) { S.incHelp=false; return; }
-    for(const el of [...BAD]) if(el.closest('.mm')) clearInvalidDraft(el);
-    for(const k of monthlyKeys){if(incomeDraft.values[k]===undefined)delete S[k];else S[k]=incomeDraft.values[k];delete (S.touched||{})[k];}
-    Object.assign(S.touched,incomeDraft.touched);
-    S.jobs=incomeDraft.jobs;
-    for(const k of Object.keys(S.hb||{})) if(parseInt(k)>0)delete S.hb[k];
-    Object.assign(S.hb,incomeDraft.extraHousing);
-    incomeDraft=null; S.incHelp=false; jobRender();
-  }
-  const helper = fn => () => { fn(); housingRender(); sync(); run(); };
-  $('incHelp').addEventListener('click', helper(openIncomeDraft));
-  $('helpCancel').addEventListener('click', helper(cancelIncomeDraft));
-  $('helpUse').addEventListener('click', helper(() => {
-    if (S.incMode === 'y') { if([...BAD].some(e=>e.closest('.mm')))return; incomeDraft=null; S.incMode = 'm'; S.incHelp = false; (S.touched=S.touched||{}).inc_m=1; return; }
-    // Annual mode has one housing record per person. Keep the monthly breakdown
-    // when merging employment periods would change its value or eligible dates.
-    for (const x of S.mar === 'married' ? ['', '_s'] : ['']) {
-      const jobs = monthlyJobs(S, x);
-      if (jobs.some((j,i) => +j.h.type && (jobs.length > 1 || j.n !== 12))) {
-        alert(L().keepHousing);
-        return;
-      }
-    }
-    for (const x of ['', '_s']) {
-      const jobs = monthlyJobs(S, x);
-      S['inc_y' + x] = String(jobs.reduce((total,j) => total + j.m*j.n + j.b, 0));
-      S['monthlyMpf' + x] = jobs.reduce((total,j) => total + autoMpf(j.m,j.n,j.b), 0);
-    }
-    S.incMode = 'y';
-    (S.touched = S.touched || {}).inc_y = 1;
-  }));
   document.addEventListener('click', e => {
     const b = e.target.closest('.q');
     if (!b) return;
@@ -3187,11 +3046,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       el.value = '';
       flag(el);
     });
-    incomeDraft=null;
     S = Object.assign(clone(DEF), { lang: lg, theme: S.theme });
     purgeLegacyData();
     $('printArea').replaceChildren();
-    for (const id of ['forecastMore','otherMore','housingMore','shareMore','rMore','leaseMore','marChangeMore','hliDirectMore']) $(id).open = false;
+    for (const id of ['forecastMore','otherMore','housingMore','shareMore','rMore','leaseMore','marChangeMore','partMarriageMore','hliDirectMore']) $(id).open = false;
     vhRender();
     sync();
     run();
@@ -3267,7 +3125,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       notesT: '附註',
       notes: [
         '本表按計算機輸入嘅數字自動生成，只供估算，唔構成稅務意見；一切以香港稅務局評稅為準。',
-        '強積金按每月人工 5% 計，每月上限 1,500，假設花紅喺同一個月發放。',
+        '強積金按全年入息平均12個月估算；請按實際合資格供款核對。',
         '2026/27 寬減未公布，暫繳稅分期按一般 75%／25% 估算。'
       ],
       page: (i, n) => '第 ' + i + ' / ' + n + ' 頁'
@@ -3304,7 +3162,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       notesT: '附注',
       notes: [
         '本表根据计算器输入的数字自动生成，仅供估算，不构成税务意见；最终以税务局评税为准。',
-        '强积金按每月工资 5% 计算，每月上限 1,500，假设花红在同一个月发放。',
+        '强积金按全年收入平均12个月估算；请按实际合资格供款核对。',
         '2026/27 减免未公布，暂缴税分期按一般 75%／25% 估算。'
       ],
       page: (i, n) => '第 ' + i + ' / ' + n + ' 页'
@@ -3342,7 +3200,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       notesT: 'Notes',
       notes: [
         'Generated from the figures entered in the calculator. An estimate only, not tax advice; the IRD assessment is final.',
-        'MPF is 5% of monthly pay capped at 1,500 a month, with any bonus assumed paid in one month.',
+        'MPF is estimated from annual income spread across 12 months; check actual qualifying employee contributions.',
         'Any 2026/27 tax reduction is not yet announced; provisional tax instalments assume the usual 75% / 25% split.'
       ],
       page: (i, n) => 'Page ' + i + ' of ' + n
@@ -3458,8 +3316,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   // A4 export: measure before drawing, choose the largest readable type that fits.
   // Render directly to the final canvas (avoids a very tall intermediate canvas on iOS).
   function drawPages(Sh) {
-    const FF = '"Red Hat Text","Noto Sans TC","Noto Sans SC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans CJK SC",sans-serif',
-      FD = '"Red Hat Display","Noto Sans TC","Noto Sans SC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans CJK SC",sans-serif';
+    const FF = '"Noto Sans TC","Noto Sans SC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans CJK SC",sans-serif',
+      FD = '"Noto Sans TC","Noto Sans SC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans CJK SC",sans-serif';
     const INK='#0e1530', BODY='#2b3452', MUTE='#56607a', RULE='#d5dae5', PANEL='#f3f5fa', NAVY='#0b1f4b', MAG='#c40e53';
     const pg=document.createElement('canvas');
     pg.width=2480; pg.height=3508;
@@ -3780,7 +3638,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 :root{--control-h:40px;--control-r:8px;--control-font:14px;--control-pad:12px;--control-gap:8px}
 /* All ordinary actions, selectors and fields share one rectangular control system. */
 .chip,.more>summary,.vhx,.btn,.step button,.seg button{
-  min-height:var(--control-h);border-radius:var(--control-r);font:500 var(--control-font)/1.4 "Red Hat Text","Noto Sans TC","Noto Sans SC",system-ui,sans-serif;
+  min-height:var(--control-h);border-radius:var(--control-r);font:500 var(--control-font)/1.4 "Noto Sans TC","Noto Sans SC",system-ui,sans-serif;
   padding:7px var(--control-pad);box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;
 }
 .chip,.more>summary,.vhx{display:inline-flex;align-items:center;justify-content:center;gap:var(--control-gap);border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;max-width:100%;margin:0;vertical-align:middle}
@@ -3806,7 +3664,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .money:has(.field-error){flex-wrap:wrap;height:auto;padding-block:6px}
 .money:has(.field-error) input{flex:1;width:0}
 .money .field-error{flex-basis:100%;color:var(--ink);font-size:13px;text-align:start;line-height:1.4;margin-top:4px}
-@media(max-width:420px){.row.marital{grid-template-columns:minmax(0,1fr) auto}.row.marital .tip{grid-column:1/-1}}
+/* Keep the marital label intact even at small widths and with large fonts. */
+.row.marital{grid-template-columns:minmax(0,1fr) auto}.row.marital>.lb{white-space:nowrap}.row.marital .tip{grid-column:1/-1}
+@media(max-width:420px){.row.marital{grid-template-columns:minmax(0,1fr)}#mSeg{justify-self:start!important}}
 </style>
 </body>
 </html>

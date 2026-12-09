@@ -2,6 +2,16 @@
 
 ## 未發佈 / Unreleased
 
+## v0.1.0-beta.2 · 2026-12-09
+
+- 統一課稅年度選單及多語言頁首佈局，修正手機版婚姻狀況標籤，更新網頁搜尋摘要及移除不再使用的字型名稱。
+- Unified assessment-year selector and multilingual header, fixed mobile marital label, refreshed page metadata and removed unused font names.
+
+- 第一欄只保留全年入息（4 月 1 日至翌年 3 月 31 日）、強積金及必要選填資料；移除按月輔助器及相關介面狀態。婚姻狀況用簡短雙按鈕，特殊情況摺疊顯示。
+- Simplified income to annual totals only; removed the monthly helper and UI state. Restored compact marital buttons and collapsed special cases.
+- 家庭分配以等價狀態合併及轉折點搜尋代替固定抽樣，取消固定四位／六位長者人數門檻，保留極端組合的資源上限及提示；新增 50 組大家庭獨立枚舉測試。
+- Replaced fixed sampling with deduplicated allocation states and breakpoint search, replacing the fixed four/six care-recipient thresholds with explicit resource limits and warnings; added 50 independently enumerated large-household scenarios.
+
 - 新增 2020/21 至 2024/25 歷史課稅年度、多份不重疊租約分段、已核實住宅扣除及指定申索分配、部分年度婚姻變動及合資格夫婦入息比較；補充傷殘父母及配偶資格說明。跨年度追溯評稅及部分複雜婚姻變動仍有限制。新增歷史年度獨立比較及官方／HKICPA 專項測試。
 - Added historical years 2020/21–2024/25, sequential tenancies, verified housing deductions and agreed allocations, and limited marital-transition computations, with clarified disability eligibility. Added historical comparisons and official/exam-derived tests; relating-back and some complex marital transitions remain unsupported.
 - 更新中英文 README 及維護者介紹；新增 main 合併後的公開網頁與離線下載一致性驗證（內容、SHA-256、下載標頭及檔名）。
