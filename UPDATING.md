@@ -86,3 +86,7 @@ python3 tests/mutation_check.py
 - HTML blob `d022d22f15a22d84cfaaab1547121da3d6115752`：Chromium 123/123 回歸、2,000/2,000 稅額比對及 2,450/2,450 專項斷言通過；停用欄位及 PDF/CSV 下載專項通過。UI 掃描的零／非零回傳值以模擬成功及注入問題核對。
 - `.github/workflows/ci.yml` 在 main push、PR 或手動執行，使用指定 Node/Python 版本與直接依賴版本，執行回歸、凍結基準、兩套獨立檢查、隨機、變異、UI 及匯出測試。首輪 Actions 尚待完成，不應宣稱全部 CI 已通過。
 - **部署門檻仍須設定：** Settings → Branches／Rulesets，保護 main，要求 PR 及通過 `Tax calculator checks`，限制繞過並要求分支更新。現有 GitHub Pages 和 Cloudflare 按 main 部署的設定不改動；單靠 CI workflow 不會阻止直接推送後的部署，現有連接沒有修改分支保護的管理權限。
+
+## HTML 離線下載
+
+Cloudflare Pages 的 `/download` 由 `_redirects` 以 200 代理至根頁面，`_headers` 為此下載路徑設定 Content-Disposition: attachment；下載檔名為 `HK-Salaries-Tax-Calculator.html`。不複製 `index.html`，不需要後端或額外建置。README 中英文下載連結必須一致。部署後應核對 `/download` 回應的 Content-Disposition 及內容與根頁面一致；根頁面仍須正常顯示，不得附加下載標頭。

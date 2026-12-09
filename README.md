@@ -4,7 +4,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 2025/26 · 2026/27 | Public Beta v0.1.0-beta.1 · [MIT License](LICENSE)
 
-**[開啟計算器](https://hksalarytax.pages.dev/)** · **[下載 HTML 離線版](https://raw.githubusercontent.com/Carl-XT/hk-salaries-tax-calculator/refs/heads/main/index.html?download=true)** · [意見及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [已知問題](#已知問題及適用範圍) · [更新紀錄](CHANGELOG.md) · [English](#english)
+**[開啟計算器](https://hksalarytax.pages.dev/)** · **[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [意見及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [已知問題](#已知問題及適用範圍) · [更新紀錄](CHANGELOG.md) · [English](#english)
 
 ## 已知問題及適用範圍
 
@@ -40,7 +40,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ### 使用方式與私隱
 
-[打開計算器](https://hksalarytax.pages.dev/)，選擇課稅年度，填寫收入及適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://raw.githubusercontent.com/Carl-XT/hk-salaries-tax-calculator/refs/heads/main/index.html?download=true)，直接在現代瀏覽器中離線使用（如瀏覽器顯示原始碼，請另存為 `index.html`）；外部字型無法載入時會使用系統字型。
+[打開計算器](https://hksalarytax.pages.dev/)，選擇課稅年度，填寫收入及適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接在現代瀏覽器中離線使用（下載的檔案為 `HK-Salaries-Tax-Calculator.html`）；外部字型無法載入時會使用系統字型。
 
 稅務計算在瀏覽器內完成，沒有專門收集稅務資料的後端或登入系統。表格資料透過 `localStorage` 保存在本機，可以重設表格或清除網站資料。共用裝置時請留意。Google Fonts、Cloudflare Pages 及 GitHub Pages 等服務仍可能處理一般網站存取資訊。
 
@@ -88,7 +88,7 @@ It's a free personal project and still in beta. Bugs, criticism, suggestions, or
 
 ### How to use
 
-[Open the calculator](https://hksalarytax.pages.dev/), select the year of assessment, and enter your income and applicable deductions. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://raw.githubusercontent.com/Carl-XT/hk-salaries-tax-calculator/refs/heads/main/index.html?download=true) and open it in a modern browser. If your browser displays the source instead, save it as `index.html`. No Node.js, Python or server required. External web fonts may need an internet connection on first load; system fonts are used offline.
+[Open the calculator](https://hksalarytax.pages.dev/), select the year of assessment, and enter your income and applicable deductions. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. External web fonts may need an internet connection on first load; system fonts are used offline.
 
 ### Privacy
 
