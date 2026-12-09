@@ -188,7 +188,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   <section class="card" id="c1">
     <div class="chead"><div class="sh"><span class="sn" id="sn1">1</span><h2 data-t="s1">你嘅收入</h2></div></div>
     <p class="hint" id="yrRange"></p>
-    <div class="row marital"><div class="lb"><span data-t="l_mar">婚姻狀況</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></div><div class="seg" role="group" id="mSeg" style="justify-self:end"><button data-v="single" aria-pressed="true" data-t="single">單身</button><button data-v="married" aria-pressed="false" data-t="married">已婚</button></div><p id="marJointHint" class="hint" style="grid-column:1/-1"></p>
+    <div class="row marital"><div class="lb"><span data-t="l_mar">婚姻狀況</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></div><div class="seg" role="group" id="mSeg" style="justify-self:end"><button data-v="single" aria-pressed="true" data-t="single">單身</button><button data-v="married" aria-pressed="false" data-t="married">已婚</button></div><p id="marJointHint" class="hint" style="grid-column:1/-1" hidden></p><div class="row mOnly" id="partMarriageRow" style="grid-column:1/-1"><label for="partMarriage" id="partMarriageLabel"></label><div class="chk"><input type="checkbox" autocomplete="off" id="partMarriage"></div></div>
       <div class="tip" hidden data-h="t_mar"><ul><li>另一半冇要交薪俸稅嘅入息：直接申索已婚人士免稅額，唔使揀合併評稅。</li><li>兩個都有收入：預設分開評稅。如果其中一個收入低過自己嘅免稅額，合併評稅通常會慳啲。呢度兩種都會計，顯示較低嗰個。</li><li>合併評稅要兩個人都同意，每年揀一次。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/salariestax/jointassessment.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <details class="more sOnly" id="marChangeMore"><summary id="marChangeTitle"></summary><div class="row"><label for="marChange" id="marChangeLabel"></label><select autocomplete="off" id="marChange" class="overlap-select"></select></div><div class="row" id="partialMpaRow" hidden><label for="partialMpa" id="partialMpaLabel"></label><input type="checkbox" autocomplete="off" id="partialMpa"></div><div class="row" id="partialSpouseDdRow" hidden><label for="partialSpouseDd" id="partialSpouseDdLabel"></label><div class="chk"><input type="checkbox" autocomplete="off" id="partialSpouseDd"></div></div><p class="hint" id="marChangeHint"></p></details>
     <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
@@ -1822,7 +1822,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if(duration>12.000001||housingMonths(st)>0||partial&&st.d_kidlive||!mar&&!partial&&rows.some(row=>row.who==='s'||row.who==='b'))invalid=true;
     return {hh:Math.min(total,cap),segmented:true,needsConfirmation:invalid,hasEmployerHousing:false,availableMonths:12,eligibleMonths:duration,estimatedMonths:duration,estimatedRent:total};
   }
-  function actualRentContext(st,R){return JSON.stringify([st.mar,st.marChange||'none',!!st.d_kidlive,st.kidElection||'both',R?.adc!==false,R?.rentEnabled!==false,housingMonths(st)]);}
+  function actualRentContext(st,R){return JSON.stringify([st.mar,st.marChange||'none',!!st.partMarriage,!!st.d_kidlive,st.kidElection||'both',R?.adc!==false,R?.rentEnabled!==false,housingMonths(st)]);}
   function housing(st, R) {
     const mar = st.mar === 'married',
       election = st.kidElection || 'both',
@@ -1833,7 +1833,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     let rent = null,
       hli = null;
     if (st.on_rent && st.leaseMode==='segments') rent=segmentedRent(st,R,cap);
-    else if(st.on_rent && st.leaseMode==='actual') {const n=num(st,'rentActual'),fixed=mar&&!!st.rentFixed,own=num(st,'rentActualSelf');rent={hh:Math.min(n,cap),fixedSelf:fixed?Math.min(own,n,cap):null,manualActual:true,needsConfirmation:st.rentActual==null||st.rentActual===''||n>cap||fixed&&(st.rentActualSelf==null||st.rentActualSelf===''||own>n)||(st.rentActualContext!=null&&st.rentActualContext!==actualRentContext(st,R)),hasEmployerHousing:false,availableMonths:12,eligibleMonths:12,estimatedMonths:12,estimatedRent:n};}
+    else if(st.on_rent && st.leaseMode==='actual') {const n=num(st,'rentActual'),fixed=mar&&(!!st.rentFixed||!!st.partMarriage),own=num(st,'rentActualSelf'),part=mar&&!!st.partMarriage,ownCap=C.home+(electA?C.homeKid:0),spCap=C.home+(electS?C.homeKid:0),totalCap=part?ownCap+spCap:cap;rent={hh:Math.min(n,totalCap),fixedSelf:fixed?Math.min(own,n,totalCap):null,manualActual:true,needsConfirmation:st.rentActual==null||st.rentActual===''||n>totalCap||fixed&&(st.rentActualSelf==null||st.rentActualSelf===''||own>n||part&&(own>ownCap||n-own>spCap))||(st.rentActualContext!=null&&st.rentActualContext!==actualRentContext(st,R)),hasEmployerHousing:false,availableMonths:12,eligibleMonths:12,estimatedMonths:12,estimatedRent:n};}
     else if (st.on_rent) {
       const T = num(st, 'd_rent'), totalKnown = st.d_rent != null && st.d_rent !== '',
         w = mar ? st.h_rwho || 'a' : 'a',
@@ -1852,8 +1852,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         availableMonths, eligibleMonths, estimatedMonths, estimatedRent };
     }
     if(st.on_hli&&st.hliDirect){
-      const a=num(st,'hliActual'),b=mar?num(st,'hliActual_s'):0,limit=C.home+(electA||electS?C.homeKid:0),
-        invalid=st.hliActual==null||st.hliActual===''||a+b>limit||(st.hliActualContext!=null&&st.hliActualContext!==actualRentContext(st,R));
+      const a=num(st,'hliActual'),b=mar?num(st,'hliActual_s'):0,part=mar&&st.partMarriage,limit=part?2*C.home+C.homeKid*(Number(electA)+Number(electS)):C.home+(electA||electS?C.homeKid:0),
+        invalid=st.hliActual==null||st.hliActual===''||a+b>limit||part&&(a>C.home+(electA?C.homeKid:0)||b>C.home+(electS?C.homeKid:0))||(st.hliActualContext!=null&&st.hliActualContext!==actualRentContext(st,R));
       hli={hh:Math.min(a+b,limit),you:Math.min(a,limit),sp:Math.min(b,Math.max(0,limit-a)),manualActual:true,needsConfirmation:!!invalid};
     } else if (st.on_hli) {
       const T = num(st, 'd_hli'),
@@ -1862,6 +1862,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         ys=Math.min(T,C.home+(electS?C.homeKid:0))*shares.ys;
       hli={hh:ya+ys,you:ya,sp:ys};
     }
+    if(mar&&st.partMarriage&&rent&&!rent.manualActual)rent.needsConfirmation=true;
+    if(mar&&st.partMarriage&&hli&&!hli.manualActual)hli.needsConfirmation=true;
     return rent || hli ? { rent, hli } : null;
   }
   // Elderly care: one claimant per elderly person; fees paid by you or your spouse both count; cap per person.
@@ -2399,9 +2401,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if(r.parentAmbiguous) $('rSub').textContent += ' '+$('disabledParentSplitHint').textContent;
     else if(r.careAmbiguous) $('rSub').textContent += ' '+careAmbiguity();
     if(exactRent) $('rSub').textContent += ' '+rentEstimateNote();
-    $('rentReconfirm').hidden=!rent?.needsConfirmation||!!rent?.segmented||!!rent?.manualActual;
+    $('rentReconfirm').hidden=!rent?.needsConfirmation||!!rent?.segmented||!!rent?.manualActual||!!(S.mar==='married'&&S.partMarriage);
     $('rentReconfirm').textContent=({yue:'住所期間或租約已改，請核對合資格租金，再按此確認',hans:'住所期间或租约已变更，请核对合资格租金，再点击确认',en:'Housing or tenancy changed. Check eligible rent, then click to confirm'})[S.lang];
-    if(rent?.needsConfirmation) $('rSub').textContent+=' '+(rent.segmented||rent.manualActual?advancedWords().invalid:$('rentReconfirm').textContent);
+    if(rent?.needsConfirmation) $('rSub').textContent+=' '+(S.mar==='married'&&S.partMarriage?officialWords().yearNote:rent.segmented||rent.manualActual?advancedWords().invalid:$('rentReconfirm').textContent);
     if(S.mar!=='married'&&S.on_vhis&&(S.vh||[]).some(v=>v.jointOwner==='s'&&num(v,'jointTotal')>0)) $('rSub').textContent+=' '+({yue:'只屬另一半嘅聯名醫保保費已排除。',hans:'仅属于配偶的联名医保保费已排除。',en:'Spouse-only joint VHIS premiums are excluded.'})[S.lang];
     if(r.careLimit) $('rSub').textContent += ' '+l.careLimit;
     if(r.approx&&!bad.length) $('rSub').textContent += ' '+hx().approx;
@@ -2685,11 +2687,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   function advancedSync(){
     const l=advancedWords(),o=officialWords(),mar=S.mar==='married',partial=!mar&&S.marChange&&S.marChange!=='none';
     $('partialSpouseDdLabel').textContent=o.spdd;$('partialSpouseDdRow').hidden=!(partial&&S.partialMpa);$('partialSpouseDd').checked=!!S.partialSpouseDd;
-    $('rentFixedLabel').textContent=o.rentFixed;$('rentActualSelfLabel').textContent=o.rentSelf;$('rentFixedHint').textContent=o.rentHint;$('rentFixedRow').hidden=!(mar&&S.leaseMode==='actual');$('rentFixedAmountRow').hidden=!(mar&&S.leaseMode==='actual'&&S.rentFixed);$('rentFixedHint').hidden=$('rentFixedRow').hidden;$('rentFixed').checked=!!S.rentFixed;
+    $('rentFixedLabel').textContent=o.rentFixed;$('rentActualSelfLabel').textContent=o.rentSelf;$('rentFixedHint').textContent=o.rentHint;$('rentFixedRow').hidden=!(mar&&S.leaseMode==='actual');$('rentFixedAmountRow').hidden=!(mar&&S.leaseMode==='actual'&&(S.rentFixed||S.partMarriage));$('rentFixedHint').hidden=$('rentFixedRow').hidden;$('rentFixed').checked=!!(S.rentFixed||mar&&S.partMarriage);$('rentFixed').disabled=!!(mar&&S.partMarriage);
+    $('partMarriageLabel').textContent=({yue:'年內結婚：已確認兩位全年入息及合併評稅資格',hans:'年内结婚：已确认双方全年收入及合并评税资格',en:'Married during the year: confirm full-year incomes and joint-assessment eligibility'})[S.lang];$('partMarriage').checked=!!S.partMarriage;
     $('hliDirectTitle').textContent=o.hliTitle;$('hliDirectLabel').textContent=o.hliMode;$('hliActualLabel').textContent=o.hliSelf;$('hliActualSpouseLabel').textContent=o.hliSp;$('hliDirectHint').textContent=o.hliHint;$('hliDirect').checked=!!S.hliDirect;$('hliDirectFields').hidden=!S.hliDirect;
     for(const id of ['rentActualSelf','hliActual','hliActual_s']){const e=$(id);if(document.activeElement!==e&&!BAD.has(e))e.value=S[id]??'';}
     $('mSeg').querySelector('[data-v="single"]').textContent=o.single;$('mSeg').querySelector('[data-v="married"]').textContent=o.married;$('marJointHint').textContent=o.yearNote;
-    $('a_dis_s').closest('label')?.querySelector('span')?.replaceChildren(o.spFact);
+    document.querySelector('label[for="a_dis_s"] span').textContent=o.spFact;
+    $('marJointHint').hidden=!mar;
     for(const e of [$('d_hli').closest('.row'),$('hWhoSeg').closest('.row'),document.querySelector('.step[data-k="h_ho"]').closest('.row'),$('shareMore')]) e.classList.toggle('modeOff',!!S.hliDirect);
     $('historicalYear').setAttribute('aria-label',l.past);
     $('historicalYear').innerHTML='<option value="">'+l.past+'</option>'+Object.keys(Y).filter(y=>y!==FINAL&&y!==PROV).reverse().map(y=>'<option value="'+y+'">'+y+'</option>').join('');
@@ -2720,6 +2724,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   $('leaseAdd').addEventListener('click',()=>{(S.leases=S.leases||[]).push({n:'',rent:'',others:'0'});advancedSync();run();});
   $('leaseList').addEventListener('click',e=>{const b=e.target.closest('[data-lease-del]');if(!b)return;S.leases.splice(+b.dataset.leaseDel,1);advancedSync();run();});
   $('leaseList').addEventListener('input',e=>{const el=e.target;if(el.dataset.lease==null)return;if(el.tagName==='INPUT'&&flag(el)){run();return;}S.leases[+el.dataset.lease][el.dataset.field]=el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^0-9.]/g,'');$('leaseList').dataset.sig=JSON.stringify([S.lang,S.mar==='married',S.mar==='single'&&S.marChange&&S.marChange!=='none',S.leases]);run();});
+  $('partMarriage').addEventListener('change',e=>{S.partMarriage=e.target.checked;advancedSync();run();});
   $('rentFixed').addEventListener('change',e=>{S.rentFixed=e.target.checked;advancedSync();run();});
   $('hliDirect').addEventListener('change',e=>{S.hliDirect=e.target.checked;advancedSync();run();});
   for(const id of ['rentActualSelf','hliActual','hliActual_s'])$(id).addEventListener('input',e=>{if(flag(e.target)){run();return;}S[id]=norm(e.target.value).replace(/[^0-9.]/g,'');if(id.startsWith('hli'))S.hliActualContext=actualRentContext(S,Y[S.year]);run();});
@@ -2966,6 +2971,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       v=(S.jobs[+el.dataset.j]||{})[el.dataset.f];raw=el.dataset.f.startsWith('n');
     }else if(el.dataset.i!=null){
       const key=el.closest('#vhList')?'vh':'el';v=(S[key][+el.dataset.i]||{})[el.dataset.w];
+    }else if(el.dataset.lease!=null){v=(S.leases[+el.dataset.lease]||{})[el.dataset.field];raw=true;
     }else{v=S[el.id];raw=RAW.includes(el.id)||el.id.startsWith('h_share');}
     el.value=v==null||v===''?'':raw?String(v):f(+v||0);
   }
