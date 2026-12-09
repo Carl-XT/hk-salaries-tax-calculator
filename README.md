@@ -4,9 +4,9 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 2020/21–2026/27 | Public Beta v0.1.0-beta.2 · [MIT License](LICENSE)
 
-**直接使用： [粵語](https://hksalarytax.pages.dev/?lang=yue) · [简体中文](https://hksalarytax.pages.dev/) · [English](https://hksalarytax.pages.dev/?lang=en)**
+**直接使用： [粵語](https://hksalarytax.pages.dev/?lang=yue) · [简体中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
 
-**[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [English README](#english)
+**[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [简体中文说明](#简体中文) · [English README](#english)
 
 免費 · 開源 · 無廣告 · 毋須註冊 · 手機及電腦均可使用
 
@@ -32,7 +32,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 我今年要交多少稅？ | 輸入收入，即時查看稅款、實際稅率、月均稅款和計算明細；強積金也可以自動估算。 |
 | 我還有甚麼可以扣稅？ | 按你填寫的情況提示可能適用的扣除及估算慳稅金額，例如租金、自願醫保、TVC 和進修開支。 |
 | 結婚後怎樣評稅比較划算？ | 比較夫婦分開及合併評稅，在支援範圍內比較合資格申索方案。 |
-| 下一張稅單要預留多少錢？ | 將最終稅、已繳暫繳稅及新一年度暫繳稅放在一起估算，也可以試算收入變動。 |
+| 下一張稅單要預留多少錢？ | 用最終稅減去已繳暫繳稅，再加上新一年度暫繳稅，也可以試算收入變動。 |
 | 可以查以前的稅嗎？ | 支援 2020/21 至 2026/27 課稅年度。 |
 | 算完可以留底嗎？ | 可以下載 PDF、CSV，或者複製計算明細。 |
 
@@ -140,6 +140,26 @@ Hong Kong Salaries Tax Calculator, Made Easy
 整個項目由我一個人維護（開發、測試、客服都是同一個人）。如果哪裏算錯了、哪裏不好用，或者你遇到甚麼比較特殊的薪俸稅問題，歡迎透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[電郵](mailto:carl.xutao@outlook.com)告訴我，有錯就改。
 
 報告計算錯誤時，最好附上課稅年度、匿名測試數字、預期結果及官方依據（方便我和 AI 一起找出到底哪裏算錯了）。請勿提交真實稅單、身份證、薪金紀錄或其他敏感資料。
+
+---
+
+## 简体中文
+
+一直觉得香港税务局的薪俸税计算器不太好用，所以借助 AI 做了一个自己也愿意用的版本。
+
+**[在线使用（简体中文）](https://hksalarytax.pages.dev/?lang=hans)** · [下载离线版](https://hksalarytax.pages.dev/download)
+
+- **算税：** 输入全年收入，自动估算强积金，实时查看税款、实际税率及每月平均税款。
+- **省税：** 看看自己可能有哪些合资格的扣除可以申索，以及大概能省多少钱。
+- **夫妻评税：** 比较分开评税和合并评税哪种更划算。
+- **下一张税单：** 估算最终税及暂缴税，提前预留现金，也可以试算下一年度的收入变动。
+- **方便使用：** 支持 2020/21 至 2026/27 课税年度、三种语言、手机及电脑、深色模式、PDF 和 CSV 导出。
+
+完全免费、开源、无广告，不用注册。税务数据只在浏览器里计算，计算器不会上传或保存填写的数据；刷新或关闭后重新打开会恢复示例数字。也可以下载 HTML 文件离线使用。浏览器恢复、缓存和自行导出的文件等不完全由计算器控制，详见[隐私说明](#使用方式與私隱)。
+
+目前仍是测试版，不是官方报税工具。跨境收入、股票奖励、离职补偿、追溯评税、折旧及亏损、复杂家庭和租约等情形尚未完全支持，也不支持个人入息课税。具体限制请参阅[已知问题及适用范围](#已知問題及適用範圍)。计算结果仅供参考，以税务局实际评税为准。
+
+我在香港做审计，目前还在考 HKICPA，并非税务专家。如果发现计算错误或有改善建议，欢迎通过 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[邮件](mailto:carl.xutao@outlook.com)告诉我。请只提供匿名测试数字，不要发送真实税单或个人敏感信息。
 
 ---
 
