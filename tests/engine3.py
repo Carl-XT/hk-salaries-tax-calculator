@@ -234,7 +234,7 @@ if __name__ == '__main__':
     page_file = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, '..', 'index.html')
     states = os.path.join(tempfile.gettempdir(), 'hk_tax_states.json')
     json.dump([page_state(c) for c in cases], open(states, 'w'))
-    page = json.loads(subprocess.check_output(['node', os.path.join(here, 'run_states3.js'), states, page_file]))
+    page = json.loads(subprocess.check_output(['node', os.path.join(here, 'edge-cases.js'), '--states', states, page_file]))
     assert len(page) == len(cases), 'Incomplete page results'
     stats = dict(same=0, page_lower=0, page_higher=0); ways = {}; shown = 0
     for i, (c, o) in enumerate(zip(cases, page)):

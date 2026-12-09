@@ -1,6 +1,7 @@
 # Full UI + export scan for the calculator (Playwright, Chromium).
 import asyncio, re, subprocess, json, os, sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from playwright.async_api import async_playwright
 
 # Usage: pip install playwright && playwright install chromium; python3 tests/ui_scan.py
@@ -13,8 +14,8 @@ problems = []
 def bad(msg):
     problems.append(msg); print('  PROBLEM:', msg)
 
-async def new_page(b, vw=1280, scheme='light'):
-    ctx = await b.new_context(viewport={'width': vw, 'height': 900}, color_scheme=scheme, accept_downloads=True)
+async def new_page(b, vw=1280, scheme='light', *, height=900, load=True):
+    ctx = await b.new_context(viewport={'width': vw, 'height': height}, color_scheme=scheme, accept_downloads=True)
     pg = await ctx.new_page()
     await pg.add_init_script("window.__printed=0;window.print=()=>{window.__printed++}")
     await pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
@@ -22,10 +23,11 @@ async def new_page(b, vw=1280, scheme='light'):
     errs = []
     pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
     pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' and 'ERR_FAILED' not in m.text else None)
-    if LOCAL_HTML:
-        await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
-    else:
-        await pg.goto(URL)
+    if load:
+        if LOCAL_HTML:
+            await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
+        else:
+            await pg.goto(URL)
     return ctx, pg, errs
 
 async def set_val(pg, sel, v):
@@ -197,30 +199,163 @@ async def exports(b):
             if name == 'refund' and not re.search(r'-\d', csv): bad(f'csv {lg}/refund: no negative balance shown')
             if errs: bad(f'export {lg}/{name}: errors {set(errs)}')
             print(f'  {lg}/{name}: tax {big}, PDF {pages} page(s) {os.path.getsize(pdf)//1024} KB, CSV {len(csv.splitlines())} lines, files {pdf_dl.suggested_filename}, {csv_dl.suggested_filename}')
+            if name == 'couple':
+                # The old standalone export repeated this exact scenario in the same mode.
+                # Reuse its page for the three browser-print checks instead.
+                await pg.emulate_media(media='print')
+                print_path = f'{OUT}/print_{lg}.pdf'
+                await pg.pdf(path=print_path, format='A4')
+                pages = int(re.search(r'Pages:\s+(\d+)', subprocess.check_output(['pdfinfo', print_path]).decode()).group(1))
+                filled = await pg.evaluate("document.getElementById('printArea').textContent.length")
+                printed = await pg.evaluate("document.getElementById('printArea').querySelectorAll('table tr').length")
+                if printed == 0 or filled < 200 or pages < 1: bad(f'print {lg}: print sheet empty')
+                if errs: bad(f'print {lg}: errors {set(errs)}')
+                print(f'  {lg}: print rows {printed}, {pages} page(s)')
             await ctx.close()
-    print('== Standalone mode (opened as a plain file): CSV download + print')
-    for lg in ['yue', 'hans', 'en']:
-        ctx, pg, errs = await new_page(b, 1280)
-        await pg.click(f'#langSeg [data-v="{lg}"]')
-        await run_scen(pg, SCEN['couple'])
-        vis = await pg.evaluate("['pdf','csv','prt'].map(i=>i+':'+(document.getElementById(i)?!document.getElementById(i).classList.contains('hide'):'none'))")
-        async with pg.expect_download() as d: await pg.click('#csv')
-        dl = await d.value; path = f'{OUT}/standalone_{lg}.csv'; await dl.save_as(path)
-        # The browser print command is supported even without a dedicated print button.
-        if await pg.is_visible('#pdf'):
-            async with pg.expect_download() as d2: await pg.click('#pdf')
-            pdl = await d2.value; pp2 = f'{OUT}/standalone_{lg}.pdf'; await pdl.save_as(pp2)
-            n2 = int(re.search(r'Pages:\s+(\d+)', subprocess.check_output(['pdfinfo', pp2]).decode()).group(1))
-            print(f'  {lg}: standalone PDF button "{(await pg.text_content("#pdf")).strip()}" -> {pdl.suggested_filename}, {n2} page(s)')
-        else: bad(f'standalone {lg}: no PDF button')
-        await pg.emulate_media(media='print'); await pg.pdf(path=f'{OUT}/print_{lg}.pdf', format='A4')
-        pp = int(re.search(r'Pages:\s+(\d+)', subprocess.check_output(['pdfinfo', f'{OUT}/print_{lg}.pdf']).decode()).group(1))
-        filled = await pg.evaluate("document.getElementById('printArea').textContent.length")
-        printed = await pg.evaluate("document.getElementById('printArea').querySelectorAll('table tr').length")
-        if printed == 0 or filled < 200 or pp < 1: bad(f'print {lg}: print sheet empty')
-        if errs: bad(f'standalone {lg}: errors {set(errs)}')
-        print(f'  {lg}: buttons {vis}, CSV {dl.suggested_filename} {os.path.getsize(path)} bytes, print rows {printed}, sheet {filled} chars, print PDF {pp} page(s)')
+
+async def inactive_inputs(b):
+    print('== Inactive invalid inputs')
+    ctx, pg, errs = await new_page(b, 390, height=844)
+    pg.set_default_timeout(10000)
+    try:
+        await pg.click('#langSeg [data-v="en"]')
+        await pg.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
+
+        async def blocked(yes):
+            assert await pg.evaluate("document.body.classList.contains('stale')") == yes
+            for button in ['pdf', 'csv', 'copy']:
+                assert await pg.locator('#' + button).is_disabled() == yes
+
+        async def toggle(k):
+            await pg.locator('.tg[data-on="' + k + '"]').click()
+
+        async def invalid(sel):
+            await pg.fill(sel, '1200')
+            await pg.fill(sel, '-5')
+            await blocked(True)
+
+        for k, sel in [('edu','#d_edu'),('exp','#d_exp'),('don','#d_don'),('tvc','#d_tvc'),('ars','#d_ars'),('rent','#d_rent'),('hli','#d_hli'),('vhis','#vhList input[data-w="a"]'),('eld','#elList input[data-w="a"]')]:
+            await toggle(k); await invalid(sel); await toggle(k); await blocked(False)
+            await toggle(k); await blocked(False)
+            assert await pg.input_value(sel) == '1,200', (k, await pg.input_value(sel))
+            await toggle(k)
+        await toggle('edu'); await invalid('#d_edu')
+        await pg.evaluate("document.querySelector('#c3').open=false")
+        await blocked(True)
+        await pg.evaluate("document.querySelector('#c3').open=true")
+        await toggle('edu'); await blocked(False)
+        await pg.click('#mSeg [data-v="married"]'); await invalid('#inc_m_s')
+        await pg.click('#mSeg [data-v="single"]'); await blocked(False)
+        await pg.click('#mSeg [data-v="married"]'); await blocked(False)
+        assert await pg.input_value('#inc_m_s') == '1,200'
+        await pg.click('#mSeg [data-v="single"]'); await invalid('#c_paid')
+        await pg.click('#yearSeg [data-v="2026/27"]'); await blocked(False)
+        await pg.click('#yearSeg [data-v="2025/26"]'); await blocked(False)
+        assert await pg.input_value('#c_paid') == '1,200'
+        await pg.fill('#d_mpf','1200'); await pg.fill('#d_mpf','-5'); await blocked(True)
+        await pg.click('#mpfChip'); await blocked(False)
+        assert await pg.input_value('#d_mpf') != '-5'
+        await pg.evaluate("document.querySelector('#housingMore').open=true")
+        await pg.select_option('#hb-0-type','0.1'); await invalid('#hb-0-income')
+        await pg.select_option('#hb-0-type','0'); await blocked(False)
+        await pg.select_option('#hb-0-type','0.1'); await blocked(False)
+        assert await pg.input_value('#hb-0-income') == '1,200'
+        await toggle('hli')
+        await pg.evaluate("document.querySelector('#shareMore').open=true")
+        await pg.fill('#h_share','100'); await pg.fill('#h_share','-5'); await blocked(True)
+        await toggle('hli'); await blocked(False); await toggle('hli'); await blocked(False)
+        assert await pg.input_value('#h_share') == '100'
+        await toggle('hli')
+        for ext in ['csv','pdf']:
+            async with pg.expect_download(timeout=20000) as d:
+                await pg.click('#' + ext)
+            assert (await d.value).suggested_filename.endswith('.' + ext)
+        assert not errs, errs
+    finally:
         await ctx.close()
+    print('PASS: nine deduction toggles, active collapsed field, spouse, year, automatic MPF, housing, ownership, CSV and PDF')
+
+async def provisional_forecast(b):
+    print('== Independent provisional-tax forecast')
+    html = Path(LOCAL_HTML or (Path(__file__).resolve().parents[1] / 'index.html')).read_text(encoding='utf-8')
+    ctx, pg, errs = await new_page(b, load=False)
+    pg.set_default_timeout(10000)
+    try:
+        with TemporaryDirectory() as tmp:
+            # Explicit storage substitute makes the recovery check independent of file-origin
+            # storage restrictions. This does not test real browser persistence.
+            async def load(saved=None):
+                stub = '<script>Object.defineProperty(window,"localStorage",{configurable:true,value:{getItem:k=>window.__store[k]??null,setItem:(k,v)=>window.__store[k]=v}});window.__store=' + json.dumps(saved or {}) + ';</script>'
+                await pg.set_content(html.replace("<head>", "<head>" + stub, 1), wait_until="domcontentloaded")
+    
+            async def state():
+                return await pg.evaluate("JSON.parse(localStorage.getItem('hk-salaries-tax-v4'))")
+    
+            async def bill():
+                return await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem('hk-salaries-tax-v4'));return hkTax.billCalc(hkTax.compute('2025/26',st),st)}")
+    
+            await load()
+            await pg.click('#langSeg [data-v="en"]')
+            await pg.fill("#inc_m", "50000")
+            await pg.fill("#inc_b", "50000")
+            await pg.fill("#d_mpf", "0")
+            await pg.fill("#c_paid", "20000")
+            await pg.locator("#c_paid").blur()
+            before = await bill()
+            assert before["prov"] == 67850, before
+            await pg.click("#forecastMore summary")
+            await pg.click("#forecastEdit")
+            assert (await state())["forecastEditing"] and (await state())["year"] == "2026/27"
+            assert await pg.is_visible("#forecastBanner") and not await pg.is_visible("#cashCard")
+            await pg.fill("#inc_m", "40000")
+            await pg.fill("#inc_b", "20000")
+            await pg.fill("#d_mpf", "0")
+            await pg.click('.tg[data-on="edu"]')
+            await pg.fill("#d_edu", "10000")
+            await pg.locator("#d_edu").blur()
+            await load(await pg.evaluate("window.__store"))
+            assert (await state())["forecastEditing"] and (await state())["inc_m"] == "40000"
+            await pg.click("#forecastBack")
+            st = await state()
+            assert st["inc_m"] == "50000" and st["inc_b"] == "50000" and st["c_paid"] == "20000"
+            assert st["nextInputs"]["inc_m"] == "40000" and st["nextInputs"]["d_edu"] == "10000"
+            after = await bill()
+            assert all(after[k] == v for k, v in before.items()), (before, after)
+            assert after["forecast"]["prov"] == 40650, after
+            assert after["forecast"]["tot"] == before["bal"] + 40650
+            for lg in ["en", "hans", "yue"]:
+                await pg.click(f'#langSeg [data-v="{lg}"]')
+                assert "40,650" in await pg.inner_text("#rCash")
+                assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                for ext in ["csv", "pdf"]:
+                    async with pg.expect_download(timeout=20000) as d:
+                        await pg.click("#" + ext)
+                    path = Path(tmp) / f"{lg}.{ext}"
+                    await (await d.value).save_as(path)
+                    assert path.stat().st_size > 100
+                    if ext == "csv":
+                        assert "40650" in path.read_text(encoding="utf-8-sig")
+                    else:
+                        info = subprocess.check_output(["pdfinfo", str(path)], text=True)
+                        assert any(line.startswith("Pages:") and line.split()[-1] == "1" for line in info.splitlines())
+            await pg.set_viewport_size({"width": 390, "height": 844})
+            await pg.click("#forecastEdit")
+            assert await pg.is_visible("#forecastBanner")
+            assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            await pg.fill("#inc_m", "0")
+            await pg.fill("#inc_b", "0")
+            await pg.locator("#inc_b").blur()
+            await pg.click('#yearSeg [data-v="2025/26"]')
+            assert (await bill())["forecast"]["prov"] == 0
+            assert (await state())["inc_m"] == "50000"
+            await pg.click("#forecastClear")
+            assert "forecast" not in await bill() and await bill() == before
+            await pg.click("#reset")
+            assert not (await state()).get("nextInputs")
+            assert not errs, errs
+    finally:
+        await ctx.close()
+    print('PASS: provisional forecast, year isolation, storage recovery, three-language exports, mobile, clear and reset')
 
 async def main():
     async with async_playwright() as p:
@@ -228,7 +363,8 @@ async def main():
         b = await p.chromium.launch(**options)
         if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b)
         else: print('(layout matrix skipped)')
-        await controls(b); await edge_inputs(b); await exports(b)
+        await controls(b); await edge_inputs(b)
+        await inactive_inputs(b); await provisional_forecast(b); await exports(b)
         await b.close()
     print('\nPROBLEMS:', len(problems)); [print(' -', x) for x in problems]
     return int(bool(problems))
