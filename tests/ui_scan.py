@@ -35,7 +35,7 @@ async def every_field(pg):
     # The scan exercises annual income, all three family groups, and 2025/26
     # so that step 4 shows, with the amount of provisional tax paid. first_use() covers the defaults.
     await pg.evaluate("""()=>{const c=s=>document.querySelector(s);
-      c('#yearSeg [data-v="2025/26"]').click();
+      c('#yearSelect').value='2025/26';c('#yearSelect').dispatchEvent(new Event('change',{bubbles:true}));
       for(const k of ['fk','fp','fo']){const b=c('.tg[data-on="'+k+'"]'); if(b.getAttribute('aria-pressed')!=='true') b.click();}
       c('#paidSeg [data-v="y"]').click();}""")
 
@@ -46,7 +46,7 @@ async def first_use(b):
         if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
         else: await pg.goto(URL)
         seen = await pg.evaluate("""()=>({lang:document.documentElement.lang,
-          year:document.querySelector('#yearSeg [aria-pressed="true"]').dataset.v,
+          year:document.querySelector('#yearSelect').value,
           yearly:!!document.getElementById('inc_y').offsetParent, monthly:!!document.getElementById('inc_m'),
           kids:!!document.querySelector('.step[data-k="a_kid"]').offsetParent, tax:document.getElementById('rBig').textContent})""")
         want = {'lang': 'en', 'year': '2026/27', 'yearly': True, 'monthly': False, 'kids': False, 'tax': 'HK$ 20,590'}
@@ -122,6 +122,17 @@ async def layout_matrix(b):
                 if any(n < 20 for n in tips): bad(f'{tag}: a ? tip is empty')
                 hidden_tips = await pg.evaluate("[...document.querySelectorAll('.q')].filter(q=>q.offsetParent&&q.getAttribute('aria-expanded')!=='true').length")
                 if hidden_tips: bad(f'{tag}: {hidden_tips} ? buttons did not open')
+                # Keep the toolbar stable when switching between languages at the same width.
+                toolbar = "(()=>{const a=['#langSeg','#themeBtn','#yearSelect'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.x,r.y,r.width,r.height]});return a})()"
+                original = await pg.evaluate(toolbar)
+                for other in ['en', 'hans', 'yue']:
+                    await pg.click(f'#langSeg [data-v="{other}"]')
+                    moved = await pg.evaluate(toolbar)
+                    if any(abs(x-y)>1 for before,after in zip(original,moved) for x,y in zip(before,after)):
+                        bad(f'{tag}: header controls shifted after switching to {other}: {original} -> {moved}')
+                    if await pg.input_value('#yearSelect') != '2025/26':
+                        bad(f'{tag}: selected assessment year changed during language switch')
+                await pg.click(f'#langSeg [data-v="{lg}"]')
                 await page_text_checks(pg, lg, tag)
                 if errs: bad(f'{tag}: errors {set(errs)}')
                 if vw in (390, 1280) and lg == 'yue' or (vw == 390 and scheme == 'dark'):
@@ -132,7 +143,7 @@ async def layout_matrix(b):
 async def controls(b):
     print('== Every control once (yue, 390)')
     ctx, pg, errs = await new_page(b, 390)
-    for v in ['2026/27', '2025/26']: await pg.click(f'#yearSeg [data-v="{v}"]')
+    for v in ['2026/27', '2025/26']: await pg.select_option('#yearSelect',v)
     await pg.click('#mSeg button[data-v="married"]')
     for on in ['vhis', 'hli', 'rent', 'tvc', 'don', 'edu', 'exp', 'eld', 'ars']:
         await pg.click(f'.tg[data-on="{on}"]')
@@ -292,8 +303,8 @@ async def inactive_inputs(b):
         await pg.click('#mSeg [data-v="married"]'); await blocked(False)
         assert await pg.input_value('#inc_y_s') == '1,200'
         await pg.click('#mSeg [data-v="single"]'); await invalid('#c_paid')
-        await pg.click('#yearSeg [data-v="2026/27"]'); await blocked(False)
-        await pg.click('#yearSeg [data-v="2025/26"]'); await blocked(False)
+        await pg.select_option('#yearSelect','2026/27'); await blocked(False)
+        await pg.select_option('#yearSelect','2025/26'); await blocked(False)
         assert await pg.input_value('#c_paid') == '1,200'
         await pg.fill('#d_mpf','1200'); await pg.fill('#d_mpf','-5'); await blocked(True)
         await pg.click('#mpfChip'); await blocked(False)
@@ -397,7 +408,7 @@ async def provisional_forecast(b):
             assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
             await pg.fill("#inc_y", "0")
             await pg.locator("#inc_y").blur()
-            await pg.click('#yearSeg [data-v="2025/26"]')
+            await pg.select_option('#yearSelect','2025/26')
             assert (await bill())["forecast"]["prov"] == 0
             assert (await state())["inc_y"] == "650000"
             await pg.click("#forecastClear")
