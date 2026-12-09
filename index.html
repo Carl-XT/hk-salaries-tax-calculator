@@ -2876,6 +2876,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   for (const k of CHKS)
     $(k).addEventListener('change', e => {
       S[k] = e.target.checked;
+      if(k==='d_kidlive') sync();
       run();
     });
   const segBind = (id, key, fn) =>
