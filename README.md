@@ -4,7 +4,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 2025/26 · 2026/27 | Public Beta v0.1.0-beta.1
 
-**[開啟計算器](https://hksalarytax.pages.dev/)** · **[下載 HTML 離線版](https://raw.githubusercontent.com/Carl-XT/hk-salaries-tax-calculator/refs/heads/main/index.html?download=true)** · [意見及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [更新紀錄](CHANGELOG.md) · [English](#english)
+**[開啟計算器](https://hksalarytax.pages.dev/)** · **[下載 HTML 離線版](https://raw.githubusercontent.com/Carl-XT/hk-salaries-tax-calculator/refs/heads/main/index.html?download=true)** · [意見及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [更新紀錄](CHANGELOG.md) · [English](#english)
 
 ## 為甚麼做這個工具？
 
@@ -34,12 +34,12 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 稅務計算在瀏覽器內完成，沒有專門收集稅務資料的後端或登入系統。表格資料透過 `localStorage` 保存在本機，可以重設表格或清除網站資料。共用裝置時請留意。Google Fonts、Cloudflare Pages 及 GitHub Pages 等服務仍可能處理一般網站存取資訊。
 
-### 適用範圍及限制
+### 已知問題及適用範圍
 
-- 僅估算香港薪俸稅，不包括個人入息課稅、海外入息豁免、跨境按日數分攤及雙重課稅寬免。
+- 僅估算香港薪俸稅，不包括個人入息課稅、海外入息豁免、跨境受僱按在港工作日數比例分攤應課稅入息（time apportionment）及雙重課稅寬免。累進及標準稅率已支援。
 - 尚未納入 2026/27 一次性稅務寬減；暫繳稅假設下一年度收入及家庭情況不變。
 - 所有免稅額及扣除均須符合實際法定資格、金額及申索期限。
-- 強積金供款假期、部分年度租住及僱主住所等情況可能需要按實際日期、糧期及文件核對。
+- 新入職強積金供款假期目前只按整月估算，並非按入職日及糧期精確計算；部分年度租住及僱主住所亦須按實際日期及文件核對。
 - 複雜夫婦扣除分配未保證全局最優；部分新功能仍待補充獨立測試，真實 Safari 兼容性仍待驗證。
 
 本工具僅供一般估算及教育用途，不構成個人稅務、法律或財務意見，亦不能代替正式報稅表或稅務局評稅。如有疑問，請向稅務局或合資格專業人士查詢。
@@ -84,12 +84,12 @@ It's a free personal project and still in beta. Bugs, criticism, suggestions, or
 
 Tax calculations run in your browser, with no dedicated tax-data collection backend or login system. Form data is saved locally using `localStorage`; reset the form or clear site data to remove saved figures. Take care when using a shared device. Google Fonts is an external font service, and Cloudflare Pages and GitHub Pages may process ordinary site-access information.
 
-### Scope and limitations
+### Known limitations and scope
 
-- Hong Kong salaries tax estimates only; personal assessment, offshore income exemptions, cross-border time apportionment and double taxation relief are not included.
+- Hong Kong salaries tax estimates only; personal assessment, offshore income exemptions, cross-border time apportionment of employment income based on days in Hong Kong and double taxation relief are not included. Both progressive and standard rates are supported.
 - No one-off 2026/27 tax reduction has been incorporated; provisional tax assumes unchanged income and household circumstances in the following year.
 - Allowances and deductions remain subject to actual statutory eligibility, amounts and claim deadlines. The calculator cannot determine eligibility on its own.
-- MPF, part-year tenancy and employer housing may require actual payroll periods or dates; check your payslips and employer's tax returns.
+- New employment MPF contribution holidays are estimated in whole months, not precisely by employment date and payroll period. Check actual dates and documents for part-year tenancy and employer housing.
 - Global optimality is not guaranteed for very complex married-couple allocations. Some newer features still lack independent test coverage, and real Safari compatibility remains to be validated.
 
 **Disclaimer:** For general estimation and educational purposes only. This is not personal tax, legal or financial advice, nor a substitute for an official tax return or IRD assessment. Check your eligibility, inputs and results, and consult the IRD or a qualified professional if needed.
