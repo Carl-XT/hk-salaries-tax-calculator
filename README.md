@@ -4,9 +4,9 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 2025/26 · 2026/27 | Public Beta v0.1.0-beta.1 · [MIT License](LICENSE)
 
-**[開啟計算器](https://hksalarytax.pages.dev/)** · **[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [意見及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [已知問題](#已知問題及適用範圍) · [更新紀錄](CHANGELOG.md) · [English](#english)
+**[開啟計算器](https://hksalarytax.pages.dev/)** · **[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [GitHub 提出建議／報告問題](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [已知問題](#已知問題及適用範圍) · [更新紀錄](CHANGELOG.md) · [English](#english)
 
-**[Open calculator](https://hksalarytax.pages.dev/)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** · [Feedback](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [Email](mailto:carl.xutao@outlook.com) · [Known limitations](#known-limitations-and-scope) · [Changelog](CHANGELOG.md)
+**[Open calculator](https://hksalarytax.pages.dev/)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** · [Feedback / bug reports on GitHub](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [Email](mailto:carl.xutao@outlook.com) · [Known limitations](#known-limitations-and-scope) · [Changelog](CHANGELOG.md)
 
 ## 介面比較：同一件事，兩種填法
 
@@ -89,7 +89,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## English
 
-**[Open calculator](https://hksalarytax.pages.dev/)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** · [Feedback](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [Email](mailto:carl.xutao@outlook.com) · [Known limitations](#known-limitations-and-scope) · [Changelog](CHANGELOG.md) · [中文](#香港薪俸稅傻瓜式計算器)
+**[Open calculator](https://hksalarytax.pages.dev/)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** · [Feedback / bug reports on GitHub](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [Email](mailto:carl.xutao@outlook.com) · [Known limitations](#known-limitations-and-scope) · [Changelog](CHANGELOG.md) · [中文](#香港薪俸稅傻瓜式計算器)
 
 ### Interface comparison
 
