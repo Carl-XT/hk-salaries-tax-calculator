@@ -3,3 +3,9 @@ Thumbs.db
 .vscode/
 .idea/
 *.tmp
+
+# Local test dependencies and generated artifacts
+node_modules/
+__pycache__/
+.pytest_cache/
+tests/scan-output/
