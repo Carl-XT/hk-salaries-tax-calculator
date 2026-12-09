@@ -12,7 +12,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 原本只是想知道自己要交多少稅，結果先要搞懂一堆免稅額、扣除項目和評稅方式。香港稅務局的薪俸稅計算器又實在不太好用（介面頗有千禧年互聯網的美感），索性借助 AI 做了一個自己也願意用的版本。
 
-除了算稅，我還想知道有哪些合資格的扣除可以申索、夫婦怎樣評稅比較省稅，以及下一張稅單大概要交多少錢，免得收到稅單才發現沒有預留現金。
+除了算稅，我還想知道有哪些合資格的扣除可以申索、夫婦怎樣評稅比較省稅（可惜我連女朋友都沒有😂），以及下一張稅單大概要交多少錢，免得收到稅單才發現沒有預留現金。
 
 **免費、開源、無廣告、毋須註冊，手機和電腦都能用。** 所有計算均在自己的瀏覽器內完成，不設收集稅務資料的後端（一來沒錢，二來不想碰大家的私隱）。
 
@@ -62,7 +62,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 情況 | 現有限制 |
 | --- | --- |
 | 複雜租約組合 | 已支援不重疊的租約分段。若同時有僱主住所、重疊租期或婚姻變動涉及額外扣除等，須先按法例核實實際可扣除額，再用「已核實可扣除租金」輸入。 |
-| 年中婚姻狀態變動 | 已支援本人評稅、確認全年已婚人士免稅額及配偶傷殘受養人免稅額。年內結婚且符合合併評稅資格者可比較雙方全年入息，並輸入各自已核實的住宅扣除。離婚、分居、喪偶及其他複雜婚姻變動的聯合最佳化仍未完整支援。須核對實際申索資格及期間，避免重複。 |
+| 婚姻變動的特殊申索 | 年中結婚、離婚、分居及喪偶的本人評稅已支援；符合資格的年內結婚夫婦亦可比較分開與合併評稅。離婚、分居及喪偶涉及前配偶的跨人申索及複雜聯合評稅，仍須另行核實，未提供完整自動最佳化。 |
 | 一次性入息追溯評稅 | 網頁支援 2020/21 至 2026/27 的單年度計算；尚未支援跨年度追溯評稅，合資格補發薪金、約滿酬金及離職／退休款項可參考[官方追溯評稅工具](https://www.ird.gov.hk/eng/ese/st_comp_2025_26/stc.htm)（一般最多 36 個月，須符合條件；部分僱主住所情況不適用）。 |
 | 特殊及跨境入息 | 可輸入已確定的應評稅金額，但不會自動判斷股份期權、RSU、股份獎勵的納稅時點及估值，或離職補償、遣散費、長期服務金的免稅部分；亦不支援受僱來源判斷、按日數分攤、海外入息豁免及雙重課稅寬免。 |
 | 個人入息課稅 | 不支援薪俸稅、物業稅及利得稅的綜合評稅；本項目聚焦薪俸稅。 |
@@ -116,7 +116,7 @@ Hi, I'm Carl, an Auditor at a **Little Four** accounting firm in Hong Kong. I'm 
 
 I just wanted to know how much tax I owed, but first I had to work my way through allowances, deductions and assessment rules. Hong Kong's official salaries tax calculator wasn't particularly easy to use (the interface has a certain early-2000s internet charm), so with some help from AI, I built a version I would actually want to use.
 
-Beyond calculating tax, I wanted to know which deductions I might qualify for, how couples could minimise their tax legally, and how much cash to set aside for the next tax bill.
+Beyond calculating tax, I wanted to know which deductions I might qualify for, how couples could minimise their tax legally (unfortunately, I don't even have a girlfriend 😂), and how much cash to set aside for the next tax bill.
 
 **Free, open source, ad-free, no account required, on phones and computers.** All calculations run in your own browser, with no backend collecting tax figures (partly because I have no budget for one, and partly because I'd rather not handle your private data).
 
@@ -167,7 +167,7 @@ The calculator compares assessment methods and eligible claim allocations under 
 | Situation | Current limitation |
 | --- | --- |
 | Complex tenancy combinations | Sequential non-overlapping tenancies are supported. Where employer housing, overlapping leases or additional elections during a marital change complicate eligibility, independently verify the actual allowable deduction and use the verified rent input. |
-| Changes in marital status during the year | Individual computation, confirmed full married-person and disabled-spouse dependant allowances, and comparison of full-year incomes for eligible couples marrying during the year are supported. For such couples enter independently verified housing deductions for each claimant. Full joint optimisation for divorce, separation, widowhood and other complex changes remains unsupported; verify actual eligibility and claim periods. |
+| Special claims during marital transitions | Individual computation for marriage, divorce, separation and widowhood during the year is supported, as is comparison of separate and joint assessment for eligible newly married couples. Complex cross-spouse claims or joint assessment involving divorce, separation or widowhood still require separate verification and are not fully automated. |
 | Lump sum relating back | Single-year computations support 2020/21 through 2026/27. Cross-year relating-back computations are not yet supported. Consult the [official tool](https://www.ird.gov.hk/eng/ese/st_comp_2025_26/stc.htm) for qualifying back pay, gratuities and termination or retirement awards (normally up to 36 months, subject to eligibility; some employer-housing cases are excluded). |
 | Special and cross-border income | Enter taxable amounts already determined. The calculator does not determine taxable timing or valuation of share options, RSUs or awards; exempt portions of termination, severance or long-service payments; employment source, time apportionment, offshore exemptions or double-tax relief. |
 | Personal assessment | Combined assessment of salaries tax, property tax and profits tax is outside the current salaries-tax scope. |
