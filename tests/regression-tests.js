@@ -25,6 +25,13 @@ function check(name,src,got,exp){
   console.log(`\n${name}\n   source: ${src}\n`+rows.join('\n'));
 }
 
+// Opening a shared link selects its language for the new page.
+for (const [query, expected] of [['en', 'en'], ['yue', 'zh-HK'], ['hans', 'zh-Hans'], ['invalid', 'en']]) {
+  const page = new JSDOM(html, {url: 'https://calculator.test/?lang=' + query, runScripts: 'dangerously', pretendToBeVisual: true});
+  check('Language link: ' + query, 'Page startup', {lang: page.window.document.documentElement.lang}, {lang: expected});
+  page.window.close();
+}
+
 // ---------- IRD official examples, 2026-27 Budget (ird.gov.hk/eng/pdf/2026/example2627.pdf)
 const IRD='IRD 2026-27 Budget illustrative examples';
 check('IRD Ex.1  Mr Cheung, single, salary 380,000, provisional paid 10,000',IRD,

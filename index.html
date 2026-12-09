@@ -2911,6 +2911,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
    ================================================================ */
   purgeLegacyData();
   S = clone(DEF);
+  const requestedLanguage = new URLSearchParams(window.location.search).get('lang');
+  if (['en', 'yue', 'hans'].includes(requestedLanguage)) S.lang = requestedLanguage;
   // A history-cache restore must start a new calculator session too.
   window.addEventListener('pageshow', e => { if (e.persisted) window.location.reload(); });
   delete S.home;
