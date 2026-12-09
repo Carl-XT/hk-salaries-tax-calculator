@@ -2,6 +2,11 @@
 
 ## 未發佈 / Unreleased
 
+- 修正部分月份僱主住所租值、住宅租金合約期與合資格期間的上限，並要求確認重疊長者的傷殘身份；未能確認的結果不能匯出。
+- Fixed partial-month employer housing, separated contractual rental ceilings from eligible rent periods, and required explicit disability identity when overlapping care claims are ambiguous.
+- 按月輔助器取消會丟棄草稿；網頁計算明細、PDF、CSV、列印及複製共用報告列，匯出附示例和限制提示；移除網上字型，加入 CSP 及安全回應標頭。
+- Cancel discards monthly drafts; computation details and exports share report rows, including sample/limitation notices. Removed online fonts and added CSP and security response headers.
+
 - 手機版精簡收入輸入及匯出操作，數字格式錯誤會在欄位旁提示。修正按月與按年切換時的強積金估算、僱主住所期間、重疊長者及夫婦分開評稅明細。
 - Simplified income entry and export controls on mobile and added inline number errors. Updated monthly-to-annual MPF estimates, employer housing periods, overlapping elderly claims and separate-assessment breakdowns.
 
