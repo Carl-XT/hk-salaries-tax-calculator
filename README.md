@@ -23,8 +23,8 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 - 支援 2025/26、2026/27 課稅年度，自動比較累進稅率與標準稅率。
 - 支援多份工作、花紅、強積金供款估算，以及僱主提供住所或合資格租金報銷的租值估算；可選填其他應評稅入息（例如已實現股份期權收益及合適的獨立董事袍金），不計入租值或自動 MPF 基數。
-- 家庭免稅額、夫婦分開及合併評稅比較。
-- 住宅租金、居所貸款利息、自願醫保、TVC、合資格延期年金、慈善捐款、個人進修、工作開支、長者住宿照顧及合資格輔助生育服務開支等扣除。
+- 家庭免稅額、自動比較夫婦分開及合併評稅，並在支援範圍內尋找較省稅的合資格申索分配；傷殘父母身份不明確時，須先確認全年同住的傷殘人數。
+- 住宅租金、居所貸款利息、自願醫保、TVC、合資格延期年金、慈善捐款、個人進修、工作開支、長者住宿照顧及合資格輔助生育服務開支等扣除。支援夫婦各自選擇額外住宅扣除、聯名自願醫保保費的法定份額，以及實際合資格租金的重新確認。
 - 估算暫繳稅、下一張稅單及可能的退稅；支援獨立設定下一年度入息、免稅額及扣除，比較暫繳稅調整情境，並提供有條件的節稅建議。
 - 支援繁體粵語、簡體中文及英文介面，淺色及深色模式。
 - 匯出 PDF、CSV，或直接複製計算明細。
@@ -53,33 +53,40 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 已知問題及適用範圍
 
-目前仍是測試版。一般受僱人士可用本工具估算薪俸稅，但以下情況需要額外核對，部分則尚未支援。未有具代表性的納稅人樣本驗證，不能保證實際覆蓋率或所有個案的準確性。
+本工具以適用的香港薪俸稅規則為基礎，在已確認的合資格資料及支援範圍內，自動比較評稅及申索方案，盡可能降低合法應繳稅款。目前仍屬測試版；未有具代表性的納稅人樣本驗證，不能保證所有個案的準確性或實際覆蓋率。
 
-| 情況 | 現有限制／建議做法 |
+### 尚未完整支援的情況
+
+| 情況 | 現有限制 |
 | --- | --- |
-| 不規則入息及 MPF | 全年模式假設 12 個相同月份；按月模式支援小數月數，MPF 按比例估算，花紅假設集中於一個月。月中入職離職、供款假期、收入波動、免供款及 ORSO 等，請以實際合資格雇員供款為準，手動輸入。 |
-| 多份租約或租客人數變化 | 現有單一租約資料不足以精確反映年中搬家、租客人數變動及不同租期；須逐份租約核對法定扣除及上限。預付租金須按合資格租住期間核對。若同時有僱主住所，合約期及合資格期間分開輸入；不足一個月可按日數折算為小數月，實際扣除仍須核對。 |
-| 年中結婚、離婚、分居或喪偶 | 單身／已婚選項不能完整表達婚姻狀態變動及其對申索資格、租金與評稅方式的影響。 |
-| 一次性入息追溯評稅（Lump sum relating back） | 尚未自動計算合資格補發薪金、約滿酬金、離職／退休酬金追溯至相關期間的稅負；可參考官方計算工具（一般最多 36 個月，須符合條件）。 |
-| 股份期權、RSU、股份獎勵 | 可輸入已確定的應評稅金額，但不自動判斷納稅時點、估值、成本、歸屬或跨境分攤。 |
-| 遣散費、長期服務金、其他離職補償 | 不自動判斷免稅與應課稅部分；先確定應評稅金額再輸入。 |
-| 認可退休計劃 | 強制供款欄主要以 MPF 為名；其他認可退休計劃須按實際合資格金額手動輸入。 |
-| 僱主提供住所／報銷租金 | 每份工作可直接輸入該年度已確定的應評稅租值（包括零），留空則自動估算。部分年度、非平均薪金、多份工作及複雜住宿情況的估算需要核對。若入息已包含住所租值（例如 IR56B），避免重複計算。 |
-| 傷殘父母身份 | 同住與非全年同住長者均有傷殘身份可能時，須確認實際全年同住傷殘人數；未確認的結果不可匯出。 |
-| 合資格住宅租金 | 如曾手動輸入合資格租金，改動租約或僱主住所期間後須重新確認金額才可匯出。 |
-| 複雜夫婦扣除及免稅額分配 | 未保證全局最優；多名受養人、院費及多種共同扣除並存時尤其需要核對。若重疊長者的傷殘身份無法確認，或超過四位重疊長者未完整比較，結果只供預覽，暫停匯出；可按實際申索分別填寫免稅額和院費，避免重複。 |
-| 跨境／海外入息 | 不支援受僱性質判斷、按日數分攤、海外入息豁免、雙重課稅寬免及其他特殊來源規則。 |
-| 個人入息課稅（Personal Assessment） | 暫不支援薪俸稅、物業稅及利得稅的綜合評稅。 |
-| 聯名自願醫保保單 | 如與第三方共同持有保單，按法例以相等份額分攤合資格保費；可使用每名受保人的選填聯名保單輔助欄。多份保單請先合計家庭法定份額，避免重複填寫。 |
-| 額外住宅扣除 | 確認符合資格後，預設以夫婦均選擇額外扣除計算當年度最高合法扣除；如只有一方符合資格或選擇，請修改選項。須核對 19 年累計年限及實際書面選擇；當年最低稅款不一定是跨年度最優。 |
-| 其他申索資格 | 不自動核實法定資格、申索期限、供樓利息或額外住宅扣除的累計申索年限，以及其他納稅人是否已申索同一受養人。 |
-| 未公布／未立法的政策 | 2025/26 寬減已計入（100%，上限 HK$3,000）；2026/27 寬減未公布，暫按 0 計。2026 年施政報告提出的合資格第二名及其後子女免稅額、額外新生子女免稅額各增至 HK$160,000 的建議，在確認立法生效前不納入。 |
-| 暫繳稅及稅單 | 只屬估算；年中入職等情況可能須按全年入息折算，現有基準並不自動處理。實際已評稅、已繳金額、寬減、緩繳及到期日均以稅務局通知書為準。 |
-| 瀏覽器及安全 | 真實 Safari／微信內置瀏覽器兼容性與完整安全審計尚待驗證；自動化測試不等同全面驗證。 |
+| 多份住宅租約 | 尚未完整支援年中搬遷、租客人數變動或多份租約的分段計算；須核對各租約的期間、合資格租金及法定上限，包括預付租金。 |
+| 年中婚姻狀態變動 | 尚未完整支援結婚、離婚、分居或喪偶所涉及的評稅及申索資格變動。 |
+| 歷史課稅年度及一次性入息追溯評稅 | 網頁目前支援 2025/26 及 2026/27；部分歷史年度已納入內部測試。尚未支援跨年度追溯評稅，合資格補發薪金、約滿酬金及離職／退休款項可參考[官方追溯評稅工具](https://www.ird.gov.hk/eng/ese/st_comp_2025_26/stc.htm)（一般最多 36 個月，須符合條件；部分僱主住所情況不適用）。 |
+| 特殊及跨境入息 | 可輸入已確定的應評稅金額，但不會自動判斷股份期權、RSU、股份獎勵的納稅時點及估值，或離職補償、遣散費、長期服務金的免稅部分；亦不支援受僱來源判斷、按日數分攤、海外入息豁免及雙重課稅寬免。 |
+| 個人入息課稅 | 不支援薪俸稅、物業稅及利得稅的綜合評稅；本項目聚焦薪俸稅。 |
 
-以上是一般薪俸稅工具的適用邊界，不代表所有情況都需要在下一版本新增功能。對於複雜個案，建議參考[稅務局官方計算器](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)及相關指引。
+### 需要核對的估算及申索
 
-本工具僅供一般估算及教育用途，不構成個人稅務、法律或財務意見，亦不能代替正式報稅表或稅務局評稅。如有疑問，請向稅務局或合資格專業人士查詢。
+| 情況 | 建議做法 |
+| --- | --- |
+| 強積金及認可退休計劃 | 全年模式假設 12 個相同月份；按月模式支援小數工作月數，供款按比例估算，花紅假設集中於一個月。月中入職離職、供款假期、收入波動、免供款及 ORSO 等情況，請手動輸入實際合資格僱員供款。 |
+| 僱主提供住所及住宅租金 | 每份工作可直接輸入已確定的應評稅租值（包括零），留空則自動估算；部分年度、非平均薪金、多份工作及複雜住宿安排須核對。避免重複輸入 IR56B 已包括的租值。若同時申索住宅租金，須按實際租約及合資格期間核對；手動租金在相關資料變更後須重新確認。 |
+| 複雜家庭申索 | 自動比較合資格方案，極複雜家庭的搜尋未保證全局最優。傷殘身份不明、無法配對的重疊院舍申索或超過四位重疊長者時，結果只供預覽並暫停匯出。院舍長者同住類別與父母人數不一致時，須核對程式提示及實際身份。可按確定的非重疊申索填寫，避免重複。 |
+| 多份聯名自願醫保保單 | 每名受保人可使用一份聯名保單輔助欄；如有多份，先按法定份額合計合資格保費，再輸入相應受保人的金額，避免重複。 |
+| 法定申索資格及年限 | 須自行確認受養人資格、申索期限、其他納稅人的申索，以及居所貸款利息和額外住宅扣除的累計申索年限及實際書面選擇。額外住宅扣除預設在確認符合資格後按夫婦均選擇計算；如只有一方符合資格或選擇，請修改選項。當年度最低稅款不一定是跨年度最優。 |
+| 暫繳稅及稅單 | 支援獨立年度預測，但現有基準未自動處理部分年度入息的全年折算。實際評稅、已繳款項、寬減、緩繳及到期日仍以稅務局通知書為準。 |
+
+### 政策更新及技術限制
+
+- 2025/26 稅款寬減已計入（100%，上限 HK$3,000）；2026/27 寬減未公布，暫按 0 計。2026 年施政報告提出的合資格第二名及其後子女免稅額、額外新生子女免稅額各增至 HK$160,000 的建議，在確認立法生效前不納入。
+- 測試涵蓋官方計算例子、HKICPA 歷屆試題、獨立引擎重算、邊界個案、變異測試及瀏覽器匯出檢查；通過測試不代表所有稅務情況均獲驗證。
+- 真實 Safari、微信內置瀏覽器及完整安全審計仍有待驗證。
+
+### 優先開發方向
+
+先完善歷史課稅年度的獨立規則及官方答案測試，再加入一次性入息追溯評稅的跨年度比較；只在符合資格並能降低整體稅負時建議申請。其他優先方向包括多份租約、逐月入息及強積金輔助計算、暫繳稅全年入息折算，以及複雜家庭申索的精確搜尋。以上均為開發方向，並非已支援功能或發布承諾。
+
+本工具僅供一般估算及教育用途，不構成個人稅務、法律或財務意見，亦不能代替正式報稅表或稅務局評稅。特殊個案請參考[稅務局官方計算器](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)及相關指引，或向稅務局或合資格專業人士查詢。
 
 ## 聯絡我
 
@@ -115,8 +122,8 @@ I also wanted to understand which deductions might apply and how much cash to se
 
 - Supports the 2025/26 and 2026/27 years of assessment, comparing progressive and standard rates.
 - Multiple jobs, bonuses, estimated mandatory MPF contributions, rental value estimates for employer-provided accommodation or qualifying rent reimbursement, and optional other assessable income (e.g. realised share option gains or qualifying independent director fees) excluded from rental value and automatic MPF.
-- Single and married taxpayers, family allowances, and separate versus joint assessment; complex household allocations may be approximate.
-- Domestic rent, home loan interest, VHIS (actual qualifying premiums, capped at HK$8,000 per insured person per year, subject to separate married-couple rules), TVC, qualifying deferred annuity premiums, charitable donations, self-education, employment expenses, elderly residential care and qualifying assisted reproductive service expenses.
+- Single and married taxpayers, family allowances, and automatic comparison of separate versus joint assessment and eligible claim allocations within the supported scope. Confirm the actual number of disabled parents living with you all year when their identity is ambiguous; complex household allocations may be approximate.
+- Domestic rent, home loan interest, VHIS (actual qualifying premiums, capped at HK$8,000 per insured person per year, subject to separate married-couple rules), TVC, qualifying deferred annuity premiums, charitable donations, self-education, employment expenses, elderly residential care and qualifying assisted reproductive service expenses. Supports individual additional housing deduction elections, statutory shares of jointly held VHIS policies, and reconfirmation of manually entered eligible rent.
 - Provisional tax, estimated next tax bill and potential refunds; independent next-year income, allowance and deduction inputs for an adjusted provisional tax scenario, with conditional tax-saving tips.
 - Cantonese (Traditional Chinese), Simplified Chinese and English; light and dark themes; phone and desktop layouts.
 - Export to PDF or CSV (generated locally), or copy the computation details.
@@ -149,33 +156,40 @@ This project is meant to make tax rules easier to navigate, not to replace the [
 
 ### Known limitations and scope
 
-This is still a beta. It is intended for general salaries tax estimates; the following cases need extra care or are not supported. No representative taxpayer dataset has established a coverage rate or guaranteed accuracy for every case.
+The calculator compares assessment methods and eligible claim allocations under applicable Hong Kong salaries tax rules to minimise lawful tax within its supported scope. It remains a beta; no representative taxpayer dataset has established a coverage rate or guaranteed accuracy for every case.
 
-| Situation | Current limitation / recommended action |
+#### Situations not fully supported
+
+| Situation | Current limitation |
 | --- | --- |
-| Irregular income and MPF | Annual mode assumes twelve equal months; monthly mode supports fractional months and prorates estimated MPF, assuming a single bonus month. Use actual eligible employee contributions for partial months, contribution holidays, variable pay, exempt employees or ORSO. |
-| Multiple tenancies or changing co-tenants | A single tenancy entry cannot precisely represent moves, changes in co-tenants or differing tenancy periods. Check each qualifying tenancy and the statutory ceilings separately; check prepaid rent against the qualifying rental period. With employer housing, the contractual and eligible periods are entered separately; prorate incomplete months using actual days. |
-| Changes in marital status during the year | Single/married inputs cannot fully represent marriage, divorce, separation or widowhood and their effects on eligibility, rent and assessment method. |
-| Lump sum relating back | Does not automatically calculate qualifying back pay, gratuities or termination/retirement awards related back to earlier periods; see the official tool (normally up to 36 months, subject to eligibility). |
-| Share options, RSUs and stock awards | Enter taxable amounts already determined; the tool does not establish taxable timing, valuation, costs, vesting or cross-border allocation. |
-| Severance, long-service and termination payments | Does not determine which components are exempt or taxable. Determine taxable amounts before entering them. |
-| Recognised retirement schemes | The mandatory contribution field is labelled MPF; enter actual eligible contributions for other recognised schemes manually. |
-| Employer-provided housing or rent reimbursement | Enter a known final taxable rental value for each job and year (including zero), or leave it blank for an estimate. Estimates need checking for part-year benefits, irregular pay, multiple jobs or complex accommodation. Avoid double-counting a rental value already included in assessable income (e.g. IR56B). |
-| Joint VHIS policies | Equal statutory shares apply to jointly held policies; use the optional helper per insured person. For multiple policies, combine the household's statutory shares and avoid duplication. |
-| Additional housing deduction | Once eligibility is confirmed, both spouses elect by default for maximum current-year relief; change the selection if only one qualifies or elects. Check the cumulative 19-year limit and actual written elections. Current-year minimisation is not lifetime optimisation. |
-| Disabled parent identity | Where disability could belong to either co-resident or other qualifying parents, confirm the actual number who lived with you all year. Unresolved cases cannot be exported. |
-| Eligible domestic rent | If the eligible rent was entered manually, changes to the tenancy or employer-housing periods require confirmation before export. |
-| Complex married-couple allocations | Global optimality is not guaranteed, particularly with overlapping dependant allowances, care fees and multiple shared deductions. Unresolved disability identity or more than four overlapping care-home claims block export; enter the actual non-overlapping claims instead. |
-| Cross-border / offshore employment income | No employment-source determination, time apportionment, offshore exemptions, double-tax relief or other special source rules. |
-| Personal assessment | No combined assessment of salaries tax, property tax and profits tax. |
-| Eligibility and claim history | Statutory eligibility, deadlines, lifetime claim limits for home loan interest and additional housing deductions, and claims by other taxpayers must be checked independently. |
-| Unannounced or unenacted measures | The 2025/26 reduction is included (100%, capped at HK$3,000); the 2026/27 reduction is not yet announced and is assumed nil. The 2026 Policy Address proposal to raise both the child allowance and the additional newborn allowance to HK$160,000 each for eligible second and subsequent children is excluded pending confirmation of enactment and commencement. |
-| Provisional tax and tax bills | Estimates only. The baseline does not automatically annualise part-year earnings where required. Actual assessments, payments, reductions, holdovers and due dates depend on the IRD notice. |
-| Browser and security assurance | Real-device Safari/WeChat compatibility and a comprehensive security audit remain to be verified; automated tests are not exhaustive. |
+| Multiple domestic tenancies | Moves, changes in co-tenants and multiple tenancy periods are not fully modelled. Check qualifying rent, statutory ceilings, contract periods and prepaid rent separately. |
+| Changes in marital status during the year | Marriage, divorce, separation and widowhood and their effects on assessment and claim eligibility are not fully supported. |
+| Historical years and lump sum relating back | The public form supports 2025/26 and 2026/27; selected historical years are used in internal tests. Cross-year relating-back computations are not yet supported. Consult the [official tool](https://www.ird.gov.hk/eng/ese/st_comp_2025_26/stc.htm) for qualifying back pay, gratuities and termination or retirement awards (normally up to 36 months, subject to eligibility; some employer-housing cases are excluded). |
+| Special and cross-border income | Enter taxable amounts already determined. The calculator does not determine taxable timing or valuation of share options, RSUs or awards; exempt portions of termination, severance or long-service payments; employment source, time apportionment, offshore exemptions or double-tax relief. |
+| Personal assessment | Combined assessment of salaries tax, property tax and profits tax is outside the current salaries-tax scope. |
 
-These are scope boundaries, not a promise to implement every special case. For complex cases, refer to the [official IRD calculator](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm) and guidance.
+#### Estimates and eligibility to check
 
-**Disclaimer:** For general estimation and educational purposes only. This is not personal tax, legal or financial advice, nor a substitute for an official tax return or IRD assessment. Check your eligibility, inputs and results, and consult the IRD or a qualified professional if needed.
+| Situation | Recommended action |
+| --- | --- |
+| MPF and recognised retirement schemes | Annual mode assumes twelve equal months; monthly mode accepts fractional months and estimates prorated contributions with a single bonus month. Enter actual eligible employee contributions manually for irregular pay, contribution holidays, partial months, exemptions or ORSO. |
+| Employer-provided housing and domestic rent | Enter a known taxable rental value for each job (including zero), or leave blank for an estimate. Check complex housing, part-year benefits, irregular pay and multiple jobs; avoid double-counting rental value already included in IR56B income. Verify tenancy and eligible periods; reconfirm manually entered eligible rent after relevant changes. |
+| Complex household claims | The calculator compares eligible schemes, but global optimality is not guaranteed for extremely complex households. Unresolved disability identity, unmatched overlapping care-home claims or more than four overlapping residents block exports. Check warnings if care-home residence categories conflict with parent counts; enter confirmed non-overlapping claims to avoid duplication. |
+| Multiple jointly held VHIS policies | The optional helper models one joint policy per insured person. For multiple policies, calculate the total statutory qualifying shares for that person before entry and avoid duplication. |
+| Eligibility and claim history | Confirm dependant eligibility, deadlines, other taxpayers' claims, cumulative home loan interest and additional housing deduction limits, and actual written elections. Once eligibility is confirmed, both spouses elect by default; change the selection if only one qualifies or elects. Current-year minimisation is not lifetime optimisation. |
+| Provisional tax and tax bills | Independent next-year scenarios are supported, but the baseline does not automatically annualise part-year earnings. Actual assessments, payments, reductions, holdovers and due dates depend on the IRD notice. |
+
+#### Policy updates and technical limits
+
+- The 2025/26 reduction is included (100%, capped at HK$3,000). The 2026/27 reduction is not yet announced and is assumed nil. The 2026 Policy Address proposal to increase the child and additional newborn allowances to HK$160,000 each for eligible second and subsequent children is excluded pending confirmation of enactment and commencement.
+- Tests cover official worked examples, HKICPA exam-derived benchmarks, independent calculations, boundary cases, mutation checks and browser exports. Passing tests is not a guarantee of correctness for every scenario.
+- Real-device Safari/WeChat compatibility and a comprehensive security audit remain to be verified.
+
+#### Development priorities
+
+First introduce independently verified historical year rules, then add a cross-year lump-sum relating-back comparison that recommends an application only when eligible and beneficial to the overall tax liability. Other priorities are multiple tenancies, month-by-month income and MPF assistance, provisional-tax annualisation and exact searches for complex household allocations. These are development priorities, not implemented features or release commitments.
+
+**Disclaimer:** For general estimation and educational purposes only. This is not personal tax, legal or financial advice or a substitute for an official tax return or IRD assessment. Refer to the [official IRD calculator](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm) and guidance for special cases, and consult the IRD or a qualified professional if needed.
 
 ### Contact
 
