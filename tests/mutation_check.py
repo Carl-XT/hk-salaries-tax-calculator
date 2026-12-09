@@ -1,13 +1,15 @@
 """Mutation check: plant one small, realistic bug at a time in a copy of index.html and confirm that
-the 500 frozen edge cases (edge-cases.js) notice it. A test suite that never fails proves little; this shows
+the frozen edge cases (edge-cases.js) notice it. A test suite that never fails proves little; this shows
 how sensitive it is.
 
 Usage (from the repo root): python3 tests/mutation_check.py
 """
-import os, re, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = open(os.path.join(HERE, '..', 'index.html'), encoding='utf-8').read()
+with open(os.path.join(HERE, 'edge-cases.json'), encoding='utf-8') as fh:
+    TOTAL = sum(len(row['expected']) for row in json.load(fh))
 
 MUTANTS = [
     ('Tax band width 50,000 → 49,999', 'bw: 50000,', 'bw: 49999,'),
@@ -42,13 +44,13 @@ def run(path):
     m = re.search(r'TOTAL: (\d+) agree, (\d+) differ', p.stdout)
     if not m: raise RuntimeError(p.stderr or p.stdout or 'No test results')
     ok, bad = int(m.group(1)), int(m.group(2))
-    if ok + bad != 1000 or p.returncode != int(bad > 0):
+    if ok + bad != TOTAL or p.returncode != int(bad > 0):
         raise RuntimeError('Incomplete or invalid test run')
     return ok, bad
 
 
 def main():
-    if run(os.path.join(HERE, '..', 'index.html')) != (1000, 0):
+    if run(os.path.join(HERE, '..', 'index.html')) != (TOTAL, 0):
         raise RuntimeError('Unmodified baseline must pass before mutation testing')
     caught = 0
     for name, old, new in MUTANTS:
@@ -61,7 +63,7 @@ def main():
         ok, bad = run(path)
         os.unlink(path)
         caught += bad > 0
-        print(f'  {"caught" if bad > 0 else "MISSED"}  {name}: {bad} of 1,000 comparisons changed')
+        print(f'  {"caught" if bad > 0 else "MISSED"}  {name}: {bad} of {TOTAL:,} comparisons changed')
     print(f'{caught} of {len(MUTANTS)} planted bugs caught')
     sys.exit(0 if caught == len(MUTANTS) else 1)
 

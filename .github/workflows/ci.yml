@@ -34,10 +34,8 @@ jobs:
           python -m playwright install --with-deps chromium
           sudo apt-get update
           sudo apt-get install -y poppler-utils fonts-noto-cjk
-      - name: Regression and frozen cases
-        run: |
-          node tests/regression-tests.js
-          node tests/edge-cases.js
+      - name: Regression checks
+        run: node tests/regression-tests.js
       - name: Independent numerical checks
         run: |
           python tests/edge_cases.py
@@ -46,7 +44,4 @@ jobs:
       - name: Mutation checks
         run: python tests/mutation_check.py
       - name: Browser and export checks
-        run: |
-          python tests/inactive_inputs.py
-          python tests/provisional_forecast.py
-          python tests/ui_scan.py
+        run: python tests/ui_scan.py

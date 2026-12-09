@@ -1,4 +1,4 @@
-"""500 hard ("疑難雜症") cases, each checked for 2025/26 and 2026/27 (1,000 comparisons).
+"""496 distinct hard cases, each checked for 2025/26 and 2026/27 (992 comparisons).
 
 Expected tax comes from the independent engine (engine3.py, written from IRD rules, brute-force
 allocation). Tax-band and standard-rate boundary cases are also checked against a closed-form
@@ -291,6 +291,14 @@ while len(CASES) < 500:   # deterministic mixtures to make up the count
         hli=dict(amount=30000 * (k % 6), who=('both', 'me', 'spouse')[k % 3]) if k % 5 == 0 else None,
         vhis=[(4000 * (k % 5), 3000 * (k % 4))] if k % 3 else (), eld=[(50000 * (k % 3), 40000 * (k % 2))] if k % 6 == 0 else ())
 assert len(CASES) == 500, len(CASES)
+# Three year-labelled standard-rate boundary rows and one couple row are duplicates.
+# Every case runs both years, so retaining the first occurrence preserves coverage.
+unique = {}
+for case in CASES:
+    key = json.dumps(page_state(case['case']), sort_keys=True)
+    unique.setdefault(key, case)
+CASES[:] = list(unique.values())
+assert len(CASES) == 496, len(CASES)
 
 
 # ---------------------------------------------------------------- closed-form cross-check for section A
@@ -315,7 +323,7 @@ def main():
                    if abs(e[yr][0] - closed_form(c['case'], yr)) > 1e-6]
     tmp = os.path.join(tempfile.gettempdir(), 'hk_tax_edge_states.json')
     json.dump(states, open(tmp, 'w'))
-    page = json.loads(subprocess.check_output(['node', os.path.join(HERE, 'run_states3.js'), tmp, page_file]))
+    page = json.loads(subprocess.check_output(['node', os.path.join(HERE, 'edge-cases.js'), '--states', tmp, page_file]))
     assert len(page) == len(CASES), 'Incomplete page results'
     per = defaultdict(Counter); fails = []
     for c, e, o in zip(CASES, expected, page):
@@ -330,10 +338,15 @@ def main():
     for f in fails[:40]:
         print('  DIFF', f)
     print(f'TOTAL: {sum(p["ok"] for p in per.values())} agree, {len(fails)} differ')
+    records = [dict(cat=c['cat'], label=c['label'], expected={yr: int(e[yr][0]) for yr in YEAR}, state=s)
+               for c, s, e in zip(CASES, states, expected)]
+    baseline = os.path.join(HERE, 'edge-cases.json')
+    if '--write' not in sys.argv:
+        with open(baseline, encoding='utf-8') as fh:
+            if json.load(fh) != records:
+                raise RuntimeError('Frozen baseline differs from independently regenerated cases')
     if '--write' in sys.argv and not (fails or bad_formula):
-        rows = [json.dumps(dict(cat=c['cat'], label=c['label'], expected={yr: int(e[yr][0]) for yr in YEAR}, state=s),
-                           ensure_ascii=False, separators=(',', ':'))
-                for c, s, e in zip(CASES, states, expected)]
+        rows = [json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in records]
         with open(os.path.join(HERE, 'edge-cases.json'), 'w', encoding='utf-8') as fh:
             fh.write('[\n' + ',\n'.join(rows) + '\n]\n')   # one case per line, easy to diff
         print('wrote tests/edge-cases.json')
