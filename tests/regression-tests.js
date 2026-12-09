@@ -385,6 +385,45 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('Sample figures are identified in report notes','Export', {sample:w.hkSheet.sheet().notes.includes('Sample figures')},{sample:true});
 }
 
+
+ // ---------- HKICPA Module 14: independently published historical exam answer benchmarks.
+ // Historical rule fixtures are used only here; the public form continues to offer its current two years.
+ // Input amounts are paraphrased numerical fixtures, not reproduced examination papers.
+ {
+   const current=Y['2025/26'];
+   Y['2022/23']={...current,red:6000,adc:false,standardTier:false,child:120000,newb:120000};
+   Y['2023/24']={...current,red:3000,adc:false,standardTier:false};
+   Y['2024/25']={...current,red:1500,adc:true,standardTier:true};
+   const b=st({incMode:'y',d_mpf:18000,d_mpf_s:18000});
+   const p=compute('2022/23',{...b,inc_y:584000,inc_other:12500,on_exp:true,d_exp:2500,a_p55:1,a_p55l:1});
+   check('HKICPA Dec 2024 Q7(c): employment benefits and 55+ dependant','HKICPA M14 Dec 2024 suggested answer',{inc:p.inc,NI:p.p.NI,nci:p.p.nci,gross:p.gross,tax:p.tax},{inc:596500,NI:576000,nci:394000,gross:48980,tax:42980});
+   // Q8: segment the pre-marriage and married periods. The public form does not model changing marital status.
+   const rentPeriod=(months,paid)=>dsum(compute('2022/23',{...b,inc_y:1000000,on_rent:true,h_m:months,d_rent:paid}),'rent');
+   const before=rentPeriod(9,198000),after=rentPeriod(3,66000);
+   check('HKICPA Dec 2024 Q8(c): period ceilings and agreed half-share after marriage','HKICPA M14 Dec 2024 suggested answer; period components, not end-to-end marriage UI',{before,after,first:before+after/2,second:after/2},{before:75000,after:25000,first:87500,second:12500});
+   const h={...b,on_hli:true,d_hli:40000,on_rent:true,d_rent:25000,h_m:6};
+   const a=compute('2023/24',{...h,inc_y:910000,on_don:true,d_don:30000,on_eld:true,el:[{a:120000}],a_p60:1,a_p60l:1,on_tvc:true,d_tvc:24000});
+   const c=compute('2023/24',{...h,inc_y:720000,on_vhis:true,vh:[{jointTotal:10000,jointHolders:2}]});
+   check('HKICPA Jun 2025 Q6(b): stated individual claims','HKICPA M14 Jun 2025 suggested answer; independently entered agreed deductions',{first:a.tax,second:c.tax,firstNCI:a.p.nci,secondNCI:c.p.nci,vhis:dsum(c,'vhis')},{first:53970,second:64000,firstNCI:441000,secondNCI:500000,vhis:5000});
+   const couple={...b,mar:'married',inc_y:910000,inc_y_s:720000,on_hli:true,d_hli:80000,h_hwho:'b',on_rent:true,d_rent:96000,h_m:6,h_rwho:'b',on_don:true,d_don:30000,on_eld:true,el:[{a:120000}],a_p60:1,a_p60l:1,on_tvc:true,d_tvc:24000,on_vhis:true,vh:[{jointTotal:10000,jointHolders:2,jointFamily:1}]};
+   const opt=compute('2023/24',couple);
+   check('HKICPA Jun 2025 Q6(b): default optimisation must not exceed specified lawful claims','HKICPA M14 Jun 2025; optimiser may save an extra dollar due to individual tax rounding',{noWorse:opt.tax<=117970,vhis:dsum(opt,'vhis'),rent:dsum(opt,'rent'),hli:dsum(opt,'hli'),eld:dsum(opt,'eld')},{noWorse:true,vhis:5000,rent:50000,hli:80000,eld:100000});
+   const au={...b,mar:'married',inc_y:2000000,d_mpf_s:0,on_exp:true,d_exp:2300,hb:{0:{type:.1,months:12,exp:2300,own:108000}},a_kid:1,a_new:1};
+   const ar=compute('2023/24',au), pr=compute('2024/25',au);
+   check('HKICPA Dec 2025 Q6(a)-(b): rental refund, married allowance and provisional tax','HKICPA M14 Dec 2025 suggested answer',{rv:ar.rv,inc:ar.inc,nci:ar.p.nci,tax:ar.tax,provisional:pr.gross},{rv:91770,inc:2091770,nci:1547470,tax:242069,provisional:245069});
+   const ch={...b,mar:'married',inc_y:1111000,on_rent:true,d_rent:276000,h_m:12,d_kidlive:true,kidElection:'self',on_eld:true,el:[{a:96000,dd:true}],on_don:true,d_don:800,a_kid:1,a_new:1};
+   const cap=compute('2024/25',ch).home.rent.hh;
+   // Spouse income absent in question: check actual claimant separately using statutory rent ceiling
+   // computed from the married facts, with no invented spouse salary or married-person allowance.
+   const cr=compute('2024/25',{...ch,mar:'single',d_rent:cap,d_kidlive:true});
+   check('HKICPA Jun 2026 Q5: one additional rent election and claimant tax','HKICPA M14 Jun 2026 suggested answer',{cap,nci:cr.p.nci,tax:cr.tax},{cap:110000,nci:419200,tax:51764});
+   check('Default maximum legal housing deduction, opt-out cases and pre-2024/25 law','IRD adc and eg_adrd examples 3,4,6,7,8; actual election is required',{both:compute('2025/26',{...ch,kidElection:'both'}).home.rent.hh,one:compute('2025/26',ch).home.rent.hh,spouse:compute('2025/26',{...ch,kidElection:'spouse'}).home.rent.hh,halfYear:compute('2025/26',{...ch,h_m:6}).home.rent.hh,thirdParty:compute('2025/26',{...ch,h_m:9,h_rwho:'b',h_ro:1}).home.rent.hh,prior:compute('2023/24',ch).home.rent.hh},{both:120000,one:110000,spouse:110000,halfYear:55000,thirdParty:55000,prior:100000});
+   const hi={...ch,on_rent:false,on_hli:true,d_hli:200000,h_hwho:'b'};
+   check('Home loan additional deduction follows ownership and election','IRD adc; separate elections',{both:compute('2025/26',{...hi,kidElection:'both'}).home.hli.hh,one:compute('2025/26',hi).home.hli.hh},{both:120000,one:110000});
+   check('Joint VHIS: third-party co-holders and two family co-holders','IRO s.26K(2); IRD VHIS FAQ',{outside:dsum(compute('2025/26',{...b,inc_y:1000000,on_vhis:true,vh:[{jointTotal:12000,jointHolders:2}]}),'vhis'),family:dsum(compute('2025/26',{...couple,vh:[{jointTotal:18000,jointHolders:3,jointFamily:2}]}),'vhis')},{outside:6000,family:12000});
+   delete Y['2022/23']; delete Y['2023/24']; delete Y['2024/25'];
+ }
+
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;
