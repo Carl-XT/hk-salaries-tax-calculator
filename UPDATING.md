@@ -8,3 +8,24 @@
 6. 更新 README、CHANGELOG、頁尾版本號，通過驗收後再合併至 main。
 
 首次部署：將本資料夾**內部文件**上傳至公開 GitHub repository `hk-salaries-tax-calculator` 根目錄，Settings → Pages → Deploy from a branch → main → / (root) → Save。`.nojekyll` 為空檔案，用於直接發佈靜態網頁。若改用不同 repository 名稱，請同步修改 index.html 與 README 的 GitHub / Pages 連結。
+
+## 回歸測試及重構門檻
+
+在 repository 根目錄執行（需要 Node.js）：
+
+```sh
+npm install --no-save --package-lock=false jsdom
+node tests/regression-tests.js index.html
+```
+
+目前腳本有 74 項斷言，已在 Chromium 對 Git blob `a64796c1817ececd41f4d682c605a7d7d17ac828` 執行相同斷言並全部通過；以上 Node/jsdom 指令尚未在本環境實測。新版 103 項、獨立 Python 引擎及 UI/匯出掃描未取得，不可聲稱已完成。
+
+補測重點：
+- 僱主住所：4% / 8% / 10%、實際期間收入、自付租金、應課差餉租值選擇及租金扣除期間互斥。[IRD](https://www.ird.gov.hk/eng/tax/ere_house.htm)
+- MPF：首 30 日及隨後不完整糧期的僱員供款假期；目前只可輸入免供款整月估算，實際供款以糧單為準。[MPFA](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)
+- 認可慈善捐款：本人及沒有分居的配偶合計達 HK$100，另檢查 35% 上限、分配及不得重複申索。[DIPN 37](https://www.ird.gov.hk/eng/pdf/dipn37.pdf)
+- TVC/QDAP：每人合共 HK$60,000，TVC 優先且不可轉移；合資格年金保費可按夫婦規則分配。[IRD FAQ](https://www.ird.gov.hk/eng/faq/annuity_qp.htm)
+- 居所貸款利息：分權共有人按實際業權比例，利息及扣除上限皆須核對；另測配偶提名。[IRD examples](https://www.ird.gov.hk/eng/tax/ind_hli_scen.htm)
+- 配偶傷殘：分開／合併評稅、單方無入息、身份互換、不得重複申索等情境。
+
+重構應先在分支完成，先保留可重現的回歸基線，再分開提交格式化、樣式整理、三語字典整理及計算規則變更。CSS 須保持 cascade、media queries 和原本順序，不能只依 selector 名稱刪除規則。對比重構前後的計算結果、畫面、匯出與本機儲存兼容性。未完成驗收前不要更換公開版引擎。
