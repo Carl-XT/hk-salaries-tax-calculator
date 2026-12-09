@@ -1662,9 +1662,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const max=Number.isInteger(start)&&start>=0&&start<12?12-start:12;
     return +h.type ? Math.min(j.n,max,h.months==null||h.months===''?j.n:Math.max(0,Math.round(num(h,'months')))) : 0;
   }
+  const hasKnownRentalValue = h => h.knownValue != null && h.knownValue !== '';
   function rentalValue(j) {
     const h=j.h||{}, rate=+h.type||0, n=housingDuration(j);
-    if(!rate||!n) return 0;
+    if(!rate) return 0;
+    if(hasKnownRentalValue(h)) return num(h, 'knownValue');
+    if(!n) return 0;
     const cash=j.m*j.n+j.b, period=h.income==null||h.income===''?cash*n/Math.max(1,j.n):Math.min(cash,num(h,'income'));
     let rv=Math.max(0,period-num(h,'exp'))*rate;
     if(rate===0.1&&h.rv!==''&&h.rv!=null) rv=Math.min(rv,num(h,'rv'));
@@ -2610,9 +2613,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   function housingRender(){
     const h=hx(); if(!S.hb||typeof S.hb!=='object') S.hb={};
     const ui={
-      yue:{title:'僱主提供住所或者報銷租金',desc:'普通現金房屋津貼照計入人工',months:'提供住所嘅月數',income:'呢段期間嘅現金入息',incomeHint:'留空就按月數估算；唔包括合資格租金報銷',exp:'呢段期間嘅工作開支',expHint:'亦要喺「可以扣稅嘅支出」填全年開支',own:'自己俾嘅租金',ownHint:'扣除公司報銷後嘅金額',rv:'應課差餉租值',rvHint:'呢段期間嘅租值；唔知可以留空',none:'冇',explain:'說明：'},
-      hans:{title:'雇主提供住所或报销租金',desc:'普通现金住房津贴仍计入工资',months:'提供住所的月数',income:'这段期间的现金收入',incomeHint:'留空按月数估算；不含合资格租金报销',exp:'这段期间的工作开支',expHint:'也要在「可扣税的支出」填全年开支',own:'自己支付的租金',ownHint:'扣除公司报销后的金额',rv:'应课差饷租值',rvHint:'这段期间的租值；不清楚可留空',none:'没有',explain:'说明：'},
-      en:{title:'Employer-provided housing or rent reimbursement',desc:'Include ordinary cash housing allowances in salary',months:'Months of housing provided',income:'Cash income during this period',incomeHint:'Leave blank to estimate by months; exclude qualifying reimbursements',exp:'Work expenses during this period',expHint:'Also enter annual expenses in deductions',own:'Rent you paid yourself',ownHint:'After employer reimbursement',rv:'Rateable value',rvHint:'For this period; leave blank if unknown',none:'None',explain:'Explain: '}
+      yue:{title:'僱主提供住所或者報銷租金',desc:'普通現金房屋津貼照計入人工',known:'已確定嘅應評稅租值（選填）',knownHint:'填呢份工喺本課稅年度嘅最終租值，人工欄唔好重複計入。留空會自動估算，填 0 就用零。',months:'提供住所嘅月數',income:'呢段期間嘅現金入息',incomeHint:'留空就按月數估算；唔包括合資格租金報銷',exp:'呢段期間嘅工作開支',expHint:'亦要喺「可以扣稅嘅支出」填全年開支',own:'自己俾嘅租金',ownHint:'扣除公司報銷後嘅金額',rv:'應課差餉租值',rvHint:'呢段期間嘅租值；唔知可以留空',none:'冇',explain:'說明：'},
+      hans:{title:'雇主提供住所或报销租金',desc:'普通现金住房津贴仍计入工资',known:'已确定的应评税租值（选填）',knownHint:'填写这份工作在本课税年度的最终租值，工资栏不要重复计入。留空自动估算，填 0 则采用零。',months:'提供住所的月数',income:'这段期间的现金收入',incomeHint:'留空按月数估算；不含合资格租金报销',exp:'这段期间的工作开支',expHint:'也要在「可扣税的支出」填全年开支',own:'自己支付的租金',ownHint:'扣除公司报销后的金额',rv:'应课差饷租值',rvHint:'这段期间的租值；不清楚可留空',none:'没有',explain:'说明：'},
+      en:{title:'Employer-provided housing or rent reimbursement',desc:'Include ordinary cash housing allowances in salary',known:'Known taxable rental value (optional)',knownHint:'Enter the final value for this job and tax year. Exclude it from salary. Leave blank for an estimate or enter 0 for zero.',months:'Months of housing provided',income:'Cash income during this period',incomeHint:'Leave blank to estimate by months; exclude qualifying reimbursements',exp:'Work expenses during this period',expHint:'Also enter annual expenses in deductions',own:'Rent you paid yourself',ownHint:'After employer reimbursement',rv:'Rateable value',rvHint:'For this period; leave blank if unknown',none:'None',explain:'Explain: '}
     }[S.lang]||{};
     const input=(id,k,label,help,v,money=true)=>'<div class="row"><label for="hb-'+id+'-'+k+'"><span>'+label+'</span>'+(help?'<small>'+help+'</small>':'')+'</label><div class="money">'+(money?'<span>HK$</span>':'')+'<input autocomplete="off" id="hb-'+id+'-'+k+'" inputmode="'+(money?'decimal':'numeric')+'" data-hbid="'+id+'" data-hbf="'+k+'" value="'+(v==null||v===''?'':money?f(num({v},'v')):num({v},'v'))+'"></div></div>';
     const startText={yue:['開始提供住所嘅月份','唔肯定（按不重疊估算）','如同時有幾份工／夫妻都有住所，填開始月份先可以準確扣除重疊月份。'],hans:['开始提供住所的月份','不确定（按不重叠估算）','若同时有多份工作／夫妻均有住所，请填开始月份以准确处理重叠月份。'],en:['Housing start month','Unknown (assume no overlap)','For concurrent jobs or housing for both spouses, enter start months to count overlapping months only once.']}[S.lang]||[];
@@ -2620,10 +2623,27 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const html=[]; for(const x of ['',...(S.mar==='married'?['_s']:[])]) for(let i=0;i<=jobCount();i++){
       const id=i+x,b=S.hb[id]||{},t=String(b.type||0),j=jobsOf(S,x)[i],mShown=housingDuration(j),label=jobName(i+1)+(S.mar==='married'?' · '+tx(x?'colSp':'colYou'):'');
       html.push('<div class="housing-job">'+((jobCount()||S.mar==='married')?'<div class="row jobH"><b>'+label+'</b></div>':'')+
-        '<div class="row"><label for="hb-'+id+'-type"><span>'+ui.title+'</span><button type="button" class="q" aria-label="'+ui.explain+ui.title+'" aria-expanded="false">?</button><small>'+ui.desc+'</small></label><div class="hb-select"><select autocomplete="off" id="hb-'+id+'-type" data-hbid="'+id+'" data-hbf="type">'+[[0,ui.none],[.1,h.flat],[.08,h.two],[.04,h.one]].map(([v,l])=>'<option value="'+v+'" '+(String(v)===t?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="tip" hidden><ul><li>'+h.intro+'</li><li>'+h.rent+'</li></ul><a href="https://www.ird.gov.hk/chi/tax/ere_house.htm" target="_blank" rel="noopener">'+h.link+'</a></div></div><div class="hb-fields" '+(t==='0'?'hidden':'')+'>'+startField(id,b)+input(id,'months',ui.months,'',mShown,false)+input(id,'income',ui.income,ui.incomeHint,b.income)+input(id,'exp',ui.exp,ui.expHint,b.exp)+input(id,'own',ui.own,ui.ownHint,b.own)+'<div class="hb-rv" '+(t==='0.1'?'':'hidden')+'>'+input(id,'rv',ui.rv,ui.rvHint,b.rv)+'</div>'+'</div>'+'</div>');
+        '<div class="row"><label for="hb-'+id+'-type"><span>'+ui.title+'</span><button type="button" class="q" aria-label="'+ui.explain+ui.title+'" aria-expanded="false">?</button><small>'+ui.desc+'</small></label><div class="hb-select"><select autocomplete="off" id="hb-'+id+'-type" data-hbid="'+id+'" data-hbf="type">'+[[0,ui.none],[.1,h.flat],[.08,h.two],[.04,h.one]].map(([v,l])=>'<option value="'+v+'" '+(String(v)===t?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="tip" hidden><ul><li>'+h.intro+'</li><li>'+h.rent+'</li></ul><a href="https://www.ird.gov.hk/chi/tax/ere_house.htm" target="_blank" rel="noopener">'+h.link+'</a></div></div><div class="hb-fields" '+(t==='0'?'hidden':'')+'>'+startField(id,b)+input(id,'months',ui.months,'',mShown,false)+input(id,'knownValue',ui.known,ui.knownHint,b.knownValue)+'<div class="hb-estimate" '+(hasKnownRentalValue(b)?'hidden':'')+'>'+input(id,'income',ui.income,ui.incomeHint,b.income)+input(id,'exp',ui.exp,ui.expHint,b.exp)+input(id,'own',ui.own,ui.ownHint,b.own)+'<div class="hb-rv" '+(t==='0.1'?'':'hidden')+'>'+input(id,'rv',ui.rv,ui.rvHint,b.rv)+'</div></div></div></div>');
     } $('housingJobs').innerHTML=html.join('');
   }
-  $('housingJobs').addEventListener('input',e=>{const el=e.target,k=el.dataset.hbf,id=el.dataset.hbid;if(!k)return;if(el.tagName==='INPUT'&&flag(el))return render();const b=S.hb[id]||(S.hb[id]={});b[k]=el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^\d.]/g,'');if(k==='type'){el.closest('.housing-job').querySelector('.hb-fields').hidden=!+b.type;el.closest('.housing-job').querySelector('.hb-rv').hidden=+b.type!==0.1;}if(k==='months'&&b[k]!=='')b[k]=String(Math.min(jobsOf(S,id.endsWith('_s')?'_s':'')[parseInt(id)].n,Math.max(0,Math.round(+b[k]||0))));housingSync();run();});
+  $('housingJobs').addEventListener('input', e => {
+    const el = e.target, k = el.dataset.hbf, id = el.dataset.hbid;
+    if (!k) return;
+    if (el.tagName === 'INPUT' && flag(el)) return render();
+    const b = S.hb[id] || (S.hb[id] = {}), job = el.closest('.housing-job');
+    b[k] = el.tagName === 'SELECT' ? el.value : norm(el.value).replace(/[^\d.]/g, '');
+    if (k === 'type') {
+      job.querySelector('.hb-fields').hidden = !+b.type;
+      job.querySelector('.hb-rv').hidden = +b.type !== 0.1;
+    }
+    if (k === 'knownValue') job.querySelector('.hb-estimate').hidden = hasKnownRentalValue(b);
+    if (k === 'months' && b[k] !== '') {
+      const employment = jobsOf(S, id.endsWith('_s') ? '_s' : '')[parseInt(id)];
+      b[k] = String(Math.min(employment.n, Math.max(0, Math.round(+b[k] || 0))));
+    }
+    housingSync();
+    run();
+  });
   function housingSync(force=false) {
     for(const el of $('housingJobs').querySelectorAll('input[data-hbf]')) {
       const id=el.dataset.hbid,k=el.dataset.hbf,j=jobsOf(S,id.endsWith('_s')?'_s':'')[parseInt(id)],b=j?.h||{};
