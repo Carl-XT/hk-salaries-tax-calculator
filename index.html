@@ -2776,199 +2776,136 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     }
     return out;
   }
-  // PDF page: drawn on a canvas (A4 at 150 dpi), then placed in a PDF by jsPDF.
+  // A4 export: measure before drawing, choose the largest readable type that fits.
+  // Render directly to the final canvas (avoids a very tall intermediate canvas on iOS).
   function drawPages(Sh) {
-    const W = 1240,
-      H = 1754,
-      M = 92,
-      K = 2,
-      G = 72,
-      CWD = (W - 2 * M - G) / 2,
-      FF = '"Red Hat Text","Noto Sans TC","Noto Sans SC","PingFang TC","Microsoft JhengHei",sans-serif',
-      FD = '"Red Hat Display","Noto Sans TC","Noto Sans SC",sans-serif';
-    const INK = '#0e1530', BODY = '#2b3452', MUTE = '#6b7489', SOFT = '#9aa2b5', RULE = '#d5dae5',
-      PANEL = '#f3f5fa', NAVY = '#0b1f4b', MAG = '#c40e53';
-    const src = document.createElement('canvas');
-    src.width = W * K;
-    src.height = 3400 * K;
-    const x = src.getContext('2d');
-    x.scale(K, K);
-    x.fillStyle = '#fff';
-    x.fillRect(0, 0, W, 3400);
-    const F = (sz, wt, fm) => (x.font = wt + ' ' + sz + 'px ' + (fm || FF));
-    const text = (t, xx, yy, c, al) => {
-      x.fillStyle = c;
-      x.textAlign = al || 'left';
-      x.fillText(t, xx, yy);
-    };
-    const wrap = (t, max) => {
-      const o = [];
-      let cur = '';
-      for (const ch of String(t).split(/(\s+|(?=[　-鿿＀-￯]))/).filter(Boolean)) {
-        if (x.measureText(cur + ch).width > max && cur) {
-          o.push(cur.trim());
-          cur = ch.trimStart();
-        } else cur += ch;
+    const FF = '"Red Hat Text","Noto Sans TC","Noto Sans SC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans CJK SC",sans-serif',
+      FD = '"Red Hat Display","Noto Sans TC","Noto Sans SC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans CJK SC",sans-serif';
+    const INK='#0e1530', BODY='#2b3452', MUTE='#56607a', RULE='#d5dae5', PANEL='#f3f5fa', NAVY='#0b1f4b', MAG='#c40e53';
+    const pg=document.createElement('canvas');
+    pg.width=2480; pg.height=3508;
+    const x=pg.getContext('2d');
+    const F=(sz,wt=400,fm=FF)=>{x.font=wt+' '+sz+'px '+fm;};
+    function layout(W, spacing=1, draw=false) {
+      const H=W*3508/2480, M=W*.065, G=W*.035, BW=W-2*M, CW=(BW-G)/2;
+      const text=(t,xx,yy,c=BODY,al='left')=>{if(draw){x.fillStyle=c;x.textAlign=al;x.fillText(String(t),xx,yy);}};
+      const line=(a,b,y,w=1,c=RULE)=>{if(draw){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(a,y);x.lineTo(b,y);x.stroke();}};
+      const panel=(a,b,w,h)=>{if(draw){x.fillStyle=PANEL;x.beginPath();x.roundRect(a,b,w,h,10);x.fill();}};
+      const wrap=(value,max)=>{
+        const tokens=String(value??'').split(/(\s+|(?=[\u3000-\u9fff\uff00-\uffef]))/).filter(Boolean), out=[];
+        let cur='';
+        const flush=()=>{if(cur.trim())out.push(cur.trim());cur='';};
+        for(const token of tokens){
+          if(x.measureText(cur+token).width<=max){cur+=token;continue;}
+          flush();
+          for(const ch of token.trimStart()){
+            if(cur && x.measureText(cur+ch).width>max)flush();
+            cur+=ch;
+          }
+        }
+        flush();return out.length?out:[''];
+      };
+      const lines=(value,max,xx,y,sz,lh,wt,c,fm=FF)=>{
+        F(sz,wt,fm);const a=wrap(value,max);
+        a.forEach((t,i)=>text(t,xx,y+sz+i*lh,c));return y+a.length*lh;
+      };
+      const gap=n=>n*spacing;
+      function col(rows,x0,w,y,paint=true){
+        if(!rows||!rows.length)return y;
+        // Reserve the amount column using actual numbers, including very high incomes.
+        F(16,700,FD);
+        const aw=Math.min(w*.46,Math.max(84,...rows.map(r=>x.measureText(String(r.a??'')).width+5)));
+        for(const r of rows){
+          if(r.k==='h2'){
+            if(r!==rows[0])y+=gap(20);
+            y=lines(r.t,w,x0,y,17,22,700,NAVY,FD)+gap(6);continue;
+          }
+          if(r.k==='sec'){
+            y+=gap(9);y=lines(r.t,w,x0,y,12,17,700,MUTE)+gap(3);continue;
+          }
+          if(r.k==='note'){
+            y+=gap(7);y=lines(r.t,w,x0,y,12,17,400,MUTE)+gap(2);continue;
+          }
+          const [sz,wt,c,ind]={ln:[14,400,BODY,10],alt:[13,400,MUTE,0],tot:[14,700,INK,0],pay:[16,700,INK,0]}[r.k];
+          if(r.k==='tot'||r.k==='pay'){
+            y+=gap(r.k==='pay'?8:4);if(paint)line(x0,x0+w,y,r.k==='pay'?1.5:1,r.k==='pay'?INK:RULE);y+=gap(5);
+          }
+          const lw=w-aw-12-ind, lh=sz+5;
+          F(sz,wt);const a=wrap(r.t,lw);
+          if(paint)a.forEach((t,i)=>text(t,x0+ind,y+sz+i*lh,c));
+          if(r.a!=null&&paint){
+            let asz=r.k==='pay'?17:sz;F(asz,wt,FD);
+            const measured=x.measureText(String(r.a)).width;
+            if(measured>aw)F(asz*aw/measured,wt,FD);
+            text(r.a,x0+w,y+sz,r.k==='pay'?MAG:c,'right');
+          }
+          y+=a.length*lh;
+          if(r.s||r.m){
+            F(11,500);const a2=wrap([r.s,r.m].filter(Boolean).join(' · '),lw);
+            if(paint)a2.forEach((t,i)=>text(t,x0+ind,y+11+i*15,r.m?MAG:MUTE));
+            y+=a2.length*15;
+          }
+          y+=gap(r.k==='pay'?5:3);
+        }
+        return y;
       }
-      if (cur.trim()) o.push(cur.trim());
-      return o.length ? o : [''];
-    };
-    const line = (x1, x2, yy, w, c) => {
-      x.strokeStyle = c;
-      x.lineWidth = w;
-      x.beginPath();
-      x.moveTo(x1, yy);
-      x.lineTo(x2, yy);
-      x.stroke();
-    };
-    const round = (x0, y0, w, h, r, c) => {
-      x.fillStyle = c;
-      x.beginPath();
-      x.roundRect(x0, y0, w, h, r);
-      x.fill();
-    };
-    // One column of rows. Line items are quiet and indented; subtotals bold with a rule; the payable line stands out.
-    const col = (rows, x0, w, y) => {
-      const AW = 130, LW = w - AW - 12;
-      for (const r of rows) {
-        if (r.k === 'h2') {
-          y += r === rows[0] ? 0 : 26;
-          F(16.5, 700, FD);
-          text(r.t, x0, y + 16, NAVY);
-          y += 28;
-          continue;
-        }
-        if (r.k === 'sec') {
-          y += 12;
-          F(11.5, 600);
-          text(r.t, x0, y + 12, SOFT);
-          y += 19;
-          continue;
-        }
-        if (r.k === 'note') {
-          y += 8;
-          F(12, 400);
-          wrap(r.t, w).forEach(t => {
-            text(t, x0, y + 12, MUTE);
-            y += 18;
+      // Header and key figures: use two rows when a tax bill is also shown.
+      let y=M-3;
+      y=lines(Sh.title,BW,M,y,27,33,700,INK,FD)+gap(7);
+      for(const m of Sh.meta)y=lines(m,BW,M,y,12.5,18,400,MUTE);
+      y+=gap(16);
+      const top=y, pad=16, items=Sh.kpi, groups=[items.slice(0,3),items.slice(3)].filter(a=>a.length);
+      const kpi=(paint)=>{
+        let yy=top+pad;
+        groups.forEach((group,i)=>{
+          const widths=i===0&&group.length===3?[.42,.35,.23]:group.map(()=>1/group.length);
+          let xx=M+pad, bottom=yy;
+          group.forEach((k,j)=>{
+            const cw=(BW-2*pad)*widths[j], tw=cw-12;
+            F(12,500);const labels=wrap(k.t,tw);let vY=yy+labels.length*16+4;
+            let sz=k.big?30:17;F(sz,700,FD);
+            if(k.big&&x.measureText(k.v).width>tw)sz*=tw/x.measureText(k.v).width;
+            F(sz,700,FD);const values=wrap(k.v,tw), end=vY+values.length*(sz+5);
+            if(paint){F(12,500);labels.forEach((t,n)=>text(t,xx,yy+12+n*16,MUTE));F(sz,700,FD);values.forEach((t,n)=>text(t,xx,vY+sz+n*(sz+5),k.big?MAG:INK));}
+            bottom=Math.max(bottom,end);xx+=cw;
           });
-          continue;
-        }
-        const S0 = { ln: [13.5, 400, BODY, 14], alt: [13, 400, SOFT, 0], tot: [14, 700, INK, 0], pay: [16, 700, INK, 0] }[r.k];
-        const [sz, wt, c, ind] = S0;
-        if (r.k === 'tot') {
-          y += 4;
-          line(x0, x0 + w, y, 0.8, RULE);
-          y += 4;
-        }
-        if (r.k === 'pay') {
-          y += 8;
-          line(x0, x0 + w, y, 1.4, INK);
-          y += 6;
-        }
-        F(sz, wt);
-        const lines = wrap(r.t, LW - ind), lh = sz + 7;
-        lines.forEach((t, i) => text(t, x0 + ind, y + sz + i * lh, c));
-        let tail = x0 + ind + x.measureText(lines[lines.length - 1]).width + 7;
-        const ty = y + sz + (lines.length - 1) * lh;
-        if (r.s) {
-          F(11, 400);
-          text(r.s, tail, ty, SOFT);
-          tail += x.measureText(r.s).width + 7;
-        }
-        if (r.m) {
-          F(11, 700);
-          text(r.m, tail, ty, MAG);
-        }
-        if (r.a != null) {
-          F(r.k === 'pay' ? 17 : sz, wt, FD);
-          text(r.a, x0 + w, y + sz, r.k === 'pay' ? MAG : c, 'right');
-        }
-        y += lines.length * lh + (r.k === 'pay' ? 4 : 2);
+          yy=bottom+gap(i===0&&groups.length>1?12:0);
+        });return yy+pad;
+      };
+      const bottom=kpi(false);panel(M,top,BW,bottom-top);if(draw)kpi(true);
+      y=bottom+gap(23);
+      y=lines(Sh.detT,BW,M,y,13,18,700,MUTE)+gap(4);line(M,W-M,y);y+=gap(13);
+      const right=Sh.right&&Sh.right.length, leftW=right?(Sh.bl?CW:BW*.59-G/2):BW, rightW=BW-leftW-G;
+      // For separate assessment use equal columns. Otherwise give workings more room.
+      y=Math.max(col(Sh.left,M,leftW,y),right?col(Sh.right,M+leftW+G,rightW,y):y);
+      if(Sh.bl||(Sh.br&&Sh.br.length)){
+        y+=gap(17);const p=14, c2=M+CW+G;
+        const a=col(Sh.bl,M+p,CW-2*p,y+p,false), b=col(Sh.br,c2+p,CW-2*p,y+p,false), h=Math.max(a,b)-y+p;
+        if(Sh.bl)panel(M,y,CW,h);
+        if(Sh.br&&Sh.br.length)panel(c2,y,CW,h);
+        if(draw){col(Sh.bl,M+p,CW-2*p,y+p);col(Sh.br,c2+p,CW-2*p,y+p);}
+        y+=h;
       }
-      return y;
-    };
-    // header
-    let y = M - 8;
-    F(28, 700, FD);
-    text(Sh.title, M, y + 28, INK);
-    y += 44;
-    F(13, 400);
-    Sh.meta.forEach(m => {
-      text(m, M, y + 13, MUTE);
-      y += 20;
-    });
-    y += 18;
-    // key figures band
-    const K0 = Sh.kpi, bh = 112, gap = 0, n = K0.length, bw = W - 2 * M;
-    round(M, y, bw, bh, 14, PANEL);
-    const first = 330, cw = (bw - first) / Math.max(1, n - 1);
-    K0.forEach((k, i) => {
-      const cx = i === 0 ? M + 26 : M + first + cw * (i - 1) + 10, cwid = i === 0 ? first - 40 : cw - 20;
-      F(12, 500);
-      text(wrap(k.t, cwid)[0], cx, y + 32, MUTE);
-      if (k.big) {
-        F(34, 700, FD);
-        text(k.v, cx, y + 80, MAG);
-      } else {
-        F(17, 700, FD);
-        wrap(k.v, cwid).slice(0, 2).forEach((t, j) => text(t, cx, y + 62 + j * 22, INK));
-      }
-  
-    });
-    y += bh + 30;
-    // workings
-    F(13, 700);
-    text(Sh.detT, M, y + 13, SOFT);
-    y += 22;
-    line(M, W - M, y, 1, RULE);
-    y += 18;
-    const c1 = M, c2 = M + CWD + G;
-    y = Math.max(col(Sh.left, c1, CWD, y), Sh.right && Sh.right.length ? col(Sh.right, c2, CWD, y) : y);
-    if (Sh.bl || (Sh.br && Sh.br.length)) {
-      y += 30;
-      const top = y, pad = 20;
-      // draw once to measure, then panel + redraw
-      const a0 = Sh.bl ? col(Sh.bl, c1 + pad, CWD - 2 * pad, y + pad) : y,
-        b0 = Sh.br && Sh.br.length ? col(Sh.br, c2 + pad, CWD - 2 * pad, y + pad) : y;
-      const hgt = Math.max(a0, b0) - top + pad;
-      if (Sh.bl) round(c1, top, CWD, hgt, 12, PANEL);
-      if (Sh.br && Sh.br.length) round(c2, top, CWD, hgt, 12, PANEL);
-      if (Sh.bl) col(Sh.bl, c1 + pad, CWD - 2 * pad, top + pad);
-      if (Sh.br && Sh.br.length) col(Sh.br, c2 + pad, CWD - 2 * pad, top + pad);
-      y = top + hgt;
+      y+=gap(19);line(M,W-M,y);y+=gap(11);
+      y=lines(Sh.notesT,BW,M,y,12,17,700,MUTE);
+      for(const nt of Sh.notes)y=lines(nt,BW,M,y,11.5,16,400,MUTE)+gap(2);
+      return {end:y+5,H,M};
     }
-    y += 40;
-    line(M, W - M, y, 0.8, RULE);
-    y += 20;
-    F(12, 700);
-    text(Sh.notesT, M, y + 12, MUTE);
-    y += 20;
-    F(11.5, 400);
-    Sh.notes.forEach(nt =>
-      wrap(nt, W - 2 * M).forEach(t => {
-        text(t, M, y + 11.5, SOFT);
-        y += 17;
-      })
-    );
-    const end = y + 10, avail = H - M - 30, sc = Math.min(1, avail / end);
-    const pg = document.createElement('canvas');
-    pg.width = W * K;
-    pg.height = H * K;
-    const g = pg.getContext('2d');
-    g.fillStyle = '#fff';
-    g.fillRect(0, 0, pg.width, pg.height);
-    g.drawImage(src, 0, 0, W * K, end * K, (W * K * (1-sc))/2, 0, W * K * sc, end * K * sc);
-    g.scale(K, K);
-    g.fillStyle = NAVY;
-    g.fillRect(0, 0, W, 8);
-    const P = PT[S.lang] || PT.yue;
-    g.font = '400 11px ' + FF;
-    g.fillStyle = SOFT;
-    g.textAlign = 'left';
-    g.fillText(Sh.title + ' · ' + S.year, M, H - 40);
-    g.textAlign = 'right';
-    g.fillText(P.page(1, 1), W - M, H - 40);
+    // Smaller logical pages produce larger physical text. Choose the first that fits;
+    // very long computations retain all rows with a final uniform fit as a fallback.
+    let W=850, spacing=1, m;
+    for(const candidate of [850,925,1000,1100,1240]){
+      W=candidate;m=layout(W);if(m.end<=m.H-65)break;
+    }
+    if(m.end<m.H*.84){
+      for(const s of [1.15,1.3,1.45]){const t=layout(W,s);if(t.end>t.H-65)break;spacing=s;m=t;if(m.end>=m.H*.84)break;}
+    }
+    const px=pg.width/W, fit=Math.min(1,(m.H-65)/m.end);
+    x.fillStyle='#fff';x.fillRect(0,0,pg.width,pg.height);
+    x.save();x.scale(px,px);x.translate(W*(1-fit)/2,0);x.scale(fit,fit);layout(W,spacing,true);x.restore();
+    x.scale(px,px);x.fillStyle=NAVY;x.fillRect(0,0,W,6);
+    const P=PT[S.lang]||PT.yue;F(10.5,400);x.fillStyle=MUTE;x.textAlign='left';x.fillText(Sh.title+' · '+S.year,m.M,m.H-27);
+    x.textAlign='right';x.fillText(P.page(1,1),W-m.M,m.H-27);
     return [pg];
   }
   function downloadBlob(blob,filename){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}
