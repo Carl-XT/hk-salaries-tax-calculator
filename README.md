@@ -58,9 +58,9 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 - **Not yet supported:** personal assessment, cross-border time apportionment of employment income, offshore income exemptions and double taxation relief. The calculator estimates Hong Kong salaries tax only; both progressive and standard rates are supported.
 - No one-off 2026/27 tax reduction has been incorporated. The baseline provisional estimate reuses current-year figures. Under the next tax bill's advanced options, users can independently forecast next-year income and deductions and compare an adjusted bill scenario. The actual provisional charge remains subject to IRD assessment.
-- Allowances and deductions remain subject to actual statutory eligibility, amounts and claim deadlines. The calculator cannot determine eligibility on its own. Users must determine the assessable amount and eligibility for exclusion from rental value and MPF before entering other income; share option gains are not calculated automatically.
-- New employment MPF contribution holidays are estimated in whole months, not precisely by employment date and payroll period. Automatic MPF estimates assume the annual bonus is paid in one month; actual contributions can be entered manually. Check actual dates and documents for part-year tenancy and employer housing.
-- Global optimality is not guaranteed for very complex married-couple allocations. Some newer features still lack independent test coverage, and real Safari compatibility remains to be validated.
+- Allowances and deductions remain subject to actual statutory eligibility, amounts and claim deadlines. The calculator cannot determine eligibility on its own. For other assessable income, work out the taxable amount yourself, and whether it should be excluded from the rental value and MPF bases, before entering it. Share option gains are not calculated automatically.
+- The MPF contribution holiday for new employees is estimated in whole months, not from the actual start date and payroll period. Automatic MPF estimates assume the annual bonus is paid in one month; actual contributions can be entered manually. Check actual dates and documents for part-year tenancy and employer housing.
+- Global optimality is not guaranteed for very complex married-couple allocations. Some newer features still lack independent test coverage, and Safari compatibility has not yet been tested on real devices.
 
 **Disclaimer:** For general estimation and educational purposes only. This is not personal tax, legal or financial advice, nor a substitute for an official tax return or IRD assessment. Check your eligibility, inputs and results, and consult the IRD or a qualified professional if needed.
 
@@ -70,7 +70,7 @@ The reason is quite simple: I find the official Hong Kong salaries tax calculato
 
 All I wanted was to know how much tax I owed, but first I had to figure out a pile of allowances, deductions and assessment rules. So I used AI to build a version I would actually want to use (and got a few AIs to check each other's work along the way).
 
-Besides calculating tax, I wanted it to explain which deductions might apply and roughly how much the next tax bill could be (rather than discovering I hadn't set enough money aside when the bill arrived).
+Besides calculating tax, I wanted it to explain which deductions might apply and roughly how much the next tax bill could be, so you aren't caught short of cash when the bill arrives.
 
 It works on phones and computers, requires no account, and has no backend collecting your salary figures (partly because I have no budget for one, and partly because I'd rather not handle your private data).
 
@@ -84,19 +84,19 @@ It's a free personal project and still in beta. Bugs, criticism, suggestions, or
 - Domestic rent, home loan interest, VHIS (actual qualifying premiums, capped at HK$8,000 per insured person per year, subject to separate married-couple rules), TVC, qualifying deferred annuity premiums, charitable donations, self-education, employment expenses, elderly residential care and qualifying assisted reproductive service expenses.
 - Provisional tax, estimated next tax bill and potential refunds; independent next-year income, allowance and deduction inputs for an adjusted provisional tax scenario, with conditional tax-saving tips.
 - Cantonese (Traditional Chinese), Simplified Chinese and English; light and dark themes; phone and desktop layouts.
-- Local PDF and CSV generation and copying of computation details.
+- Export to PDF or CSV (generated locally), or copy the computation details.
 
 ### How to use
 
-[Open the calculator](https://hksalarytax.pages.dev/), select the year of assessment, and enter your income and applicable deductions. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. External web fonts may need an internet connection on first load; system fonts are used offline.
+[Open the calculator](https://hksalarytax.pages.dev/), select the year of assessment, and enter your income and applicable deductions. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Web fonts load from Google Fonts when online; offline, system fonts are used instead.
 
 ### Privacy
 
-Tax calculations run in your browser, with no dedicated tax-data collection backend or login system. Form data is saved locally using `localStorage`; reset the form or clear site data to remove saved figures. Take care when using a shared device. Google Fonts is an external font service, and Cloudflare Pages and GitHub Pages may process ordinary site-access information.
+Tax calculations run in your browser, with no dedicated tax-data collection backend or login system. Form data is saved locally using `localStorage`; reset the form or clear site data to remove saved figures. Take care when using a shared device. Third-party services such as Google Fonts, Cloudflare Pages and GitHub Pages may still process standard access data (e.g. IP addresses).
 
 ### Contact
 
-Criticism and suggestions are welcome via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or email: [carl.xutao@outlook.com](mailto:carl.xutao@outlook.com). Chinese, English, or any other language is welcome. For calculation errors, please include the assessment year, anonymised test inputs, expected result and official reference if available (so the AIs and I can work out what went wrong). Please do not share HKID numbers, actual tax bills, salary records or any other sensitive information.
+Criticism and suggestions are welcome via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or email: [carl.xutao@outlook.com](mailto:carl.xutao@outlook.com). Feel free to write in Chinese, English or any other language. For calculation errors, please include the year of assessment, anonymised test inputs, expected result and official reference if available (so the AIs and I can work out what went wrong). Please do not share HKID numbers, actual tax bills, salary records or any other sensitive information.
 
 ---
 
