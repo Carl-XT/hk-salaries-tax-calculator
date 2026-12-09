@@ -29,6 +29,8 @@
 - MPF is deducted under s.26G (Part 4A), so under joint assessment it is no longer lost when a spouse's outgoings use up their income; tips no longer revive amounts from unticked boxes.
 - 第 1 步顯示所選課稅年度嘅日期；步驟狀態改為「唔適用就跳過」，第 2 步改名「供養屋企人」；供養父母註明須通常喺香港居住；其餘「今年」改為課稅年度；月數欄留空即 12；冇子女時隱藏單親；有錯誤嘅欄位所在區塊自動展開，業權錯誤顯示具體原因；PDF 喺舊 Safari 可以生成，退稅抵銷第一期時高亮第二期，只有配偶有收入時標題改為配偶嘅計算。
 - Step 1 shows the selected tax year's dates; step status reads "Skip if not applicable" and step 2 is "Dependants"; dependent parents must ordinarily reside in Hong Kong; remaining "this year" labels name the tax year; blank month fields show 12; single parent is hidden without children; sections holding an error open, with a specific ownership message; PDFs work on older Safari, highlight the 2nd instalment when a refund covers the 1st, and title a spouse-only sheet as the spouse's.
+- 介面減法：收入預設只填全年總入息（按月計算放入「唔知全年收入？按月幫我計」，返回時自動回填）；強積金按 12 個相同月份估算；供養屋企人改為三個勾選，剔咗先展開；已繳暫繳稅分「唔清楚／冇／有」，唔清楚時稅單註明未減已繳暫繳稅；夫婦評稅比較預設收起；「重設」改為表單底部嘅「清除所有輸入」；網頁預設英文及 2026/27。舊表單照舊按月計算。
+- Simpler first use: income is one yearly total by default (monthly working moves into "Don't know the total? Work it out by month" and fills the total back); MPF on twelve equal months; dependants are three boxes that open when ticked; provisional tax paid is "Not sure / No / Yes", and "Not sure" shows the bill before payments; the couple comparison is collapsed; Reset becomes "Clear all inputs" below the form; the page opens in English for 2026/27. Saved forms keep working by month.
 
 ## v0.1.0-beta.1 · 2026-12-09
 
