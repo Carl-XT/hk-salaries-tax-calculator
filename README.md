@@ -8,7 +8,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 為甚麼做這個工具？
 
-先簡單介紹一下自己：本人只是一名在香港「四小」會計師事務所工作的 Auditor，並非稅務專家。這個項目由我借助 AI 開發，亦由我一人維護（開發、測試、客服都是同一個人）。
+先簡單介紹一下自己：本人只是一名在香港**Little Four**會計師事務所工作的 Auditor，並非稅務專家。這個項目由我借助 AI 開發，亦由我一人維護（開發、測試、客服都是同一個人）。
 
 本人才疏學淺，程式難免有疏漏之處，還望各位多多包涵。如發現任何計算錯誤、Bug，或有任何改善建議，歡迎透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[電郵](mailto:carl.xutao@outlook.com)聯絡我，不吝賜教，不勝感激。
 
