@@ -18,7 +18,7 @@ npm install --no-save --package-lock=false jsdom
 node tests/regression-tests.js index.html
 ```
 
-目前已納入新版四份測試檔案（103 項回歸斷言、獨立 NumPy 引擎、Node bridge、Playwright UI scan）。Claude 報告在原始 Git blob `a64796c1817ececd41f4d682c605a7d7d17ac828` 完成 103/103、2,000 組稅額一致及 UI 無問題。GPT 在 Chromium（載入原始 HTML 及修改後 HTML，並執行原有斷言，非 jsdom）獨立重跑：兩版均 103/103；針對本次修改的 4 種寬度 × 3 種語言 UI 檢查全部通過。原始完整 NumPy 隨機及 UI scan 未在 GPT 環境重跑。
+目前已納入新版四份測試檔案（103 項回歸斷言、獨立 NumPy 引擎、Node bridge、Playwright UI scan）。既有測試報告記錄原始 Git blob `a64796c1817ececd41f4d682c605a7d7d17ac828` 完成 103/103、2,000 組稅額一致及 UI 無問題。後續在 Chromium（載入原始 HTML 及修改後 HTML，並執行原有斷言，非 jsdom）獨立重跑：兩版均 103/103；針對本次修改的 4 種寬度 × 3 種語言 UI 檢查全部通過。原始完整 NumPy 隨機及 UI scan 未於該次驗證重跑。
 
 ```sh
 python3 -m pip install numpy playwright
@@ -47,3 +47,7 @@ UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽�
 ## 版本更新紀錄原則
 
 CHANGELOG 按正式發佈版本整理，不按每次 commit 或細微修改新增章節。同一版本的功能、修正及驗收結果合併至現有版本條目；只有正式提升版本號時才新增版本條目。詳細修改歷史保留於 Git commits，測試細節及限制記錄於維護文件。不要為純文件或細微修改建立新的 GitHub Release。
+
+## 文件及程式碼命名原則
+
+專案文件、網頁、測試及程式碼註釋不使用特定 AI 工具或模型名稱。驗收結果以測試方法、版本及實際結果記錄，並區分既有報告與獨立重跑；不改寫驗證來源或誇大覆蓋範圍。
