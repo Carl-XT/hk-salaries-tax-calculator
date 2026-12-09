@@ -166,6 +166,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}.step,.chk{justify-content:flex-start}}
 </style>
+<div id="forecastBanner" class="notice hide"><div class="wrap" style="align-items:center;justify-content:space-between"><b id="forecastBannerText"></b><button type="button" class="chip" id="forecastBack"></button></div></div>
 <main class="wrap main">
 <div class="ins">
   <section class="card" id="c1">
@@ -289,6 +290,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <p class="hint" data-t="s4h">2025/26 嘅最終稅同 2026/27 嘅暫繳稅，通常一齊喺 2027 年初張稅單出現。</p>
     <div class="row"><label for="c_paid"><span data-t="l_paid">已經交咗嘅 2025/26 暫繳稅（已婚填兩個人加埋）</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_paid">睇返舊年張稅單；唔肯定可以留空</small></label><div class="money"><span>HK$</span><input id="c_paid" inputmode="numeric"></div>
       <div class="tip" hidden data-h="t_paid"><ul><li>暫繳稅一般用上一年度嘅入息預先估本年度嘅稅，年度完結後多退少補。</li><li>多咗免稅額或者扣除、入息預計明顯減少、或者冇再打工，可以書面申請緩繳。限期係繳款日前 28 日，或者通知書發出後 14 日內，以較遲者為準。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/taxfiling/object/provisional.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
+    <details class="more" id="forecastMore"><summary data-t="forecastTitle">進階：自訂下一年度入息及扣除</summary>
+      <p class="hint" data-t="forecastHint">預設沿用本年度資料；可以另外試算下年度預計稅款。正式暫繳稅仍以稅單為準。</p>
+      <div class="row"><div class="lb"><span id="forecastStatus"></span></div><button type="button" class="chip" id="forecastEdit"></button></div>
+      <button type="button" class="chip hide" id="forecastClear"></button>
+    </details>
   </section>
 </div>
 
@@ -1314,9 +1320,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
    3. FORM STATE: keys, defaults, small helpers
    ================================================================ */
   const HX = {
-    yue:{title:'進階：僱主提供住所／報銷租金及新入職 MPF',intro:'每份工分開填。現金人工及花紅唔好包括合資格租金報銷；普通現金津貼要照計入人工。租值按實際提供住所期間嘅入息計。',rent:'你或另一半獲僱主提供住所／全數或部分報銷租金期間，唔可以扣住宅租金。只填其餘合資格期間嘅租金同月數。',link:'稅務局房屋福利說明 ↗',dis:'另一半係合資格傷殘人士',type:'住所種類',none:'無／普通現金津貼（已計入人工）',flat:'住宅／服務式住宅（10%）',two:'酒店／旅舍等兩房（8%）',one:'酒店／旅舍等一房（4%）',months:'提供住所月數',income:'期間應課稅現金入息（留空按平均估算）',exp:'期間可扣工作開支（亦要填全年工作開支）',own:'自己承擔租金（扣除報銷後）',rv:'期間應課差餉租值（選填）',mpf:'新入職免供款整月數（估算；以糧單為準）',overlap:'此長者亦包括喺供養免稅額？選擇後比較兩種扣除',ov:['唔重複','60+ 非全年同住','60+ 全年同住'],approx:'複雜家庭嘅分開評稅分配係估算，未必係全局最優。',rvLabel:'僱主住所租值',household:'家庭全年入息',prov:'暫繳稅假設下年度收入及家庭狀況不變；新生子女額外免稅額須核實下一年資格。'},
-    hans:{title:'高级：雇主提供住所／报销租金及新入职 MPF',intro:'每份工作分开填。现金工资和花红不要包含合资格租金报销；普通现金津贴应计入工资。租值按实际提供住所期间收入计算。',rent:'本人或配偶获雇主提供住所／全额或部分报销租金的期间，不能扣住宅租金。只填其余合资格期间的租金和月数。',link:'税务局房屋福利说明 ↗',dis:'配偶为合资格残疾人士',type:'住所类型',none:'无／普通现金津贴（已计入工资）',flat:'住宅／服务式住宅（10%）',two:'酒店／旅舍等两间房（8%）',one:'酒店／旅舍等一间房（4%）',months:'提供住所月数',income:'期间应课税现金收入（留空按平均估算）',exp:'期间可扣工作开支（也需填全年工作开支）',own:'自行承担租金（扣除报销后）',rv:'期间应课差饷租值（选填）',mpf:'新入职免供款整月数（估算；以工资单为准）',overlap:'此长者是否也包含在供养免税额中？选中后比较两种扣除',ov:['不重复','60+ 非全年同住','60+ 全年同住'],approx:'复杂家庭的分开评税分配为估算，不保证全局最优。',rvLabel:'雇主住所租值',household:'家庭全年入息',prov:'暂缴税假设下一年收入及家庭情况不变；新生子女额外免税额须核实下一年资格。'},
-    en:{title:'Advanced: employer housing / rent reimbursement and new-job MPF',intro:'Enter each job separately. Exclude qualifying rent reimbursements from cash salary and bonus; include ordinary cash housing allowances. Use income earned during the actual housing period.',rent:'Domestic rent is not deductible while either spouse receives employer housing or any rental reimbursement. Enter only rent and months for other eligible periods.',link:'IRD housing benefits ↗',dis:'Spouse is eligible for disability allowance',type:'Accommodation type',none:'None / cash allowance (included in salary)',flat:'Flat / serviced apartment (10%)',two:'Hotel / hostel etc., two rooms (8%)',one:'Hotel / hostel etc., one room (4%)',months:'Months of employer housing',income:'Cash income during housing period (blank = average estimate)',exp:'Allowable expenses in period (also enter annual expenses)',own:'Rent borne personally (after reimbursement)',rv:'Rateable value for period (optional)',mpf:'New-job MPF exempt whole months (estimate; check payslip)',overlap:'Is this person included in parent allowances? Select to compare both options',ov:['No overlap','60+ not full-year co-resident','60+ full-year co-resident'],approx:'Separate-assessment allocation for complex households is an estimate, not guaranteed globally optimal.',rvLabel:'Employer housing rental value',household:'Household annual income',prov:'Provisional tax assumes unchanged income and family circumstances; verify next-year newborn allowance eligibility.'}
+    yue:{title:'進階：僱主提供住所／報銷租金及新入職 MPF',intro:'每份工分開填。現金人工及花紅唔好包括合資格租金報銷；普通現金津貼要照計入人工。租值按實際提供住所期間嘅入息計。',rent:'你或另一半獲僱主提供住所／全數或部分報銷租金期間，唔可以扣住宅租金。只填其餘合資格期間嘅租金同月數。',link:'稅務局房屋福利說明 ↗',dis:'另一半係合資格傷殘人士',type:'住所種類',none:'無／普通現金津貼（已計入人工）',flat:'住宅／服務式住宅（10%）',two:'酒店／旅舍等兩房（8%）',one:'酒店／旅舍等一房（4%）',months:'提供住所月數',income:'期間應課稅現金入息（留空按平均估算）',exp:'期間可扣工作開支（亦要填全年工作開支）',own:'自己承擔租金（扣除報銷後）',rv:'期間應課差餉租值（選填）',mpf:'新入職免供款整月數（估算；以糧單為準）',overlap:'此長者亦包括喺供養免稅額？選擇後比較兩種扣除',ov:['唔重複','60+ 非全年同住','60+ 全年同住'],approx:'複雜家庭嘅分開評稅分配係估算，未必係全局最優。',rvLabel:'僱主住所租值',household:'家庭全年入息',prov:'基本暫繳稅估算沿用本年度資料；新生子女額外免稅額須核實下一年資格。'},
+    hans:{title:'高级：雇主提供住所／报销租金及新入职 MPF',intro:'每份工作分开填。现金工资和花红不要包含合资格租金报销；普通现金津贴应计入工资。租值按实际提供住所期间收入计算。',rent:'本人或配偶获雇主提供住所／全额或部分报销租金的期间，不能扣住宅租金。只填其余合资格期间的租金和月数。',link:'税务局房屋福利说明 ↗',dis:'配偶为合资格残疾人士',type:'住所类型',none:'无／普通现金津贴（已计入工资）',flat:'住宅／服务式住宅（10%）',two:'酒店／旅舍等两间房（8%）',one:'酒店／旅舍等一间房（4%）',months:'提供住所月数',income:'期间应课税现金收入（留空按平均估算）',exp:'期间可扣工作开支（也需填全年工作开支）',own:'自行承担租金（扣除报销后）',rv:'期间应课差饷租值（选填）',mpf:'新入职免供款整月数（估算；以工资单为准）',overlap:'此长者是否也包含在供养免税额中？选中后比较两种扣除',ov:['不重复','60+ 非全年同住','60+ 全年同住'],approx:'复杂家庭的分开评税分配为估算，不保证全局最优。',rvLabel:'雇主住所租值',household:'家庭全年入息',prov:'基本暂缴税估算沿用本年度资料；新生子女额外免税额须核实下一年资格。'},
+    en:{title:'Advanced: employer housing / rent reimbursement and new-job MPF',intro:'Enter each job separately. Exclude qualifying rent reimbursements from cash salary and bonus; include ordinary cash housing allowances. Use income earned during the actual housing period.',rent:'Domestic rent is not deductible while either spouse receives employer housing or any rental reimbursement. Enter only rent and months for other eligible periods.',link:'IRD housing benefits ↗',dis:'Spouse is eligible for disability allowance',type:'Accommodation type',none:'None / cash allowance (included in salary)',flat:'Flat / serviced apartment (10%)',two:'Hotel / hostel etc., two rooms (8%)',one:'Hotel / hostel etc., one room (4%)',months:'Months of employer housing',income:'Cash income during housing period (blank = average estimate)',exp:'Allowable expenses in period (also enter annual expenses)',own:'Rent borne personally (after reimbursement)',rv:'Rateable value for period (optional)',mpf:'New-job MPF exempt whole months (estimate; check payslip)',overlap:'Is this person included in parent allowances? Select to compare both options',ov:['No overlap','60+ not full-year co-resident','60+ full-year co-resident'],approx:'Separate-assessment allocation for complex households is an estimate, not guaranteed globally optimal.',rvLabel:'Employer housing rental value',household:'Household annual income',prov:'The baseline provisional estimate reuses current-year figures; verify next-year newborn allowance eligibility.'}
   };
   const hx = () => HX[S.lang] || HX.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{hbTitle:HX[lg].title,hbIntro:HX[lg].intro,hbRent:HX[lg].rent,hbLink:HX[lg].link,spDis:HX[lg].dis});
@@ -1327,6 +1333,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   };
   for(const lg of ['hans','en']) Object.assign(T[lg],EXTRA[lg]);
   for(const lg of ['yue','hans','en']) {D[lg].de.tvc=EXTRA[lg].tvcOnly;D[lg].de.qdap=EXTRA[lg].qdapOnly;}
+  const FORECAST = {
+    yue:{title:'進階：自訂下一年度入息及扣除',hint:'預設沿用本年度資料；可以另外試算下年度預計稅款。正式暫繳稅仍以稅單為準。',edit:'自訂 2026/27 資料',editSaved:'編輯 2026/27 資料',clear:'取消自訂',same:'沿用本年度資料',saved:'已儲存獨立預計資料',banner:'正在編輯 2026/27 預計資料；不會改動 2025/26。',back:'儲存並返回 2025/26',invalid:'請先修正目前表格中的錯誤。',heading:'按自訂資料試算（未計寬減）',forecastTax:'2026/27 預計稅款',scenario:'若暫繳稅按預計資料調整，稅單總額',refund:'若按預計資料調整，預計退稅',note:'自訂資料只供試算；正式暫繳稅一般按上年度入息評定，須獲稅務局批准才可調整。',newborn:'新生子女額外免稅額預設不帶入新年度，請按實際資格填寫。'},
+    hans:{title:'高级：自定义下一年度收入及扣除',hint:'默认沿用本年度资料；可另行试算下一年度预计税款。正式暂缴税仍以税单为准。',edit:'自定义 2026/27 资料',editSaved:'编辑 2026/27 资料',clear:'取消自定义',same:'沿用本年度资料',saved:'已保存独立预计资料',banner:'正在编辑 2026/27 预计资料；不会改动 2025/26。',back:'保存并返回 2025/26',invalid:'请先修正当前表格中的错误。',heading:'按自定义资料试算（未计减免）',forecastTax:'2026/27 预计税款',scenario:'若暂缴税按预计资料调整，税单总额',refund:'若按预计资料调整，预计退税',note:'自定义资料仅供试算；正式暂缴税一般按上年度收入评定，须获税务局批准才可调整。',newborn:'新生子女额外免税额默认不带入新年度，请按实际资格填写。'},
+    en:{title:'Advanced: next-year income and deductions',hint:'By default, reuse this year’s figures. Optionally estimate next-year tax independently. The official provisional tax remains subject to your assessment.',edit:'Customise 2026/27 figures',editSaved:'Edit 2026/27 figures',clear:'Remove custom estimate',same:'Reuse current-year figures',saved:'Independent estimate saved',banner:'Editing your 2026/27 forecast; 2025/26 figures are unchanged.',back:'Save and return to 2025/26',invalid:'Please correct the errors in the current form first.',heading:'Custom forecast (before any reduction)',forecastTax:'Estimated 2026/27 tax',scenario:'Total bill if provisional tax is adjusted to forecast',refund:'Estimated refund if adjusted to forecast',note:'Custom figures are a scenario only. Official provisional tax is generally assessed on prior-year income; an adjustment requires IRD approval.',newborn:'The additional newborn allowance is not carried forward by default; enter it only if eligible.'}
+  };
+  const ft = () => FORECAST[S.lang] || FORECAST.yue;
+  for(const lg of ['hans','en']) Object.assign(T[lg],{forecastTitle:FORECAST[lg].title,forecastHint:FORECAST[lg].hint});
   const P2 = ['inc_m', 'inc_n', 'inc_b', 'd_mpf', 'd_tvc', 'd_qdap', 'd_edu', 'd_exp', 'd_ars', 'd_don'];
   const MONEY = [...P2, ...P2.map(k => k + '_s'), 'd_rent', 'd_hli', 'h_m', 'c_paid', 'h_share', 'h_share_s'],
     RAW = ['inc_n', 'inc_n_s', 'h_m'];
@@ -1862,15 +1875,26 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       })
     );
   }
-  // Next tax bill: final balance + provisional, split so the two instalments always add up.
+  function forecastInputs(st) {
+    const {year,lang,theme,forecastEditing,finalInputs,nextInputs,...inputs}=st;
+    return JSON.parse(JSON.stringify(inputs));
+  }
+  function forecastState(st) {return st.nextInputs && typeof st.nextInputs==='object' && !Array.isArray(st.nextInputs) ? st.nextInputs : null;}
+  // Next tax bill: retain the prior-year-based estimate, and report an optional revised scenario separately.
   function billCalc(r, st) {
     st = st || S;
     const prov = compute(PROV, st).gross,
       bal = r.tax - num(st, 'c_paid'),
       tot = bal + prov;
-    if (tot <= 0) return { bal, prov, tot, i1: 0, i2: 0, refund: -tot };
-    const i1 = Math.min(tot, Math.max(0, Math.round(bal + prov * 0.75)));
-    return { bal, prov, tot, i1, i2: tot - i1, refund: 0 };
+    const i1 = tot<=0 ? 0 : Math.min(tot, Math.max(0, Math.round(bal + prov * 0.75)));
+    const out = {bal,prov,tot,i1,i2:tot<=0?0:tot-i1,refund:Math.max(0,-tot)};
+    const next=forecastState(st);
+    if(next){
+      const estimated=compute(PROV,next), p=estimated.gross, total=bal+p;
+      const first=total<=0?0:Math.min(total,Math.max(0,Math.round(bal+p*.75)));
+      out.forecast={prov:p,tot:total,i1:first,i2:total<=0?0:total-first,refund:Math.max(0,-total),invalid:!!estimated.careOmitted};
+    }
+    return out;
   }
 
   /* ================================================================
@@ -1926,6 +1950,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const s = delta({ on_edu: true, [dk('edu')]: 10000 });
       if (s > 0) sv.push({ s: s / 10, h: l.edu(s) });
     }
+    if (S.year === FINAL && forecastState(S)) return out.filter(o=>!o.future);
     sv.sort((a, b) => b.s - a.s)
       .slice(0, 2)
       .forEach(o => tip(o.h,0,true));
@@ -1948,9 +1973,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('rSub').textContent = r.rd > 0 ? l.red(r.rd, r.gross) : Y[S.year].redKnown ? '' : l.nored;
     for (const e of [...BAD]) if (!e.isConnected || e.closest('.c2') && S.mar!=='married' || e.closest('.hb-fields[hidden], .hb-rv[hidden]')) { BAD.delete(e); e.removeAttribute('aria-invalid'); e.closest('.money')?.classList.remove('bad'); }
     const careNote=CARE_NOTES[S.lang]||CARE_NOTES.yue;
-    document.body.classList.toggle('stale', BAD.size > 0 || !!r.careOmitted);
+    document.body.classList.toggle('stale', BAD.size > 0 || !!r.careOmitted || !!r._bill?.forecast?.invalid);
     if (BAD.size) $('rSub').textContent = l.badIn;
-    for(const id of ['pdf','csv','copy']) $(id).disabled=BAD.size>0||!!r.careOmitted;
+    for(const id of ['pdf','csv','copy']) $(id).disabled=BAD.size>0||!!r.careOmitted||!!r._bill?.forecast?.invalid;
+    if(r._bill?.forecast?.invalid) $('rSub').textContent += ' '+ft().invalid;
     if(r.careOmitted) $('rSub').textContent+=' '+careNote.omit;
     else if(r.careAdjusted) $('rSub').textContent+=' '+careNote.adjust;
     if(r.approx&&!BAD.size) $('rSub').textContent += ' '+hx().approx;
@@ -2058,7 +2084,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     } else
       $('rCash').innerHTML =
         '<h3>' + l.c27T + '</h3><p style="margin:0;font-size:14px;color:#c4cde4">' + l.c27 + '</p>';
-    if(r._bill) $('rCash').insertAdjacentHTML('beforeend','<p class="sub">'+hx().prov+'</p>');
+    if(r._bill) {
+      $('rCash').insertAdjacentHTML('beforeend','<p class="sub">'+hx().prov+'</p>');
+      const q=r._bill.forecast,t=ft();
+      if(q&&!q.invalid) $('rCash').insertAdjacentHTML('beforeend','<table class="sched"><tr class="sec"><td colspan="2">'+t.heading+'</td></tr><tr><td>'+t.forecastTax+'</td><td>'+f(q.prov)+'</td></tr><tr class="tot"><td>'+(q.tot<0?t.refund:t.scenario)+'</td><td>'+f(q.tot<0?q.refund:q.tot)+'</td></tr></table><p class="sub">'+t.note+'</p>');
+    }
+    forecastSync();
     $('mLab').textContent = l.mLab(S.year);
     if (typeof pdfLabel === 'function') {
       pdfLabel();
@@ -2091,7 +2122,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       1: Object.keys(S.touched || {}).some(k => k.startsWith('inc_')) || (S.jobs || []).length > 0,
       2: cnt(SEC2) > 0,
       3: ONS.some(k => S['on_' + k]),
-      4: num(S, 'c_paid') > 0
+      4: num(S, 'c_paid') > 0 || !!forecastState(S)
     };
     $('st1').textContent = done[1] ? l.ok : l.req;
     $('st1').classList.toggle('need', !done[1]);
@@ -2469,7 +2500,41 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       sync();
       run();
     });
-  segBind('yearSeg', 'year');
+  function forecastSync(){
+    const t=ft(), saved=!!forecastState(S);
+    $('forecastStatus').textContent=saved?t.saved:t.same;
+    $('forecastEdit').textContent=saved?t.editSaved:t.edit;
+    $('forecastClear').textContent=t.clear;
+    $('forecastClear').classList.toggle('hide',!saved);
+    $('forecastBanner').classList.toggle('hide',!S.forecastEditing);
+    $('forecastBannerText').textContent=t.banner+' '+t.newborn;
+    $('forecastBack').textContent=t.back;
+  }
+  function changeForecast(enter){
+    if(document.body.classList.contains('stale')){alert(ft().invalid);return;}
+    const lang=S.lang,theme=S.theme;
+    if(enter){
+      const original=forecastInputs(S), saved=forecastState(S);
+      const next=saved?forecastInputs(saved):{...forecastInputs(S),a_new:0,c_paid:''};
+      S={...next,year:PROV,lang,theme,forecastEditing:true,finalInputs:original};
+    }else{
+      const next=forecastInputs(S), original=S.finalInputs;
+      if(!original)return;
+      S={...original,year:FINAL,lang,theme,nextInputs:next};
+      $('forecastMore').open=true;
+    }
+    clamp();applyLang();sync();run();
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  $('forecastEdit').addEventListener('click',()=>changeForecast(true));
+  $('forecastBack').addEventListener('click',()=>changeForecast(false));
+  $('forecastClear').addEventListener('click',()=>{delete S.nextInputs;run();});
+  $('yearSeg').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b||b.dataset.v===S.year)return;
+    if(S.forecastEditing&&b.dataset.v===FINAL)return changeForecast(false);
+    if(S.year===FINAL&&b.dataset.v===PROV&&forecastState(S))return changeForecast(true);
+    S.year=b.dataset.v;sync();run();
+  });
   segBind('mSeg', 'mar', housingRender);
   segBind('rWhoSeg', 'h_rwho');
   segBind('hWhoSeg', 'h_hwho');
@@ -2525,7 +2590,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       el.value = '';
       flag(el);
     });
-    S = Object.assign(clone(DEF), { lang: lg, theme: S.theme });
+    S = Object.assign(clone(DEF), { lang: lg, theme: S.theme }, S.forecastEditing ? {year:PROV,forecastEditing:true,finalInputs:S.finalInputs} : {});
     vhRender();
     sync();
     run();
@@ -2540,6 +2605,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     S = clone(DEF);
   }
   delete S.home;
+  if(S.forecastEditing&&(!S.finalInputs||typeof S.finalInputs!=='object'||Array.isArray(S.finalInputs))){delete S.forecastEditing;delete S.finalInputs;}
+  if(S.forecastEditing) S.year=PROV;
+  if(forecastState(S)) $('forecastMore').open=true;
   if (Object.entries(S.hb||{}).some(([k,h])=>(S.mar==='married'||!k.endsWith('_s'))&&h&&(+h.type||num(h,'mpf')>0))) $('housingMore').open=true;
   if(S.h_share||S.h_share_s) $('shareMore').open=true;
   if (months(S, 'h_m') < 12 || cn(S, 'h_ro') > 0 || (S.on_rent && S.on_hli)) $('rMore').open = true;
@@ -2740,6 +2808,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         bill.push(row('pay', B.refund > 0 ? l.refT : l.billT, f(B.refund)));
         kpi.push({ t: B.refund > 0 ? l.refT : strip(l.billT).t, v: f(B.refund) });
       }
+      const q=B.forecast,t=ft();
+      if(q&&!q.invalid) bill.push(row('sec',t.heading),row('ln',t.forecastTax,f(q.prov)),row('tot',q.tot<0?t.refund:t.scenario,f(q.tot<0?q.refund:q.tot)));
     }
     const mt = { yue: ['單身', '已婚'], hans: ['单身', '已婚'], en: ['Single', 'Married'] }[S.lang] || ['單身', '已婚'],
       d = new Date(),
@@ -2750,7 +2820,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       kpi,
       detT: P.detT,
       notesT: P.notesT,
-      notes: [...P.notes,...(r.careAdjusted?[(CARE_NOTES[S.lang]||CARE_NOTES.yue).adjust]:[]),...(r.approx?[hx().approx]:[]),...(S.year===FINAL?[hx().prov]:[])]
+      notes: [...P.notes,...(r.careAdjusted?[(CARE_NOTES[S.lang]||CARE_NOTES.yue).adjust]:[]),...(r.approx?[hx().approx]:[]),...(S.year===FINAL?[hx().prov,...(forecastState(S)?[ft().note]:[])]:[])]
     };
     const ir=(lab,inc,rv)=>[[lab,inc-(rv||0)],...(rv?[[hx().rvLabel,rv]]:[])];
     if (r.way === 'sep') {
