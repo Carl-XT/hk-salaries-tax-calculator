@@ -11,9 +11,9 @@ Hong Kong Salaries Tax Calculator, Made Easy
 ## 已知問題及適用範圍
 
 - **暫未支援：** 個人入息課稅、跨境受僱入息按日數比例分攤（time apportionment）、海外入息豁免及雙重課稅寬免。本工具僅估算香港薪俸稅；累進及標準稅率已支援。
-- 尚未納入 2026/27 一次性稅務寬減；基本暫繳稅估算沿用本年度資料。可在「下一張稅單」的進階選項獨立試算下年度入息及扣除，並比較調整後的稅單情境；正式暫繳稅仍以稅務局評稅為準。
+- 已計入 2025/26 一次性稅務寬減（100%，上限 $3,000）；2026/27 寬減尚未公布（預計 2027 年 2 月預算案），暫按 0 計。基本暫繳稅估算沿用 2025/26 入息及扣除。可在「下一張稅單」的進階選項獨立試算下年度入息及扣除，並比較調整後的稅單情境；正式暫繳稅仍以稅務局評稅為準。
 - 所有免稅額及扣除均須符合實際法定資格、金額及申索期限。其他應評稅入息須先自行確定應課稅金額及是否應排除於租值和 MPF 基數；不支援自動計算期權收益。
-- 新入職強積金供款假期目前只按整月估算，並非按入職日及糧期精確計算；自動 MPF 估算假設全年花紅集中於一個月發放，可按糧單手動修正。部分年度租住及僱主住所亦須按實際日期及文件核對。
+- 強積金預設為 0，可撳「按人工自動計」估算；估算假設每個工作月都有供款及全年花紅集中於一個月發放，新入職免供款等情況請按糧單填寫。部分年度租住及僱主住所亦須按實際日期及文件核對。
 - 複雜夫婦扣除分配未保證全局最優；部分新功能仍待補充獨立測試，真實 Safari 兼容性仍待驗證。
 
 本工具僅供一般估算及教育用途，不構成個人稅務、法律或財務意見，亦不能代替正式報稅表或稅務局評稅。如有疑問，請向稅務局或合資格專業人士查詢。
@@ -61,10 +61,10 @@ Hong Kong Salaries Tax Calculator, Made Easy
 ### Known limitations and scope
 
 - **Not yet supported:** personal assessment, cross-border time apportionment of employment income, offshore income exemptions and double taxation relief. The calculator estimates Hong Kong salaries tax only; both progressive and standard rates are supported.
-- No one-off 2026/27 tax reduction has been incorporated. The baseline provisional estimate reuses current-year figures. Under the next tax bill's advanced options, users can independently forecast next-year income and deductions and compare an adjusted bill scenario. The actual provisional charge remains subject to IRD assessment.
-- Allowances and deductions remain subject to actual statutory eligibility, amounts and claim deadlines. The calculator cannot determine eligibility on its own. Users must determine the assessable amount and eligibility for exclusion from rental value and MPF before entering other income; share option gains are not calculated automatically.
-- New employment MPF contribution holidays are estimated in whole months, not precisely by employment date and payroll period. Automatic MPF estimates assume the annual bonus is paid in one month; actual contributions can be entered manually. Check actual dates and documents for part-year tenancy and employer housing.
-- Global optimality is not guaranteed for very complex married-couple allocations. Some newer features still lack independent test coverage, and real Safari compatibility remains to be validated.
+- The one-off 2025/26 reduction (100% of final tax, capped at HK$3,000) is applied. Any reduction for 2026/27 has not been announced yet (expected in the February 2027 Budget) and is taken as nil. The baseline provisional tax estimate reuses 2025/26 income and deductions; under the advanced options in **Next tax bill**, you can enter separate next-year figures and compare an adjusted scenario. Actual provisional tax is determined by the IRD.
+- Allowances and deductions remain subject to actual statutory eligibility, amounts and claim deadlines. The calculator cannot determine eligibility on its own. For other assessable income, work out the taxable amount yourself, and whether it should be excluded from the rental value and MPF bases, before entering it. Share option gains are not calculated automatically.
+- MPF starts at 0; "Calculate from pay" estimates it, assuming a contribution in every month worked and the annual bonus paid in one month. New employees exempt from early contributions should enter their payslip figure. Check actual dates and documents for part-year tenancy and employer housing.
+- Global optimality is not guaranteed for very complex married-couple allocations. Some newer features still lack independent test coverage, and Safari compatibility has not yet been tested on real devices.
 
 **Disclaimer:** For general estimation and educational purposes only. This is not personal tax, legal or financial advice, nor a substitute for an official tax return or IRD assessment. Check your eligibility, inputs and results, and consult the IRD or a qualified professional if needed.
 
@@ -74,7 +74,7 @@ The reason is quite simple: I find the official Hong Kong salaries tax calculato
 
 All I wanted was to know how much tax I owed, but first I had to figure out a pile of allowances, deductions and assessment rules. So I used AI to build a version I would actually want to use (and got a few AIs to check each other's work along the way).
 
-Besides calculating tax, I wanted it to explain which deductions might apply and roughly how much the next tax bill could be (rather than discovering I hadn't set enough money aside when the bill arrived).
+Besides calculating tax, I wanted it to explain which deductions might apply and roughly how much the next tax bill could be, so you aren't caught short of cash when the bill arrives.
 
 It works on phones and computers, requires no account, and has no backend collecting your salary figures (partly because I have no budget for one, and partly because I'd rather not handle your private data).
 
@@ -88,27 +88,27 @@ It's a free personal project and still in beta. Bugs, criticism, suggestions, or
 - Domestic rent, home loan interest, VHIS (actual qualifying premiums, capped at HK$8,000 per insured person per year, subject to separate married-couple rules), TVC, qualifying deferred annuity premiums, charitable donations, self-education, employment expenses, elderly residential care and qualifying assisted reproductive service expenses.
 - Provisional tax, estimated next tax bill and potential refunds; independent next-year income, allowance and deduction inputs for an adjusted provisional tax scenario, with conditional tax-saving tips.
 - Cantonese (Traditional Chinese), Simplified Chinese and English; light and dark themes; phone and desktop layouts.
-- Local PDF and CSV generation and copying of computation details.
+- Export to PDF or CSV (generated locally), or copy the computation details.
 
 ### How to use
 
-[Open the calculator](https://hksalarytax.pages.dev/), select the year of assessment, and enter your income and applicable deductions. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. External web fonts may need an internet connection on first load; system fonts are used offline.
+[Open the calculator](https://hksalarytax.pages.dev/), select the year of assessment, and enter your income and applicable deductions. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Web fonts load from Google Fonts when online; offline, system fonts are used instead.
 
 ### Privacy
 
-Tax calculations run in your browser, with no dedicated tax-data collection backend or login system. Form data is saved locally using `localStorage`; reset the form or clear site data to remove saved figures. Take care when using a shared device. Google Fonts is an external font service, and Cloudflare Pages and GitHub Pages may process ordinary site-access information.
+Tax calculations run in your browser, with no dedicated tax-data collection backend or login system. Form data is saved locally using `localStorage`; reset the form or clear site data to remove saved figures. Take care when using a shared device. Third-party services such as Google Fonts, Cloudflare Pages and GitHub Pages may still process standard access data (e.g. IP addresses).
 
 ### Contact
 
-Criticism and suggestions are welcome via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or email: [carl.xutao@outlook.com](mailto:carl.xutao@outlook.com). Chinese, English, or any other language is welcome. For calculation errors, please include the assessment year, anonymised test inputs, expected result and official reference if available (so the AIs and I can work out what went wrong). Please do not share HKID numbers, actual tax bills, salary records or any other sensitive information.
+Criticism and suggestions are welcome via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or email: [carl.xutao@outlook.com](mailto:carl.xutao@outlook.com). Feel free to write in Chinese, English or any other language. For calculation errors, please include the year of assessment, anonymised test inputs, expected result and official reference if available (so the AIs and I can work out what went wrong). Please do not share HKID numbers, actual tax bills, salary records or any other sensitive information.
 
 ---
 
 ## 測試與維護 · Testing & maintenance
 
-測試腳本位於 [tests/](tests/)。既有測試報告記錄版本 `1c620a8` 執行了 103 項回歸斷言、1,000 個隨機個案（兩個年度共 2,000 個結果）及 Playwright 介面與匯出掃描，全部通過。另新增 [500 個疑難案例](tests/edge_cases.py)，兩個年度共 1,000 組計算、2,450 項數值斷言全部通過（HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`）。另納入一套 [500 筆延伸邊界及綜合個案](tests/edge-cases.json)（496 種不同原始輸入狀態），以獨立引擎重算 1,000 個凍結稅額，並在 Chromium 核對網頁引擎；全部一致。23 個逐一植入的計算錯誤全部被偵測。驗證版本為 HTML Git blob `2f1b0f57be74627492edd432d58f67e6fb509bcd`。不同版本的驗收紀錄及尚未覆蓋的情境見 [CHANGELOG.md](CHANGELOG.md) 及 [UPDATING.md](UPDATING.md)。
+測試腳本位於 [tests/](tests/)。既有測試報告記錄版本 `1c620a8` 執行了 103 項回歸斷言、1,000 個隨機個案（兩個年度共 2,000 個結果）及 Playwright 介面與匯出掃描，全部通過。另新增 [500 個疑難案例](tests/edge_cases.py)，兩個年度共 1,000 組計算、2,450 項數值斷言全部通過（HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`）。另曾納入 500 筆延伸邊界及綜合個案（496 種不同原始輸入狀態），以獨立引擎重算 1,000 個凍結稅額，並在 Chromium 核對網頁引擎；全部一致。23 個逐一植入的計算錯誤全部被偵測。驗證版本為 HTML Git blob `2f1b0f57be74627492edd432d58f67e6fb509bcd`。不同版本的驗收紀錄及尚未覆蓋的情境見 [CHANGELOG.md](CHANGELOG.md) 及 [UPDATING.md](UPDATING.md)。
 
-The test suite is available in [tests/](tests/). The recorded test run passed all 103 regression assertions, 2,000 tax comparisons and the UI/export scan on revision `1c620a8`. A separate [500-case edge suite](tests/edge_cases.py) passed all 1,000 year-specific comparisons and 2,450 numerical assertions on HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`. An additional [500-record extended boundary and mixed-case suite](tests/edge-cases.json) (496 distinct raw input states) was independently recalculated and checked against the browser engine: all 1,000 frozen tax amounts matched, and all 23 injected calculation mutations were detected in Chromium on HTML Git blob `2f1b0f57be74627492edd432d58f67e6fb509bcd`. See the [changelog](CHANGELOG.md) and [maintenance guide](UPDATING.md) for version-specific results and remaining coverage gaps.
+The test suite is available in [tests/](tests/). The recorded test run passed all 103 regression assertions, 2,000 tax comparisons and the UI/export scan on revision `1c620a8`. A separate [500-case edge suite](tests/edge_cases.py) passed all 1,000 year-specific comparisons and 2,450 numerical assertions on HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`. An additional 500-record extended boundary and mixed-case suite (496 distinct raw input states) was independently recalculated and checked against the browser engine: all 1,000 frozen tax amounts matched, and all 23 injected calculation mutations were detected in Chromium on HTML Git blob `2f1b0f57be74627492edd432d58f67e6fb509bcd`. See the [changelog](CHANGELOG.md) and [maintenance guide](UPDATING.md) for version-specific results and remaining coverage gaps.
 
 ```sh
 npm install --no-save --package-lock=false jsdom
@@ -118,14 +118,16 @@ node tests/regression-tests.js
 python3 tests/engine3.py 1000
 python3 tests/ui_scan.py
 python3 tests/edge_cases.py
-python3 tests/provisional_forecast.py
-python3 tests/inactive_inputs.py
 node tests/edge-cases.js
 python3 tests/edge_cases_extended.py
 python3 tests/mutation_check.py
 ```
 
 UI testing also requires `pdfinfo` (poppler-utils).
+
+目前測試目錄已整理為 8 個文件：保留 500 個專項案例；[延伸案例基準](tests/edge-cases.json) 移除 4 筆完全重複的輸入及預期答案，保留 496 種情境（兩年度共 992 次比對）。獨立引擎及變異測試共用同一 Node 執行器，介面、暫繳稅、停用欄位及匯出檢查合併至 `ui_scan.py`。歷史驗收紀錄仍按當時版本及案例數記載。
+
+The suite now contains eight files. All 500 specialised cases remain; the [extended frozen baseline](tests/edge-cases.json) removes four identical input/expected-result records, retaining 496 distinct cases (992 year-specific comparisons). The independent engine and mutation checks share one Node runner; UI, provisional-tax, inactive-input and export checks run through `ui_scan.py`. Historical results retain their original revisions and counts.
 
 已修正停用扣除項目後殘留錯誤輸入阻止匯出的問題；保留最後有效數值，摺疊但仍適用的欄位仍須通過驗證。HTML Git blob `d022d22f15a22d84cfaaab1547121da3d6115752` 的 Chromium 驗證：123/123 回歸斷言、兩套案例共 2,000/2,000 次稅額比對及 2,450/2,450 項專項斷言通過，並通過停用欄位及 PDF/CSV 下載測試。
 
@@ -149,4 +151,4 @@ Fixed export blocking caused by invalid drafts in disabled fields. The last vali
 
 This project is free and open source under the [MIT License](LICENSE). Feel free to use, modify and share it, including commercially, subject to the copyright and license notice requirements (and let me know if you make it better).
 
-Copyright © 2026 Carl-XT.
+Copyright © 2026 Carl Xu.

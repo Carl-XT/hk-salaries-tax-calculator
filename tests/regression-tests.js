@@ -41,6 +41,26 @@ const chan=compute('2025/26',st({mar:'married',inc_b:'335000',inc_b_s:'180000',o
 check('IRD Ex.5  Mr & Mrs Chan, salaries part only (rental income / personal assessment not modelled)',IRD+' — schedular basis',
   {way:chan.way,mr:chan.p.gross,mrs:chan.pp.gross,tax:chan.tax},{way:'sep',mr:2080,mrs:960,tax:0});
 
+// ---------- Disabled dependant allowance follows its dependant (IRO s.31A). Hand computations.
+{
+  const couple = st({mar: 'married', inc_b: '400000', inc_b_s: '400000'});
+  const both = s => ['2025/26', '2026/27'].map(y => compute(y, s));
+  const [k25, k26] = both({...couple, a_kid: 1, a_kidd: 1});
+  // 2025/26: one spouse 400,000 − 132,000 − 130,000 − 75,000 = 63,000 → 0 after the 3,000 reduction;
+  // the other 268,000 → 27,560 − 3,000 = 24,560. Split claims (child one side, disabled one the other) would give 16,820.
+  check('Disabled child: child and disabled dependant allowances go to the same spouse', 'IRO s.31A; hand computation',
+    {way: k25.way, tax25: k25.tax, tax26: k26.tax}, {way: 'sep', tax25: 24560, tax26: 26150});
+  check('Old form with one disabled-dependant count is read as a disabled child', 'Migration',
+    {tax: compute('2025/26', {...couple, a_kid: 1, a_dd: 1}).tax}, {tax: 24560});
+  const [e25, e26] = both({...couple, on_eld: true, el: [{a: '120000', s: '', dd: true}]});
+  // Fees (capped 100,000 / 110,000) and the 75,000 allowance land on the same spouse.
+  check('Care-home resident eligible for Disability Allowance: allowance follows the fees', 'IRO s.31A; hand computation',
+    {tax25: e25.tax, tax26: e26.tax}, {tax25: 25140, tax26: 27550});
+  const lone = st({inc_b: '900000', a_dd: 1});
+  check('A disabled dependant with no related claim adds nothing', 'IRO s.31A; hand computation',
+    {tax25: compute('2025/26', lone).tax, tax26: compute('2026/27', lone).tax}, {tax25: 109560, tax26: 110350});
+}
+
 // ---------- PwC Worldwide Tax Summaries, HK sample computation (YA 2026/27)
 const pwc=compute('2026/27',st({mar:'married',inc_b:'700000',d_mpf:'18000',a_kid:2,on_don:true,d_don:'3000'}));
 check('PwC 2026/27  married, spouse no income, 2 children, 700,000, MPF 18,000, donations 3,000','taxsummaries.pwc.com — HK sample computation',
@@ -178,12 +198,28 @@ check('Forecast independently includes optional other income','Provisional scena
   const enter = (id, value) => { $(id).value = value; fire($(id), 'input'); };
   enter('inc_m', '250000');
   enter('inc_b', '0');
+  check('MPF starts at 0, with a button to estimate it', 'UI', {value: $('d_mpf').value, button: $('mpfChip').textContent},
+    {value: '0', button: 'Calculate from pay'});
+  $('mpfChip').click(); // MPF starts at 0; the button fills in the estimate (18,000 here)
   check('Standard-rate chart shows net income', 'UI',
     {base: $('rLeg').textContent.includes('Standard rate 2,982,000')}, {base: true});
   doc.querySelector('#mSeg [data-v="married"]').click();
   enter('inc_m_s', '40000');
   check('Separate assessment shows both rates', 'UI', {method: $('rWay').textContent},
     {method: 'Separate / You · Standard rate / Spouse · Progressive'});
+}
+{
+  // A child born in 2025/26 still has the additional allowance in 2026/27 (two-year rule),
+  // so the next-year forecast must start from the same newborn count as the baseline estimate.
+  w.scrollTo = () => {}; // jsdom has no scrolling; the forecast button scrolls to the form
+  $('reset').click();
+  const plus = k => doc.querySelector('.step[data-k="' + k + '"] [data-d="1"]').click();
+  plus('a_kid'); plus('a_new');
+  $('forecastMore').open = true; $('forecastEdit').click();
+  check('Next-year forecast keeps the newborn count', 'IRD: born on or after 1 April 2025, first two years',
+    {year: doc.querySelector('#yearSeg .on, #yearSeg [aria-pressed="true"]')?.dataset.v, newborn: $('a_new').textContent},
+    {year: '2026/27', newborn: '1'});
+  $('forecastBack').click(); $('reset').click();
 }
 {
   const couple = {mar: 'married', inc_m: 50000, inc_m_s: 50000, c_paid: 120000};

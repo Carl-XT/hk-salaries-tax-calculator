@@ -72,19 +72,20 @@ def cases():
             dict(inc_m=monthly, hb={'0':h}, on_exp=True,d_exp=exp),
             lambda y: dict(rv=rv, inc=annual+rv, tax=single(y,annual+rv,exp)))
 
-    # 50 MPF cases. Month counts are supplied, not inferred from dates.
+    # 50 MPF cases. Month counts are supplied, not inferred from dates. The page estimates a
+    # contribution in every month worked (new joiners type their payslip figure instead).
     # Bonuses, where present, are assumed paid in a contributory wage period.
     for m,(n,holiday,bonus,extra) in it.product((7099,7100,29999,30000,45000),
-            ((12,0,0,0),(12,1,0,0),(12,2,0,0),(6,2,0,0),(2,2,0,0),
-             (1,1,0,0),(9,1,20000,0),(12,0,40000,8000),(6,0,0,30000),(12,2,50000,12000))):
+            ((12,0,0,0),(11,0,0,0),(10,0,0,0),(4,0,0,0),(2,0,0,0),
+             (1,0,0,0),(8,0,20000,0),(12,0,40000,8000),(6,0,0,30000),(10,0,50000,12000))):
         def monthly_mpf(x): return 0 if x<7100 else min(30000,x)*.05
         paid=n-holiday
         p=0 if paid==0 else monthly_mpf(m)*(paid-1)+monthly_mpf(m+bonus)
         p=int(np.floor(p+.5))+int(np.floor(monthly_mpf(extra)*12+.5))
         inc=m*n+bonus+extra*12; d=min(p,18000,inc)
-        st=dict(inc_m=m,inc_n=n,inc_b=bonus,mpfMan=False,hb={'0':{'mpf':holiday}})
+        st=dict(inc_m=m,inc_n=n,inc_b=bonus,mpfMan=False)
         if extra: st['jobs']=[dict(m=extra,n=12,b=0)]
-        add('mpf',f'{m}/month, {n} months, holiday {holiday}, extra {extra}, bonus {bonus}',st,
+        add('mpf',f'{m}/month, {n} months, extra {extra}, bonus {bonus}',st,
             lambda y:dict(inc=inc,mpfA=p,mpf=d,tax=single(y,inc,d)))
 
     # 50 unequal ownership cases including IRD scenario 6 (25% of $180,000).

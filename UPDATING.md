@@ -26,10 +26,9 @@ python3 -m playwright install chromium
 python3 tests/engine3.py 1000
 python3 tests/ui_scan.py
 python3 tests/edge_cases.py
-python3 tests/provisional_forecast.py
 ```
 
-UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽略。注意：獨立引擎目前未生成僱主住所、MPF 免供月份、非均等業權及配偶傷殘等隨機情境；不可把 2,000 組一致當成這些規則已獨立驗證。engine3.py 已補上差異或結果不完整時的非零退出；ui_scan.py 發現問題時亦回傳非零退出碼。
+UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽略。注意：獨立引擎目前未生成僱主住所、非均等業權及配偶傷殘等隨機情境；不可把 2,000 組一致當成這些規則已獨立驗證。engine3.py 已補上差異或結果不完整時的非零退出；ui_scan.py 發現問題時亦回傳非零退出碼。
 
 重構必須保留 `window.hkTax` 的 `compute`、`Y`、`C`、`billCalc` 接口及結果格式；如拆分源碼，須保留可離線運行的單 HTML 打包產物並驗證其結果及匯出。
 
@@ -37,7 +36,7 @@ UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽�
 
 後續補測及規則核對重點：
 - 僱主住所：4% / 8% / 10%、實際期間收入、自付租金、應課差餉租值選擇及租金扣除期間互斥。[IRD](https://www.ird.gov.hk/eng/tax/ere_house.htm)
-- MPF：首 30 日及隨後不完整糧期的僱員供款假期；目前只可輸入免供款整月估算，實際供款以糧單為準。[MPFA](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)
+- MPF：首 30 日及隨後不完整糧期的僱員供款假期；頁面不再詢問免供款月數：強積金預設 0，自動估算按每個工作月都有供款計，實際供款以糧單為準。[MPFA](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)
 - 認可慈善捐款：本人及沒有分居的配偶合計達 HK$100，另檢查 35% 上限、分配及不得重複申索。[DIPN 37](https://www.ird.gov.hk/eng/pdf/dipn37.pdf)
 - TVC/QDAP：每人合共 HK$60,000，TVC 優先且不可轉移；合資格年金保費可按夫婦規則分配。[IRD FAQ](https://www.ird.gov.hk/eng/faq/annuity_qp.htm)
 - 居所貸款利息：分權共有人按實際業權比例，利息及扣除上限皆須核對；另測配偶提名。[IRD examples](https://www.ird.gov.hk/eng/tax/ind_hli_scen.htm)
@@ -71,17 +70,18 @@ python3 tests/edge_cases_extended.py
 python3 tests/mutation_check.py
 ```
 
-- `edge_cases_extended.py` 生成 500 筆邊界及綜合個案（496 種不同原始輸入狀態），由新版獨立引擎計算；`--write` 只在全部驗證通過時重建凍結基準。
-- `edge-cases.json` 為原始提供的凍結基準；`edge-cases.js` 核對完整 500 筆、兩年度及有限數值。
+- `edge_cases_extended.py` 生成原有 500 筆邊界及綜合個案後去除 4 筆重複，保留 496 種不同原始輸入狀態，由新版獨立引擎計算；`--write` 只在全部驗證通過時重建凍結基準。
+- `edge-cases.json` 為原始提供的凍結基準；`edge-cases.js` 核對完整 496 筆、兩年度及有限數值。
 - `mutation_check.py` 先確認未修改版本通過，再於臨時副本逐一植入 23 項錯誤，使用凍結基準快速檢查；不把程式崩潰或測試不完整當成成功偵測。
-- `engine3.py` 新增 TVC／QDAP 分配規則；原有隨機生成器仍未隨機化 QDAP。僱主住所租值、非均等業權、配偶傷殘、新入職 MPF 免供月份由原有專項案例另行驗證，仍未整合入此通用獨立引擎。
+- 傷殘受養人免稅額按受養人填寫（`a_kidd`、`a_p60d`、`a_sibd`、院舍長者 `el[].dd`），跟隨同一受養人嘅申索人；`engine3.py` 亦按此隨機生成及分配。舊 `a_dd` 只用於讀取舊表格。
+- `engine3.py` 新增 TVC／QDAP 分配規則；原有隨機生成器仍未隨機化 QDAP。僱主住所租值、非均等業權、配偶傷殘由原有專項案例另行驗證，仍未整合入此通用獨立引擎。
 - 於 HTML blob `2f1b0f57be74627492edd432d58f67e6fb509bcd` 實測：重新生成的 1,000 項獨立預期稅額及所有輸入狀態與凍結基準一致；A 類公式核對全部一致；Chromium 執行網頁引擎 1,000/1,000 通過，23/23 變異被偵測。環境未安裝 jsdom，以上為等價的 Chromium 比對，非直接執行 Node 測試命令。
 - 最弱的兩項變異為 MPF 門檻 7,100 改至 7,000（2 次差異）、進修扣除上限 100,000 改至 100,500（4 次差異）；後續應補強其靈敏度。23/23 並非所有可能錯誤的覆蓋率。
 
 ## 停用欄位驗證及 CI
 
 - 已修正停用扣除項目、配偶欄、年度、住所類型及切換自動 MPF 時的殘留非法輸入。保留最後有效狀態；已摺疊但仍生效的欄位不可跳過驗證。
-- 新增 `python3 tests/inactive_inputs.py`，涵蓋九種扣除、摺疊、配偶、年度、MPF、住所、業權及實際下載。
+- 停用欄位專項（現已整合至 `python3 tests/ui_scan.py`），涵蓋九種扣除、摺疊、配偶、年度、MPF、住所、業權及實際下載。
 - `ui_scan.py` 發現問題以非零退出碼結束；列印驗證檢查實際產生的表格而非預設成功值。可使用 `CHROMIUM_PATH` 指定瀏覽器，受限本地環境可用 `CALC_HTML` 載入 HTML（不等同真實網址／來源儲存測試）。
 - HTML blob `d022d22f15a22d84cfaaab1547121da3d6115752`：Chromium 123/123 回歸、2,000/2,000 稅額比對及 2,450/2,450 專項斷言通過；停用欄位及 PDF/CSV 下載專項通過。UI 掃描的零／非零回傳值以模擬成功及注入問題核對。
 - `.github/workflows/ci.yml` 在 main push、PR 或手動執行，使用指定 Node/Python 版本與直接依賴版本，執行回歸、凍結基準、兩套獨立檢查、隨機、變異、UI 及匯出測試。首輪 Actions 尚待完成，不應宣稱全部 CI 已通過。
@@ -90,3 +90,7 @@ python3 tests/mutation_check.py
 ## HTML 離線下載
 
 Cloudflare Pages 的 `/download` 由 `_redirects` 以 200 代理至根頁面，`_headers` 為此下載路徑設定 Content-Disposition: attachment；下載檔名為 `HK-Salaries-Tax-Calculator.html`。不複製 `index.html`，不需要後端或額外建置。README 中英文下載連結必須一致。部署後應核對 `/download` 回應的 Content-Disposition 及內容與根頁面一致；根頁面仍須正常顯示，不得附加下載標頭。
+
+## 測試文件整理
+
+測試目錄由 11 個文件減至 8 個。`edge-cases.js --states states.json [index.html]` 取代舊的 `run_states3.js`，與凍結基準及變異測試共用同一執行器；`ui_scan.py` 包含原有暫繳稅及停用欄位測試，重用夫妻匯出情境作列印檢查，取消完全重複的下載。保留全部 500 個專項案例和 496 種不同的延伸輸入（992 個年度結果），原有 4 筆完全相同的輸入與預期答案已刪除；延伸案例重新生成時會核對凍結基準，只有 `--write` 且驗證成功才重建。23 項變異及 1,000 個隨機情境仍由 CI 執行。舊版測試紀錄保留原來的案例數。
