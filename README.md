@@ -8,15 +8,15 @@ Hong Kong Salaries Tax Calculator, Made Easy · 2025/26 & 2026/27
 
 ## 為甚麼做這個工具？
 
-其實原因很簡單：我自己覺得香港稅務局的官方薪俸稅計算器實在太老派了，介面不好看，用起來也不太方便。
+原因其實很簡單：我個人覺得香港稅務局的官方薪俸稅計算器實在太古老了，用起來不太方便，UI 也不好看（有種穿越回二十年前的感覺）。
 
-明明只是想知道自己要交多少稅，卻要先搞懂一堆免稅額、扣除項目和評稅方式。所以我乾脆借助 AI 做了一個自己也願意用的版本。
+明明只是想知道自己要交多少稅，卻要先搞懂一堆免稅額、扣除項目和評稅方式。於是我就借助 AI 做了一個自己也願意用的版本（順便讓幾個 AI 互相挑錯）。
 
-我希望它不只是告訴你要交多少稅，還能讓你看明白稅款是怎樣計出來的，有哪些合資格的扣除可以留意，以及下一張稅單大概要交多少錢。手機和電腦都能用，不用註冊，也不用把自己的薪金資料交給我。
+除了算出要交多少稅，我也希望它能告訴你有哪些合資格的扣除可以申索，以及下一張稅單大概要交多少錢（免得收到稅單才發現自己沒有預留現金）。
 
-這只是我的個人小項目，免費使用，目前仍是測試版。如果你發現算錯了、覺得介面不好用，或者有甚麼想吐槽的地方，都歡迎在 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 留言。批評和建議都歡迎，有錯就改。
+手機、電腦都能用，不用註冊，沒有收集薪金資料的後端（第一是沒錢，第二是不想碰大家的私隱）。
 
-希望它能讓大家計稅時少一點麻煩。
+這只是一個免費的個人小項目，目前仍在測試階段。有任何錯誤、批評、建議，甚至單純覺得哪裏不好用，都歡迎聯絡我（有錯就改，暫時沒有客服部）。
 
 ## 功能
 
@@ -56,7 +56,9 @@ Hong Kong Salaries Tax Calculator, Made Easy · 2025/26 & 2026/27
 
 ## Feedback / 聯絡
 
-如有計算錯誤、界面問題、批評或建議，歡迎透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 聯絡我。你可以用中文或英文留言。若回報稅額差異，請列出課稅年度、匿名輸入、預期結果、實際結果及官方資料（如有）。
+歡迎任何批評及建議，可以透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 留言，或者直接電郵給我：[carl.xutao@outlook.com](mailto:carl.xutao@outlook.com)。
+
+中文、英文都可以。如果發現稅額算錯了，最好附上課稅年度、匿名測試數字、預期結果及官方依據（方便我和 AI 一起找出到底是哪裏算錯了）。請不要附上身份證、真實稅單或其他敏感個人資料。
 
 ## 維護
 
@@ -64,4 +66,4 @@ Hong Kong Salaries Tax Calculator, Made Easy · 2025/26 & 2026/27
 
 ## English summary
 
-A free, independent browser-based Hong Kong salaries tax estimator. It supports 2025/26 and 2026/27, family allowances, common deductions, employer housing, married assessment comparisons, provisional tax estimates and PDF/CSV exports. Calculations and form storage are local; external fonts may be fetched. This is a public beta, not an official IRD service or tax advice. Please report bugs, criticisms and suggestions through GitHub Issues using anonymised examples.
+A free, independent browser-based Hong Kong salaries tax estimator. It supports 2025/26 and 2026/27, family allowances, common deductions, employer housing, married assessment comparisons, provisional tax estimates and PDF/CSV exports. Calculations and form storage are local; external fonts may be fetched. This is a public beta, not an official IRD service or tax advice. Please report bugs, criticisms and suggestions through GitHub Issues or email carl.xutao@outlook.com using anonymised examples.
