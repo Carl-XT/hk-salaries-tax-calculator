@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>香港薪俸稅傻瓜式計算器</title>
-<meta name="claude:search" content="A simple Hong Kong salaries tax calculator for the 2025/26 and 2026/27 years of assessment, switchable between Simplified Chinese, Traditional Chinese (Cantonese) and English. Enter salary and bonus, optionally family allowances and deductions, and see tax payable, auto-calculated MPF, quick money-saving tips, a downloadable PDF computation sheet, side-by-side columns for you and a spouse with separate versus joint assessment, and the next tax bill. Deep blue result panel with a magenta stacked bar of income by tax band; each tricky field has a ? note with official links.">
+<meta name="description" content="A simple Hong Kong salaries tax calculator for the 2025/26 and 2026/27 years of assessment, switchable between Simplified Chinese, Traditional Chinese (Cantonese) and English. Enter salary and bonus, optionally family allowances and deductions, and see tax payable, auto-calculated MPF, quick money-saving tips, a downloadable PDF computation sheet, side-by-side columns for you and a spouse with separate versus joint assessment, and the next tax bill. Deep blue result panel with a magenta stacked bar of income by tax band; each tricky field has a ? note with official links.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -2559,7 +2559,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   if (ONS.some(k => S['on_' + k])) $('c3').open = true;
   window.hkTax = { compute, Y, C, billCalc };
   /* ================================================================
-   9. EXPORT: PDF (artifact downloads), CSV, print
+   9. EXPORT: PDF, CSV, print
    ================================================================ */
   const PT = {
     yue: {
@@ -2919,7 +2919,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     pages.forEach((p,i)=>{const n=3+i*3, im=Uint8Array.from(atob(p.toDataURL('image/jpeg',.92).split(',')[1]),c=>c.charCodeAt(0));obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im '+(n+1)+' 0 R >> >> /Contents '+(n+2)+' 0 R >>');stream(n+1,'/Type /XObject /Subtype /Image /Width '+p.width+' /Height '+p.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',im);stream(n+2,'',enc.encode('q 595.28 0 0 841.89 0 0 cm /Im Do Q'));});
     const x=size;put('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)put(String(offsets[i]).padStart(10,'0')+' 00000 n \n');put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF');return new Blob(parts,{type:'application/pdf'});
   }
-  let DL = null;
   const pdfBtn = $('pdf');
   function pdfLabel() {
     const P = PT[S.lang] || PT.yue;
@@ -2935,20 +2934,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       try { await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]); } catch(e){}
       if(document.body.classList.contains('stale')) throw new Error('Invalid form');
       const pages=drawPages(sheet()), blob=makePdf(pages), filename='Salaries-Tax-'+S.year.replace('/','-')+'.pdf';
-      if(DL) await DL.save({filename,data:blob}); else downloadBlob(blob,filename);
+      downloadBlob(blob,filename);
     } catch (e) {
-      const c = e && e.code;
-      msg =
-        c === 'declined'
-          ? P.no
-          : c === 'rate_limited'
-            ? P.busy
-            : c === 'host_unavailable' || c === 'unavailable'
-              ? P.fail
-              : P.fail;
-      if (c === 'host_unavailable' || c === 'unavailable') {
-        DL = null;
-      }
+      msg = P.fail;
     }
     pdfBtn.textContent = msg;
     setTimeout(() => {
@@ -3013,43 +3001,18 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       }
     const fn = 'Salaries-Tax-' + S.year.replace('/', '-') + '.csv',
       body = '\uFEFF' + lines.join('\r\n');
-    if (!DL) {
-      const u = URL.createObjectURL(new Blob([body], { type: 'text/csv' })),
-        a = document.createElement('a');
-      a.href = u;
-      a.download = fn;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(u), 2000);
-      return;
-    }
     try {
-      await DL.save({ filename: fn, data: body });
+      downloadBlob(new Blob([body], { type: 'text/csv' }), fn);
       csvBtn.textContent = P.csvDone;
     } catch (e) {
-      csvBtn.textContent = e && e.code === 'declined' ? P.no : P.fail;
+      csvBtn.textContent = P.fail;
     }
     setTimeout(() => {
       csvBtn.textContent = 'CSV';
     }, 1800);
   });
-  // Native downloads work without the optional host bridge.
   pdfBtn.classList.remove('hide');
   csvBtn.classList.remove('hide');
-  (async () => {
-    try {
-      DL = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
-    } catch (e) {
-      DL = null;
-    }
-    if (DL) {
-      pdfBtn.classList.remove('hide');
-      csvBtn.classList.remove('hide');
-      pdfLabel();
-
-    }
-  })();
   window.hkSheet = { sheet, drawPages };
   // Light / dark: follows the device until the reader picks one; the choice is saved with the form.
   const sysDark = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
