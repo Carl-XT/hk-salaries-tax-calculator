@@ -2,11 +2,16 @@
 
 ## 未發佈 / Unreleased
 
+- 新增 2020/21 至 2024/25 歷史課稅年度、多份不重疊租約分段、已核實住宅扣除及指定申索分配、部分年度婚姻變動及合資格夫婦入息比較；補充傷殘父母及配偶資格說明。跨年度追溯評稅及部分複雜婚姻變動仍有限制。新增歷史年度獨立比較及官方／HKICPA 專項測試。
+- Added historical years 2020/21–2024/25, sequential tenancies, verified housing deductions and agreed allocations, and limited marital-transition computations, with clarified disability eligibility. Added historical comparisons and official/exam-derived tests; relating-back and some complex marital transitions remain unsupported.
+- 更新中英文 README 及維護者介紹；新增 main 合併後的公開網頁與離線下載一致性驗證（內容、SHA-256、下載標頭及檔名）。
+- Revised both README languages and maintainer introduction; added post-merge deployment parity verification of the online HTML, offline download and repository source, including attachment headers and filename.
+
 - 修正全年同住與其他傷殘父母身份分配；身份未確定時暫停匯出，新增 4,356 組獨立最優分配測試。手動合資格租金於租約或僱主住所期間變動後須確認，聯名醫保按本人／配偶身份處理；報表顯示小數及整元稅款調整。
 - Fixed disabled-parent identity by residence category, with 4,356 independent allocation comparisons. Reconfirm manual eligible rent after relevant changes; track joint VHIS ownership by spouse and show whole-dollar tax rounding in reports.
 
-- 新增夫婦額外住宅扣除選擇（符合資格後預設雙方選擇）、聯名自願醫保保費法定等額分攤輔助欄，以及四個考期 HKICPA M14 數值回歸測試。歷史課稅年度參數只供測試；保留自動比較最省稅方案。
-- Added individual housing deduction elections (both by default when eligible), a statutory equal-share helper for joint VHIS policies, and exam-derived regression benchmarks across four HKICPA M14 sessions. Historical year parameters are test-only; automatic tax optimisation remains the default.
+- 新增夫婦額外住宅扣除選擇（符合資格後預設雙方選擇）、聯名自願醫保保費法定等額分攤輔助欄，以及四個考期 HKICPA M14 數值回歸測試。當時歷史課稅年度參數只供測試；保留自動比較最省稅方案。
+- Added individual housing deduction elections (both by default when eligible), a statutory equal-share helper for joint VHIS policies, and exam-derived regression benchmarks across four HKICPA M14 sessions. At that stage historical year parameters were test-only; automatic tax optimisation remains the default.
 
 - 修正部分月份僱主住所租值、住宅租金合約期與合資格期間的上限，並要求確認重疊長者的傷殘身份；未能確認的結果不能匯出。
 - Fixed partial-month employer housing, separated contractual rental ceilings from eligible rent periods, and required explicit disability identity when overlapping care claims are ambiguous.

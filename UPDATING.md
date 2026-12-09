@@ -91,6 +91,8 @@ python3 tests/mutation_check.py
 
 Cloudflare Pages 的 `/download` 由 `_redirects` 以 200 代理至根頁面，`_headers` 為此下載路徑設定 Content-Disposition: attachment；下載檔名為 `HK-Salaries-Tax-Calculator.html`。不複製 `index.html`，不需要後端或額外建置。README 中英文下載連結必須一致。部署後應核對 `/download` 回應的 Content-Disposition 及內容與根頁面一致；根頁面仍須正常顯示，不得附加下載標頭。
 
+每次合併至 `main` 後必須查看 [發佈一致性檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)。工作流程會等待 Cloudflare Pages 更新，使用普通公開網址取得 `/` 和 `/download`，驗證 HTTP 200、HTML 內容類型、下載附件標頭及檔名，並將兩份完整 HTML 與該次 `main` 提交的 `index.html` 逐位元組比較（記錄 SHA-256）。只比較兩個網址不足以排除兩者同時停留於舊版。任何一項不符均會重試，超時則標為失敗；不可宣稱已發佈最新版本，須檢查 Pages 部署及快取後重跑。此為合併後部署驗證，與合併前的 `Tax calculator checks` 分開；不新增任何瀏覽器執行依賴。用戶裝置內已下載的舊檔案不會自動更新。
+
 ## 測試文件整理
 
 測試目錄由 11 個文件減至 8 個。`edge-cases.js --states states.json [index.html]` 取代舊的 `run_states3.js`，與凍結基準及變異測試共用同一執行器；`ui_scan.py` 包含原有暫繳稅及停用欄位測試，重用夫妻匯出情境作列印檢查，取消完全重複的下載。保留全部 500 個專項案例和 496 種不同的延伸輸入（992 個年度結果），原有 4 筆完全相同的輸入與預期答案已刪除；延伸案例重新生成時會核對凍結基準，只有 `--write` 且驗證成功才重建。23 項變異及 1,000 個隨機情境仍由 CI 執行。舊版測試紀錄保留原來的案例數。
