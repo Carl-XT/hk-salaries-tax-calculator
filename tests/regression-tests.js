@@ -438,6 +438,54 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   $('reset').click();
   check('New controls reset to maximum eligible default and empty policy','UI',{choice:$('kidElectionRent').value,joint:doc.querySelector('#vhList input[data-w="jointTotal"]').value},{choice:'both',joint:''});
 }
+// Independent exhaustive family allocation benchmark: do not use engine person() or its allocation logic.
+{
+  const tax=(income,allow)=>{let n=Math.max(0,income-allow),p=0;
+    for(const rate of [.02,.06,.10,.14]){const band=Math.min(n,50000);p+=band*rate;n-=band;}
+    return Math.max(0,Math.floor(Math.min(p+n*.17,income*.15)+1e-6)-3000);
+  };
+  let tested=0,failures=0;
+  for(let a=150000;a<=800000;a+=10000)for(let b=150000;b<=800000;b+=10000){
+    const expected=Math.min(...[0,100000,125000,225000].map(x=>tax(a,132000+x)+tax(b,132000+225000-x)),tax(a+b,489000));
+    const result=compute('2025/26',st({mar:'married',incMode:'y',inc_y:a,inc_y_s:b,a_p60:2,a_p60l:1,a_p60d:1,a_p60ld:0}));
+    tested++; if(result.tax!==expected||result.careAmbiguous) failures++;
+  }
+  check('Exhaustive 4,356 mixed-parent disability cases','Independent legal allocation enumeration',{tested,failures},{tested:4356,failures:0});
+  const b=st({mar:'married',incMode:'y',inc_y:270000,inc_y_s:390000,a_p60:2,a_p60l:1,a_p60d:1});
+  check('Unspecified identity cannot be silently optimised','IRO s.31A',{ambiguous:compute('2025/26',b).parentAmbiguous,nonresident:compute('2025/26',{...b,a_p60ld:0}).tax,clear:!!compute('2025/26',{...b,a_p60ld:0}).careAmbiguous},{ambiguous:true,nonresident:4300,clear:false});
+  const h=st({incMode:'y',inc_y:800000,on_rent:true,d_rent:120000,h_m:12,hb:{0:{type:.1,months:6}},monthsEligible:6,rentEligible:60000});
+  // Exact signature of the original entered period.
+  const confirmed={...h,rentConfirmedContext:JSON.stringify(['single',120000,12,6,[['',6,'']]])};
+  const changed={...confirmed,hb:{0:{type:.1,months:9}}};
+  check('Manual rent requires confirmation when housing periods change','Input context regression',{initial:compute('2025/26',confirmed).home.rent.needsConfirmation,changed:compute('2025/26',changed).home.rent.needsConfirmation,estimate:compute('2025/26',{...changed,rentEligible:''}).home.rent.hh},{initial:false,changed:true,estimate:30000});
+  const v=st({incMode:'y',inc_y:1000000,on_vhis:true,vh:[{jointTotal:10000,jointHolders:2,jointOwner:'s'}]});
+  check('Spouse-only VHIS does not transfer on marital-status change','IRO s.26K',{single:dsum(compute('2025/26',v),'vhis'),married:dsum(compute('2025/26',{...v,mar:'married',inc_y_s:500000}),'vhis'),both:dsum(compute('2025/26',{...v,mar:'married',inc_y_s:500000,vh:[{...v.vh[0],jointOwner:'b'}]}),'vhis')},{single:0,married:5000,both:10000});
+}
+{
+  $('reset').click();
+  doc.querySelector('#langSeg [data-v="en"]').click();
+  doc.querySelector('#yearSeg [data-v="2025/26"]').click();
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  put('inc_y','584005');put('d_mpf','18000');
+  const rows=w.hkSheet.sheet().left;
+  check('Report displays raw tax cents and adopted whole-dollar tax','Report model',{raw:rows.some(o=>o.a==='55,780.85'),rounded:rows.some(o=>o.a==='55,780'),tax:rows.some(o=>o.a==='52,780')},{raw:true,rounded:true,tax:true});
+  doc.querySelector('.tg[data-on="fp"]').click();
+  for(const k of ['a_p60','a_p60','a_p60l','a_p60d']) doc.querySelector('.step[data-k="'+k+'"] [data-d="1"]').click();
+  check('Ambiguous parent identity blocks exports','UI',{blocked:$('pdf').disabled,shown:!$('disabledParentSplit').hidden},{blocked:true,shown:true});
+  $('a_p60ld').value='0';fire($('a_p60ld'),'change');
+  check('Explicit parent disability split enables export','UI',{blocked:$('pdf').disabled},{blocked:false});
+  $('reset').click();
+  check('Reset clears parent identity','UI',{hidden:$('disabledParentSplit').hidden,selection:$('a_p60ld').value},{hidden:true,selection:''});
+  doc.querySelector('.tg[data-on="rent"]').click();
+  const hb=$('hb-0-type');hb.value='0.1';fire(hb,'input');
+  put('hb-0-months','6');put('d_rent','120000');put('rentEligible','60000');
+  check('Manual eligible rent initially confirmed','UI',{blocked:$('pdf').disabled},{blocked:false});
+  put('hb-0-months','9');
+  check('Changed housing requires reconfirming rent','UI',{blocked:$('pdf').disabled,button:!$('rentReconfirm').hidden},{blocked:true,button:true});
+  put('rentEligible','30000');
+  check('Re-entering eligible rent resolves stale state','UI',{blocked:$('pdf').disabled,button:$('rentReconfirm').hidden},{blocked:false,button:true});
+  $('reset').click();
+}
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;

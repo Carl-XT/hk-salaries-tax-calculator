@@ -2,6 +2,9 @@
 
 ## 未發佈 / Unreleased
 
+- 修正全年同住與其他傷殘父母身份分配；身份未確定時暫停匯出，新增 4,356 組獨立最優分配測試。手動合資格租金於租約或僱主住所期間變動後須確認，聯名醫保按本人／配偶身份處理；報表顯示小數及整元稅款調整。
+- Fixed disabled-parent identity by residence category, with 4,356 independent allocation comparisons. Reconfirm manual eligible rent after relevant changes; track joint VHIS ownership by spouse and show whole-dollar tax rounding in reports.
+
 - 新增夫婦額外住宅扣除選擇（符合資格後預設雙方選擇）、聯名自願醫保保費法定等額分攤輔助欄，以及四個考期 HKICPA M14 數值回歸測試。歷史課稅年度參數只供測試；保留自動比較最省稅方案。
 - Added individual housing deduction elections (both by default when eligible), a statutory equal-share helper for joint VHIS policies, and exam-derived regression benchmarks across four HKICPA M14 sessions. Historical year parameters are test-only; automatic tax optimisation remains the default.
 

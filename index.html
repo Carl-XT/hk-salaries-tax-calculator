@@ -229,6 +229,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <div class="tip" hidden data-h="t_live"><ul><li>「全年同住」即係成個課稅年度（4 月 1 日至翌年 3 月 31 日）連續同你住喺同一個居所，而佢冇俾足租金或者費用。</li><li>淨係同住咗一段時間（例如 6 個月），或者只係俾家用，都只可以攞基本嗰份，唔可以攞額外嗰份。</li><li>呢份係喺基本供養免稅額之上再加，所以人數唔可以多過上面嗰行。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm#dpa" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row t2"><div class="lb"><span data-t="l_ddsub">其中：合資格傷殘</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ddsub">合資格攞政府傷殘津貼；每位另加 75,000</small></div><div class="step" data-k="a_p60d"></div>
       <div class="tip" hidden data-h="t_dd"><ul><li>喺對應嘅受養人下面填：佢合資格根據政府傷殘津貼計劃領取津貼，每位另加 75,000。</li><li>呢份免稅額跟住嗰位受養人：邊個申索佢嘅子女、兄弟姊妹或者供養父母免稅額（或者佢嘅長者院費），就由邊個申索。</li><li>院舍長者喺「長者住宿照顧開支」逐位剔；另一半合資格就剔「另一半係合資格傷殘人士」。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
+    <div class="row t2" id="disabledParentSplit" hidden><label for="a_p60ld"><span id="disabledParentSplitLabel"></span><small id="disabledParentSplitHint"></small></label><select id="a_p60ld" class="overlap-select" autocomplete="off"></select></div>
     <div class="row t1"><div class="lb"><span data-t="l_p55">55–59 歲</span></div><div class="step" data-k="a_p55"></div></div>
     <div class="row t2"><div class="lb"><span data-t="l_live">其中：全年同你住</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_live">成個課稅年度連續同住，冇俾足費用</small></div><div class="step" data-k="a_p55l"></div>
       <div class="tip" hidden data-h="t_live"><ul><li>「全年同住」即係成個課稅年度（4 月 1 日至翌年 3 月 31 日）連續同你住喺同一個居所，而佢冇俾足租金或者費用。</li><li>淨係同住咗一段時間（例如 6 個月），或者只係俾家用，都只可以攞基本嗰份，唔可以攞額外嗰份。</li><li>呢份係喺基本供養免稅額之上再加，所以人數唔可以多過上面嗰行。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm#dpa" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
@@ -272,7 +273,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="it"><button type="button" class="tg" data-on="rent" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_rent">我租樓住</span><small data-t="ih_rent">有書面租約兼打咗釐印；租住期間你同另一半都冇香港住宅物業</small></button>
      <div class="body" id="b_rent" hidden>
       <div id="eligibleRentFields" hidden>
-       <div class="row"><label for="rentEligible"><span data-t="rentEligible">合資格月份實付租金（成份租約）</span></label><div class="money"><span>HK$</span><input autocomplete="off" id="rentEligible" inputmode="numeric" aria-describedby="rentPeriodNote"></div></div>
+       <div class="row"><label for="rentEligible"><span data-t="rentEligible">合資格月份實付租金（成份租約）</span></label><div class="money"><span>HK$</span><input autocomplete="off" id="rentEligible" inputmode="numeric" aria-describedby="rentPeriodNote"></div></div><button type="button" id="rentReconfirm" class="chip" hidden></button>
        <div class="row"><label for="monthsEligible" data-t="monthsEligible">合資格租住月數</label><div class="money"><input autocomplete="off" id="monthsEligible" inputmode="decimal" aria-describedby="rentPeriodNote"></div></div>
        <p class="hint" id="rentPeriodNote"><span data-t="rentPeriodNote">扣除你或配偶獲僱主提供住所或報銷租金嘅月份。留空時用欄內嘅估算值。</span> <span id="rentMonthsLimit"></span></p>
        <small id="eligibleRentHint"></small>
@@ -1546,6 +1547,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     jobs: [],
     hb: {},
     touched: {},
+    a_p60ld: '',
     vh: [{ a: '', s: '' }],
     el: [{ a: '', s: '' }],
     mpfMan: false,
@@ -1589,6 +1591,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       if (!d) return;
       S[k] = Math.max(0, Math.min(k === 'a_kid' ? 9 : 12, cn(S, k) + d));
       clamp();
+      if(['a_p60','a_p60l','a_p60d'].includes(k)) S.a_p60ld='';
       sync();
       run();
     });
@@ -1775,6 +1778,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('shareError').hidden=!S.on_hli||o.valid;
     for(const k of ['h_share','h_share_s']){const e=$(k);if(!S.on_hli||(k==='h_share'?!o.a:!o.b)){clearInvalidDraft(e);continue;} if(!o.valid){BAD.add(e);e.closest('.money').classList.add('bad');e.setAttribute('aria-invalid','true');}else if(okNum(e.value)&&Number(norm(e.value).replace(/[^\d.]/g,''))<=100){BAD.delete(e);e.removeAttribute('aria-invalid');e.closest('.money').classList.remove('bad');}}
   }
+  function rentContext(st) {
+    const periods=[];
+    for(const x of ['',...(st.mar==='married'?['_s']:[])]) for(const j of jobsOf(st,x)){
+      const n=housingDuration(j);if(n>0)periods.push([x,n,j.h.start??'']);
+    }
+    const available=12-housingMonths(st), rented=months(st,'h_m');
+    return JSON.stringify([st.mar,num(st,'d_rent'),rented,Math.min(rented,available,st.monthsEligible==null||st.monthsEligible===''?12:months(st,'monthsEligible')),periods]);
+  }
   function housing(st, R) {
     const mar = st.mar === 'married',
       election = st.kidElection || 'both',
@@ -1798,6 +1809,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         eligibleRent = eligibleMonths <= 0 ? 0 : hasValue('rentEligible') ? Math.min(num(st, 'rentEligible'), totalKnown ? T : Infinity) : estimatedRent,
         ceiling = cap * rentedMonths / 12; // IRO s.26Y: contractual period; s.26ZA excludes ineligible rent.
       rent = { hh: Math.min(eligibleRent, ceiling) * sh, hasEmployerHousing: excludedMonths > 0,
+        needsConfirmation: excludedMonths>0 && hasValue('rentEligible') && st.rentConfirmedContext!=null && st.rentConfirmedContext!==rentContext(st),
         availableMonths, eligibleMonths, estimatedMonths, estimatedRent };
     }
     if (st.on_hli) {
@@ -1828,7 +1840,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       .map(r => {
         // s.26K(2): each legal co-holder is deemed to pay an equal share.
         const holders=Math.max(2,Math.min(12,Math.trunc(cn(r,'jointHolders'))||2));
-        const family=mar && +r.jointFamily===2 ? 2 : 1;
+        const owner=r.jointOwner || (+r.jointFamily===2?'b':'a');
+        const family=Number(owner!=='s')+Number(mar&&owner!=='a');
         const shared=num(r,'jointTotal')*family/holders;
         return num(r, 'a') + (mar ? num(r, 's') : 0) + shared;
       })
@@ -1866,29 +1879,43 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   function familyOn(st) {
     const z = {};
     if (st.on_fk === false) Object.assign(z, { a_kid: 0, a_new: 0, a_kidd: 0, a_sp: false });
-    if (st.on_fp === false) Object.assign(z, { a_p60: 0, a_p60l: 0, a_p60d: 0, a_p55: 0, a_p55l: 0,
+    if (st.on_fp === false) Object.assign(z, { a_p60: 0, a_p60l: 0, a_p60d: 0, a_p60ld: '', a_p55: 0, a_p55l: 0,
       el: (Array.isArray(st.el) ? st.el : []).map(e => ({ ...e, overlap: 0 })) });
     if (st.on_fo === false) Object.assign(z, { a_sib: 0, a_sibd: 0, a_dis: false, a_dis_s: false });
     return Object.keys(z).length ? { ...st, ...z } : st;
   }
+  // Disability is an attribute of the actual dependant, never a tax optimisation choice.
+  function parentSplit(st) {
+    const total=Math.max(0,cn(st,'a_p60')), live=Math.min(total,cn(st,'a_p60l')), disabled=Math.min(total,cn(st,'a_p60d'));
+    const lo=Math.max(0,disabled-(total-live)), hi=Math.min(live,disabled);
+    const raw=st.a_p60ld, selected=raw!==''&&raw!=null&&Number.isInteger(+raw)&&+raw>=lo&&+raw<=hi;
+    return {lo,hi,live:selected?+raw:hi,away:disabled-(selected?+raw:hi),ambiguous:lo!==hi&&!selected};
+  }
   function compute(yr, st) {
     st=familyOn(mig(st));
     const m=matchElderOverlap(st), candidates=[];
-    const matched = [...m.matches.keys()];
-    const markedDisabled = matched.filter(i => m.source[i].dd === true).length;
-    const unknown = matched.filter(i => m.source[i].dd == null);
-    const disabledParents = Math.max(cn(st,'a_p60d'), markedDisabled);
-    const remaining = disabledParents - markedDisabled;
-    const slots = unknown.length + Math.max(0, cn(st,'a_p60') - matched.length);
-    const ambiguous = remaining > slots || (unknown.length > 0 && remaining > 0 && remaining < slots);
-    const inferDisabled = remaining > 0 && remaining === slots;
-    st = {...st, a_p60d: disabledParents};
+    const split=parentSplit(st), groups={}, inferred=new Map();
+    let ambiguous=split.ambiguous;
+    for(const k of [1,2]){
+      const ids=[...m.matches.keys()].filter(i=>m.matches.get(i)===k);
+      const capacity=k===2?Math.min(cn(st,'a_p60'),cn(st,'a_p60l')):Math.max(0,cn(st,'a_p60')-cn(st,'a_p60l'));
+      const declared=k===2?split.live:split.away;
+      const yes=ids.filter(i=>m.source[i].dd===true).length;
+      const unknown=ids.filter(i=>m.source[i].dd==null);
+      const disabled=Math.max(declared,yes), remaining=disabled-yes, slots=unknown.length+capacity-ids.length;
+      if(remaining>slots || (unknown.length>0&&remaining>0&&remaining<slots)) ambiguous=true;
+      // Explicit care-home disability can supply a missing declaration, but cannot move a disabled person across categories.
+      if(yes>declared && cn(st,'a_p60d')>0 && !split.ambiguous) ambiguous=true;
+      groups[k]=disabled;
+      for(const i of unknown) inferred.set(i,remaining>0&&remaining===slots);
+    }
+    st={...st,a_p60d:groups[1]+groups[2],a_p60ld:groups[2]};
     const rows=m.source.flatMap((e,i)=>{
       if(m.omitted.has(i))return [];
-      if(m.matches.has(i)){candidates.push(i);return [{...e,dd:e.dd === true || (e.dd == null && inferDisabled),overlap:m.matches.get(i),_matchIndex:i}];}
+      if(m.matches.has(i)){candidates.push(i);return [{...e,dd:e.dd===true||inferred.get(i)===true,overlap:m.matches.get(i),_matchIndex:i}];}
       return [e];
     });
-    const finish=r=>{if(m.adjusted)r.careAdjusted=true;if(m.omitted.size)r.careOmitted=true;if(ambiguous)r.careAmbiguous=true;return r;};
+    const finish=r=>{if(m.adjusted)r.careAdjusted=true;if(m.omitted.size)r.careOmitted=true;if(ambiguous)r.careAmbiguous=true;if(split.ambiguous)r.parentAmbiguous=true;return r;};
     if(!candidates.length)return finish(computeCore(yr,{...st,el:st.on_eld?rows:st.el}));
     if(candidates.length>4){const r=computeCore(yr,{...st,el:rows});r.careLimit=true;return finish(r);}
     let best=null;
@@ -1926,8 +1953,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     fa('sib', cn(st, 'a_sib'), cn(st, 'a_sib') * C.sib);
     // Disabled dependants: each one rides with the dependant it belongs to.
     const ddK = Math.min(cn(st, 'a_kidd'), kids), ddS = Math.min(cn(st, 'a_sibd'), cn(st, 'a_sib')),
-      ddP = Math.max(0, Math.min(cn(st, 'a_p60d'), cn(st, 'a_p60')) - (st.on_eld ? st.el || [] : []).filter(e => e.dd && [1, 2].includes(+e.overlap) && num(e, 'a') + (mar ? num(e, 's') : 0) > 0).length),
-      ddPl = Math.min(ddP, p60l), ddPn = Math.min(ddP - ddPl, p60 - p60l), ddE = EL.reduce((t, r) => t + (r.d ? 1 : 0), 0);
+      split=parentSplit(st), careDisabled=k=>(st.on_eld?st.el||[]:[]).filter(e=>e.dd&&+e.overlap===k&&num(e,'a')+(mar?num(e,'s'):0)>0).length,
+      ddPl=Math.max(0,Math.min(p60l,split.live-careDisabled(2))), ddPn=Math.max(0,Math.min(p60-p60l,split.away-careDisabled(1))), ddE=EL.reduce((t,r)=>t+(r.d?1:0),0);
     fa('dd', ddK + ddPl + ddPn + ddS + ddE, (ddK + ddPl + ddPn + ddS + ddE) * C.dis);
     const DIS = st.a_dis ? [{ k: 'dis', a: C.dis }] : [],
       DIS_S = mar && st.a_dis_s ? [{k:'dis',a:C.dis}] : [], Ft = sum(F),
@@ -2171,11 +2198,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const i2 = i1 === null ? null : Math.max(0, tot - i1);
       return {bal, prov, tot, household, unknown, i1, i2, refund: Math.max(0, -tot)};
     }
-    const out = estimate(compute(PROV, st));
+    const prior=compute(PROV,st);
+    const out = {...estimate(prior),invalid:!!(prior.careOmitted||prior.careAmbiguous||prior.careLimit||prior.home?.rent?.needsConfirmation)};
     const next = forecastState(st);
     if (next) {
       const assessed = compute(PROV, next);
-      out.forecast = {...estimate(assessed), invalid: !!(assessed.careOmitted || assessed.careAmbiguous || assessed.careLimit)};
+      out.forecast = {...estimate(assessed), invalid: !!(assessed.careOmitted || assessed.careAmbiguous || assessed.careLimit || assessed.home?.rent?.needsConfirmation)};
     }
     return out;
   }
@@ -2309,15 +2337,20 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const mj = x => monthlyJobs(S, x), mtot = x => mj(x).reduce((t, j) => t + j.m * j.n + j.b, 0),
       mmpf = x => mj(x).reduce((t, j) => t + autoMpf(j.m, j.n, j.b), 0);
     $('helpSum').textContent = l.helpSum(mtot(''), mtot('_s'), mmpf(''), mmpf('_s'), S.mar === 'married');
-    document.body.classList.toggle('stale', bad.length > 0 || !!r.careOmitted || !!r.careAmbiguous || !!r.careLimit || !!r._bill?.forecast?.invalid);
+    document.body.classList.toggle('stale', bad.length > 0 || !!r.careOmitted || !!r.careAmbiguous || !!r.careLimit || !!r.home?.rent?.needsConfirmation || !!r._bill?.invalid || !!r._bill?.forecast?.invalid);
     if (bad.length) $('rSub').textContent = bad.every(e => e.id.startsWith('h_share')) ? $('shareError').textContent : l.badIn;
     for (const e of bad) for (let d = e.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
-    for(const id of ['pdf','csv','copy']) $(id).disabled=bad.length>0||!!r.careOmitted||!!r.careAmbiguous||!!r.careLimit||!!r._bill?.forecast?.invalid;
-    if(r._bill?.forecast?.invalid) $('rSub').textContent += ' '+ft().invalid;
+    for(const id of ['pdf','csv','copy']) $(id).disabled=bad.length>0||!!r.careOmitted||!!r.careAmbiguous||!!r.careLimit||!!r.home?.rent?.needsConfirmation||!!r._bill?.invalid || !!r._bill?.forecast?.invalid;
+    if(r._bill?.invalid || r._bill?.forecast?.invalid) $('rSub').textContent += ' '+ft().invalid;
     if(r.careOmitted) $('rSub').textContent+=' '+careNote.omit;
     else if(r.careAdjusted) $('rSub').textContent+=' '+careNote.adjust;
-    if(r.careAmbiguous) $('rSub').textContent += ' '+careAmbiguity();
+    if(r.parentAmbiguous) $('rSub').textContent += ' '+$('disabledParentSplitHint').textContent;
+    else if(r.careAmbiguous) $('rSub').textContent += ' '+careAmbiguity();
     if(exactRent) $('rSub').textContent += ' '+rentEstimateNote();
+    $('rentReconfirm').hidden=!rent?.needsConfirmation;
+    $('rentReconfirm').textContent=({yue:'住所期間或租約已改，請核對合資格租金，再按此確認',hans:'住所期间或租约已变更，请核对合资格租金，再点击确认',en:'Housing or tenancy changed. Check eligible rent, then click to confirm'})[S.lang];
+    if(rent?.needsConfirmation) $('rSub').textContent+=' '+$('rentReconfirm').textContent;
+    if(S.mar!=='married'&&S.on_vhis&&(S.vh||[]).some(v=>v.jointOwner==='s'&&num(v,'jointTotal')>0)) $('rSub').textContent+=' '+({yue:'只屬另一半嘅聯名醫保保費已排除。',hans:'仅属于配偶的联名医保保费已排除。',en:'Spouse-only joint VHIS premiums are excluded.'})[S.lang];
     if(r.careLimit) $('rSub').textContent += ' '+l.careLimit;
     if(r.approx&&!bad.length) $('rSub').textContent += ' '+hx().approx;
     const totInc = r.inc + r.si;
@@ -2531,6 +2564,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       st.querySelector('[data-d="1"]').disabled = cn(S, a) >= cn(S, b);
       st.closest('.row').classList.toggle('hide', cn(S, b) === 0);
     }
+    const split=parentSplit(S), splitRow=$('disabledParentSplit'), splitInput=$('a_p60ld');
+    const words=({yue:['傷殘長者之中全年同住嘅人數','必須按實際情況選擇，唔可以由計算機估。','請選擇'],hans:['伤残长者中全年同住的人数','必须按实际情况选择，不能由计算器猜测。','请选择'],en:['Disabled parents who lived with you all year','Select the actual number; the calculator cannot assume their identity.','Please select']})[S.lang];
+    $('disabledParentSplitLabel').textContent=words[0];$('disabledParentSplitHint').textContent=words[1];
+    splitRow.hidden=split.lo===split.hi;
+    splitInput.innerHTML='<option value="">'+words[2]+'</option>'+Array.from({length:split.hi-split.lo+1},(_,i)=>split.lo+i).map(n=>'<option value="'+n+'">'+n+'</option>').join('');
+    splitInput.value=S.a_p60ld??'';
     document.body.classList.toggle('mar', S.mar === 'married');
     for (const k of CHKS) $(k).checked = !!S[k];
     $('d_kidlive2').checked = !!S.d_kidlive;
@@ -2593,9 +2632,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     clone = o => JSON.parse(JSON.stringify(o));
   const disabilityChoices = () => ({yue:['未確認','係','唔係'],hans:['未确认','是','否'],en:['Not specified','Yes','No']})[S.lang] || ['Not specified','Yes','No'];
   function jointVhisFields(r,i) {
-    const l=({yue:['有聯名保單？（選填）','以下係額外一份聯名保單嘅全部合資格保費；唔好喺上面重複填。多份聯名保單可自行計法定份額後加總填上面。','全部保單持有人','你同另一半之中持有人數','所有持有人合資格保費'],hans:['有联名保单？（选填）','以下是另外一份联名保单的全部合资格保费；不要在上面重复填写。多份联名保单可自行计算法定份额后合计填在上方。','全部保单持有人','本人及配偶中持有人数','所有持有人合资格保费'],en:['Joint policy? (optional)','For one additional jointly held policy, enter total qualifying premiums across all holders. Do not duplicate them above. For several joint policies, combine their statutory shares in the fields above instead.','All policyholders','Policyholders within couple','Total qualifying premiums across holders']})[S.lang];
-    const n=Math.max(2,Math.min(12,Math.trunc(cn(r,'jointHolders'))||2)), family=+r.jointFamily===2?2:1;
-    return '<details class="overlap-row" '+(num(r,'jointTotal')?'open':'')+'><summary>'+l[0]+'</summary><p class="hint">'+l[1]+'</p><label>'+l[4]+'<span class="money"><span>HK$</span><input autocomplete="off" inputmode="numeric" data-i="'+i+'" data-w="jointTotal"></span></label><label>'+l[2]+'<select autocomplete="off" class="overlap-select" data-jh="'+i+'">'+Array.from({length:11},(_,j)=>j+2).map(v=>'<option value="'+v+'" '+(v===n?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label class="mOnly">'+l[3]+'<select autocomplete="off" class="overlap-select" data-jf="'+i+'">'+[1,2].map(v=>'<option value="'+v+'" '+(v===family?'selected':'')+'>'+v+'</option>').join('')+'</select></label></details>';
+    const l=({yue:['有聯名保單？（選填）','以下係額外一份聯名保單嘅全部合資格保費；唔好喺上面重複填。多份聯名保單可自行計法定份額後加總填上面。','全部保單持有人','你同另一半之中邊位係持有人','所有持有人合資格保費'],hans:['有联名保单？（选填）','以下是另外一份联名保单的全部合资格保费；不要在上面重复填写。多份联名保单可自行计算法定份额后合计填在上方。','全部保单持有人','本人及配偶中谁是持有人','所有持有人合资格保费'],en:['Joint policy? (optional)','For one additional jointly held policy, enter total qualifying premiums across all holders. Do not duplicate them above. For several joint policies, combine their statutory shares in the fields above instead.','All policyholders','Which spouse holds the policy','Total qualifying premiums across holders']})[S.lang];
+    const n=Math.max(2,Math.min(12,Math.trunc(cn(r,'jointHolders'))||2)), owner=r.jointOwner||(+r.jointFamily===2?'b':'a');
+    const holders=({yue:['本人','另一半','兩位'],hans:['本人','配偶','双方'],en:['Self','Spouse','Both']})[S.lang];
+    return '<details class="overlap-row" '+(num(r,'jointTotal')?'open':'')+'><summary>'+l[0]+'</summary><p class="hint">'+l[1]+'</p><label>'+l[4]+'<span class="money"><span>HK$</span><input autocomplete="off" inputmode="numeric" data-i="'+i+'" data-w="jointTotal"></span></label><label>'+l[2]+'<select autocomplete="off" class="overlap-select" data-jh="'+i+'">'+Array.from({length:11},(_,j)=>j+2).map(v=>'<option value="'+v+'" '+(v===n?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label class="mOnly">'+l[3]+'<select autocomplete="off" class="overlap-select" data-jf="'+i+'">'+['a','s','b'].map((v,j)=>'<option value="'+v+'" '+(v===owner?'selected':'')+'>'+holders[j]+'</option>').join('')+'</select></label></details>';
   }
   function listRender(key) {
     const l = L(),
@@ -2743,7 +2783,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     box.addEventListener('input', e => {
       const el = e.target;
       if(el.dataset.jh!=null){S[key][+el.dataset.jh].jointHolders=+el.value;run();return;}
-      if(el.dataset.jf!=null){S[key][+el.dataset.jf].jointFamily=+el.value;run();return;}
+      if(el.dataset.jf!=null){S[key][+el.dataset.jf].jointOwner=el.value;run();return;}
       if(el.dataset.ov!=null){S[key][+el.dataset.ov].overlap=+el.value;run();return;}
       if(el.dataset.dd!=null){const row=S[key][+el.dataset.dd];if(el.value==='')delete row.dd;else row.dd=el.value==='y';run();return;}
       if (el.dataset.i == null) return;
@@ -2846,6 +2886,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         S[k] = String(Math.min(max, part ? Math.round(v * 100) / 100 : Math.round(v)));
       }
       if (k === 'inc_y' || k === 'inc_y_s') { delete S['monthlyMpf' + (k.endsWith('_s') ? '_s' : '')]; if(incomeDraft){cancelIncomeDraft();sync();} }
+      if(k==='rentEligible') S.rentConfirmedContext=rentContext(S);
       if (k === 'd_mpf') S.mpfMan = true;
       (S.touched = S.touched || {})[k] = 1;
       if (k === 'd_mpf_s') S.mpfMan_s = true;
@@ -2873,6 +2914,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       run();
     });
   }
+  $('rentReconfirm').addEventListener('click',()=>{S.rentConfirmedContext=rentContext(S);run();});
+  $('a_p60ld').addEventListener('change',e=>{S.a_p60ld=e.target.value;run();});
   for (const k of CHKS)
     $(k).addEventListener('change', e => {
       S[k] = e.target.checked;
@@ -3208,26 +3251,29 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         const x = strip(lab);
         return { k, t: x.t, s: x.s, a: amt, m: m || '' };
       },
-      neg = n => '(' + f(n) + ')',
+      neg = n => '(' + money(n) + ')',
       used = l.cUse;
+    const money=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
     const comp = (title, incRows, D, p, A) => {
       const o = [row('h2', title), row('sec', l.sec.inc)];
-      incRows.forEach(x => o.push(row('ln', x[0], f(x[1]))));
+      incRows.forEach(x => o.push(row('ln', x[0], money(x[1]))));
       if (D.length) {
         o.push(row('sec', l.sec.ded));
         D.forEach(d => o.push(row('ln', (d.pre || '') + l.de[d.k] + (d.c > d.a ? l.capd(d.c) : ''), neg(d.a))));
       }
-      o.push(row('tot', l.ni, f(p.NI)));
+      o.push(row('tot', l.ni, money(p.NI)));
       o.push(row('sec', l.sec.alw));
       if (!A.length) o.push(row('ln', '—', '—'));
       A.forEach(a => o.push(row('ln', l.al[a.k] + (a.n > 1 ? ' × ' + a.n : ''), neg(a.a))));
-      o.push(row('tot', l.nci, f(p.nci)));
+      o.push(row('tot', l.nci, money(p.nci)));
       o.push(row('sec', l.sec.tax));
       p.b.forEach(b => {
-        if (b.a > 0) o.push(row('ln', f(b.a) + ' × ' + Math.round(b.t * 100) + '%', f(b.x)));
+        if (b.a > 0) o.push(row('ln', money(b.a) + ' × ' + Math.round(b.t * 100) + '%', money(b.x)));
       });
-      o.push(row(p.useStd ? 'alt' : 'tot', l.progT, f(p.prog), p.useStd ? '' : used));
-      o.push(row(p.useStd ? 'tot' : 'alt', p.NI > RULES.stdCut ? l.stdT2 : l.stdT, f(p.std), p.useStd ? used : ''));
+      o.push(row(p.useStd ? 'alt' : 'tot', l.progT, money(p.prog), p.useStd ? '' : used));
+      o.push(row(p.useStd ? 'tot' : 'alt', p.NI > RULES.stdCut ? l.stdT2 : l.stdT, money(p.std), p.useStd ? used : ''));
+      const raw=p.useStd?p.std:p.prog;
+      if(Math.abs(raw-p.gross)>1e-6) o.push(row('tot',({yue:'寬減前稅款（取整元）',hans:'减免前税款（取整元）',en:'Tax before reduction (whole dollars)'})[S.lang],f(p.gross)));
       if (p.rd) o.push(row('ln', l.redT, neg(p.rd)));
       o.push(row('pay', l.tot, f(p.net)));
       return o;
