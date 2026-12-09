@@ -29,7 +29,7 @@ python3 tests/edge_cases.py
 python3 tests/provisional_forecast.py
 ```
 
-UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽略。注意：獨立引擎目前未生成僱主住所、MPF 免供月份、QDAP 獨立分配、非均等業權及配偶傷殘等隨機情境；不可把 2,000 組一致當成這些規則已獨立驗證。engine3.py 與 ui_scan.py 原始腳本目前僅列印差異／問題，尚未設定失敗退出碼；接入 CI 前須修正。
+UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽略。注意：獨立引擎目前未生成僱主住所、MPF 免供月份、非均等業權及配偶傷殘等隨機情境；不可把 2,000 組一致當成這些規則已獨立驗證。engine3.py 已補上差異或結果不完整時的非零退出；ui_scan.py 原始腳本仍須補強失敗退出碼。
 
 重構必須保留 `window.hkTax` 的 `compute`、`Y`、`C`、`billCalc` 接口及結果格式；如拆分源碼，須保留可離線運行的單 HTML 打包產物並驗證其結果及匯出。
 
@@ -60,3 +60,20 @@ CHANGELOG 按正式發佈版本整理，不按每次 commit 或細微修改新�
 新增獨立下一年度試算：預設稅單金額及兩期分期沿用本年度資料，另以獨立快照重用完整表格輸入下一年度資料，不覆蓋本年度資料。試算情境與正式暫繳稅估算分開顯示及匯出，不能將預測收入當作稅務局已批准的暫繳稅調整。參考 [IRD 暫繳稅緩繳 FAQ](https://www.ird.gov.hk/chi/faq/hpt.htm)。
 
 本次 HTML blob `2f1b0f57be74627492edd432d58f67e6fb509bcd` 的 Chromium 驗證：原有 103/103 回歸斷言，500 個疑難案例（兩年度 1,000/1,000 組計算、2,450/2,450 項數值斷言），兩年度資料隔離、預測結果、取消、重設、窄屏及三語 PDF/CSV 專項通過。本地測試環境限制網頁導覽，儲存恢復以 localStorage 模擬資料重建頁面驗證；未執行真實 Safari 及完整 UI 掃描。
+
+## 延伸邊界案例與變異測試
+
+保留原有 `tests/edge_cases.py` 的 500 個專項案例，不覆蓋同名文件。新增：
+
+```sh
+node tests/edge-cases.js
+python3 tests/edge_cases_extended.py
+python3 tests/mutation_check.py
+```
+
+- `edge_cases_extended.py` 生成 500 筆邊界及綜合個案（496 種不同原始輸入狀態），由新版獨立引擎計算；`--write` 只在全部驗證通過時重建凍結基準。
+- `edge-cases.json` 為原始提供的凍結基準；`edge-cases.js` 核對完整 500 筆、兩年度及有限數值。
+- `mutation_check.py` 先確認未修改版本通過，再於臨時副本逐一植入 23 項錯誤，使用凍結基準快速檢查；不把程式崩潰或測試不完整當成成功偵測。
+- `engine3.py` 新增 TVC／QDAP 分配規則；原有隨機生成器仍未隨機化 QDAP。僱主住所租值、非均等業權、配偶傷殘、新入職 MPF 免供月份由原有專項案例另行驗證，仍未整合入此通用獨立引擎。
+- 於 HTML blob `2f1b0f57be74627492edd432d58f67e6fb509bcd` 實測：重新生成的 1,000 項獨立預期稅額及所有輸入狀態與凍結基準一致；A 類公式核對全部一致；Chromium 執行網頁引擎 1,000/1,000 通過，23/23 變異被偵測。環境未安裝 jsdom，以上為等價的 Chromium 比對，非直接執行 Node 測試命令。
+- 最弱的兩項變異為 MPF 門檻 7,100 改至 7,000（2 次差異）、進修扣除上限 100,000 改至 100,500（4 次差異）；後續應補強其靈敏度。23/23 並非所有可能錯誤的覆蓋率。
