@@ -11,7 +11,8 @@ Rules used (IRO and IRD guidance):
   progressive bands 50,000 at 2/6/10/14%, rest 17%; standard rate 15% on first 5M of net income, 16% above;
   tax = lower of the two, cents dropped; one-off reduction 2025/26 = 100% capped 3,000; 2026/27 none.
   s.12(1) deductions (outgoings, self-education <=100,000, MPF <=18,000) come off own income, floor 0.
-  Concessionary deductions: TVC/annuity <=60,000 per person; VHIS <=8,000 per insured per taxpayer;
+  Concessionary deductions: TVC + qualifying deferred annuity premiums (QDAP) <=60,000 per person, TVC first;
+  QDAP paid by either spouse may be claimed by either (GovHK annuity.htm), within each claimant's remaining room; VHIS <=8,000 per insured per taxpayer;
   donations: at least 100 in total (a married couple's donations counted together, DIPN 37 para 2(e)),
   <=35% of (income - outgoings) for each claimant; a spouse may claim donations the other
   spouse made but did not claim (GovHK approveddonation.htm, IRD FAQ acd.htm); elderly care <= cap per elderly person, one claimant;
@@ -71,6 +72,8 @@ class Earner:
         s.donation_base = max(0, s.income - d['outgoings'])
         s.donation = d['donation']
         s.own_conc = min(d['tvc'], TVC_CAP)  # deductions only this person can take
+        s.qdap_room = TVC_CAP - s.own_conc      # what is left of the 60,000 for annuity premiums
+        s.qdap_paid = d.get('qdap', 0)
         s.ars_paid = d['ars']
 
 
@@ -113,6 +116,7 @@ def household_tax(c, yr):
     elderly = [(a + (s if married else 0)) for a, s in c['elderly']]
     eld_ded = [min(t, Y['elderly_cap']) for t in elderly if t > 0]
     ars = min(me.ars_paid + (sp.ars_paid if married else 0), ARS_CAP)
+    qdap_paid = me.qdap_paid + (sp.qdap_paid if married else 0)
 
     # donations: pooled between spouses (each claimant capped at 35% of own income less outgoings)
     don_paid = me.donation + (sp.donation if married else 0)
@@ -121,7 +125,7 @@ def household_tax(c, yr):
     if not spouse_earns:
         allow = (Y['married'] if married else Y['basic']) + fam_total + own_disability
         if not married and c['single_parent'] and c['kids'] > 0: allow += Y['single_parent']
-        conc = (earner.own_conc + min(don_paid, 0.35 * earner.donation_base) + rent + ars + hli_me + hli_sp +
+        conc = (earner.own_conc + min(qdap_paid, earner.qdap_room) + min(don_paid, 0.35 * earner.donation_base) + rent + ars + hli_me + hli_sp +
                 sum(min(t, VHIS_CAP) for t in vhis) + sum(eld_ded))
         tax, gross = salaries_tax(earner.nai - conc, allow, red)
         return float(tax), 'single' if not married else 'mpa'
@@ -133,8 +137,10 @@ def household_tax(c, yr):
     cap_me, cap_sp = 0.35 * me.donation_base, 0.35 * sp.donation_base
     don_tot = min(don_paid, cap_me + cap_sp)
     don_lo, don_hi = max(0.0, don_tot - cap_sp), min(cap_me, don_tot)
-    pool = rent + vh_total + ars + don_tot
-    lo, hi = vh_lo + don_lo, rent + vh_hi + ars + don_hi
+    q_tot = min(qdap_paid, me.qdap_room + sp.qdap_room)
+    q_lo, q_hi = max(0, q_tot - sp.qdap_room), min(me.qdap_room, q_tot)
+    pool = rent + vh_total + ars + don_tot + q_tot
+    lo, hi = vh_lo + don_lo + q_lo, rent + vh_hi + ars + don_hi + q_hi
     x = np.arange(math.ceil(lo - 1e-9), math.floor(hi + 1e-9) + 1, dtype=float)
     if x.size == 0: x = np.array([lo])
     base_me = me.nai - me.own_conc - hli_me
@@ -153,7 +159,7 @@ def household_tax(c, yr):
             best_sep = min(best_sep, float((t_me + t_sp).min()))
 
     don_joint = min(don_paid, 0.35 * (me.donation_base + sp.donation_base))
-    joint_ni = (me.nai + sp.nai - me.own_conc - sp.own_conc - don_joint - rent - ars - hli_me - hli_sp - vh_total - sum(eld_ded))
+    joint_ni = (me.nai + sp.nai - me.own_conc - sp.own_conc - q_tot - don_joint - rent - ars - hli_me - hli_sp - vh_total - sum(eld_ded))
     t_joint, _ = salaries_tax(joint_ni, Y['married'] + fam_total + own_disability, red)
     t_joint = float(t_joint)
     return (t_joint, 'joint') if t_joint < best_sep else (best_sep, 'sep')
@@ -214,7 +220,7 @@ def page_state(c):
     for e, x in ((c['me'], ''), (c['sp'], '_s')):
         st.update({f'inc_m{x}': str(e['monthly']), f'inc_n{x}': str(e['months']), f'inc_b{x}': str(e['bonus']),
                    f'd_exp{x}': str(e['outgoings']), f'd_edu{x}': str(e['self_edu']), f'd_tvc{x}': str(e['tvc']),
-                   f'd_ars{x}': str(e['ars']), f'd_don{x}': str(e['donation']),
+                   f'd_ars{x}': str(e['ars']), f'd_don{x}': str(e['donation']), f'd_qdap{x}': str(e.get('qdap', 0) or ''),
                    f'mpfMan{x}': e['mpf_manual'] is not None, f'd_mpf{x}': str(e['mpf_manual'] or 0)})
     return st
 
@@ -229,6 +235,7 @@ if __name__ == '__main__':
     states = os.path.join(tempfile.gettempdir(), 'hk_tax_states.json')
     json.dump([page_state(c) for c in cases], open(states, 'w'))
     page = json.loads(subprocess.check_output(['node', os.path.join(here, 'run_states3.js'), states, page_file]))
+    assert len(page) == len(cases), 'Incomplete page results'
     stats = dict(same=0, page_lower=0, page_higher=0); ways = {}; shown = 0
     for i, (c, o) in enumerate(zip(cases, page)):
         for yr in YEAR:
@@ -239,3 +246,4 @@ if __name__ == '__main__':
             if shown < 10:
                 shown += 1; print(f'DIFF case {i} {yr}: page {g} ({o[yr]["way"]}) vs engine {t} ({way})\n   {json.dumps(c)[:600]}')
     print(f'{n} cases x 2 years = {2 * n} comparisons: {stats}; ways: {ways}')
+    sys.exit(int(stats['same'] != 2*n))
