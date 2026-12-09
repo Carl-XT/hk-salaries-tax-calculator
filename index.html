@@ -1598,7 +1598,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     };
     s12('exp', v('exp'), v('exp'));
     s12('edu', v('edu'), Math.min(v('edu'), C.edu));
-    s12('mpf', mpf, Math.min(mpf, C.mpf));
+    // MPF mandatory contributions are a Part 4A deduction (s.26G), not an s.12 outgoing: not capped at this
+    // person's own income, so under joint assessment any excess comes off the couple's aggregate.
+    add('mpf', mpf, Math.min(mpf, C.mpf));
     const tvcA=Math.min(v('tvc'),C.tvc);
     add('tvc',v('tvc'),tvcA);
     const qa=ex.qdap===undefined?Math.min(v('qdap'),C.tvc-tvcA):ex.qdap;
@@ -2052,6 +2054,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if (!x && base.way === 'sep' && base.p.gross === 0 && base.pp && base.pp.gross > 0) x = '_s';
     const dk = k => 'd_' + k + x, vw = x ? 's' : 'a';
     const delta = ov => Math.max(0, base.gross - compute(PROV, Object.assign({}, st27, ov)).gross);
+    // Ticking a box in a what-if must not revive figures left behind while it was unticked.
+    const unused = (box, keys) => (S['on_' + box] ? {} : Object.fromEntries(keys.map(k => [k, '0'])));
     const bp = x && base.way === 'sep' && base.pp ? base.pp : base.p;
     if (base.way==='sep'&&base.p.useStd!==base.pp.useStd) tip((EXTRA[S.lang]||EXTRA.yue).stdOne,1,true);
     if (bp.useStd) {if(base.way!=='sep'||base.p.useStd===base.pp.useStd)tip(l.std,1,true);}
@@ -2066,7 +2070,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const claimed=base.way==='sep'?(x?base.spD:base.D):base.D;
     const tvcR=Math.max(0,C.tvc-(claimed||[]).filter(d=>d.k==='tvc'||d.k==='qdap').reduce((a,d)=>a+d.a,0));
     if (tvcR > 0) {
-      const s = delta({ on_tvc: true, [dk('tvc')]: (S.on_tvc?num(S,dk('tvc')):0)+tvcR });
+      const s = delta({ ...unused('tvc', ['d_tvc', 'd_tvc_s', 'd_qdap', 'd_qdap_s']), on_tvc: true, [dk('tvc')]: (S.on_tvc?num(S,dk('tvc')):0)+tvcR });
       if (s > 0) sv.push({ s, h: l.tvc(tvcR, s) });
     }
     const vRows = S.on_vhis && Array.isArray(S.vh) && S.vh.length ? S.vh : [{ a: '', s: '' }],
@@ -2080,7 +2084,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       if (s > 0) sv.push({ s: s - 1, h: l.rent(s) });
     }
     if (!S.on_edu || num(S, dk('edu')) <= 0) {
-      const s = delta({ on_edu: true, [dk('edu')]: 10000 });
+      const s = delta({ ...unused('edu', ['d_edu', 'd_edu_s']), on_edu: true, [dk('edu')]: 10000 });
       if (s > 0) sv.push({ s: s / 10, h: l.edu(s) });
     }
     if (S.year === FINAL && forecastState(S)) return out.filter(o=>!o.future);

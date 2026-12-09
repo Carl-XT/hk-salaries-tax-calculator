@@ -61,6 +61,18 @@ check('IRD Ex.5  Mr & Mrs Chan, salaries part only (rental income / personal ass
     {tax25: compute('2025/26', lone).tax, tax26: compute('2026/27', lone).tax}, {tax25: 109560, tax26: 110350});
 }
 
+// ---------- MPF is a Part 4A deduction (s.26G): under joint assessment it is not lost when a spouse's
+// s.12 outgoings use up their own income. Hand computation: you 600,000; spouse 120,000 with expenses 20,000,
+// self-education 100,000 and automatic MPF 6,000. Joint NI 594,000 − MPA → 2025/26 38,100 − 3,000 = 35,100;
+// 2026/27 33,680. (Treating MPF as an s.12 outgoing loses the 6,000: 36,120 / 34,700.)
+{
+  const j = st({mar: 'married', inc_b: '600000', inc_m_s: '10000', inc_n_s: '12', mpfMan_s: false,
+    on_exp: true, d_exp_s: '20000', on_edu: true, d_edu_s: '100000'});
+  const a = compute('2025/26', j), b = compute('2026/27', j);
+  check('MPF still counts under joint assessment when outgoings use up the earner’s income', 'IRO s.26G (Part 4A); hand computation',
+    {way: a.way, tax25: a.tax, tax26: b.tax}, {way: 'joint', tax25: 35100, tax26: 33680});
+}
+
 // ---------- PwC Worldwide Tax Summaries, HK sample computation (YA 2026/27)
 const pwc=compute('2026/27',st({mar:'married',inc_b:'700000',d_mpf:'18000',a_kid:2,on_don:true,d_don:'3000'}));
 check('PwC 2026/27  married, spouse no income, 2 children, 700,000, MPF 18,000, donations 3,000','taxsummaries.pwc.com — HK sample computation',
@@ -220,6 +232,23 @@ check('Forecast independently includes optional other income','Provisional scena
     {year: doc.querySelector('#yearSeg .on, #yearSeg [aria-pressed="true"]')?.dataset.v, newborn: $('a_new').textContent},
     {year: '2026/27', newborn: '1'});
   $('forecastBack').click(); $('reset').click();
+}
+{
+  // A what-if that ticks a box must not revive amounts left in it while it was unticked.
+  $('reset').click();
+  doc.querySelector('#langSeg [data-v="en"]').click();
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  const put = (id, value) => { $(id).value = value; fire($(id), 'input'); };
+  put('inc_m', '60000'); put('inc_m_s', '60000');
+  const edu = doc.querySelector('.tg[data-on="edu"]');
+  edu.click(); put('d_edu_s', '100000'); edu.click();
+  // Use up the TVC room and tick rent so the self-education tip is among those shown.
+  doc.querySelector('.tg[data-on="tvc"]').click(); put('d_tvc', '60000');
+  doc.querySelector('.tg[data-on="rent"]').click();
+  const saving = +(($('rAdv').textContent.match(/each 10,000 saves about ([\d,]+)/) || [])[1] || '0').replace(/,/g, '');
+  check('Self-education tip ignores an unticked spouse amount', 'At most 17% of 10,000',
+    {within: saving > 0 && saving <= 1700}, {within: true});
+  $('reset').click();
 }
 {
   const couple = {mar: 'married', inc_m: 50000, inc_m_s: 50000, c_paid: 120000};
