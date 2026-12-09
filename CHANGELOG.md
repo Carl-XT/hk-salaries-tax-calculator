@@ -23,6 +23,8 @@
 - The next-year forecast keeps the newborn count (born on or after 1 April 2025: two years), with a regression check; the birth-date hint says "on or after"; months and bonus fields state that the tax year runs 1 April to 31 March.
 - 修正傷殘受養人免稅額分配：改為喺子女、60 歲以上父母、兄弟姊妹及院舍長者之下填寫，並跟隨同一受養人嘅申索人；夫婦分開評稅不再把兩項拆開申索。舊表格嘅單一數目按子女、父母、兄弟姊妹次序轉換。獨立引擎及延伸案例同步更新，並新增手算回歸測試。
 - Fixed disabled dependant allowances: entered under children, 60+ parents, siblings or care-home residents, and claimed by whoever claims that dependant; separately assessed couples can no longer split the two. Old forms' single count converts to children, then parents, then siblings. Independent engine and extended cases updated, with hand-computed regression checks.
+- 強積金預設填 0，旁邊加「按人工自動計」按鈕；移除新入職免供款月數欄位，住所一項標題改為「公司提供住所或者報銷租金？」。
+- MPF starts at 0 with a "Calculate from pay" button; the new-job exempt-months field is gone and the housing question no longer mentions new jobs.
 
 ## v0.1.0-beta.1 · 2026-12-09
 

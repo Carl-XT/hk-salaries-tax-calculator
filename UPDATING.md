@@ -28,7 +28,7 @@ python3 tests/ui_scan.py
 python3 tests/edge_cases.py
 ```
 
-UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽略。注意：獨立引擎目前未生成僱主住所、MPF 免供月份、非均等業權及配偶傷殘等隨機情境；不可把 2,000 組一致當成這些規則已獨立驗證。engine3.py 已補上差異或結果不完整時的非零退出；ui_scan.py 發現問題時亦回傳非零退出碼。
+UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽略。注意：獨立引擎目前未生成僱主住所、非均等業權及配偶傷殘等隨機情境；不可把 2,000 組一致當成這些規則已獨立驗證。engine3.py 已補上差異或結果不完整時的非零退出；ui_scan.py 發現問題時亦回傳非零退出碼。
 
 重構必須保留 `window.hkTax` 的 `compute`、`Y`、`C`、`billCalc` 接口及結果格式；如拆分源碼，須保留可離線運行的單 HTML 打包產物並驗證其結果及匯出。
 
@@ -36,7 +36,7 @@ UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽�
 
 後續補測及規則核對重點：
 - 僱主住所：4% / 8% / 10%、實際期間收入、自付租金、應課差餉租值選擇及租金扣除期間互斥。[IRD](https://www.ird.gov.hk/eng/tax/ere_house.htm)
-- MPF：首 30 日及隨後不完整糧期的僱員供款假期；目前只可輸入免供款整月估算，實際供款以糧單為準。[MPFA](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)
+- MPF：首 30 日及隨後不完整糧期的僱員供款假期；頁面不再詢問免供款月數：強積金預設 0，自動估算按每個工作月都有供款計，實際供款以糧單為準。[MPFA](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)
 - 認可慈善捐款：本人及沒有分居的配偶合計達 HK$100，另檢查 35% 上限、分配及不得重複申索。[DIPN 37](https://www.ird.gov.hk/eng/pdf/dipn37.pdf)
 - TVC/QDAP：每人合共 HK$60,000，TVC 優先且不可轉移；合資格年金保費可按夫婦規則分配。[IRD FAQ](https://www.ird.gov.hk/eng/faq/annuity_qp.htm)
 - 居所貸款利息：分權共有人按實際業權比例，利息及扣除上限皆須核對；另測配偶提名。[IRD examples](https://www.ird.gov.hk/eng/tax/ind_hli_scen.htm)
@@ -74,7 +74,7 @@ python3 tests/mutation_check.py
 - `edge-cases.json` 為原始提供的凍結基準；`edge-cases.js` 核對完整 496 筆、兩年度及有限數值。
 - `mutation_check.py` 先確認未修改版本通過，再於臨時副本逐一植入 23 項錯誤，使用凍結基準快速檢查；不把程式崩潰或測試不完整當成成功偵測。
 - 傷殘受養人免稅額按受養人填寫（`a_kidd`、`a_p60d`、`a_sibd`、院舍長者 `el[].dd`），跟隨同一受養人嘅申索人；`engine3.py` 亦按此隨機生成及分配。舊 `a_dd` 只用於讀取舊表格。
-- `engine3.py` 新增 TVC／QDAP 分配規則；原有隨機生成器仍未隨機化 QDAP。僱主住所租值、非均等業權、配偶傷殘、新入職 MPF 免供月份由原有專項案例另行驗證，仍未整合入此通用獨立引擎。
+- `engine3.py` 新增 TVC／QDAP 分配規則；原有隨機生成器仍未隨機化 QDAP。僱主住所租值、非均等業權、配偶傷殘由原有專項案例另行驗證，仍未整合入此通用獨立引擎。
 - 於 HTML blob `2f1b0f57be74627492edd432d58f67e6fb509bcd` 實測：重新生成的 1,000 項獨立預期稅額及所有輸入狀態與凍結基準一致；A 類公式核對全部一致；Chromium 執行網頁引擎 1,000/1,000 通過，23/23 變異被偵測。環境未安裝 jsdom，以上為等價的 Chromium 比對，非直接執行 Node 測試命令。
 - 最弱的兩項變異為 MPF 門檻 7,100 改至 7,000（2 次差異）、進修扣除上限 100,000 改至 100,500（4 次差異）；後續應補強其靈敏度。23/23 並非所有可能錯誤的覆蓋率。
 

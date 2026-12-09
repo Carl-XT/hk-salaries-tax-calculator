@@ -13,7 +13,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 - **暫未支援：** 個人入息課稅、跨境受僱入息按日數比例分攤（time apportionment）、海外入息豁免及雙重課稅寬免。本工具僅估算香港薪俸稅；累進及標準稅率已支援。
 - 已計入 2025/26 一次性稅務寬減（100%，上限 $3,000）；2026/27 寬減尚未公布（預計 2027 年 2 月預算案），暫按 0 計。基本暫繳稅估算沿用 2025/26 入息及扣除。可在「下一張稅單」的進階選項獨立試算下年度入息及扣除，並比較調整後的稅單情境；正式暫繳稅仍以稅務局評稅為準。
 - 所有免稅額及扣除均須符合實際法定資格、金額及申索期限。其他應評稅入息須先自行確定應課稅金額及是否應排除於租值和 MPF 基數；不支援自動計算期權收益。
-- 新入職強積金供款假期目前只按整月估算，並非按入職日及糧期精確計算；自動 MPF 估算假設全年花紅集中於一個月發放，可按糧單手動修正。部分年度租住及僱主住所亦須按實際日期及文件核對。
+- 強積金預設為 0，可撳「按人工自動計」估算；估算假設每個工作月都有供款及全年花紅集中於一個月發放，新入職免供款等情況請按糧單填寫。部分年度租住及僱主住所亦須按實際日期及文件核對。
 - 複雜夫婦扣除分配未保證全局最優；部分新功能仍待補充獨立測試，真實 Safari 兼容性仍待驗證。
 
 本工具僅供一般估算及教育用途，不構成個人稅務、法律或財務意見，亦不能代替正式報稅表或稅務局評稅。如有疑問，請向稅務局或合資格專業人士查詢。
@@ -63,7 +63,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 - **Not yet supported:** personal assessment, cross-border time apportionment of employment income, offshore income exemptions and double taxation relief. The calculator estimates Hong Kong salaries tax only; both progressive and standard rates are supported.
 - The one-off 2025/26 reduction (100% of final tax, capped at HK$3,000) is applied. Any reduction for 2026/27 has not been announced yet (expected in the February 2027 Budget) and is taken as nil. The baseline provisional tax estimate reuses 2025/26 income and deductions; under the advanced options in **Next tax bill**, you can enter separate next-year figures and compare an adjusted scenario. Actual provisional tax is determined by the IRD.
 - Allowances and deductions remain subject to actual statutory eligibility, amounts and claim deadlines. The calculator cannot determine eligibility on its own. For other assessable income, work out the taxable amount yourself, and whether it should be excluded from the rental value and MPF bases, before entering it. Share option gains are not calculated automatically.
-- The MPF contribution holiday for new employees is estimated in whole months, not from the actual start date and payroll period. Automatic MPF estimates assume the annual bonus is paid in one month; actual contributions can be entered manually. Check actual dates and documents for part-year tenancy and employer housing.
+- MPF starts at 0; "Calculate from pay" estimates it, assuming a contribution in every month worked and the annual bonus paid in one month. New employees exempt from early contributions should enter their payslip figure. Check actual dates and documents for part-year tenancy and employer housing.
 - Global optimality is not guaranteed for very complex married-couple allocations. Some newer features still lack independent test coverage, and Safari compatibility has not yet been tested on real devices.
 
 **Disclaimer:** For general estimation and educational purposes only. This is not personal tax, legal or financial advice, nor a substitute for an official tax return or IRD assessment. Check your eligibility, inputs and results, and consult the IRD or a qualified professional if needed.
