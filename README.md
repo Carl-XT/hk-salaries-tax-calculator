@@ -115,12 +115,21 @@ python3 tests/engine3.py 1000
 python3 tests/ui_scan.py
 python3 tests/edge_cases.py
 python3 tests/provisional_forecast.py
+python3 tests/inactive_inputs.py
 node tests/edge-cases.js
 python3 tests/edge_cases_extended.py
 python3 tests/mutation_check.py
 ```
 
 UI testing also requires `pdfinfo` (poppler-utils).
+
+已修正停用扣除項目後殘留錯誤輸入阻止匯出的問題；保留最後有效數值，摺疊但仍適用的欄位仍須通過驗證。HTML Git blob `d022d22f15a22d84cfaaab1547121da3d6115752` 的 Chromium 驗證：123/123 回歸斷言、兩套案例共 2,000/2,000 次稅額比對及 2,450/2,450 項專項斷言通過，並通過停用欄位及 PDF/CSV 下載測試。
+
+Fixed export blocking caused by invalid drafts in disabled fields. The last valid value is retained; collapsed but applicable inputs still require validation. Chromium verification of HTML Git blob `d022d22f15a22d84cfaaab1547121da3d6115752`: 123/123 regression assertions, 2,000/2,000 tax comparisons across both case suites, 2,450/2,450 specialised assertions, and inactive-field and PDF/CSV download checks passed.
+
+[Calculator CI](.github/workflows/ci.yml) 會在推送至 main、提出 PR 時執行測試；UI 掃描發現問題會以非零退出碼結束。要阻止測試未通過的合併及分支式部署，仍須由管理員設定 main 的強制狀態檢查（`Tax calculator checks`）及禁止繞過規則。
+
+[Calculator CI](.github/workflows/ci.yml) runs checks on pushes to main and pull requests; the UI scan exits nonzero when defects are reported. To block merges and branch-based deployments of untested changes, a repository administrator must still enforce the required status check (`Tax calculator checks`) and prevent bypass on main.
 
 ## 官方資料 · Official references
 
