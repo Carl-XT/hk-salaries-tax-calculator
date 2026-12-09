@@ -73,6 +73,27 @@ check('IRD Ex.5  Mr & Mrs Chan, salaries part only (rental income / personal ass
     {way: a.way, tax25: a.tax, tax26: b.tax}, {way: 'joint', tax25: 35100, tax26: 33680});
 }
 
+// ---------- One yearly income figure (the default). MPF is estimated on twelve equal months.
+// 250,000: MPF 12 × 5% × 20,833 = 12,500; 2026/27 NI 237,500 − 145,000 = 92,500 → 3,550;
+// 2025/26 NI 237,500 − 132,000 = 105,500 → 4,550 − 3,000 = 1,550.
+{
+  const y = st({incMode: 'y', inc_y: '250000', mpfMan: false});
+  const a = compute('2025/26', y), b = compute('2026/27', y);
+  check('Yearly income: MPF on twelve equal months, tax as by hand', 'Hand computation',
+    {inc: b.inc, mpf: dsum(b, 'mpf'), tax25: a.tax, tax26: b.tax}, {inc: 250000, mpf: 12500, tax25: 1550, tax26: 3550});
+  check('Yearly income keeps every dollar', 'Twelve months plus remainder',
+    {inc: compute('2026/27', st({incMode: 'y', inc_y: '100001'})).inc}, {inc: 100001});
+  check('A family group left unticked claims nothing', 'Step 2 boxes',
+    {off: compute('2026/27', {...y, a_kid: 1, on_fk: false}).tax, none: b.tax, on: compute('2026/27', {...y, a_kid: 1, on_fk: true}).tax < b.tax},
+    {off: 3550, none: 3550, on: true});
+  // Provisional tax paid: not sure / no / yes. 2025/26 final 1,550; 2026/27 provisional 3,550.
+  const bill = k => billCalc(a, {...y, c_paidK: k, c_paid: '1000'});
+  check('Provisional tax paid: "not sure" gives the total before payments and no instalments', 'Step 4',
+    {tot: bill('u').tot, unknown: bill('u').unknown, i1: bill('u').i1}, {tot: 5100, unknown: true, i1: null});
+  check('Provisional tax paid: "no" counts nothing paid; "yes" takes the amount', 'Step 4',
+    {no: bill('n').tot, i1: bill('n').i1, yes: bill('y').tot}, {no: 5100, i1: 4213, yes: 4100});
+}
+
 // ---------- PwC Worldwide Tax Summaries, HK sample computation (YA 2026/27)
 const pwc=compute('2026/27',st({mar:'married',inc_b:'700000',d_mpf:'18000',a_kid:2,on_don:true,d_don:'3000'}));
 check('PwC 2026/27  married, spouse no income, 2 children, 700,000, MPF 18,000, donations 3,000','taxsummaries.pwc.com — HK sample computation',
@@ -208,14 +229,13 @@ check('Forecast independently includes optional other income','Provisional scena
   }
   doc.querySelector('#langSeg [data-v="en"]').click();
   const enter = (id, value) => { $(id).value = value; fire($(id), 'input'); };
-  enter('inc_m', '250000');
-  enter('inc_b', '0');
+  enter('inc_y', '3000000'); // the yearly field is the default way in
   check('MPF starts as an estimate from pay', 'UI', {value: $('d_mpf').value, chip: $('mpfChip').textContent},
     {value: '18,000', chip: '✓ Auto-filled'});
   check('Standard-rate chart shows net income', 'UI',
     {base: $('rLeg').textContent.includes('Standard rate 2,982,000')}, {base: true});
   doc.querySelector('#mSeg [data-v="married"]').click();
-  enter('inc_m_s', '40000');
+  enter('inc_y_s', '480000');
   check('Separate assessment shows both rates', 'UI', {method: $('rWay').textContent},
     {method: 'Separate / You · Standard rate / Spouse · Progressive'});
 }

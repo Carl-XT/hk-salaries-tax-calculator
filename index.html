@@ -145,7 +145,7 @@ body.stale #rBig{opacity:.35}
 .tip{grid-column:1/-1;background:var(--panel);border-left:2px solid var(--mag);border-radius:3px 8px 8px 3px;padding:10px 14px;font-size:13.5px;line-height:1.6}
 .tip ul{margin:0 0 6px;padding-left:1.2em}.tip li{margin:3px 0}
 .tip a{color:var(--ink);font-weight:500;text-underline-offset:3px;margin-right:12px}
-.hide{display:none!important}
+.hide,.modeOff{display:none!important}
 .row.two .c2{display:none}
 body.mar .row.two{grid-template-columns:minmax(0,1fr) minmax(100px,150px) minmax(100px,150px)}
 body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .colh>.c2{display:block}
@@ -184,13 +184,15 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="row"><div class="lb"><span data-t="l_mar">婚姻狀況</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></div><div class="seg" role="group" id="mSeg" style="justify-self:end"><button data-v="single" aria-pressed="true" data-t="single">單身</button><button data-v="married" aria-pressed="false" data-t="married">已婚</button></div>
       <div class="tip" hidden data-h="t_mar"><ul><li>另一半冇要交薪俸稅嘅入息：直接申索已婚人士免稅額，唔使揀合併評稅。</li><li>兩個都有收入：預設分開評稅。如果其中一個收入低過自己嘅免稅額，合併評稅通常會慳啲。呢度兩種都會計，顯示較低嗰個。</li><li>合併評稅要兩個人都同意，每年揀一次。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/salariestax/jointassessment.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-    <div class="row jobH hide" id="job1H"><b data-t="job1">第 1 份工</b></div>
-    <div class="row two"><label for="inc_m"><span data-t="l_m">每月人工</span><small data-t="h_m">未扣強積金嘅底薪</small></label><div class="money"><span>HK$</span><input id="inc_m" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="inc_m_s" inputmode="numeric"></div></div>
-    <div class="row two"><label for="inc_n"><span data-t="l_n">課稅年度內做咗幾多個月</span><small data-t="h_n">即 4 月 1 日至翌年 3 月 31 日；做足成年填 12</small></label><div class="money"><input id="inc_n" inputmode="numeric" placeholder="12"></div><div class="money c2"><input id="inc_n_s" inputmode="numeric" placeholder="12"></div></div>
-    <div class="row two"><label for="inc_b"><span data-t="l_b">花紅、雙糧、津貼</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_b">課稅年度內加埋，冇就填 0</small></label><div class="money"><span>HK$</span><input id="inc_b" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="inc_b_s" inputmode="numeric"></div>
+    <div class="row two ym"><label for="inc_y"><span data-t="l_y">全年總入息</span><small data-t="h_y">未扣強積金；人工、花紅、雙糧、OT、佣金、津貼都計</small></label><div class="money"><span>HK$</span><input id="inc_y" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="inc_y_s" inputmode="numeric"></div></div>
+    <div class="row"><div class="lb"><button type="button" class="chip" id="incHelp"></button></div></div>
+    <div class="row jobH hide mm" id="job1H"><b data-t="job1">第 1 份工</b></div>
+    <div class="row two mm"><label for="inc_m"><span data-t="l_m">每月人工</span><small data-t="h_m">未扣強積金嘅底薪</small></label><div class="money"><span>HK$</span><input id="inc_m" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="inc_m_s" inputmode="numeric"></div></div>
+    <div class="row two mm"><label for="inc_n"><span data-t="l_n">課稅年度內做咗幾多個月</span><small data-t="h_n">即 4 月 1 日至翌年 3 月 31 日；做足成年填 12</small></label><div class="money"><input id="inc_n" inputmode="numeric" placeholder="12"></div><div class="money c2"><input id="inc_n_s" inputmode="numeric" placeholder="12"></div></div>
+    <div class="row two mm"><label for="inc_b"><span data-t="l_b">花紅、雙糧、津貼</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_b">課稅年度內加埋，冇就填 0</small></label><div class="money"><span>HK$</span><input id="inc_b" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="inc_b_s" inputmode="numeric"></div>
       <div class="tip" hidden data-h="t_b"><ul><li>要報稅嘅入息包括人工、花紅、佣金、各種津貼、假期旅費，同埋老闆幫你俾嘅開支。</li><li>公司提供宿舍嘅話，要另外加「租值」（一般係嗰份工入息扣除開支後嘅 10%），請喺下面「公司提供住所／報銷租金」嗰項填寫。</li><li>法定範圍內嘅遣散費、長期服務金，同埋老闆供嘅強積金，一般唔使課稅。</li></ul></div></div>
-    <div id="jobList"></div>
-    <div class="row"><div class="lb"><button type="button" class="chip addJob" id="jobAdd" data-t="jobAdd">＋ 加一份工</button><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_job">轉過工、同時做兼職，每份工分開填</small></div>
+    <div id="jobList" class="mm"></div>
+    <div class="row mm"><div class="lb"><button type="button" class="chip addJob" id="jobAdd" data-t="jobAdd">＋ 加一份工</button><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_job">轉過工、同時做兼職，每份工分開填</small></div>
       <div class="tip" hidden data-h="t_job"><ul><li>轉過工：每份工分開填，月數填喺嗰份工做咗幾耐。</li><li>同時做幾份工（例如正職加兼職）都係咁填，月數可以重疊。</li><li>時薪或者每月收入唔定：填平均每月收入；或者月薪填 0，全年總數填喺「花紅」，再對住糧單改強積金。</li><li>強積金每份工分開計，全年最多扣 18,000。</li><li>自僱或者做生意嘅收入唔屬薪俸稅，呢度唔計。</li></ul></div></div>
     <div class="hint" data-t="extraH">大部分人唔使理下面兩項，有相關情況先填。</div>
     <details class="more" id="housingMore"><summary data-t="hbTitle">公司提供住所或者報銷租金？</summary><div id="housingJobs"></div></details>
@@ -198,19 +200,26 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <div class="row two"><label for="inc_other"><span data-t="otherLabel">股份期權收益、董事袍金等</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="otherHint">全年總額；冇就唔使填</small></label><div class="money"><span>HK$</span><input id="inc_other" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="inc_other_s" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_other"><ul><li>填已確定要交薪俸稅、但唔計入住所租值同 MPF 入息基數嘅全年總額，例如已實現股份期權收益、獨立非執行董事袍金（唔屬提供住所嘅僱主或其關聯公司入息）。</li><li>一般佣金、津貼、受僱董事薪酬及應計入租值嘅股份獎勵等，請按所屬工作填寫；如有需要，手動修正 MPF 同住所嗰項嘅入息。唔好重複填寫。</li><li>呢度唔會幫你計期權收益、判斷豁免或者分攤海外收入。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">稅務局說明 ↗</a></div>
       </div></details>
-    <div class="row two"><label for="d_mpf"><span data-t="l_mpf">強積金強制性供款</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_mpf">按人工自動估算；請同糧單核對，唔同就直接改</small></label><div class="cell"><div class="money auto" id="mpfBox"><span>HK$</span><input id="d_mpf" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip"></button></div><div class="cell c2"><div class="money auto" id="mpfBox_s"><span>HK$</span><input id="d_mpf_s" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip_s"></button></div>
+    <div class="row two"><label for="d_mpf"><span data-t="l_mpf">強積金強制性供款</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_mpf">按每月人工自動估算；請同糧單核對，唔同就直接改</small></label><div class="cell"><div class="money auto" id="mpfBox"><span>HK$</span><input id="d_mpf" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip"></button></div><div class="cell c2"><div class="money auto" id="mpfBox_s"><span>HK$</span><input id="d_mpf_s" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip_s"></button></div>
       <div class="tip" hidden data-h="t_mpf"><ul><li>按每月人工 5% 計，每月最多 1,500，全年最多 18,000；月入低過 7,100 唔使供。</li><li>出花紅嗰個月按人工加花紅計，但同樣每月最多 1,500。</li><li>自願性供款（VC）唔扣得稅，要供入 TVC 戶口先得。老闆供嗰份同你個稅無關。</li><li>新入職頭 30 日（同其後唔完整嘅糧期）唔使供；自動計當每個月都有供，同糧單唔同就直接改。</li></ul><a href="https://www.ird.gov.hk/eng/pdf/pam40e.pdf" target="_blank" rel="noopener">稅務局扣除指南 ↗</a></div></div>
   </section>
 
   <details class="card" id="c2" open>
     <summary><div class="sh"><span class="sn" id="sn2">2</span><h2 data-t="s2">供養屋企人（免稅額）</h2></div><span class="st" id="st2"></span></summary>
-    <p class="hint" data-t="s2h">基本免稅額已自動計入。</p>
+    <p class="hint" data-t="s2h">基本免稅額已自動計入；有以下情況先剔。</p>
+    <div class="it"><button type="button" class="tg" data-on="fk" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_fk">我有供養仔女</span><small data-t="ih_fk">18 歲以下，或者 18–24 歲全日制讀緊書</small></button>
+      <div class="body" id="b_fk" hidden>
     <div class="row"><div class="lb"><span data-t="l_kid">仔女人數</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_kid">18 歲以下，或者 18–24 歲全日制讀緊書</small></div><div class="step" data-k="a_kid"></div>
       <div class="tip" hidden data-h="t_kid"><ul><li>未婚仔女，年內任何時間：未滿 18 歲；18 至未滿 25 歲讀緊全日制；或者因為傷殘唔能夠做嘢。</li><li>夫婦兩個都有要課稅嘅入息，所有子女免稅額要由其中一個申索。最多 9 個。</li><li>2026 年施政報告建議：2026 年 9 月 16 日或之後出世嘅第二名及其後子女，免稅額增至 160,000。仲未立法，呢度未計。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row t2"><div class="lb"><span data-t="l_new">其中：新生 BB</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small id="newHint"></small></div><div class="step" data-k="a_new"></div>
       <div class="tip" hidden data-h="t_new"><ul><li>2025/26：出世嗰年多一份子女免稅額。</li><li>2026/27 起：2025 年 4 月 1 日或之後出世嘅 BB，出世後頭兩個課稅年度都多一份。</li><li>暫繳稅單冇計 BB 嘅話，可以申請緩繳。</li></ul><a href="https://www.ird.gov.hk/eng/faq/budget2026_27.htm" target="_blank" rel="noopener">稅務局 FAQ ↗</a></div></div>
     <div class="row t2"><div class="lb"><span data-t="l_ddsub">其中：合資格傷殘</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ddsub">合資格攞政府傷殘津貼；每位另加 75,000</small></div><div class="step" data-k="a_kidd"></div>
       <div class="tip" hidden data-h="t_dd"><ul><li>喺對應嘅受養人下面填：佢合資格根據政府傷殘津貼計劃領取津貼，每位另加 75,000。</li><li>呢份免稅額跟住嗰位受養人：邊個申索佢嘅子女、兄弟姊妹或者供養父母免稅額（或者佢嘅長者院費），就由邊個申索。</li><li>院舍長者喺「長者住宿照顧開支」逐位剔；另一半合資格就剔「另一半係合資格傷殘人士」。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
+    <div class="row sOnly"><label for="a_sp"><span data-t="l_spar">單親</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_spar">自己一個湊仔女</small></label><div class="chk"><input type="checkbox" id="a_sp"></div>
+      <div class="tip" hidden data-h="t_spar"><ul><li>年內獨力或者主力照顧仔女嘅日常起居；淨係俾贍養費唔計。</li><li>一般適用於未婚、喪偶、離婚或者分居人士，同時要符合子女免稅額條件。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
+      </div></div>
+    <div class="it"><button type="button" class="tg" data-on="fp" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_fp">我有供養父母或者祖父母</span><small data-t="ih_fp">佢要通常喺香港住；60 歲或以上，或者 55–59 歲</small></button>
+      <div class="body" id="b_fp" hidden>
     <div class="row grp"><div class="lb"><span data-t="g_par">供養父母或者祖父母</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_par">你或者另一半嘅父母、祖父母；佢要通常喺香港住</small></div><div></div>
       <div class="tip" hidden data-h="t_p60"><ul><li>父母或者祖父母通常喺香港住，60 歲或以上、55–59 歲，或者合資格攞政府傷殘津貼。</li><li>年內同你連續住咗最少 6 個月而冇俾足錢，或者你／另一半俾咗佢最少 12,000 家用。</li><li>成年一齊住又冇俾足錢，可以多一份「額外」免稅額。</li><li>同一位長者只可以由一個人申索；申索咗佢嘅長者住宿照顧開支，就唔可以再申索呢項。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm#dpa" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row t1"><div class="lb"><span data-t="l_p60">60 歲或以上</span><small data-t="h_p60">或者合資格攞傷殘津貼</small></div><div class="step" data-k="a_p60"></div></div>
@@ -221,14 +230,17 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="row t1"><div class="lb"><span data-t="l_p55">55–59 歲</span></div><div class="step" data-k="a_p55"></div></div>
     <div class="row t2"><div class="lb"><span data-t="l_live">其中：全年同你住</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_live">成個課稅年度連續同住，冇俾足費用</small></div><div class="step" data-k="a_p55l"></div>
       <div class="tip" hidden data-h="t_live"><ul><li>「全年同住」即係成個課稅年度（4 月 1 日至翌年 3 月 31 日）連續同你住喺同一個居所，而佢冇俾足租金或者費用。</li><li>淨係同住咗一段時間（例如 6 個月），或者只係俾家用，都只可以攞基本嗰份，唔可以攞額外嗰份。</li><li>呢份係喺基本供養免稅額之上再加，所以人數唔可以多過上面嗰行。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm#dpa" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
+      </div></div>
+    <div class="it"><button type="button" class="tg" data-on="fo" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_fo">兄弟姊妹或者傷殘</span><small data-t="ih_fo">供養兄弟姊妹，或者你／另一半合資格攞傷殘津貼</small></button>
+      <div class="body" id="b_fo" hidden>
     <div class="row"><div class="lb"><span data-t="l_sib">供養兄弟姊妹</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></div><div class="step" data-k="a_sib"></div>
       <div class="tip" hidden data-h="t_sib"><ul><li>你或者另一半供養嘅未婚兄弟姊妹（包括另一半嘅兄弟姊妹），年內任何時間：未滿 18 歲；18 至未滿 25 歲讀緊全日制；或者 18 歲或以上因為身體或者精神傷殘唔能夠做嘢。</li><li>每位 37,500。同一位兄弟姊妹只可以由一個人申索。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row t2"><div class="lb"><span data-t="l_ddsub">其中：合資格傷殘</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ddsub">合資格攞政府傷殘津貼；每位另加 75,000</small></div><div class="step" data-k="a_sibd"></div>
       <div class="tip" hidden data-h="t_dd"><ul><li>喺對應嘅受養人下面填：佢合資格根據政府傷殘津貼計劃領取津貼，每位另加 75,000。</li><li>呢份免稅額跟住嗰位受養人：邊個申索佢嘅子女、兄弟姊妹或者供養父母免稅額（或者佢嘅長者院費），就由邊個申索。</li><li>院舍長者喺「長者住宿照顧開支」逐位剔；另一半合資格就剔「另一半係合資格傷殘人士」。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row"><label for="a_dis"><span data-t="l_dis">本人係合資格傷殘人士</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></label><div class="chk"><input type="checkbox" id="a_dis"></div>
       <div class="tip" hidden data-h="t_dis"><ul><li>你本人合資格根據政府傷殘津貼計劃領取津貼，就可以申索 75,000。</li><li>只係有傷殘、但唔合資格攞傷殘津貼，就唔可以申索。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
-    <div class="row mOnly"><label for="a_dis_s"><span data-t="spDis">另一半係合資格傷殘人士</span></label><div class="chk"><input type="checkbox" id="a_dis_s"></div></div><div class="row sOnly"><label for="a_sp"><span data-t="l_spar">單親</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_spar">自己一個湊仔女</small></label><div class="chk"><input type="checkbox" id="a_sp"></div>
-      <div class="tip" hidden data-h="t_spar"><ul><li>年內獨力或者主力照顧仔女嘅日常起居；淨係俾贍養費唔計。</li><li>一般適用於未婚、喪偶、離婚或者分居人士，同時要符合子女免稅額條件。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
+    <div class="row mOnly"><label for="a_dis_s"><span data-t="spDis">另一半係合資格傷殘人士</span></label><div class="chk"><input type="checkbox" id="a_dis_s"></div></div>
+      </div></div>
   </details>
 
   <details class="card" id="c3" open>
@@ -317,7 +329,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   <section class="card" id="cashCard">
     <div class="chead"><div class="sh"><span class="sn" id="sn4">4</span><h2 data-t="s4">下一張稅單</h2></div><span class="st" id="st4"></span></div>
     <p class="hint" data-t="s4h">2025/26 嘅最終稅同 2026/27 嘅暫繳稅會喺同一張稅單出現。大部分人第一期喺 2027 年 1 月交、第二期喺 4 月交，實際日期以你張稅單為準。</p>
-    <div class="row"><label for="c_paid"><span data-t="l_paid">已經交咗嘅 2025/26 暫繳稅（已婚填兩個人加埋）</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_paid">睇返舊年張稅單；唔肯定可以留空</small></label><div class="money"><span>HK$</span><input id="c_paid" inputmode="numeric"></div>
+    <div class="row"><div class="lb"><span data-t="q_paid">之前有冇交過 2025/26 暫繳稅？</span></div><div class="seg" role="group" id="paidSeg" style="justify-self:end"><button data-v="u" aria-pressed="true" data-t="pU">唔清楚</button><button data-v="n" aria-pressed="false" data-t="pN">冇</button><button data-v="y" aria-pressed="false" data-t="pY">有</button></div></div>
+    <div class="row t2" id="paidRow"><label for="c_paid"><span data-t="l_paid">已交金額（已婚填兩個人加埋）</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_paid">睇返舊年張稅單</small></label><div class="money"><span>HK$</span><input id="c_paid" inputmode="numeric"></div>
       <div class="tip" hidden data-h="t_paid"><ul><li>暫繳稅一般用上一年度嘅入息預先估本年度嘅稅，年度完結後多退少補。</li><li>多咗免稅額或者扣除、入息預計明顯減少、或者冇再打工，可以書面申請緩繳。限期係繳款日前 28 日，或者通知書發出後 14 日內，以較遲者為準。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/taxfiling/object/provisional.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <details class="more" id="forecastMore"><summary data-t="forecastTitle">預計下年收入或者扣除會明顯唔同？</summary>
       <p class="hint" data-t="forecastHint">預設沿用本年度資料；可以另外試算下年度預計稅款。正式暫繳稅仍以稅單為準。</p>
@@ -325,6 +338,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <button type="button" class="chip hide" id="forecastClear"></button>
     </details>
   </section>
+  <div class="resetRow"><button type="button" class="vhx" id="reset" data-t="reset">清除所有輸入</button></div>
 </div>
 
 <style>
@@ -349,7 +363,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .adv li::before{content:"";position:absolute;left:2px;top:13px;width:6px;height:6px;border-radius:50%;background:#ff3d80}
 .adv li.ctx::before{background:#9fb0d6}
 .adv li b{color:#fff;font-weight:600;white-space:nowrap}
-.cmp{margin:4px 0 14px}.cmp h3{font-size:14px;font-weight:600;margin-bottom:2px}
+.resetRow{text-align:center;margin:4px 0 20px}.cmp{margin:4px 0 14px}.cmp h3{font-size:14px;font-weight:600;margin-bottom:2px}
 .sched tr.win td{color:#fff;font-weight:600}.sched td .use{font-size:11px;font-weight:600;color:#ff7aa8;margin-left:8px}
 .sched tr.lose td{color:#9fb0d6}
 .cmp .sched td{padding-left:0}
@@ -405,7 +419,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="lab"><span id="rLab"></span><span class="smp hide" id="rSample"></span></div>
     <div class="big" id="rBig">HK$ 0</div>
     <div class="sub" id="rSub"></div>
-    <div class="btns"><button class="btn pdf hide" id="pdf"></button><button class="btn hide" id="csv">CSV</button><button class="btn" id="copy" data-t="copy">複製計算明細</button><button class="btn" id="reset" data-t="reset">重設</button></div>
+    <div class="btns"><button class="btn pdf hide" id="pdf"></button><button class="btn hide" id="csv">CSV</button><button class="btn" id="copy" data-t="copy">複製計算明細</button></div>
     <div class="stats">
       <div><span data-t="st_eff">實際稅率</span><span class="num" id="rEff">0%</span></div>
       <div><span data-t="st_mon">月均稅款</span><span class="num" id="rMon">0</span></div>
@@ -584,6 +598,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       jobAdd: '＋ 添加一份工作',
       h_job: '换过工作、同时做兼职，每份工作分开填',
       t_job: '<ul><li>换过工作：每份工作分开填，月数填该份工作做了多久。</li><li>同时做几份工作（例如正职加兼职）也这样填，月数可以重叠。</li><li>时薪或每月收入不固定：填平均每月收入；或者月薪填 0，全年总数填在「花红」，再按工资单修改强积金。</li><li>强积金每份工作分开计算，全年最多扣 18,000。</li><li>自雇或做生意的收入不属于薪俸税，本页不计。</li></ul>',
+      l_y: '全年总收入',
+      h_y: '未扣强积金；工资、花红、双粮、加班费、佣金、津贴都算',
       l_m: '每月工资',
       h_m: '未扣强积金的底薪',
       l_n: '课税年度内工作了几个月',
@@ -608,7 +624,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         '<ul><li>配偶没有需要缴薪俸税的入息：直接申请已婚人士免税额，不用选合并评税。</li><li>两人都有收入：默认分开评税。如果其中一方收入低于自己的免税额，合并评税通常更省。本页两种都会计算，显示较低的一个。</li><li>合并评税需要双方同意，每年选一次。</li></ul>' +
         A(GOV + 'salaries/salariestax/jointassessment.htm', '官方说明'),
       s2: '供养家人（免税额）',
-      s2h: '基本免税额已自动计入。',
+      i_fk: '我有供养子女',
+      ih_fk: '18 岁以下，或 18–24 岁全日制在读',
+      i_fp: '我有供养父母或祖父母',
+      ih_fp: '须通常在香港居住；60 岁或以上，或 55–59 岁',
+      i_fo: '兄弟姐妹或伤残',
+      ih_fo: '供养兄弟姐妹，或你／配偶合资格领取伤残津贴',
+      s2h: '基本免税额已自动计入；有以下情况才勾选。',
       l_kid: '子女人数',
       h_kid: '18 岁以下，或 18–24 岁全日制在读',
       t_kid:
@@ -629,7 +651,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         A(GOV + 'salaries/allowances/allowances/allowances.htm#dpa', '官方说明'),
       colYou: '你',
       colSp: '配偶',
-      h_mpf: '按工资自动估算；请与工资单核对，不同可直接修改',
+      h_mpf: '按每月工资自动估算；请与工资单核对，不同可直接修改',
       t_p60:
         '<ul><li>父母或祖父母通常在香港居住，60 岁或以上、55–59 岁，或合资格领取政府伤残津贴。</li><li>年内与你连续同住最少 6 个月而没有付足费用，或你／配偶给予不少于 12,000 生活费。</li><li>全年同住而没有付足费用，可多一份"额外"免税额。</li><li>同一位长者只可由一人申请；已申请其长者住宿照顾开支，就不能再申请这项。</li></ul>' +
         A(GOV + 'salaries/allowances/allowances/allowances.htm#dpa', '官方说明'),
@@ -746,8 +768,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         A('https://www.ird.gov.hk/eng/pdf/s88list_emb.pdf', '第 88 条机构名单'),
       s4: '下一张税单',
       s4h: '2025/26 的最终税和 2026/27 的暂缴税会出现在同一张税单上。大部分人第一期在 2027 年 1 月缴付、第二期在 4 月，实际日期以你的税单为准。',
-      l_paid: '已缴 2025/26 暂缴税（已婚填两人合计）',
-      h_paid: '看去年的税单；不确定可以留空',
+      q_paid: '之前有没有缴过 2025/26 暂缴税？',
+      pU: '不清楚',
+      pN: '没有',
+      pY: '有',
+      l_paid: '已缴金额（已婚填两人合计）',
+      h_paid: '看去年的税单',
       t_paid:
         '<ul><li>暂缴税一般按上一年度的入息预先估算本年度税款，年度结束后多退少补。</li><li>新增免税额或扣除、入息预计明显减少、或不再受雇，可以书面申请缓缴。期限是缴款日前 28 天，或通知书发出后 14 天内，以较迟者为准。</li></ul>' +
         A(GOV + 'taxfiling/object/provisional.htm', '官方说明'),
@@ -757,7 +783,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       advT: '简单建议',
       detS: '查看计算明细',
       copy: '复制计算明细',
-      reset: '重设',
+      reset: '清除所有输入',
       nh0: '参考资料',
       mGo: '看明细',
       nh0s: '以下是税务局公布的数字和规则，方便你核对，不是你的计算结果。你的税款在上方。',
@@ -810,6 +836,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       jobAdd: '+ Add another job',
       h_job: 'Changed jobs or have a part-time job? One entry per job',
       t_job: '<ul><li>Changed jobs: enter each job separately, with the months you worked there.</li><li>Several jobs at once (say a full-time and a part-time job): same, the months can overlap.</li><li>Hourly or irregular pay: enter your average monthly pay; or put 0 as salary, the year\'s total under Bonus, and correct the MPF from your payslips.</li><li>MPF is worked out for each job; the deduction is capped at 18,000 a year in total.</li><li>Self-employed or business income is not salaries tax and is not covered here.</li></ul>',
+      l_y: 'Total income for the year',
+      h_y: 'Before MPF: salary, bonus, 13th month, overtime, commission and allowances',
       l_m: 'Monthly salary',
       h_m: 'Before MPF',
       l_n: 'Months employed in the tax year',
@@ -834,7 +862,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         "<ul><li>Spouse has no income chargeable to salaries tax: you claim the married person's allowance without electing joint assessment.</li><li>Both earn: you are taxed separately by default. If one spouse earns less than their own allowances, joint assessment usually saves tax. Both are computed here and the lower is shown.</li><li>Joint assessment needs both spouses to agree, and is elected each year.</li></ul>" +
         A(GOVEN + 'salaries/salariestax/jointassessment.htm', 'Official guide'),
       s2: 'Dependants (allowances)',
-      s2h: 'The basic allowance is already included.',
+      i_fk: 'I support children',
+      ih_fk: 'Under 18, or 18–24 in full-time education',
+      i_fp: 'I support parents or grandparents',
+      ih_fp: 'Ordinarily resident in Hong Kong; 60 or over, or 55–59',
+      i_fo: 'Siblings or disability',
+      ih_fo: 'Dependent brothers or sisters, or you or your spouse eligible for the Disability Allowance',
+      s2h: 'The basic allowance is already included; tick what applies.',
       l_kid: 'Children',
       h_kid: 'Under 18, or 18–24 in full-time education',
       t_kid:
@@ -855,7 +889,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         A(GOVEN + 'salaries/allowances/allowances/allowances.htm#dpa', 'Official guide'),
       colYou: 'You',
       colSp: 'Spouse',
-      h_mpf: 'Estimated from your pay; check your payslips and type over it if different',
+      h_mpf: 'Estimated month by month from your pay; check your payslips and type over it if different',
       t_p60:
         '<ul><li>The parent or grandparent ordinarily resides in Hong Kong and is 60+, 55–59, or eligible for the Government Disability Allowance.</li><li>They lived with you for at least 6 continuous months without paying full cost, or you or your spouse gave them at least 12,000 for their maintenance.</li><li>Living with you all year without paying full cost earns an additional allowance.</li><li>Only one person can claim for the same parent, and not if elderly residential care expenses are claimed for them.</li></ul>' +
         A(GOVEN + 'salaries/allowances/allowances/allowances.htm#dpa', 'Official guide'),
@@ -975,8 +1009,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         A('https://www.ird.gov.hk/eng/pdf/s88list_emb.pdf', 'Section 88 charity list'),
       s4: 'Your next tax bill',
       s4h: 'Your 2025/26 final tax and 2026/27 provisional tax appear on the same notice. Most people pay the 1st instalment in January 2027 and the 2nd in April; the due dates on your notice apply.',
-      l_paid: '2025/26 provisional tax already paid (couples: combined)',
-      h_paid: "See last year's bill; leave blank if unsure",
+      q_paid: 'Did you pay 2025/26 provisional tax?',
+      pU: 'Not sure',
+      pN: 'No',
+      pY: 'Yes',
+      l_paid: 'Amount paid (couples: combined)',
+      h_paid: "See last year's notice",
       t_paid:
         "<ul><li>Provisional tax estimates this year's tax from last year's income; any difference is settled after the year ends.</li><li>If you gain an allowance or deduction, expect clearly lower income, or stop working, you can apply in writing to hold it over: by 28 days before the due date or within 14 days of the notice, whichever is later.</li></ul>" +
         A(GOVEN + 'taxfiling/object/provisional.htm', 'Official guide'),
@@ -986,7 +1024,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       advT: 'Quick tips',
       detS: 'Show full computation',
       copy: 'Copy computation',
-      reset: 'Reset',
+      reset: 'Clear all inputs',
       nh0: 'Reference',
       mGo: 'Details',
       nh0s: 'Official figures and rules for checking. This is not your result; your tax is shown above.',
@@ -1066,6 +1104,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       vhDel: '移除',
       filled: n => '揀咗 ' + n + ' 項',
       req: '先改做你嘅數字',
+      helpY: "唔知全年收入？按月幫我計",
+      helpM: '改返直接填全年收入',
       smp: '示例數字',
       ok: '已填',
       empty: '唔適用就跳過',
@@ -1116,6 +1156,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       separateBills: '分開評稅時，每人按自己張稅單交稅或收退款，日期同金額可以唔同。',
       refT: '預計退稅',
       bal: '2025/26 最終稅減已交暫繳稅',
+      balU: '2025/26 最終稅（未減已交暫繳稅）',
+      billU: '稅單合計（未減已交暫繳稅）',
+      paidU: '如果你之前交過暫繳稅，實際稅單會少啲；睇返舊稅單，喺第 4 步揀「有」再填金額。',
       prov: '2026/27 暫繳稅 <small>用同一入息、新免稅額計</small>',
       billT: '稅單合計',
       i1: '第一期',
@@ -1191,6 +1234,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       vhDel: '移除',
       filled: n => '已选 ' + n + ' 项',
       req: '先改成你的数字',
+      helpY: "不清楚全年收入？按月帮我算",
+      helpM: '改回直接填全年收入',
       smp: '示例数字',
       ok: '已填',
       empty: '不适用可跳过',
@@ -1241,6 +1286,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       separateBills: '分开评税时，每人按自己的税单缴税或收取退款，日期和金额可能不同。',
       refT: '预计退税',
       bal: '2025/26 最终税减已缴暂缴税',
+      balU: '2025/26 最终税（未减已缴暂缴税）',
+      billU: '税单合计（未减已缴暂缴税）',
+      paidU: '如果你之前缴过暂缴税，实际税单会少一些；请看旧税单，在第 4 步选“有”再填金额。',
       prov: '2026/27 暂缴税 <small>以同一入息、新免税额计</small>',
       billT: '税单合计',
       i1: '第一期',
@@ -1318,6 +1366,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       vhDel: 'Remove',
       filled: n => n + ' selected',
       req: 'Start here',
+      helpY: "Don't know the total? Work it out by month",
+      helpM: 'Enter the yearly total instead',
       smp: 'Sample figures',
       ok: 'Done',
       empty: 'Skip if not applicable',
@@ -1368,6 +1418,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       separateBills: 'Under separate assessment, each spouse pays or receives a refund on their own bill. Amounts and dates can differ.',
       refT: 'Expected refund',
       bal: '2025/26 final tax less provisional paid',
+      balU: '2025/26 final tax (provisional tax paid not deducted)',
+      billU: 'Total bill before provisional tax paid',
+      paidU: "If you paid provisional tax before, your actual bill will be lower; check last year's notice, choose Yes in step 4 and enter the amount.",
       prov: '2026/27 provisional tax <small>same income, new allowances</small>',
       billT: 'Total bill',
       i1: '1st instalment',
@@ -1439,16 +1492,22 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   };
   const ft = () => FORECAST[S.lang] || FORECAST.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{forecastTitle:FORECAST[lg].title,forecastHint:FORECAST[lg].hint});
-  const P2 = ['inc_m', 'inc_n', 'inc_b', 'inc_other', 'd_mpf', 'd_tvc', 'd_qdap', 'd_edu', 'd_exp', 'd_ars', 'd_don'];
+  const P2 = ['inc_y', 'inc_m', 'inc_n', 'inc_b', 'inc_other', 'd_mpf', 'd_tvc', 'd_qdap', 'd_edu', 'd_exp', 'd_ars', 'd_don'];
   const MONEY = [...P2, ...P2.map(k => k + '_s'), 'd_rent', 'rentEligible', 'monthsEligible', 'd_hli', 'h_m', 'c_paid', 'h_share', 'h_share_s'],
     RAW = ['inc_n', 'inc_n_s', 'h_m', 'monthsEligible'];
   const STEPS = ['a_kid', 'a_new', 'a_kidd', 'a_p60', 'a_p60l', 'a_p60d', 'a_p55', 'a_p55l', 'a_sib', 'a_sibd', 'h_ro', 'h_ho'];
   const CHKS = ['a_dis', 'a_dis_s', 'a_sp', 'd_kidlive'];
+  const FAM = ['fk', 'fp', 'fo'],
+    FAMKEYS = { fk: ['a_kid', 'a_sp'], fp: ['a_p60', 'a_p55'], fo: ['a_sib', 'a_dis', 'a_dis_s'] },
+    famOf = k => FAM.find(g => FAMKEYS[g].includes(k));
   const SEC2 = ['a_kid', 'a_p60', 'a_p55', 'a_sib', 'a_dis', 'a_dis_s', 'a_sp'],
     ONS = ['hli', 'rent', 'edu', 'vhis', 'tvc', 'don', 'eld', 'ars', 'exp'];
   const DEF = {
-    year: FINAL,
+    year: PROV,
     mar: 'single',
+    incMode: 'y',
+    c_paidK: 'u',
+    inc_y: '390000',
     inc_m: '30000',
     inc_n: '12',
     inc_b: '30000',
@@ -1561,6 +1620,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   // concessionary deductions are not floored here, so joint assessment can set them against the couple's total.
   // Every job of one person ('' = you, '_s' = spouse): the main job plus any extra jobs in st.jobs.
   function jobsOf(st, x) {
+    if (st.incMode === 'y') {
+      const y = Math.max(0, Math.round(num(st, 'inc_y' + x))), m = Math.floor(y / 12);
+      return [{ m, n: 12, b: y - 12 * m, h: (st.hb || {})['0' + x] || {} }];
+    }
     const J = [{ m: num(st, 'inc_m' + x), n: months(st, 'inc_n' + x), b: num(st, 'inc_b' + x) }];
     for (const j of Array.isArray(st.jobs) ? st.jobs : []) J.push({ m: num(j, 'm' + x), n: months(j, 'n' + x), b: num(j, 'b' + x) });
     return J.map((j,i)=>({...j,h:(st.hb||{})[i+x]||{}}));
@@ -1746,8 +1809,17 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     return {matches, omitted,
       adjusted:marked.some(({i,k})=>matches.get(i)!==k), source:rows};
   }
+  // A family group left unticked claims nothing; its counts are kept in case it is ticked again.
+  function familyOn(st) {
+    const z = {};
+    if (st.on_fk === false) Object.assign(z, { a_kid: 0, a_new: 0, a_kidd: 0, a_sp: false });
+    if (st.on_fp === false) Object.assign(z, { a_p60: 0, a_p60l: 0, a_p60d: 0, a_p55: 0, a_p55l: 0,
+      el: (Array.isArray(st.el) ? st.el : []).map(e => ({ ...e, overlap: 0 })) });
+    if (st.on_fo === false) Object.assign(z, { a_sib: 0, a_sibd: 0, a_dis: false, a_dis_s: false });
+    return Object.keys(z).length ? { ...st, ...z } : st;
+  }
   function compute(yr, st) {
-    st=mig(st);
+    st=familyOn(mig(st));
     const m=matchElderOverlap(st), candidates=[];
     const rows=m.source.flatMap((e,i)=>{
       if(m.omitted.has(i))return [];
@@ -2017,13 +2089,15 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   // Next tax bill: retain the prior-year-based estimate, and report an optional revised scenario separately.
   function billCalc(r, st) {
     st = st || S;
-    const bal = r.tax - num(st, 'c_paid');
+    const unknown = st.c_paidK === 'u', paid = st.c_paidK === 'y' || st.c_paidK == null ? num(st, 'c_paid') : 0;
+    const bal = r.tax - paid;
     function estimate(nextYear) {
       const prov = nextYear.gross, tot = bal + prov;
       const household = r.way === 'sep' || nextYear.way === 'sep';
-      const i1 = household ? null : Math.max(0, Math.min(tot, Math.round(bal + prov * 0.75)));
-      const i2 = household ? null : Math.max(0, tot - i1);
-      return {bal, prov, tot, household, i1, i2, refund: Math.max(0, -tot)};
+      // Without the payment the instalments would be guesses, so only the total is given.
+      const i1 = household || unknown ? null : Math.max(0, Math.min(tot, Math.round(bal + prov * 0.75)));
+      const i2 = i1 === null ? null : Math.max(0, tot - i1);
+      return {bal, prov, tot, household, unknown, i1, i2, refund: Math.max(0, -tot)};
     }
     const out = estimate(compute(PROV, st));
     const next = forecastState(st);
@@ -2064,7 +2138,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     // Only show savings from specific eligible deduction scenarios, not a generic HK$1,000 example.
     if (r.way === 'joint') tip(l.joint(r.sep - r.jnt));
     else if (r.way === 'sep' && r.jnt > r.sep) tip(l.sep(r.jnt - r.sep));
-    if (S.year === FINAL && r._bill && !r._bill.household) {
+    if (S.year === FINAL && r._bill && !r._bill.household && !r._bill.unknown) {
       if (r._bill.tot > 0) tip(l.bill(r._bill.tot, r._bill.i1));
       else if (r._bill.refund > 0) tip(l.refund(r._bill.refund));
     }
@@ -2102,6 +2176,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const COL = ['#f6c9d8', '#f09ab7', '#ea6b96', '#e43d77', '#e0115f'];
   function balanceLabel(b, l) {
     if (b.household) return b.tot < 0 ? l.householdRefund : l.householdNet;
+    if (b.unknown) return l.billU;
     return b.tot < 0 ? l.refT : l.billT;
   }
   function assessmentMethod(r, l) {
@@ -2184,8 +2259,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       // Plain rows (not boxes) so they do not look like buttons to pick from.
       const row = (lab, v, win) =>
         '<tr class="' + (win ? 'win' : 'lose') + '"><td>' + lab + (win ? '<span class="use">' + l.cUse + '</span>' : '') + '</td><td>' + f(v) + '</td></tr>';
+      // Collapsed by default (the method is already shown above); keep it open across recalculations.
+      const open = cmp.querySelector('details')?.open;
       cmp.innerHTML =
-        '<h3>' + l.cmpT + '</h3><table class="sched">' + row(l.cSep, r.sep, r.way === 'sep') + row(l.cJnt, r.jnt, r.way === 'joint') + '</table>';
+        '<details class="det"' + (open ? ' open' : '') + '><summary>' + l.cmpT + '</summary><table class="sched">' + row(l.cSep, r.sep, r.way === 'sep') + row(l.cJnt, r.jnt, r.way === 'joint') + '</table></details>';
     } else cmp.classList.add('hide');
     const R = [];
     const tr = (a, b, c) =>
@@ -2219,10 +2296,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const b = r._bill;
       const billRow = (label, amount, style = '') =>
         '<tr class="' + style + '"><td>' + label + '</td><td>' + f(amount) + '</td></tr>';
-      const rows = [billRow(l.bal, b.bal), billRow(l.prov, b.prov),
+      const rows = [billRow(b.unknown ? l.balU : l.bal, b.bal), billRow(l.prov, b.prov),
         billRow(balanceLabel(b, l), Math.abs(b.tot), 'tot')];
-      if (!b.household && b.tot > 0) rows.push(billRow(l.i1, b.i1, 'key'), billRow(l.i2, b.i2));
-      $('rCash').innerHTML = '<h3>' + l.cashT + '</h3><table class="sched">' + rows.join('') + '</table>';
+      if (b.i1 !== null && b.tot > 0) rows.push(billRow(l.i1, b.i1, 'key'), billRow(l.i2, b.i2));
+      $('rCash').innerHTML = '<h3>' + l.cashT + '</h3><table class="sched">' + rows.join('') + '</table>' + (b.unknown ? '<p class="sub">' + l.paidU + '</p>' : '');
     } else
       $('rCash').innerHTML =
         '<h3>' + l.c27T + '</h3><p style="margin:0;font-size:14px;color:#c4cde4">' + l.c27 + '</p>';
@@ -2252,7 +2329,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('newHint').textContent = l.newH(S.year);
     $('yrRange').textContent = l.yr(S.year);
     $('a_sp').closest('.row').classList.toggle('hide', !cn(S, 'a_kid'));
-    const cnt = ks => ks.filter(k => (k!=='a_dis_s'||S.mar==='married') && (k!=='a_sp'||(S.mar==='single'&&cn(S,'a_kid')>0)) && (CHKS.includes(k) ? S[k] : num(S, k) > 0)).length;
+    const cnt = ks => ks.filter(k => S['on_' + famOf(k)] !== false && (k!=='a_dis_s'||S.mar==='married') && (k!=='a_sp'||(S.mar==='single'&&cn(S,'a_kid')>0)) && (CHKS.includes(k) ? S[k] : num(S, k) > 0)).length;
     [
       ['st2', cnt(SEC2)],
       ['st3', ONS.filter(k => S['on_' + k]).length]
@@ -2266,7 +2343,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       1: Object.keys(S.touched || {}).some(k => k.startsWith('inc_')) || (S.jobs || []).length > 0,
       2: cnt(SEC2) > 0,
       3: ONS.some(k => S['on_' + k]),
-      4: num(S, 'c_paid') > 0 || !!forecastState(S)
+      4: S.c_paidK === 'n' || (S.c_paidK === 'y' && num(S, 'c_paid') > 0) || !!forecastState(S)
     };
     $('st1').textContent = done[1] ? l.ok : l.req;
     $('st1').classList.toggle('need', !done[1]);
@@ -2350,7 +2427,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     markFields();
   }
   // Field states: sample figure (grey) / typed by you (white, bold) / worked out for you (dashed) / error (red).
-  const SAMPLE = ['inc_m', 'inc_n', 'inc_b'];
+  const SAMPLE = ['inc_y', 'inc_m', 'inc_n', 'inc_b'];
   function markFields() {
     document.querySelectorAll('.money input').forEach(el => {
       const box = el.closest('.money'),
@@ -2389,6 +2466,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === val)));
     segSet('yearSeg', S.year);
     segSet('mSeg', S.mar);
+    segSet('paidSeg', S.c_paidK || 'u');
+    $('paidRow').classList.toggle('modeOff', S.c_paidK !== 'y');
     segSet('rWhoSeg', S.h_rwho || 'a');
     segSet('hWhoSeg', S.h_hwho || 'a');
     document.querySelectorAll('.bothOnly').forEach(e => e.classList.toggle('hide', !(S.on_rent && S.on_hli)));
@@ -2400,13 +2479,17 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       b.setAttribute('aria-pressed', String(on));
         b.parentElement.classList.toggle('on', on);
     });
-    ONS.forEach(k => {
+    [...ONS, ...FAM].forEach(k => {
       $('b_' + k).hidden = !S['on_' + k];
     });
     segSet('langSeg', S.lang);
     document.querySelectorAll('.mOnly').forEach(e => e.classList.toggle('hide', S.mar !== 'married'));
     document.querySelectorAll('.sOnly').forEach(e => e.classList.toggle('hide', S.mar !== 'single'));
     $('cashCard').classList.toggle('hide', S.year !== FINAL);
+    const yearly = S.incMode === 'y';
+    document.querySelectorAll('.mm').forEach(e => e.classList.toggle('modeOff', yearly));
+    document.querySelectorAll('.ym').forEach(e => e.classList.toggle('modeOff', !yearly));
+    $('incHelp').textContent = yearly ? L().helpY : L().helpM;
   }
   function save() {
     try {
@@ -2488,6 +2571,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     jobSync();
     housingRender();
   }
+  const jobCount = () => (S.incMode === 'y' ? 0 : (S.jobs || []).length);
   function housingRender(){
     const h=hx(); if(!S.hb||typeof S.hb!=='object') S.hb={};
     const ui={
@@ -2498,9 +2582,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const input=(id,k,label,help,v,money=true)=>'<div class="row"><label for="hb-'+id+'-'+k+'"><span>'+label+'</span>'+(help?'<small>'+help+'</small>':'')+'</label><div class="money">'+(money?'<span>HK$</span>':'')+'<input id="hb-'+id+'-'+k+'" inputmode="'+(money?'decimal':'numeric')+'" data-hbid="'+id+'" data-hbf="'+k+'" value="'+(v==null||v===''?'':money?f(num({v},'v')):num({v},'v'))+'"></div></div>';
     const startText={yue:['開始提供住所嘅月份','唔肯定（按不重疊估算）','如同時有幾份工／夫妻都有住所，填開始月份先可以準確扣除重疊月份。'],hans:['开始提供住所的月份','不确定（按不重叠估算）','若同时有多份工作／夫妻均有住所，请填开始月份以准确处理重叠月份。'],en:['Housing start month','Unknown (assume no overlap)','For concurrent jobs or housing for both spouses, enter start months to count overlapping months only once.']}[S.lang]||[];
     const startField=(id,b)=>'<div class="row"><label for="hb-'+id+'-start"><span>'+startText[0]+'</span><small>'+startText[2]+'</small></label><div class="hb-select"><select id="hb-'+id+'-start" data-hbid="'+id+'" data-hbf="start"><option value="">'+startText[1]+'</option>'+Array.from({length:12},(_,i)=>'<option value="'+i+'" '+(String(b.start??'')===String(i)?'selected':'')+'>'+new Intl.DateTimeFormat(S.lang==='en'?'en-HK':'zh-HK',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,(i+3)%12,1)))+'</option>').join('')+'</select></div></div>';
-    const html=[]; for(const x of ['',...(S.mar==='married'?['_s']:[])]) for(let i=0;i<=S.jobs.length;i++){
+    const html=[]; for(const x of ['',...(S.mar==='married'?['_s']:[])]) for(let i=0;i<=jobCount();i++){
       const id=i+x,b=S.hb[id]||{},t=String(b.type||0),j=jobsOf(S,x)[i],mShown=housingDuration(j),label=jobName(i+1)+(S.mar==='married'?' · '+tx(x?'colSp':'colYou'):'');
-      html.push('<div class="housing-job">'+((S.jobs.length||S.mar==='married')?'<div class="row jobH"><b>'+label+'</b></div>':'')+
+      html.push('<div class="housing-job">'+((jobCount()||S.mar==='married')?'<div class="row jobH"><b>'+label+'</b></div>':'')+
         '<div class="row"><label for="hb-'+id+'-type"><span>'+ui.title+'</span><button type="button" class="q" aria-label="'+ui.explain+ui.title+'" aria-expanded="false">?</button><small>'+ui.desc+'</small></label><div class="hb-select"><select id="hb-'+id+'-type" data-hbid="'+id+'" data-hbf="type">'+[[0,ui.none],[.1,h.flat],[.08,h.two],[.04,h.one]].map(([v,l])=>'<option value="'+v+'" '+(String(v)===t?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="tip" hidden><ul><li>'+h.intro+'</li><li>'+h.rent+'</li></ul><a href="https://www.ird.gov.hk/chi/tax/ere_house.htm" target="_blank" rel="noopener">'+h.link+'</a></div></div><div class="hb-fields" '+(t==='0'?'hidden':'')+'>'+startField(id,b)+input(id,'months',ui.months,'',mShown,false)+input(id,'income',ui.income,ui.incomeHint,b.income)+input(id,'exp',ui.exp,ui.expHint,b.exp)+input(id,'own',ui.own,ui.ownHint,b.own)+'<div class="hb-rv" '+(t==='0.1'?'':'hidden')+'>'+input(id,'rv',ui.rv,ui.rvHint,b.rv)+'</div>'+'</div>'+'</div>');
     } $('housingJobs').innerHTML=html.join('');
   }
@@ -2722,6 +2806,19 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     })
   );
   segBind('langSeg', 'lang', applyLang);
+  segBind('paidSeg', 'c_paidK');
+  $('incHelp').addEventListener('click', () => {
+    if (S.incMode === 'y') S.incMode = 'm';
+    else {
+      // Back to one yearly figure: carry the monthly working into it.
+      for (const x of ['', '_s']) S['inc_y' + x] = String(jobsOf(S, x).reduce((t, j) => t + j.m * j.n + j.b, 0));
+      S.incMode = 'y';
+      (S.touched = S.touched || {}).inc_y = 1;
+    }
+    housingRender();
+    sync();
+    run();
+  });
   document.addEventListener('click', e => {
     const b = e.target.closest('.q');
     if (!b) return;
@@ -2770,7 +2867,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
    8. START-UP
    ================================================================ */
   try {
-    S = mig(Object.assign(clone(DEF), JSON.parse(localStorage.getItem(KEY) || '{}')));
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if (Object.keys(saved).length && !saved.incMode) saved.incMode = 'm'; // saved before the yearly field
+    if (Object.keys(saved).length && !('c_paidK' in saved)) saved.c_paidK = num(saved, 'c_paid') > 0 ? 'y' : 'u';
+    S = mig(Object.assign(clone(DEF), saved));
   } catch (e) {
     S = clone(DEF);
   }
@@ -2788,10 +2888,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   S.el.forEach(e=>{if (+e.overlap>2) e.overlap=0;});
   if (S.d_eld && !S.el.some(r => r.a || r.s)) S.el = [{ a: S.d_eld, s: S.d_eld_s || '' }];
   vhRender();
-  if (!D[S.lang]) {
-    const n = (navigator.language || '').toLowerCase();
-    S.lang = /^zh-(cn|sg|hans)/.test(n) ? 'hans' : n.startsWith('zh') ? 'yue' : 'en';
-  }
+  if (!D[S.lang]) S.lang = 'en';
+  for (const g of FAM)
+    if (!('on_' + g in S)) S['on_' + g] = FAMKEYS[g].some(k => (CHKS.includes(k) ? !!S[k] : num(S, k) > 0));
   if (SEC2.some(k => (k === 'a_dis_s' && S.mar !== 'married') || (k === 'a_sp' && S.mar !== 'single') ? false : (CHKS.includes(k) ? S[k] : num(S, k) > 0))) $('c2').open = true;
   for (const k of ONS)
     if (!('on_' + k in S) && (num(S, 'd_' + k) > 0 || num(S, 'd_' + k + '_s') > 0 || (k==='tvc'&&(num(S,'d_qdap')+num(S,'d_qdap_s')>0)))) S['on_' + k] = true;
@@ -2967,11 +3066,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     let bill = [];
     if (S.year === FINAL) {
       const B = billCalc(r);
-      bill = [row('h2', l.cashT), row('ln', l.bal, f(B.bal)), row('ln', l.prov, f(B.prov))];
+      bill = [row('h2', l.cashT), row('ln', B.unknown ? l.balU : l.bal, f(B.bal)), row('ln', l.prov, f(B.prov))];
       const label = balanceLabel(B, l), amount = f(Math.abs(B.tot));
       bill.push(row('tot', label, amount));
       kpi.push({ t: strip(label).t, v: amount });
-      if (B.tot > 0 && !B.household) {
+      if (B.unknown) bill.push(row('note', l.paidU));
+      if (B.tot > 0 && B.i1 !== null) {
         const firstDue = B.i1 > 0; // a refund can cover the 1st instalment; then the 2nd is what is due
         bill.push(row(firstDue ? 'pay' : 'ln', l.i1, f(B.i1)), row(firstDue ? 'ln' : 'pay', l.i2, f(B.i2)));
         const due = strip(firstDue ? l.i1 : l.i2);

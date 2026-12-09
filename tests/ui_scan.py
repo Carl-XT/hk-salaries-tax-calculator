@@ -28,7 +28,42 @@ async def new_page(b, vw=1280, scheme='light', *, height=900, load=True):
             await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
         else:
             await pg.goto(URL)
+        await every_field(pg)
     return ctx, pg, errs
+
+async def every_field(pg):
+    # The scan exercises every field: monthly income working, all three family groups, and 2025/26
+    # so that step 4 shows, with the amount of provisional tax paid. first_use() covers the defaults.
+    await pg.evaluate("""()=>{const c=s=>document.querySelector(s);
+      c('#yearSeg [data-v="2025/26"]').click();
+      if(!c('#inc_m').offsetParent) c('#incHelp').click();
+      for(const k of ['fk','fp','fo']){const b=c('.tg[data-on="'+k+'"]'); if(b.getAttribute('aria-pressed')!=='true') b.click();}
+      c('#paidSeg [data-v="y"]').click();}""")
+
+async def first_use(b):
+    print('== First use: defaults a new visitor sees')
+    ctx, pg, errs = await new_page(b, 390, height=844, load=False)
+    try:
+        if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
+        else: await pg.goto(URL)
+        seen = await pg.evaluate("""()=>({lang:document.documentElement.lang,
+          year:document.querySelector('#yearSeg [aria-pressed="true"]').dataset.v,
+          yearly:!!document.getElementById('inc_y').offsetParent, monthly:!!document.getElementById('inc_m').offsetParent,
+          kids:!!document.querySelector('.step[data-k="a_kid"]').offsetParent, tax:document.getElementById('rBig').textContent})""")
+        want = {'lang': 'en', 'year': '2026/27', 'yearly': True, 'monthly': False, 'kids': False, 'tax': 'HK$ 20,590'}
+        for k, v in want.items():
+            if seen[k] != v: bad(f'first use: {k} is {seen[k]!r}, expected {v!r}')
+        await pg.fill('#inc_y', '250000'); await pg.locator('#inc_y').blur()
+        if (await pg.text_content('#rBig')) != 'HK$ 3,550': bad('first use: yearly 250,000 should give HK$ 3,550')
+        await pg.click('#incHelp'); await pg.fill('#inc_m', '20000'); await pg.fill('#inc_n', '9'); await pg.fill('#inc_b', '5000')
+        await pg.locator('#inc_b').blur(); await pg.click('#incHelp')
+        if (await pg.input_value('#inc_y')) != '185,000': bad('first use: leaving the monthly helper should fill 185,000')
+        await pg.click('.tg[data-on="fk"]')
+        if not await pg.is_visible('.step[data-k="a_kid"]'): bad('first use: ticking children should show the count')
+        if errs: bad(f'first use: errors {set(errs)}')
+    finally:
+        await ctx.close()
+    print('  defaults, yearly income, monthly helper and family box checked')
 
 async def set_val(pg, sel, v):
     await pg.fill(sel, v)
@@ -295,6 +330,7 @@ async def provisional_forecast(b):
                 return await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem('hk-salaries-tax-v4'));return hkTax.billCalc(hkTax.compute('2025/26',st),st)}")
     
             await load()
+            await every_field(pg)
             await pg.click('#langSeg [data-v="en"]')
             await pg.fill("#inc_m", "50000")
             await pg.fill("#inc_b", "50000")
@@ -364,7 +400,7 @@ async def main():
         if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b)
         else: print('(layout matrix skipped)')
         await controls(b); await edge_inputs(b)
-        await inactive_inputs(b); await provisional_forecast(b); await exports(b)
+        await first_use(b); await inactive_inputs(b); await provisional_forecast(b); await exports(b)
         await b.close()
     print('\nPROBLEMS:', len(problems)); [print(' -', x) for x in problems]
     return int(bool(problems))
