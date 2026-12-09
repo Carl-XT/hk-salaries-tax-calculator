@@ -212,6 +212,22 @@ check('Full-time 30,000 plus part-time 8,000 all year: MPF 18,000 + 4,800 paid, 
  check('Reset removes extra jobs','UI',{blocks:doc.querySelectorAll('#jobList .jobH').length},{blocks:0});}
 
 
+// A known value is already net for this job and period. The dates still govern rent eligibility.
+{
+  const housing = {type: 0.1, months: 6, start: 0, own: '1000', rv: '5000'};
+  const state = st({inc_m: '20000', mpfMan: false, home: 'rent', d_home: '100000', h_m: '12'});
+  const calc = extra => compute('2025/26', {...state, hb: {0: {...housing, ...extra}}});
+  const known = calc({knownValue: '9876'}), estimated = calc({knownValue: ''}), zero = calc({knownValue: '0'});
+  check('Known rental value replaces period estimate; zero and blank differ', 'Per-job override',
+    {known: known.rv, income: known.inc, mpf: known.mpfA, zero: zero.rv, estimate: estimated.rv,
+     rent: dsum(zero, 'rent'), disabled: calc({knownValue: '9876', type: 0}).rv},
+    {known: 9876, income: 249876, mpf: 12000, zero: 0, estimate: 4000, rent: 50000, disabled: 0});
+  const couple = compute('2026/27', {...state, mar: 'married', inc_m_s: '18000', jobs: [{m: '8000', n: '12'}],
+    hb: {0: housing, 1: {type: 0.04, knownValue: '9000'}, '0_s': {type: 0.08, knownValue: '7000'}}});
+  check('Independent known values for an extra job and spouse', 'Per-job override',
+    {self: couple.rv, spouse: couple.spRv}, {self: 13000, spouse: 7000});
+}
+
  // ---------- Optional assessable income excluded from rental value and MPF
 check('Share option gain: taxable, excluded from rental value and automatic MPF','IRD IR56B; MPFA relevant income',
   (()=>{const r=compute('2025/26',st({inc_m:'20000',inc_other:'100000',mpfMan:false,hb:{'0':{type:0.1,months:12}}}));return{inc:r.inc,other:r.other,rv:r.rv,mpf:r.mpfA,NI:r.NI,nci:r.p.nci,tax:r.tax}})(),{inc:364000,other:100000,rv:24000,mpf:12000,NI:352000,nci:220000,tax:16400});

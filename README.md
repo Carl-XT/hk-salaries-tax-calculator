@@ -63,8 +63,8 @@ Google Fonts、Cloudflare Pages 及 GitHub Pages 等服務仍可能處理一般�
 | 一次性入息追溯評稅（Lump sum relating back） | 尚未自動計算合資格補發薪金、約滿酬金、離職／退休酬金追溯至相關期間的稅負；可參考官方計算工具（一般最多 36 個月，須符合條件）。 |
 | 股份期權、RSU、股份獎勵 | 可輸入已確定的應評稅金額，但不自動判斷納稅時點、估值、成本、歸屬或跨境分攤。 |
 | 遣散費、長期服務金、其他離職補償 | 不自動判斷免稅與應課稅部分；先確定應評稅金額再輸入。 |
-| 認可退休計劃及已確定租值 | 強制供款欄主要以 MPF 為名；其他認可退休計劃須按實際合資格金額手動輸入。尚無專門直接輸入已確定住所租值的欄位。 |
-| 僱主提供住所／報銷租金 | 可估算租值，但部分年度、非平均薪金、多份工作及複雜住宿情況需要核對。若入息已包含住所租值（例如 IR56B），避免重複計算。 |
+| 認可退休計劃 | 強制供款欄主要以 MPF 為名；其他認可退休計劃須按實際合資格金額手動輸入。 |
+| 僱主提供住所／報銷租金 | 每份工作可直接輸入該年度已確定的應評稅租值（包括零），留空則自動估算。部分年度、非平均薪金、多份工作及複雜住宿情況的估算需要核對。若入息已包含住所租值（例如 IR56B），避免重複計算。 |
 | 複雜夫婦扣除及免稅額分配 | 未保證全局最優；多名受養人、院費及多種共同扣除並存時尤其需要核對。 |
 | 跨境／海外入息 | 不支援受僱性質判斷、按日數分攤、海外入息豁免、雙重課稅寬免及其他特殊來源規則。 |
 | 個人入息課稅（Personal Assessment） | 暫不支援薪俸稅、物業稅及利得稅的綜合評稅。 |
@@ -155,8 +155,8 @@ This is still a beta. It is intended for general salaries tax estimates; the fol
 | Lump sum relating back | Does not automatically calculate qualifying back pay, gratuities or termination/retirement awards related back to earlier periods; see the official tool (normally up to 36 months, subject to eligibility). |
 | Share options, RSUs and stock awards | Enter taxable amounts already determined; the tool does not establish taxable timing, valuation, costs, vesting or cross-border allocation. |
 | Severance, long-service and termination payments | Does not determine which components are exempt or taxable. Determine taxable amounts before entering them. |
-| Recognised retirement schemes and known rental value | The mandatory contribution field is labelled MPF; enter actual eligible contributions for other recognised schemes manually. There is no dedicated direct entry for an already determined rental value. |
-| Employer-provided housing or rent reimbursement | Rental value estimates need checking for part-year benefits, irregular pay, multiple jobs or complex accommodation. Avoid double-counting a rental value already included in assessable income (e.g. IR56B). |
+| Recognised retirement schemes | The mandatory contribution field is labelled MPF; enter actual eligible contributions for other recognised schemes manually. |
+| Employer-provided housing or rent reimbursement | Enter a known final taxable rental value for each job and year (including zero), or leave it blank for an estimate. Estimates need checking for part-year benefits, irregular pay, multiple jobs or complex accommodation. Avoid double-counting a rental value already included in assessable income (e.g. IR56B). |
 | Complex married-couple allocations | Global optimality is not guaranteed, particularly with overlapping dependant allowances, care fees and multiple shared deductions. |
 | Cross-border / offshore employment income | No employment-source determination, time apportionment, offshore exemptions, double-tax relief or other special source rules. |
 | Personal assessment | No combined assessment of salaries tax, property tax and profits tax. |

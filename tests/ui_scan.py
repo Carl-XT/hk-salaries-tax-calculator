@@ -299,6 +299,15 @@ async def inactive_inputs(b):
         await pg.select_option('#hb-0-type','0'); await blocked(False)
         await pg.select_option('#hb-0-type','0.1'); await blocked(False)
         assert await pg.input_value('#hb-0-income') == '1,200'
+        await pg.fill('#hb-0-knownValue', '0')
+        assert await pg.locator('#hb-0-income').is_hidden()
+        await pg.fill('#hb-0-knownValue', '')
+        assert await pg.input_value('#hb-0-income') == '1,200'
+        await pg.fill('#hb-0-knownValue', '9876')
+        await pg.fill('#hb-0-knownValue', '-5')
+        await blocked(True)
+        await pg.fill('#hb-0-knownValue', '9876')
+        await blocked(False)
         await toggle('hli')
         await pg.evaluate("document.querySelector('#shareMore').open=true")
         await pg.fill('#h_share','100'); await pg.fill('#h_share','-5'); await blocked(True)
@@ -308,7 +317,11 @@ async def inactive_inputs(b):
         for ext in ['csv','pdf']:
             async with pg.expect_download(timeout=20000) as d:
                 await pg.click('#' + ext)
-            assert (await d.value).suggested_filename.endswith('.' + ext)
+            download = await d.value
+            assert download.suggested_filename.endswith('.' + ext)
+            if ext == 'csv':
+                csv_text = Path(await download.path()).read_text(encoding='utf-8-sig')
+                assert '9876' in csv_text.replace(',', '')
         assert not errs, errs
     finally:
         await ctx.close()
