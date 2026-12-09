@@ -102,9 +102,9 @@ Criticism and suggestions are welcome via [GitHub Issues](https://github.com/Car
 
 ## 測試與維護 · Testing & maintenance
 
-測試腳本位於 [tests/](tests/)。Claude 報告在版本 `1c620a8` 執行了 103 項回歸斷言、1,000 個隨機個案（兩個年度共 2,000 個結果）及 Playwright 介面與匯出掃描，全部通過。另新增 [500 個疑難案例](tests/edge_cases.py)，兩個年度共 1,000 組計算、2,450 項數值斷言全部通過（HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`）。不同版本的驗收紀錄及尚未覆蓋的情境見 [CHANGELOG.md](CHANGELOG.md) 及 [UPDATING.md](UPDATING.md)。
+測試腳本位於 [tests/](tests/)。既有測試報告記錄版本 `1c620a8` 執行了 103 項回歸斷言、1,000 個隨機個案（兩個年度共 2,000 個結果）及 Playwright 介面與匯出掃描，全部通過。另新增 [500 個疑難案例](tests/edge_cases.py)，兩個年度共 1,000 組計算、2,450 項數值斷言全部通過（HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`）。不同版本的驗收紀錄及尚未覆蓋的情境見 [CHANGELOG.md](CHANGELOG.md) 及 [UPDATING.md](UPDATING.md)。
 
-The test suite is available in [tests/](tests/). Claude reported passing all 103 regression assertions, 2,000 tax comparisons and the UI/export scan on revision `1c620a8`. A separate [500-case edge suite](tests/edge_cases.py) passed all 1,000 year-specific comparisons and 2,450 numerical assertions on HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`. See the [changelog](CHANGELOG.md) and [maintenance guide](UPDATING.md) for version-specific results and remaining coverage gaps.
+The test suite is available in [tests/](tests/). The recorded test run passed all 103 regression assertions, 2,000 tax comparisons and the UI/export scan on revision `1c620a8`. A separate [500-case edge suite](tests/edge_cases.py) passed all 1,000 year-specific comparisons and 2,450 numerical assertions on HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`. See the [changelog](CHANGELOG.md) and [maintenance guide](UPDATING.md) for version-specific results and remaining coverage gaps.
 
 ```sh
 npm install --no-save --package-lock=false jsdom
