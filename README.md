@@ -10,7 +10,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 - **暫未支援：** 個人入息課稅、跨境受僱入息按日數比例分攤（time apportionment）、海外入息豁免及雙重課稅寬免。本工具僅估算香港薪俸稅；累進及標準稅率已支援。
 - 尚未納入 2026/27 一次性稅務寬減；基本暫繳稅估算沿用本年度資料。可在「下一張稅單」的進階選項獨立試算下年度入息及扣除，並比較調整後的稅單情境；正式暫繳稅仍以稅務局評稅為準。
-- 所有免稅額及扣除均須符合實際法定資格、金額及申索期限。
+- 所有免稅額及扣除均須符合實際法定資格、金額及申索期限。其他應評稅入息須先自行確定應課稅金額及是否應排除於租值和 MPF 基數；不支援自動計算期權收益。
 - 新入職強積金供款假期目前只按整月估算，並非按入職日及糧期精確計算；自動 MPF 估算假設全年花紅集中於一個月發放，可按糧單手動修正。部分年度租住及僱主住所亦須按實際日期及文件核對。
 - 複雜夫婦扣除分配未保證全局最優；部分新功能仍待補充獨立測試，真實 Safari 兼容性仍待驗證。
 
@@ -31,7 +31,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 ### 功能
 
 - 支援 2025/26、2026/27 課稅年度，自動比較累進稅率與標準稅率。
-- 支援多份工作、花紅、強積金供款估算，以及僱主提供住所或合資格租金報銷的租值估算。
+- 支援多份工作、花紅、強積金供款估算，以及僱主提供住所或合資格租金報銷的租值估算；可選填其他應評稅入息（例如已實現股份期權收益及合適的獨立董事袍金），不計入租值或自動 MPF 基數。
 - 家庭免稅額、夫婦分開及合併評稅比較。
 - 住宅租金、居所貸款利息、自願醫保、TVC、合資格延期年金、慈善捐款、個人進修、工作開支、長者住宿照顧及合資格輔助生育服務開支等扣除。
 - 估算暫繳稅、下一張稅單及可能的退稅；支援獨立設定下一年度入息、免稅額及扣除，比較暫繳稅調整情境，並提供有條件的節稅建議。
@@ -58,7 +58,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 - **Not yet supported:** personal assessment, cross-border time apportionment of employment income, offshore income exemptions and double taxation relief. The calculator estimates Hong Kong salaries tax only; both progressive and standard rates are supported.
 - No one-off 2026/27 tax reduction has been incorporated. The baseline provisional estimate reuses current-year figures. Under the next tax bill's advanced options, users can independently forecast next-year income and deductions and compare an adjusted bill scenario. The actual provisional charge remains subject to IRD assessment.
-- Allowances and deductions remain subject to actual statutory eligibility, amounts and claim deadlines. The calculator cannot determine eligibility on its own.
+- Allowances and deductions remain subject to actual statutory eligibility, amounts and claim deadlines. The calculator cannot determine eligibility on its own. Users must determine the assessable amount and eligibility for exclusion from rental value and MPF before entering other income; share option gains are not calculated automatically.
 - New employment MPF contribution holidays are estimated in whole months, not precisely by employment date and payroll period. Automatic MPF estimates assume the annual bonus is paid in one month; actual contributions can be entered manually. Check actual dates and documents for part-year tenancy and employer housing.
 - Global optimality is not guaranteed for very complex married-couple allocations. Some newer features still lack independent test coverage, and real Safari compatibility remains to be validated.
 
@@ -79,7 +79,7 @@ It's a free personal project and still in beta. Bugs, criticism, suggestions, or
 ### Features
 
 - Supports the 2025/26 and 2026/27 years of assessment, comparing progressive and standard rates.
-- Multiple jobs, bonuses, estimated mandatory MPF contributions, and rental value estimates for employer-provided accommodation or qualifying rent reimbursement.
+- Multiple jobs, bonuses, estimated mandatory MPF contributions, rental value estimates for employer-provided accommodation or qualifying rent reimbursement, and optional other assessable income (e.g. realised share option gains or qualifying independent director fees) excluded from rental value and automatic MPF.
 - Single and married taxpayers, family allowances, and separate versus joint assessment; complex household allocations may be approximate.
 - Domestic rent, home loan interest, VHIS (actual qualifying premiums, capped at HK$8,000 per insured person per year, subject to separate married-couple rules), TVC, qualifying deferred annuity premiums, charitable donations, self-education, employment expenses, elderly residential care and qualifying assisted reproductive service expenses.
 - Provisional tax, estimated next tax bill and potential refunds; independent next-year income, allowance and deduction inputs for an adjusted provisional tax scenario, with conditional tax-saving tips.

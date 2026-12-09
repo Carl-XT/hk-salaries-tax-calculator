@@ -151,6 +151,21 @@ check('Full-time 30,000 plus part-time 8,000 all year: MPF 18,000 + 4,800 paid, 
  $('reset').click();
  check('Reset removes extra jobs','UI',{blocks:doc.querySelectorAll('#jobList .jobH').length},{blocks:0});}
 
+
+ // ---------- Optional assessable income excluded from rental value and MPF
+check('Share option gain: taxable, excluded from rental value and automatic MPF','IRD IR56B; MPFA relevant income',
+  (()=>{const r=compute('2025/26',st({inc_m:'20000',inc_other:'100000',mpfMan:false,hb:{'0':{type:0.1,months:12}}}));return{inc:r.inc,other:r.other,rv:r.rv,mpf:r.mpfA,NI:r.NI,nci:r.p.nci,tax:r.tax}})(),{inc:364000,other:100000,rv:24000,mpf:12000,NI:352000,nci:220000,tax:16400});
+check('Other income only: no automatic MPF','Independent non-employment director fee',
+  (()=>{const r=compute('2025/26',st({inc_other:'300000',mpfMan:false}));return{inc:r.inc,mpf:r.mpfA,tax:r.tax}})(),{inc:300000,mpf:0,tax:8520});
+check('Other income increases charitable donation cap','IRD donation ceiling',
+  (()=>{const r=compute('2025/26',st({inc_b:'100000',inc_other:'100000',on_don:true,d_don:'100000'}));return{don:dsum(r,'don'),NI:r.NI}})(),{don:70000,NI:130000});
+check('Other income earned by spouse is included in household assessment','Married couple',
+  (()=>{const r=compute('2025/26',st({mar:'married',inc_b:'400000',inc_other_s:'100000'}));return{total:r.inc+r.si,sp:r.si,way:r.way}})(),{total:500000,sp:100000,way:'joint'});
+check('Forecast independently includes optional other income','Provisional scenario',
+  (()=>{const a=st({inc_b:'300000',inc_other:'100000',nextInputs:st({inc_b:'300000',inc_other:'0'})}),r=billCalc(compute('2025/26',a),a);return{baseline:r.prov,forecast:r.forecast.prov}})(),{baseline:25350,forecast:9700});
+{const el=$('inc_other');$('otherMore').open=true;el.value='100000';fire(el,'input');
+ check('Optional income input updates and reset clears it','UI',{entered:el.value.replace(/,/g,'')},{entered:'100000'});
+ $('reset').click();check('Optional income reset','UI',{value:el.value,open:$('otherMore').open?'open':'closed'},{value:'',open:'closed'});}
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;

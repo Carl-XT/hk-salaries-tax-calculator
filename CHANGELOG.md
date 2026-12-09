@@ -1,5 +1,11 @@
 # 更新紀錄 / Changelog
 
+## 未發佈 / Unreleased
+
+- 新增預設摺疊的其他應評稅入息選項，支援本人及配偶，計入薪俸稅及捐款扣除基數，不計入租值及自動 MPF 基數。
+- Added a collapsed optional other assessable income field for each spouse; included in salaries tax and the donation ceiling, excluded from rental value and automatic MPF.
+- 新增計算及介面回歸案例 / Added calculation and UI regression cases.
+
 ## v0.1.0-beta.1 · 2026-12-09
 
 首次公開測試版 / Initial public beta
