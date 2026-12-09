@@ -8,6 +8,9 @@
 - 修正停用欄位後殘留非法輸入阻止匯出；新增專項回歸及 CI，UI 掃描失敗時返回非零退出碼。
 - Fixed exports blocked by invalid drafts in inactive fields; added targeted regression checks and CI, and made UI scan failures return a nonzero exit code.
 
+- 修正僱主只資助部分年度時的租金扣除估算、標準稅率圖表，以及夫婦各用不同稅率時的摘要。
+- Corrected part-year employer housing in rent estimates, the standard-rate chart base and mixed-rate summaries for separately assessed spouses.
+
 ## v0.1.0-beta.1 · 2026-12-09
 
 首次公開測試版 / Initial public beta

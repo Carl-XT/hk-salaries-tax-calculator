@@ -166,6 +166,25 @@ check('Forecast independently includes optional other income','Provisional scena
 {const el=$('inc_other');$('otherMore').open=true;el.value='100000';fire(el,'input');
  check('Optional income input updates and reset clears it','UI',{entered:el.value.replace(/,/g,'')},{entered:'100000'});
  $('reset').click();check('Optional income reset','UI',{value:el.value,open:$('otherMore').open?'open':'closed'},{value:'',open:'closed'});}
+{
+  const lease = {inc_m: 50000, on_rent: true, hb: {0: {type: 0.1, months: 6}}};
+  for (const [months, rent, expected] of [[12, 60000, 30000], [6, 36000, 36000], [0, 0, 0]]) {
+    const result = compute('2025/26', {...lease, h_m: months, d_rent: rent});
+    check('Rent paid over ' + months + ' months', 'Actual eligible rent and period ceiling',
+      {deduction: dsum(result, 'rent')}, {deduction: expected});
+    if (months === 12) check('Half-year employer refund', '2025/26 final tax', {tax: result.tax}, {tax: 55500});
+  }
+  doc.querySelector('#langSeg [data-v="en"]').click();
+  const enter = (id, value) => { $(id).value = value; fire($(id), 'input'); };
+  enter('inc_m', '250000');
+  enter('inc_b', '0');
+  check('Standard-rate chart shows net income', 'UI',
+    {base: $('rLeg').textContent.includes('Standard rate 2,982,000')}, {base: true});
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  enter('inc_m_s', '40000');
+  check('Separate assessment shows both rates', 'UI', {method: $('rWay').textContent},
+    {method: 'Separate / You · Standard rate / Spouse · Progressive'});
+}
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;
