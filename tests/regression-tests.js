@@ -529,6 +529,36 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   $('reset').click();
   check('Reset clears historical and advanced data','UI',{year:w.hkSheet.sheet().year,lease:$('leaseMode').value,mar:$('marChange').value},{year:'2026/27',lease:'simple',mar:'none'});
 }
+// Official form parity: verified housing claims preserve the actual claimant.
+{
+  const b=st({mar:'married',incMode:'y',inc_y:910000,inc_y_s:720000,d_mpf:18000,d_mpf_s:18000,on_rent:true,leaseMode:'actual',rentActual:50000,rentFixed:true,rentActualSelf:25000,on_hli:true,hliDirect:true,hliActual:40000,hliActual_s:40000});
+  const a=compute('2025/26',b);
+  const amt=(r,side,k)=>(r[side]||[]).filter(o=>o.k===k).reduce((t,o)=>t+o.a,0);
+  check('Verified individual housing claims preserve the claimant','HKICPA Jun 2025 Q6 and IRD direct fields',{rentSelf:amt(a,'D','rent'),rentSpouse:amt(a,'spD','rent'),hliSelf:amt(a,'D','hli'),hliSpouse:amt(a,'spD','hli')},{rentSelf:25000,rentSpouse:25000,hliSelf:40000,hliSpouse:40000});
+  const part={...b,partMarriage:true,on_hli:false,rentActual:175000,rentActualSelf:87500};
+  check('Part-year marriage permits verified pre-marriage individual rent claims above the full-year household ceiling','IRO s.26Y/26ZA, IRD eg_domestic_rent',{allowed:compute('2025/26',part).home.rent.hh,invalid:compute('2025/26',part).home.rent.needsConfirmation,fullYearInvalid:compute('2025/26',{...part,partMarriage:false}).home.rent.needsConfirmation,individualCap:compute('2025/26',{...part,rentActualSelf:110000}).home.rent.needsConfirmation,unverified:compute('2025/26',{...part,leaseMode:'simple',d_rent:100000}).home.rent.needsConfirmation},{allowed:175000,invalid:false,fullYearInvalid:true,individualCap:true,unverified:true});
+  const a2=st({incMode:'y',inc_y:800000,marChange:'marry',partialMpa:true,partialSpouseDd:true});
+  check('Disabled spouse with confirmed married person allowance','IRD BIR60 part 12, s.31A',{married:compute('2025/26',a2).A.find(x=>x.k==='married').a,dd:compute('2025/26',a2).A.find(x=>x.k==='dd').a,noMPA:compute('2025/26',{...a2,partialMpa:false}).A.some(x=>x.k==='dd')},{married:264000,dd:75000,noMPA:false});
+  const h=st({incMode:'y',inc_y:1000000,on_hli:true,hliDirect:true,hliActual:48000});
+  check('Verified home loan interest is not reduced by ownership twice','IRD HLI additional deduction example 2',{hli:dsum(compute('2025/26',{...h,d_kidlive:true,h_ho:1}),'hli'),over:compute('2025/26',{...h,hliActual:120001,d_kidlive:true}).home.hli.needsConfirmation},{hli:48000,over:true});
+  const overlap=compute('2025/26',st({incMode:'y',inc_y:800000,a_p60:1,a_p60l:0,on_eld:true,el:[{a:50000,overlap:2,dd:false}]}));
+  check('Mismatched care-home identity must be resolved','IRO s.31A',{adjusted:overlap.careAdjusted,blocked:overlap.careAmbiguous},{adjusted:true,blocked:true});
+}
+{
+  $('reset').click();doc.querySelector('#langSeg [data-v="en"]').click();
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  doc.querySelector('.tg[data-on="hli"]').click();
+  $('hliDirect').click();
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  put('hliActual','40000');put('hliActual_s','40000');
+  check('Verified mortgage mode is optional and visible','UI',{shown:!$('hliDirectFields').hidden,oldHidden:$('d_hli').closest('.row').classList.contains('modeOff'),blocked:$('pdf').disabled},{shown:true,oldHidden:true,blocked:false});
+  put('hliActual','100001');
+  check('Excess verified amount blocks export','UI',{blocked:$('pdf').disabled},{blocked:true});
+  put('hliActual','40000');$('hliDirect').click();
+  check('Switching back restores original mortgage inputs','UI',{hidden:$('hliDirectFields').hidden,oldHidden:$('d_hli').closest('.row').classList.contains('modeOff')},{hidden:true,oldHidden:false});
+  $('reset').click();
+  check('Reset clears new direct controls','UI',{direct:$('hliDirect').checked,part:$('partMarriage').checked,amount:$('hliActual').value,spouse:$('partialSpouseDd').checked},{direct:false,part:false,amount:'',spouse:false});
+}
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;
