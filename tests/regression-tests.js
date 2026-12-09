@@ -387,17 +387,14 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
 
 
  // ---------- HKICPA Module 14: independently published historical exam answer benchmarks.
- // Historical rule fixtures are used only here; the public form continues to offer its current two years.
+ // Historical rules are now part of the public calculator; test the production rule table directly.
  // Input amounts are paraphrased numerical fixtures, not reproduced examination papers.
  {
-   const current=Y['2025/26'];
-   Y['2022/23']={...current,red:6000,adc:false,standardTier:false,child:120000,newb:120000};
-   Y['2023/24']={...current,red:3000,adc:false,standardTier:false};
-   Y['2024/25']={...current,red:1500,adc:true,standardTier:true};
+   // Use the production historical parameters without replacing them.
    const b=st({incMode:'y',d_mpf:18000,d_mpf_s:18000});
    const p=compute('2022/23',{...b,inc_y:584000,inc_other:12500,on_exp:true,d_exp:2500,a_p55:1,a_p55l:1});
    check('HKICPA Dec 2024 Q7(c): employment benefits and 55+ dependant','HKICPA M14 Dec 2024 suggested answer',{inc:p.inc,NI:p.p.NI,nci:p.p.nci,gross:p.gross,tax:p.tax},{inc:596500,NI:576000,nci:394000,gross:48980,tax:42980});
-   // Q8: segment the pre-marriage and married periods. The public form does not model changing marital status.
+   // Q8: segment the pre-marriage and married periods, including individual agreed claims.
    const rentPeriod=(months,paid)=>dsum(compute('2022/23',{...b,inc_y:1000000,on_rent:true,h_m:months,d_rent:paid}),'rent');
    const before=rentPeriod(9,198000),after=rentPeriod(3,66000);
    check('HKICPA Dec 2024 Q8(c): period ceilings and agreed half-share after marriage','HKICPA M14 Dec 2024 suggested answer; period components, not end-to-end marriage UI',{before,after,first:before+after/2,second:after/2},{before:75000,after:25000,first:87500,second:12500});
@@ -421,7 +418,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
    const hi={...ch,on_rent:false,on_hli:true,d_hli:200000,h_hwho:'b'};
    check('Home loan additional deduction follows ownership and election','IRD adc; separate elections',{both:compute('2025/26',{...hi,kidElection:'both'}).home.hli.hh,one:compute('2025/26',hi).home.hli.hh},{both:120000,one:110000});
    check('Joint VHIS: third-party co-holders and two family co-holders','IRO s.26K(2); IRD VHIS FAQ',{outside:dsum(compute('2025/26',{...b,inc_y:1000000,on_vhis:true,vh:[{jointTotal:12000,jointHolders:2}]}),'vhis'),family:dsum(compute('2025/26',{...couple,vh:[{jointTotal:18000,jointHolders:3,jointFamily:2}]}),'vhis')},{outside:6000,family:12000});
-   delete Y['2022/23']; delete Y['2023/24']; delete Y['2024/25'];
+   // Keep the production historical rule table intact.
  }
 
 {
@@ -485,6 +482,52 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   put('rentEligible','30000');
   check('Re-entering eligible rent resolves stale state','UI',{blocked:$('pdf').disabled,button:$('rentReconfirm').hidden},{blocked:false,button:true});
   $('reset').click();
+}
+{
+  const b=st({incMode:'y',inc_y:1000000});
+  // Independent historical benchmark, deliberately not derived from production Y.
+  let n=0,failures=0;
+  for(const [yr,red,tier] of [['2020/21',10000,false],['2021/22',10000,false],['2022/23',6000,false],['2023/24',3000,false],['2024/25',1500,true]]){
+    for(let i=0;i<1000;i++){
+      const income=i*10007,mpf=Math.min(18000,i*79%20000),ni=Math.max(0,income-mpf),nci=Math.max(0,ni-132000);
+      let x=nci,p=0;for(const rate of [.02,.06,.1,.14]){const a=Math.min(x,50000);x-=a;p+=rate*a;}
+      p+=x*.17;const std=tier?.15*Math.min(ni,5000000)+.16*Math.max(0,ni-5000000):.15*ni;
+      const expected=Math.max(0,Math.floor(Math.min(p,std)+1e-6)-red);
+      const got=compute(yr,{...b,inc_y:income,d_mpf:mpf}).tax;
+      n++;if(got!==expected)failures++;
+    }
+  }
+  check('5,000 independent historical tax comparisons','IRD allowance, rate and reduction table',{n,failures},{n:5000,failures:0});
+  const old={...b,on_rent:true,d_rent:120000,h_m:12,on_ars:true,d_ars:100000,d_kidlive:true,a_kid:1,a_new:1};
+  check('Historical deductions use their statutory commencement years','IRD domestic rent 2022/23; AR and additional housing 2024/25',{rent21:dsum(compute('2021/22',old),'rent'),rent22:dsum(compute('2022/23',old),'rent'),ars23:dsum(compute('2023/24',old),'ars'),ars24:dsum(compute('2024/25',old),'ars'),rent24:dsum(compute('2024/25',old),'rent'),child22:compute('2022/23',old).A.find(o=>o.k==='child').a,child23:compute('2023/24',old).A.find(o=>o.k==='child').a},{rent21:0,rent22:100000,ars23:0,ars24:100000,rent24:120000,child22:120000,child23:130000});
+  const rent={...b,on_rent:true,leaseMode:'segments',leases:[{n:3,rent:21000,others:0},{n:6,rent:54000,others:0}]};
+  check('IRD domestic rent example 3: sequential tenancies','IRD eg_domestic_rent',{rent:dsum(compute('2025/26',rent),'rent'),invalid:compute('2025/26',rent).home.rent.needsConfirmation},{rent:71000,invalid:false});
+  const married={...rent,mar:'married',inc_y_s:500000,leases:[{n:3,rent:60000,others:0,who:'b'},{n:6,rent:180000,others:0,who:'b'}]};
+  check('IRD domestic rent example 6: two household tenancies','IRD eg_domestic_rent',{rent:dsum(compute('2025/26',married),'rent')},{rent:75000});
+  const partial={...rent,marChange:'marry',leases:[{n:9,rent:198000,others:0,claim:100},{n:3,rent:66000,others:0,claim:50}]};
+  check('HKICPA Dec 2024 Q8(c): actual segmented individual claims','HKICPA suggested answer',{first:dsum(compute('2022/23',partial),'rent'),second:dsum(compute('2022/23',{...partial,leases:[partial.leases[1]]}),'rent')},{first:87500,second:12500});
+  check('Year of marriage, divorce or separation: confirmed MPA, no single parent allowance','IRD FAQ allowances',{mpa:compute('2025/26',{...b,marChange:'marry',partialMpa:true}).A[0].a,basic:compute('2025/26',{...b,marChange:'divorce'}).A[0].a,single:compute('2025/26',{...b,marChange:'separate',a_sp:true,a_kid:1}).A.some(o=>o.k==='single')},{mpa:264000,basic:132000,single:false});
+  check('Incomplete and overlapping segment totals prevent export','Input validation',{tooLong:compute('2025/26',{...rent,leases:[{n:7,rent:100000},{n:7,rent:100000}]}).home.rent.needsConfirmation,missing:compute('2025/26',{...partial,leases:[{n:3,rent:66000}]}).home.rent.needsConfirmation,actual:dsum(compute('2025/26',{...rent,leaseMode:'actual',rentActual:71000}),'rent')},{tooLong:true,missing:true,actual:71000});
+}
+{
+  $('reset').click();
+  doc.querySelector('#langSeg [data-v="en"]').click();
+  const select=(id,v)=>{$(id).value=v;fire($(id),'change');};
+  const put=(el,v)=>{el.value=v;fire(el,'input');};
+  select('historicalYear','2021/22');
+  check('Historical selection hides not-yet-enacted deductions','UI',{year:w.hkSheet.sheet().year,rentHidden:doc.querySelector('.tg[data-on="rent"]').closest('.it').hidden},{year:'2021/22',rentHidden:true});
+  select('historicalYear','2024/25');
+  check('Historical selection restores applicable deductions','UI',{year:w.hkSheet.sheet().year,rentHidden:doc.querySelector('.tg[data-on="rent"]').closest('.it').hidden},{year:'2024/25',rentHidden:false});
+  doc.querySelector('.tg[data-on="rent"]').click();select('leaseMode','segments');
+  const v=(i,k)=>doc.querySelector('[data-lease="'+i+'"][data-field="'+k+'"]');
+  put(v(0,'n'),'3');put(v(0,'rent'),'21000');$('leaseAdd').click();put(v(1,'n'),'6');put(v(1,'rent'),'54000');
+  check('Segmented rent reaches shared report','UI',{allowed:w.hkSheet.sheet().left.some(o=>o.a==='(71,000)'),blocked:$('pdf').disabled},{allowed:true,blocked:false});
+  select('marChange','marry');
+  check('Marital change requires individual rent shares','UI',{blocked:$('pdf').disabled,claim:!!v(0,'claim')},{blocked:true,claim:true});
+  put(v(0,'claim'),'100');put(v(1,'claim'),'50');
+  check('Explicit individual shares enable export','UI',{blocked:$('pdf').disabled},{blocked:false});
+  $('reset').click();
+  check('Reset clears historical and advanced data','UI',{year:w.hkSheet.sheet().year,lease:$('leaseMode').value,mar:$('marChange').value},{year:'2026/27',lease:'simple',mar:'none'});
 }
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
