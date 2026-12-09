@@ -206,11 +206,7 @@ check('Changed jobs: 30,000 × 6 months then 40,000 × 6 months, single, 2025/26
   (()=>{const r=compute('2025/26',st({inc_m:'30000',inc_n:'6',mpfMan:false,jobs:[{m:'40000',n:'6',b:''}]}));return{inc:r.inc,mpf:dsum(r,'mpf'),tax:r.tax}})(),{inc:420000,mpf:18000,tax:24900});
 check('Full-time 30,000 plus part-time 8,000 all year: MPF 18,000 + 4,800 paid, deduction capped at 18,000','MPF: each employment separately; tax cap 18,000',
   (()=>{const r=compute('2025/26',st({inc_m:'30000',inc_n:'12',mpfMan:false,jobs:[{m:'8000',n:'12',b:''}]}));return{inc:r.inc,mpfPaid:r.mpfA,mpf:dsum(r,'mpf')}})(),{inc:456000,mpfPaid:22800,mpf:18000});
-{$('jobAdd').click();
- check('Adding a job shows "Job 2" and labels the first job','UI',{blocks:doc.querySelectorAll('#jobList .jobH').length,job1:$('job1H').classList.contains('hide')?'hidden':'shown'},{blocks:1,job1:'shown'});
- $('reset').click();
- check('Reset removes extra jobs','UI',{blocks:doc.querySelectorAll('#jobList .jobH').length},{blocks:0});}
-
+// The public form now takes annual totals only; legacy job cases above remain numerical tests.
 
 // A known value is already net for this job and period. The dates still govern rent eligibility.
 {
@@ -281,7 +277,7 @@ check('Forecast independently includes optional other income','Provisional scena
   doc.querySelector('#langSeg [data-v="en"]').click();
   doc.querySelector('#mSeg [data-v="married"]').click();
   const put = (id, value) => { $(id).value = value; fire($(id), 'input'); };
-  put('inc_m', '60000'); put('inc_m_s', '60000');
+  put('inc_y', '720000'); put('inc_y_s', '720000');
   const edu = doc.querySelector('.tg[data-on="edu"]');
   edu.click(); put('d_edu_s', '100000'); edu.click();
   // Use up the TVC room and tick rent so the self-education tip is among those shown.
@@ -306,33 +302,18 @@ check('Forecast independently includes optional other income','Provisional scena
   check('An explicit zero overrides the rent estimate', 'No eligible rent',
     {rent: dsum(compute('2025/26', {...lease, rentEligible: 0}), 'rent')}, {rent: 0});
 }
-// ---------- The monthly working is a helper: it previews, then is used or cancelled. Hand computation for
-// 60,000 a month for 6 months: income 360,000, MPF 6 × 1,500 = 9,000; 2026/27 NI 351,000 − 145,000 → 17,020.
-// Going back to one yearly figure keeps that MPF rather than re-estimating it on twelve months (which gave 15,580).
+// Annual entry, short marital labels, preserved spouse inputs and manual MPF.
 {
-  w.scrollTo = () => {};
-  $('reset').click();
-  doc.querySelector('#langSeg [data-v="en"]').click();
-  const put = (id, value) => { $(id).value = value; fire($(id), 'input'); };
-  put('inc_y', '250000');
-  const before = $('rBig').textContent;
-  $('incHelp').click(); put('inc_m', '60000'); put('inc_n', '6'); put('inc_b', '0');
-  const preview = $('rBig').textContent;
-  put('inc_m', 'abc');
-  const blocked = $('pdf').disabled || $('csv').disabled;
-  put('inc_m', '60000');
-  $('helpCancel').click();
-  check('Monthly helper previews without changing the result; cancel keeps the yearly figure', 'UI',
-    {same: preview === before, exportsFree: !blocked, kept: $('inc_y').value}, {same: true, exportsFree: true, kept: '250,000'});
-  $('incHelp').click();
-  check('Cancel discards monthly draft and reseeds from annual income', 'UI', {monthly: $('inc_m').value, months: $('inc_n').value}, {monthly: '20,833', months: '12'});
-  put('inc_m','60000'); put('inc_n','6'); put('inc_b','0');
-  $('helpUse').click();
-  const used = $('rBig').textContent;
-  $('helpUse').click();
-  check('Using the monthly working, then going back to a yearly figure, keeps its MPF', 'Hand computation',
-    {used, back: $('rBig').textContent, income: $('inc_y').value, mpf: $('d_mpf').value},
-    {used: 'HK$ 17,020', back: 'HK$ 17,020', income: '360,000', mpf: '9,000'});
+  $('reset').click();doc.querySelector('#langSeg [data-v="en"]').click();
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  put('inc_y','360000');put('d_mpf','9000');
+  check('Annual-only income form uses actual MPF when entered','UI',{tax:$('rBig').textContent,monthly:!!$('inc_m'),helper:!!$('incHelp'),labels:[...$('mSeg').querySelectorAll('button')].map(e=>e.textContent).join('/')},{tax:'HK$ 17,020',monthly:false,helper:false,labels:'Single/Married'});
+  doc.querySelector('#mSeg [data-v="married"]').click();put('inc_y_s','480000');
+  $('partMarriageMore').open=true;$('partMarriage').click();
+  doc.querySelector('#mSeg [data-v="single"]').click();
+  check('Individual mode excludes inactive spouse income','UI',{tax:$('rBig').textContent,partHidden:$('partMarriageMore').classList.contains('hide')},{tax:'HK$ 17,020',partHidden:true});
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  check('Switching marital mode retains valid annual inputs','UI',{income:$('inc_y_s').value,part:$('partMarriage').checked},{income:'480,000',part:true});
   $('reset').click();
 }
 check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
@@ -558,6 +539,21 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('Switching back restores original mortgage inputs','UI',{hidden:$('hliDirectFields').hidden,oldHidden:$('d_hli').closest('.row').classList.contains('modeOff')},{hidden:true,oldHidden:false});
   $('reset').click();
   check('Reset clears new direct controls','UI',{direct:$('hliDirect').checked,part:$('partMarriage').checked,amount:$('hliActual').value,spouse:$('partialSpouseDd').checked},{direct:false,part:false,amount:'',spouse:false});
+}
+// Large household: independent enumeration, no calls to production tax or allocation helpers.
+{
+  const yr='2026/27',base=st({mar:'married',incMode:'y',d_mpf:18000,d_mpf_s:18000,a_kid:5,a_new:1,a_kidd:1,a_p60:4,a_p60l:2,a_p60d:1,a_p60ld:0,a_p55:2,a_p55l:1,a_sib:2,a_sibd:1,on_eld:true,el:[{a:90000,dd:false},{a:110000,dd:true},{a:65000,dd:false},{a:78000,dd:false},{a:100000,dd:true},{a:55000,dd:false}],on_tvc:true,d_tvc:60000,d_tvc_s:40000,on_edu:true,d_edu:40000,d_edu_s:20000,on_vhis:true,vh:Array.from({length:7},()=>({a:8000,s:8000})),on_rent:true,leaseMode:'actual',rentActual:100000,rentFixed:true,rentActualSelf:50000});
+  const units=[110000,110000,130000,55000,55000,27500,112500,37500,915000];
+  let amounts=new Set([0]);for(const u of units)amounts=new Set([...amounts,...[...amounts].map(a=>a+u)]);
+  const F=units.reduce((a,b)=>a+b,0),care=base.el.map(e=>({a:Math.min(e.a,110000),d:e.dd?75000:0})),ec=care.reduce((t,e)=>t+e.a,0),ed=150000;
+  const allocations=[];
+  for(let m=0;m<64;m++){let a=0,d=0;care.forEach((e,i)=>{if(m>>i&1){a+=e.a;d+=e.d;}});for(const v of amounts)allocations.push({a,d,v});}
+  const tax=(i,a)=>{i=Math.max(0,i);let n=Math.max(0,i-a),p=0;for(const q of [.02,.06,.10,.14]){const k=Math.min(n,50000);n-=k;p+=k*q;}return Math.floor(Math.min(p+n*.17,.15*Math.min(i,5000000)+.16*Math.max(0,i-5000000))+1e-6);};
+  let failures=0,example;
+  for(let k=0;k<50;k++){const y=700000+k*37000,sp=650000+(k*173)%1800*1000;let expected=tax(y+sp-224000-184000-ec,290000+F+ed);for(const {a,d,v} of allocations)expected=Math.min(expected,tax(y-224000-a,145000+d+v)+tax(sp-184000-ec+a,145000+ed-d+F-v));const result=compute(yr,{...base,inc_y:y,inc_y_s:sp});if(result.tax!==expected||result.approx)failures++;if(y===1625000)example=result.tax;}
+  check('50 large households: exhaustive independent legal allocation comparison','Independent 12,800 discrete combinations per case',{failures,example},{failures:0,example:2090});
+  const overlap=compute(yr,{...base,a_p60:6,a_p60l:0,a_p60d:0,a_p60ld:0,el:base.el.map(e=>({...e,dd:false,overlap:1})),inc_y:1400000,inc_y_s:1500000});
+  check('Six overlapping care claims with deductions at least equal to allowances','Dominance reduction',{tax:overlap.tax,limited:!!overlap.careLimit,approx:overlap.approx},{tax:58605,limited:false,approx:false});
 }
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
