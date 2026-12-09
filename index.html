@@ -273,7 +273,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
      <div class="body" id="b_rent" hidden>
       <div id="eligibleRentFields" hidden>
        <div class="row"><label for="rentEligible"><span data-t="rentEligible">合資格月份實付租金（成份租約）</span></label><div class="money"><span>HK$</span><input autocomplete="off" id="rentEligible" inputmode="numeric" aria-describedby="rentPeriodNote"></div></div>
-       <div class="row"><label for="monthsEligible" data-t="monthsEligible">合資格租住月數</label><div class="money"><input autocomplete="off" id="monthsEligible" inputmode="numeric" aria-describedby="rentPeriodNote"></div></div>
+       <div class="row"><label for="monthsEligible" data-t="monthsEligible">合資格租住月數</label><div class="money"><input autocomplete="off" id="monthsEligible" inputmode="decimal" aria-describedby="rentPeriodNote"></div></div>
        <p class="hint" id="rentPeriodNote"><span data-t="rentPeriodNote">扣除你或配偶獲僱主提供住所或報銷租金嘅月份。留空時用欄內嘅估算值。</span> <span id="rentMonthsLimit"></span></p>
        <small id="eligibleRentHint"></small>
       </div>
@@ -284,7 +284,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <div class="row"><label for="d_kidlive"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月；上限加 20,000</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="d_kidlive"></div></div>
       <div class="row"><div class="lb"><span data-t="l_ro">其他租客人數</span><small data-t="h_oth">唔計你同另一半；冇就 0</small></div><div class="step" data-k="h_ro"></div></div>
       <details class="more" id="rMore"><summary data-t="l_more">租咗唔夠 12 個月？</summary>
-       <div class="row"><label for="h_m"><span data-t="l_hm">課稅年度內租咗幾多個月</span><small data-t="h_hm">上限按月數攤分</small></label><div class="money"><input autocomplete="off" id="h_m" inputmode="numeric" placeholder="12"></div></div>
+       <div class="row"><label for="h_m"><span data-t="l_hm">課稅年度內租咗幾多個月</span><small data-t="h_hm">上限按月數攤分</small></label><div class="money"><input autocomplete="off" id="h_m" inputmode="decimal" placeholder="12"></div></div>
       </details>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="tvc" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_tvc">我有供 TVC 或者買延期年金</span><small data-t="ih_tvc">強積金以外、寫明「可扣稅」嘅自願供款或者年金保單</small></button>
@@ -1792,8 +1792,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         hasValue = key => excludedMonths > 0 && st[key] != null && st[key] !== '',
         eligibleMonths = hasValue('monthsEligible') ? Math.min(months(st, 'monthsEligible'), rentedMonths, availableMonths) : estimatedMonths,
         estimatedRent = rentedMonths ? T * eligibleMonths / rentedMonths : 0,
-        eligibleRent = hasValue('rentEligible') ? Math.min(num(st, 'rentEligible'), totalKnown ? T : Infinity) : estimatedRent,
-        ceiling = cap * eligibleMonths / 12;
+        eligibleRent = eligibleMonths <= 0 ? 0 : hasValue('rentEligible') ? Math.min(num(st, 'rentEligible'), totalKnown ? T : Infinity) : estimatedRent,
+        ceiling = cap * rentedMonths / 12; // IRO s.26Y: contractual period; s.26ZA excludes ineligible rent.
       rent = { hh: Math.min(eligibleRent, ceiling) * sh, hasEmployerHousing: excludedMonths > 0,
         availableMonths, eligibleMonths, estimatedMonths, estimatedRent };
     }
@@ -2178,6 +2178,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     hans:{adjust:'长者同住类别与第 2 步人数不一致，已按可用类别重新匹配；请核对。',omit:'标记重复的长者超过第 2 步人数，未能匹配的院费暂不计入。请修正后再导出。'},
     en:{adjust:'Elderly co-residence categories do not match Step 2. Available categories were used instead; please check.',omit:'More overlapping elderly persons than declared in Step 2. Unmatched care fees are excluded; correct the entries before exporting.'}
   };
+  const rentEstimateNote = () => ({yue:'僱主住所月份及租金分攤係估算；請按實際租約合約期、合資格租金及日數核對（不足一個月按比例計）。',hans:'雇主住所月份及租金分摊为估算；请按实际租约合同期、合资格租金及日数核对（不足一个月按比例计算）。',en:'Employer-housing months and rent apportionment are estimates. Check the actual contractual period, eligible rent and days (prorate incomplete months).'})[S.lang];
   const careAmbiguity = () => ({yue:'請喺院舍記錄選明每位重複長者係咪傷殘，並核對第 2 步人數；未確認前結果只供預覽，唔可以匯出。',hans:'请在院舍记录选择每位重叠长者是否伤残，并核对第 2 步人数；确认前结果仅供预览，不可导出。',en:'Specify disability status for each overlapping care-home resident and check the Step 2 counts. The result is a preview and cannot be exported until resolved.'})[S.lang] || '';
   function advice(r) {
     const l = L().a,
@@ -2278,7 +2279,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if (exactRent && !rentRow.dataset.exact) $('rMore').open = true;
     rentRow.dataset.exact = exactRent ? '1' : '';
     const rentHint = rent ? l.homeH(rent.hh) : '';
-    $('rentHint').textContent = $('eligibleRentHint').textContent = rentHint;
+    $('rentHint').textContent = exactRent ? '' : rentHint;
+    $('eligibleRentHint').textContent = exactRent ? rentHint : '';
     if (exactRent) {
       $('rentMonthsLimit').textContent = l.rentMonthLimit + ' · ' + Math.min(rent.availableMonths, months(S,'h_m'));
       $('rentEligible').placeholder = f(rent.estimatedRent);
@@ -2305,6 +2307,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if(r.careOmitted) $('rSub').textContent+=' '+careNote.omit;
     else if(r.careAdjusted) $('rSub').textContent+=' '+careNote.adjust;
     if(r.careAmbiguous) $('rSub').textContent += ' '+careAmbiguity();
+    if(exactRent) $('rSub').textContent += ' '+rentEstimateNote();
     if(r.careLimit) $('rSub').textContent += ' '+l.careLimit;
     if(r.approx&&!bad.length) $('rSub').textContent += ' '+hx().approx;
     const totInc = r.inc + r.si;
@@ -2816,10 +2819,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       S[k] = norm(el.value).replace(/[^\d.]/g, '');
       if (RAW.includes(k) && S[k] !== '') {
         const max = k === 'monthsEligible' ? Math.min(months(S,'h_m'), 12 - housingMonths(S)) : 12;
-        const v = parseFloat(S[k]) || 0, part = k === 'inc_n' || k === 'inc_n_s'; // months worked may be part months
+        const v = parseFloat(S[k]) || 0, part = RAW.includes(k); // months worked may be part months
         S[k] = String(Math.min(max, part ? Math.round(v * 100) / 100 : Math.round(v)));
       }
-      if (k === 'inc_y' || k === 'inc_y_s') delete S['monthlyMpf' + (k.endsWith('_s') ? '_s' : '')];
+      if (k === 'inc_y' || k === 'inc_y_s') { delete S['monthlyMpf' + (k.endsWith('_s') ? '_s' : '')]; if(incomeDraft){cancelIncomeDraft();sync();} }
       if (k === 'd_mpf') S.mpfMan = true;
       (S.touched = S.touched || {})[k] = 1;
       if (k === 'd_mpf_s') S.mpfMan_s = true;
@@ -2934,7 +2937,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       for (const job of S.jobs) for (const k of ['m','n','b']) delete job[k+x];
       for (const k of Object.keys(S.hb||{})) if (parseInt(k)>0 && k.endsWith('_s') === (x==='_s')) delete S.hb[k];
     }
-    S.jobs=S.jobs.filter(j=>['m','b','m_s','b_s'].some(k=>num(j,k)>0) || Object.keys(S.hb||{}).some(k=>parseInt(k)>0 && +S.hb[k]?.type));
+    // Keep row indices stable so a spouse's housing record cannot move to another job.
     jobRender();
   }
   function cancelIncomeDraft() {
@@ -3239,7 +3242,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       kpi,
       detT: P.detT,
       notesT: P.notesT,
-      notes: [...P.notes,...(!incomeEntered(S)?[l.smp]:[]),...(r.careAdjusted?[(CARE_NOTES[S.lang]||CARE_NOTES.yue).adjust]:[]),...(r.careLimit?[l.careLimit]:[]),...(r.approx?[hx().approx]:[]),...(S.year===FINAL?[hx().prov,...(forecastState(S)?[ft().note]:[])]:[])]
+      notes: [...P.notes,...(!incomeEntered(S)?[l.smp]:[]),...(r.home?.rent?.hasEmployerHousing?[rentEstimateNote()]:[]),...(r.careAdjusted?[(CARE_NOTES[S.lang]||CARE_NOTES.yue).adjust]:[]),...(r.careLimit?[l.careLimit]:[]),...(r.approx?[hx().approx]:[]),...(S.year===FINAL?[hx().prov,...(forecastState(S)?[ft().note]:[])]:[])]
     };
     const ir=(lab,inc,rv,other)=>[[lab,inc-(rv||0)-(other||0)],...(other?[[(T[S.lang]&&T[S.lang].otherTitle||Y0.otherTitle).replace(/（選填）|（选填）| \(optional\)/g,''),other]]:[]),...(rv?[[hx().rvLabel,rv]]:[])];
     if (r.way === 'sep') {
