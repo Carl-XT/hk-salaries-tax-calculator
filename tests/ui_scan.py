@@ -126,6 +126,15 @@ async def layout_matrix(b):
                 # Measure relative to the header, not the viewport: opening tips
                 # scrolls the page and clicking the toolbar scrolls it back.
                 toolbar = "(()=>{const h=document.querySelector('header.top').getBoundingClientRect();return ['#langSeg','#themeBtn','#yearSelect'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.x-h.x,r.y-h.y,r.width,r.height]})})()"
+                # The label must not collapse into one character per line.
+                marital = await pg.evaluate("""() => {
+                    const label=document.querySelector('.row.marital > .lb');
+                    const text=label.querySelector('span');
+                    const r=document.createRange();r.selectNodeContents(text);
+                    return {lines:r.getClientRects().length,width:label.clientWidth,scroll:label.scrollWidth};
+                }""")
+                if marital['lines'] != 1 or marital['scroll'] > marital['width'] + 1:
+                    bad(f'{tag}: marital label wraps or overflows: {marital}')
                 original = await pg.evaluate(toolbar)
                 for other in ['en', 'hans', 'yue']:
                     await pg.click(f'#langSeg [data-v="{other}"]')
