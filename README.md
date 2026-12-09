@@ -8,9 +8,9 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 為甚麼做這個工具？
 
-大家好，我是 Carl。本人只是一名在香港 **Little Four** 會計師事務所工作的 Auditor，並非稅務專家。
+大家好，我是 Carl。本人只是一名在香港 **Little Four** 會計師事務所工作的 Auditor，HKICPA 仲未考完，並非稅務專家。
 
-原本只是想知道自己要交多少稅，結果先要搞懂一堆免稅額、扣除項目和評稅方式。香港稅務局的薪俸稅計算器又實在不太好用（介面頗有千禧年互聯網的美感），索性借助 AI 做了一個自己也願意用的版本，順便讓幾個 AI 互相挑錯。
+原本只是想知道自己要交多少稅，結果先要搞懂一堆免稅額、扣除項目和評稅方式。香港稅務局的薪俸稅計算器又實在不太好用（介面頗有千禧年互聯網的美感），索性借助 AI 做了一個自己也願意用的版本。
 
 除了算稅，我還想知道有哪些合資格的扣除可以申索、夫婦怎樣評稅比較省稅，以及下一張稅單大概要交多少錢，免得收到稅單才發現沒有預留現金。
 
@@ -112,9 +112,9 @@ Estimate your salaries tax and see how much to set aside for your next bill. Cov
 
 ### Why did I make this?
 
-Hi, I'm Carl, an Auditor at a **Little Four** accounting firm in Hong Kong, not a tax specialist.
+Hi, I'm Carl, an Auditor at a **Little Four** accounting firm in Hong Kong. I'm still working through my HKICPA exams and am by no means a tax specialist.
 
-I just wanted to know how much tax I owed, but first I had to work my way through allowances, deductions and assessment rules. Hong Kong's official salaries tax calculator wasn't particularly easy to use (the interface has a certain early-2000s internet charm), so with some help from AI, I built a version I would actually want to use and got a few AIs to check one another's work.
+I just wanted to know how much tax I owed, but first I had to work my way through allowances, deductions and assessment rules. Hong Kong's official salaries tax calculator wasn't particularly easy to use (the interface has a certain early-2000s internet charm), so with some help from AI, I built a version I would actually want to use.
 
 Beyond calculating tax, I wanted to know which deductions I might qualify for, how couples could minimise their tax legally, and how much cash to set aside for the next tax bill.
 
