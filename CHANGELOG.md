@@ -15,6 +15,8 @@
 - Fixed bill amounts breaking mid-number on phones; results are labelled as sample figures until income is entered; shortened the privacy notice.
 - 稅單估算不再預設個人繳款日期，改為說明大部分人於 2027 年 1 月及 4 月繳交、以稅單為準；說明按鈕會讀出對應項目名稱；加入分享預覽資料及網站圖示。
 - The bill estimate no longer implies personal due dates; the step-4 hint gives the usual January and April 2027 instalments and defers to the notice. Help buttons now name the item they explain; added link-preview metadata and a site icon.
+- 第 1 步的選填項目改為問句（例如「公司提供住所／報銷租金，或者今年新入職？」），「加一份工」移到前面，並註明大部分人可以略過；修正 Safari 17.5 以前版本的顏色。
+- Step 1 extras are now plain questions, with "Add another job" first and a note that most people can skip the rest; fixed colours on Safari before 17.5.
 
 ## v0.1.0-beta.1 · 2026-12-09
 
