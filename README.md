@@ -10,9 +10,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 介面比較：同一件事，兩種填法
 
-![介面比較示意：稅務局表格與本項目的按需展開介面](docs/images/ui-comparison.svg)
-
-*上圖是根據兩個工具的實際表單結構重繪的介面示意，並非實際截圖；本項目示例以 `747ae94` 為準。官方工具：[2026/27 薪俸稅計算表](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)。*
+<!-- 真實截圖待上傳後加入：本項目 docs/images/project-home-2026-27.png；稅務局 docs/images/ird-official-2026-27.png。 -->
 
 我不是想取代稅務局，只是想把同一堆稅務規則換成比較容易理解的填寫流程（最好不用先上完一堂稅務課才知道自己要交多少稅）。
 
@@ -94,7 +92,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ### Interface comparison
 
-The illustration above compares the actual form structures of the [IRD 2026/27 calculator](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm) and this project (revision `747ae94`). It is a schematic, not a browser screenshot.
+Compare the [official IRD 2026/27 calculator](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm) with this project. The table describes the actual input and output workflows.
 
 The point is not to replace the IRD. It is to make the same tax concepts easier to navigate (preferably without taking a tax course first).
 
@@ -199,17 +197,79 @@ The suite now contains eight files. All 500 specialised cases remain; the [exten
 
 Fixed export blocking caused by invalid drafts in disabled fields. The last valid value is retained; collapsed but applicable inputs still require validation. Chromium verification of HTML Git blob `d022d22f15a22d84cfaaab1547121da3d6115752`: 123/123 regression assertions, 2,000/2,000 tax comparisons across both case suites, 2,450/2,450 specialised assertions, and inactive-field and PDF/CSV download checks passed.
 
-[Calculator CI](.github/workflows/ci.yml) 會在推送至 main、提出 PR 時執行測試；UI 掃描發現問題會以非零退出碼結束。要阻止測試未通過的合併及分支式部署，仍須由管理員設定 main 的強制狀態檢查（`Tax calculator checks`）及禁止繞過規則。
+[Calculator CI](.github/workflows/ci.yml) 會在推送至 main、提出 PR 時執行測試；UI 掃描發現問題會以非零退出碼結束。main 已設強制 PR 及狀態檢查（`Tax calculator checks`），並限制強制推送、刪除及繞過；測試通過並不等同正式稅務或安全認證。
 
-[Calculator CI](.github/workflows/ci.yml) runs checks on pushes to main and pull requests; the UI scan exits nonzero when defects are reported. To block merges and branch-based deployments of untested changes, a repository administrator must still enforce the required status check (`Tax calculator checks`) and prevent bypass on main.
+[Calculator CI](.github/workflows/ci.yml) runs checks on pushes to main and pull requests; the UI scan exits nonzero when defects are reported. The main branch requires pull requests and the `Tax calculator checks` status check, and restricts force-pushes, deletion and bypass. Passing tests is not formal tax or security certification.
 
 ## 官方資料 · Official references
 
-- [香港稅務局：2026/27 預算案稅務措施 FAQ](https://www.ird.gov.hk/eng/faq/budget2026_27.htm)
-- [GovHK：基本及其他免稅額](https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm)
-- [GovHK：分開及合併評稅](https://www.gov.hk/tc/residents/taxes/salaries/salariestax/jointassessment.htm)
-- [稅務局：僱主提供住所](https://www.ird.gov.hk/chi/tax/ere_house.htm)
-- [自願醫保認可產品名單](https://www.vhis.gov.hk/en/consumer_corner/list-plans.html)
+以下按主題集中列出計算器、維護文件及測試所引用的官方資料，另附重要資格及特殊個案指引。法例與稅務局最新公布為準。  
+Official sources cited by the calculator, maintenance guide and tests, together with related eligibility and special-case guidance. The legislation and latest IRD guidance prevail.
+
+### 稅率、免稅額及官方計算器 · Rates, allowances and official calculators
+
+- [香港法例第112章《稅務條例》 / Inland Revenue Ordinance (Cap. 112)](https://www.elegislation.gov.hk/hk/cap112)
+- [稅務局：個人稅務資料 / IRD individual tax information](https://www.ird.gov.hk/eng/tax/ind.htm)
+- [免稅額、扣除及稅率表 / Allowances, deductions and tax rate table (PAM 61(e))](https://www.ird.gov.hk/eng/pdf/pam61e.pdf)
+- [GovHK：基本及其他免稅額 / Basic and other allowances](https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm)
+- [傷殘受養人免稅額 / Disabled dependant allowance](https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm#dpa)
+- [GovHK：分開及合併評稅 / Separate and joint assessment](https://www.gov.hk/tc/residents/taxes/salaries/salariestax/jointassessment.htm)
+- [2025/26 官方薪俸稅計算器 / Official salaries tax calculator](https://www.ird.gov.hk/eng/ese/st_comp_2025_26/stc.htm)
+- [2026/27 官方薪俸稅計算器（英文） / Official salaries tax calculator (English)](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)
+- [2026/27 官方薪俸稅計算器（中文） / Official salaries tax calculator (Chinese)](https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm)
+- [2026/27 預算案稅務措施 FAQ / Budget tax measures FAQ](https://www.ird.gov.hk/eng/faq/budget2026_27.htm)
+- [2026/27 預算案計算例子（回歸測試依據） / Budget worked examples (regression test source)](https://www.ird.gov.hk/eng/pdf/2026/example2627.pdf)
+- [2025 年施政報告稅務措施 / 2025 Policy Address tax measures](https://www.ird.gov.hk/eng/tax/policyaddress2025.htm)
+- [2026 年施政報告稅務建議 / 2026 Policy Address tax proposals](https://www.ird.gov.hk/eng/tax/policyaddress2026.htm)
+- [2026 年施政報告稅務建議 FAQ / Policy proposals FAQ](https://www.ird.gov.hk/eng/faq/policyaddress2026.htm)
+
+### 入息、住所福利及特殊情況 · Income, housing benefits and special cases
+
+- [稅務局：應評稅入息 / Assessable income](https://www.ird.gov.hk/eng/tax/ere_inc.htm)
+- [稅務局：僱主提供住所（中文） / Employer-provided residence (Chinese)](https://www.ird.gov.hk/chi/tax/ere_house.htm)
+- [稅務局：僱主提供住所（英文） / Employer-provided residence (English)](https://www.ird.gov.hk/eng/tax/ere_house.htm)
+- [稅務局小冊子 / IRD pamphlet PAM 40(e)](https://www.ird.gov.hk/eng/pdf/pam40e.pdf)
+- [稅務局小冊子 / IRD pamphlet PAM 39(e)](https://www.ird.gov.hk/eng/pdf/pam39e.pdf)
+- [來港工作人士薪俸稅指南 / Salaries tax guide for people coming to work in Hong Kong](https://www.ird.gov.hk/eng/pdf/pam42e.pdf)
+- [取消退休計劃對沖安排涉及的薪俸稅問題 / Tax issues arising from abolition of the offsetting arrangement](https://www.ird.gov.hk/eng/tax/abo_offset.htm)
+- [薪俸稅報稅指引 / Salaries tax return guidance](https://www.ird.gov.hk/eng/pdf/bir60_st_e.pdf)
+
+### 強積金及退休計劃 · MPF and retirement schemes
+
+- [積金局：僱員強制性供款 / MPFA mandatory contributions for employees](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)
+- [合資格年金保費及可扣稅強積金自願性供款 FAQ / QDAP and TVC FAQ](https://www.ird.gov.hk/eng/faq/annuity_qp.htm)
+- [稅務局小冊子索引（包括認可退休計劃供款扣除指引） / IRD pamphlets, including retirement scheme contribution deductions](https://www.ird.gov.hk/eng/paf/pam.htm)
+
+### 住宅租金及居所貸款利息 · Domestic rent and home loan interest
+
+- [住宅租金扣除 FAQ / Domestic rent deduction FAQ](https://www.ird.gov.hk/eng/faq/domestic_rent.htm)
+- [住宅租金扣除例子 / Domestic rent worked examples](https://www.ird.gov.hk/eng/tax/budget/eg_domestic_rent.htm)
+- [GovHK：居所貸款利息 / Home loan interest](https://www.gov.hk/tc/residents/taxes/salaries/allowances/deductions/homeloan.htm)
+- [居所貸款利息 FAQ / Home loan interest FAQ](https://www.ird.gov.hk/eng/faq/hli_basic.htm)
+- [居所貸款利息不同情況例子 / Home loan interest scenarios](https://www.ird.gov.hk/eng/tax/ind_hli_scen.htm)
+- [額外居所貸款利息及住宅租金扣除例子 / Additional housing deduction examples](https://www.ird.gov.hk/eng/tax/eg_ahli.htm)
+
+### 其他扣除 · Other deductions
+
+- [認可慈善捐款（中文 FAQ） / Approved charitable donations (Chinese FAQ)](https://www.ird.gov.hk/chi/faq/adc.htm)
+- [認可慈善捐款（英文） / Approved charitable donations (English)](https://www.ird.gov.hk/eng/tax/adc.htm)
+- [稅務條例釋義及執行指引第37號：認可慈善捐款 / DIPN 37: Approved charitable donations](https://www.ird.gov.hk/eng/pdf/dipn37.pdf)
+- [獲豁免繳稅慈善機構名單 / List of tax-exempt charities](https://www.ird.gov.hk/eng/pdf/s88list_emb.pdf)
+- [GovHK：個人進修開支 / Self-education expenses](https://www.gov.hk/tc/residents/taxes/salaries/allowances/deductions/selfeducation.htm)
+- [個人進修開支 FAQ / Self-education expenses FAQ](https://www.ird.gov.hk/eng/faq/see.htm)
+- [自願醫保保費扣除 FAQ / VHIS qualifying premiums FAQ](https://www.ird.gov.hk/eng/faq/vhis_qp.htm)
+- [個人稅務網站：自願醫保 / Individual Tax Portal: VHIS](https://itp.etax.ird.gov.hk/fe/pw/ntp/static/itp/en_us/vhis.htm)
+- [自願醫保認可產品名單 / Certified VHIS plans](https://www.vhis.gov.hk/en/consumer_corner/list-plans.html)
+- [GovHK：長者住宿照顧開支 / Elderly residential care expenses](https://www.gov.hk/tc/residents/taxes/salaries/allowances/deductions/elderly.htm)
+- [輔助生育服務開支 / Assisted reproductive service expenses](https://www.ird.gov.hk/eng/tax/ars.htm)
+
+### 暫繳稅、稅單及一般指引 · Provisional tax, bills and general guidance
+
+- [GovHK：暫繳稅緩繳 / Holding over provisional tax](https://www.gov.hk/tc/residents/taxes/taxfiling/object/provisional.htm)
+- [稅務局：暫繳稅緩繳 FAQ / Holding over provisional tax FAQ](https://www.ird.gov.hk/chi/faq/hpt.htm)
+- [稅務局常見問題索引 / IRD FAQ index](https://www.ird.gov.hk/eng/faq/all.htm)
+- [GovHK 稅務資料（簡體） / GovHK tax information (Simplified Chinese)](https://www.gov.hk/sc/residents/taxes/)
+- [GovHK 稅務資料（英文） / GovHK tax information (English)](https://www.gov.hk/en/residents/taxes/)
 
 ## 開源授權 · License
 
