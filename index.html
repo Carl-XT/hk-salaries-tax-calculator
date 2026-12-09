@@ -201,7 +201,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <details class="more" id="housingMore"><summary data-t="hbTitle">公司提供住所或者報銷租金？</summary><div id="housingJobs"></div></details>
     <details class="more" id="otherMore"><summary data-t="otherAsk">有股份期權收益或者董事袍金？</summary>
       <div class="row two"><label for="inc_other"><span data-t="otherLabel">股份期權收益、董事袍金等</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="otherHint">全年總額；冇就唔使填</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_other" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_other_s" inputmode="numeric"></div>
-        <div class="tip" hidden data-h="t_other"><ul><li>填已確定要交薪俸稅、但唔計入住所租值同 MPF 入息基數嘅全年總額，例如已實現股份期權收益、獨立非執行董事袍金（唔屬提供住所嘅僱主或其關聯公司入息）。</li><li>一般佣金、津貼、受僱董事薪酬及應計入租值嘅股份獎勵等，請按所屬工作填寫；如有需要，手動修正 MPF 同住所嗰項嘅入息。唔好重複填寫。</li><li>呢度唔會幫你計期權收益、判斷豁免或者分攤海外收入。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">稅務局說明 ↗</a></div>
+        <div class="tip" hidden data-h="t_other"><ul><li>填已確定要交薪俸稅、但唔計入住所租值同 MPF 入息基數嘅全年總額，例如已實現股份期權收益、獨立非執行董事袍金（唔屬提供住所嘅僱主或其關聯公司入息）。</li><li>一般佣金、津貼、受僱董事薪酬及應計入租值嘅股份獎勵等，請計入全年總入息；如有需要，手動修正 MPF 同住所嗰項嘅入息。唔好重複填寫。</li><li>呢度唔會幫你計期權收益、判斷豁免或者分攤海外收入。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">稅務局說明 ↗</a></div>
       </div></details>
   </section>
 
@@ -494,7 +494,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <ul>
         <li data-t="n1">稅款取兩者較低：累進稅率計「應課稅入息實額」（扣除之後再減免稅額），或者標準稅率計「入息淨額」（只減扣除，唔減免稅額）。</li>
         <li data-t="n2">已婚而另一半有收入，會同時計分開評稅同合併評稅，顯示較低嗰個。分開評稅時，子女同供養類免稅額、每位長者嘅院費、租金同自願醫保，會自動揀最慳稅嘅分法；合併評稅就先合併兩個人嘅入息淨額，再扣除。</li>
-        <li data-t="n3">強積金按每月人工計，假設花紅喺同一個月出；同糧單唔同可以自己改。</li>
+        <li data-t="n3">強積金按全年入息平均12個月估算；請按實際合資格供款修改。</li>
         <li data-t="n4">2026/27 嘅寬減要等 2027 年 2 月預算案先知，呢度當 0。暫繳稅分期按一般 75%／25% 估算，以稅單為準。</li>
         <li data-t="n5">已知限制：未支援個人入息課稅、跨境受僱按在港日數比例分攤入息、海外入息豁免及雙重課稅寬免。新入職 MPF 供款假期請按糧單手動調整；複雜夫婦扣除分配未保證全局最優。</li>
       </ul>
@@ -620,7 +620,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       extraH: '大部分人不用管下面两项，有相关情况才填。',
       otherLabel: '股份期权收益、董事袍金等',
       otherHint: '全年总额，没有就不用填',
-      t_other: '<ul><li>填写已确认须缴薪俸税、但不计入住所租值和 MPF 收入基数的全年总额，例如已实现的股份期权收益、独立非执行董事袍金（不属于提供住所的雇主或其关联公司收入）。</li><li>一般佣金、津贴、受雇董事薪酬及应计入租值的股份奖励等，请按所属工作填写；必要时手动修正 MPF 和住所一项的收入。不要重复填写。</li><li>本工具不计算期权收益、不判断豁免或分摊海外收入。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">税务局说明 ↗</a>',
+      t_other: '<ul><li>填写已确认须缴薪俸税、但不计入住所租值和 MPF 收入基数的全年总额，例如已实现的股份期权收益、独立非执行董事袍金（不属于提供住所的雇主或其关联公司收入）。</li><li>一般佣金、津贴、受雇董事薪酬及应计入租值的股份奖励等，请计入全年总收入；必要时手动修正 MPF 和住所一项的收入。不要重复填写。</li><li>本工具不计算期权收益、不判断豁免或分摊海外收入。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">税务局说明 ↗</a>',
       l_b: '花红、双粮、津贴',
       h_b: '课税年度内合计，没有就填 0',
       t_b: '<ul><li>需要报税的入息包括工资、花红、佣金、各种津贴、假期旅费，以及雇主代你支付的开支。</li><li>公司提供住所的话，要另加"租值"（一般为该份工作入息扣除开支后的 10%），请在下面「公司提供住所／报销租金」一项填写。</li><li>法定范围内的遣散费、长期服务金，以及雇主的强积金供款，一般不用课税。</li></ul>',
@@ -819,7 +819,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       nh2: '计算方法与限制',
       n1: '税款取两者较低：累进税率计算"应课税入息实额"（扣除后再减免税额），或标准税率计算"入息净额"（只减扣除，不减免税额）。',
       n2: '已婚而配偶有收入时，同时计算分开评税和合并评税，显示较低者。分开评税时，子女及供养类免税额、每位长者的院费、租金和自愿医保，会自动选择最省税的分法；合并评税则先合并两人的入息净额，再作扣除。',
-      n3: '强积金按每月工资计算，假设花红在同一个月发放；与工资单不同可自行修改。',
+      n3: '强积金按全年收入平均12个月估算；请按实际合资格供款修改。',
       n4: '2026/27 的减免要等 2027 年 2 月预算案才知道，这里按 0 计。暂缴税分期按一般 75%／25% 估算，以税单为准。',
       n5: '已知限制：未支持个人入息课税、跨境受雇按在港日数比例分摊收入、海外收入豁免及双重课税宽免。新入职 MPF 供款假期请按工资单手动调整；复杂夫妻扣除分配未保证全局最优。',
       nh3: '官方资料',
@@ -1946,7 +1946,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     let best=null,approx=false;
     const visit=(i,excluded)=>{
       if(i===choices.length){
-        const r=computeCore(yr,{...st,el:rows.filter(e=>!excluded.has(e._matchIndex))});
+        const r=computeCore(yr,{...st,el:rows.filter(e=>!excluded.has(e._matchIndex))},Math.floor(300000/count));
         approx=approx||r.approx;
         if(!best||r.tax<best.tax||(r.tax===best.tax&&r.gross<best.gross))best=r;
         return;
@@ -1957,10 +1957,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       for(const id of group)excluded.delete(id);
     };
     visit(0,new Set());
-    best.approx=approx;
+    best.approx=approx&&best.tax>0;
     best.careCompared=true;return finish(best);
   }
-  function computeCore(yr, st) {
+  function computeCore(yr, st, searchLimit=300000) {
     st = mig(st);
     const R = Y[yr],
       H = housing(st, R),
@@ -2090,8 +2090,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     };
     // Equal deduction and disability totals produce identical tax; retain one real allocation.
     let careStates = new Map([['0|0',{eY:0,cY:0,dY:0}]]);
-    const SEARCH_LIMIT=300000;
-    const maxCare=Math.max(2,Math.floor(SEARCH_LIMIT/Math.max(1,FO.length)));
+    const maxCare=Math.max(2,Math.min(20000,Math.floor(searchLimit/Math.max(1,FO.length))));
     for(const row of EL){
       const next=new Map(careStates);
       for(const a of careStates.values()){
@@ -2154,6 +2153,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         if(best.cost===0)break search;
       }
     }
+    if(best.cost===0)base.approx=false;
     const B=best, alloc={}, other={}; let remain=B.x-lo;
     for(const pool of pools){const extra=Math.min(pool.hi-pool.lo,Math.max(0,remain));alloc[pool.k]=pool.lo+extra;other[pool.k]=pool.v-alloc[pool.k];remain-=extra;}
     const me=side(st,'',R,{...alloc,hli:hliY,eld:{c:B.cY,a:B.eY}}), sp=side(st,'_s',R,{...other,hli:hliS,eld:{c:Etot.c-B.cY,a:Etot.a-B.eY}});
@@ -2640,9 +2640,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   }
   function advancedWords(){
     return ({
-      yue:{past:'歷史課稅年度',title:'年中搬屋／多份租約？',mode:'租金計算方式',simple:'單一租約（預設）',segments:'按租約分段',actual:'已核實可扣除租金',hint:'填不重疊期間、完整租約嘅合資格租金及其他租客。婚姻變動按婚前、同住及分居後分段，填本人合法申索比例。複雜僱主住所或額外扣除請用已核實金額。',months:'合約期月數',rent:'全份租約合資格租金',other:'其他租客',who:'租約上嘅租客',a:'本人',s:'另一半',b:'兩位',claim:'本人申索比例（%）',add:'新增期間',del:'移除',actualLabel:'已按法例核實嘅最終住宅租金扣除（本人／夫婦合計）',invalid:'請核對租約資料、申索比例及全年上限。期間不可重疊或超過12個月；有僱主住所或婚姻變動兼額外扣除請用已核實金額。',marTitle:'年中結婚、離婚或分居？',marLabel:'婚姻狀態變動',marOpts:['冇／不適用','年中結婚','年中離婚','年中分居','年中喪偶'],mpa:'已確認符合全年已婚人士免稅額（包括另一半全年冇應評稅薪俸入息、冇獨立選擇個人入息課稅，及其他法定條件）',marHint:'只計本人；填已確認屬本人嘅合資格申索。變動當年不計單親免稅額；如屬喪偶或有特殊資格須核對稅務局。暫不支援變動當年自動合併評稅。'},
-      hans:{past:'历史课税年度',title:'年中搬家／多份租约？',mode:'租金计算方式',simple:'单一租约（默认）',segments:'按租约分段',actual:'已核实可扣除租金',hint:'填写不重叠期间、整份租约的合资格租金及其他租客。婚姻变动按婚前、同住及分居后分段，填写本人合法申索比例。复杂雇主住所或额外扣除请使用已核实金额。',months:'合同期月数',rent:'整份租约合资格租金',other:'其他租客',who:'租约上的租客',a:'本人',s:'配偶',b:'双方',claim:'本人申索比例（%）',add:'新增期间',del:'移除',actualLabel:'已按法例核实的最终住宅租金扣除（本人／夫妻合计）',invalid:'请核对租约资料、申索比例及全年上限。期间不可重叠或超过12个月；有雇主住所或婚姻变动兼额外扣除请使用已核实金额。',marTitle:'年中结婚、离婚或分居？',marLabel:'婚姻状态变动',marOpts:['无／不适用','年中结婚','年中离婚','年中分居','年中丧偶'],mpa:'已确认符合全年已婚人士免税额（包括配偶全年无应评税薪俸收入、无独立选择个人入息课税及其他法定条件）',marHint:'只计算本人；填写已确认属于本人的合资格申索。变动当年不计单亲免税额；丧偶或特殊资格须核对税务局。暂不支持变动当年的自动合并评税。'},
-      en:{past:'Historical year',title:'Moved home / multiple tenancies?',mode:'Rent calculation method',simple:'Single tenancy (default)',segments:'Tenancy segments',actual:'Verified rent deduction',hint:'Enter non-overlapping periods, eligible rent for the whole tenancy and other tenants. For marital changes split pre-marriage, cohabiting and post-separation periods, and enter your lawful claim share. Use the verified amount for complex employer housing or additional elections.',months:'Contract months',rent:'Eligible rent for whole tenancy',other:'Other tenants',who:'Tenants on agreement',a:'Self',s:'Spouse',b:'Both',claim:'Your claim share (%)',add:'Add period',del:'Remove',actualLabel:'Verified final domestic rent deduction (individual / household total)',invalid:'Check tenancy periods, claim shares and annual ceiling. Periods must not overlap or exceed 12 months; use a verified amount for employer housing or additional elections with marital changes.',marTitle:'Married, divorced or separated during the year?',marLabel:'Marital change',marOpts:['None / not applicable','Married during year','Divorced during year','Separated during year','Widowed during year'],mpa:'I confirm eligibility for the full married person’s allowance (including no chargeable salaries income or separate personal assessment election by spouse for the year and other statutory conditions)',marHint:'Individual computation only; enter confirmed eligible claims belonging to you. No single parent allowance in the year of change; check widowhood or special eligibility with IRD. Automatic joint assessment in the year of change is not supported.'}
+      yue:{past:'歷史課稅年度',title:'年中搬屋／多份租約？',mode:'租金計算方式',simple:'單一租約（預設）',segments:'按租約分段',actual:'已核實可扣除租金',hint:'填不重疊期間、完整租約嘅合資格租金及其他租客。婚姻變動按婚前、同住及分居後分段，填本人合法申索比例。複雜僱主住所或額外扣除請用已核實金額。',months:'合約期月數',rent:'全份租約合資格租金',other:'其他租客',who:'租約上嘅租客',a:'本人',s:'另一半',b:'兩位',claim:'本人申索比例（%）',add:'新增期間',del:'移除',actualLabel:'已按法例核實嘅最終住宅租金扣除（本人／夫婦合計）',invalid:'請核對租約資料、申索比例及全年上限。期間不可重疊或超過12個月；有僱主住所或婚姻變動兼額外扣除請用已核實金額。',marTitle:'年中結婚、離婚、分居或喪偶？',marLabel:'婚姻狀態變動',marOpts:['冇／不適用','年中結婚','年中離婚','年中分居','年中喪偶'],mpa:'已確認符合全年已婚人士免稅額（包括另一半全年冇應評稅薪俸入息、冇獨立選擇個人入息課稅，及其他法定條件）',marHint:'只計本人；填已確認屬本人嘅合資格申索。變動當年不計單親免稅額；如屬喪偶或有特殊資格須核對稅務局。暫不支援變動當年自動合併評稅。'},
+      hans:{past:'历史课税年度',title:'年中搬家／多份租约？',mode:'租金计算方式',simple:'单一租约（默认）',segments:'按租约分段',actual:'已核实可扣除租金',hint:'填写不重叠期间、整份租约的合资格租金及其他租客。婚姻变动按婚前、同住及分居后分段，填写本人合法申索比例。复杂雇主住所或额外扣除请使用已核实金额。',months:'合同期月数',rent:'整份租约合资格租金',other:'其他租客',who:'租约上的租客',a:'本人',s:'配偶',b:'双方',claim:'本人申索比例（%）',add:'新增期间',del:'移除',actualLabel:'已按法例核实的最终住宅租金扣除（本人／夫妻合计）',invalid:'请核对租约资料、申索比例及全年上限。期间不可重叠或超过12个月；有雇主住所或婚姻变动兼额外扣除请使用已核实金额。',marTitle:'年中结婚、离婚、分居或丧偶？',marLabel:'婚姻状态变动',marOpts:['无／不适用','年中结婚','年中离婚','年中分居','年中丧偶'],mpa:'已确认符合全年已婚人士免税额（包括配偶全年无应评税薪俸收入、无独立选择个人入息课税及其他法定条件）',marHint:'只计算本人；填写已确认属于本人的合资格申索。变动当年不计单亲免税额；丧偶或特殊资格须核对税务局。暂不支持变动当年的自动合并评税。'},
+      en:{past:'Historical year',title:'Moved home / multiple tenancies?',mode:'Rent calculation method',simple:'Single tenancy (default)',segments:'Tenancy segments',actual:'Verified rent deduction',hint:'Enter non-overlapping periods, eligible rent for the whole tenancy and other tenants. For marital changes split pre-marriage, cohabiting and post-separation periods, and enter your lawful claim share. Use the verified amount for complex employer housing or additional elections.',months:'Contract months',rent:'Eligible rent for whole tenancy',other:'Other tenants',who:'Tenants on agreement',a:'Self',s:'Spouse',b:'Both',claim:'Your claim share (%)',add:'Add period',del:'Remove',actualLabel:'Verified final domestic rent deduction (individual / household total)',invalid:'Check tenancy periods, claim shares and annual ceiling. Periods must not overlap or exceed 12 months; use a verified amount for employer housing or additional elections with marital changes.',marTitle:'Married, divorced, separated or widowed during the year?',marLabel:'Marital change',marOpts:['None / not applicable','Married during year','Divorced during year','Separated during year','Widowed during year'],mpa:'I confirm eligibility for the full married person’s allowance (including no chargeable salaries income or separate personal assessment election by spouse for the year and other statutory conditions)',marHint:'Individual computation only; enter confirmed eligible claims belonging to you. No single parent allowance in the year of change; check widowhood or special eligibility with IRD. Automatic joint assessment in the year of change is not supported.'}
     })[S.lang];
   }
   function officialWords(){return ({yue:{spdd:'配偶符合傷殘受養人免稅額資格',rentFixed:'按已協議申索金額計算（選填）',rentSelf:'本人已核實申索額',rentHint:'另一半申索餘額；唔剔就繼續自動慳稅分配。',hliTitle:'已知道可扣除嘅供樓利息？',hliMode:'直接輸入已核實扣除額',hliSelf:'本人合資格扣除',hliSp:'另一半合資格扣除',hliHint:'只填已按業權、法定上限及提名核實嘅最終扣除額，唔係整筆利息。唔會重新分配俾另一半。',invalid:'請核對已核實供樓利息扣除額同資格；改動資料後須重新輸入確認。',spFact:'另一半合資格攞傷殘津貼（按評稅方式計個人或受養人免稅額）',married:'已婚（全年或年內結婚）',single:'單身／分居／離婚／喪偶',yearNote:'如年內結婚且合資格合併評稅，選已婚並填兩位全年入息；租金用已核實申索額分開婚前及婚後資格。'},hans:{spdd:'配偶符合伤残受养人免税额资格',rentFixed:'按已协商申索金额计算（选填）',rentSelf:'本人已核实申索额',rentHint:'配偶申索余额；不勾选则继续自动节税分配。',hliTitle:'已知道可扣除的房贷利息？',hliMode:'直接输入已核实扣除额',hliSelf:'本人合资格扣除',hliSp:'配偶合资格扣除',hliHint:'只填已按业权、法定上限及提名核实的最终扣除额，不是整笔利息。不会重新分配给配偶。',invalid:'请核对已核实房贷利息扣除额及资格；修改资料后须重新输入确认。',spFact:'配偶符合伤残津贴资格（按评税方式计个人或受养人免税额）',married:'已婚（全年或年内结婚）',single:'单身／分居／离婚／丧偶',yearNote:'若年内结婚且符合合并评税资格，选已婚并填两人全年收入；租金用已核实申索额区分婚前及婚后资格。'},en:{spdd:'Spouse qualifies for disabled dependant allowance',rentFixed:'Use agreed claim amounts (optional)',rentSelf:'Your verified claim',rentHint:'The spouse claims the balance. Leave unchecked for automatic lawful optimisation.',hliTitle:'Know your allowable home loan interest?',hliMode:'Enter verified deduction directly',hliSelf:'Your qualifying deduction',hliSp:'Spouse’s qualifying deduction',hliHint:'Enter the final allowable deduction after ownership, statutory limits and nomination, not the whole loan interest. It will not be reassigned to your spouse.',invalid:'Check the verified home loan interest and eligibility; re-enter to confirm after relevant changes.',spFact:'Spouse qualifies for Disability Allowance (personal or dependant allowance according to assessment)',married:'Married (full or part year)',single:'Single / separated / divorced / widowed',yearNote:'If married during the year and eligible for joint assessment, select Married and enter both full-year incomes. Use verified rent claims to distinguish pre- and post-marriage eligibility.'}})[S.lang];}
@@ -2753,7 +2753,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     housingRender();
   }
   const tx = k => (T[S.lang] || {})[k] || Y0[k];
-    function housingRender(){
+  function housingRender(){
     const h=hx(); if(!S.hb||typeof S.hb!=='object') S.hb={};
     const ui={
       yue:{title:'僱主提供住所或者報銷租金',desc:'普通現金房屋津貼照計入人工',known:'已確定嘅應評稅租值（選填）',knownHint:'填本課稅年度嘅合計最終租值，人工欄唔好重複計入。留空會自動估算，填 0 就用零。',months:'提供住所嘅月數',income:'呢段期間嘅現金入息',incomeHint:'留空就按月數估算；唔包括合資格租金報銷',exp:'呢段期間嘅工作開支',expHint:'亦要喺「可以扣稅嘅支出」填全年開支',own:'自己俾嘅租金',ownHint:'扣除公司報銷後嘅金額',rv:'應課差餉租值',rvHint:'呢段期間嘅租值；唔知可以留空',none:'冇',explain:'說明：'},
@@ -3124,7 +3124,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       notesT: '附註',
       notes: [
         '本表按計算機輸入嘅數字自動生成，只供估算，唔構成稅務意見；一切以香港稅務局評稅為準。',
-        '強積金按每月人工 5% 計，每月上限 1,500，假設花紅喺同一個月發放。',
+        '強積金按全年入息平均12個月估算；請按實際合資格供款核對。',
         '2026/27 寬減未公布，暫繳稅分期按一般 75%／25% 估算。'
       ],
       page: (i, n) => '第 ' + i + ' / ' + n + ' 頁'
@@ -3161,7 +3161,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       notesT: '附注',
       notes: [
         '本表根据计算器输入的数字自动生成，仅供估算，不构成税务意见；最终以税务局评税为准。',
-        '强积金按每月工资 5% 计算，每月上限 1,500，假设花红在同一个月发放。',
+        '强积金按全年收入平均12个月估算；请按实际合资格供款核对。',
         '2026/27 减免未公布，暂缴税分期按一般 75%／25% 估算。'
       ],
       page: (i, n) => '第 ' + i + ' / ' + n + ' 页'
@@ -3199,7 +3199,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       notesT: 'Notes',
       notes: [
         'Generated from the figures entered in the calculator. An estimate only, not tax advice; the IRD assessment is final.',
-        'MPF is 5% of monthly pay capped at 1,500 a month, with any bonus assumed paid in one month.',
+        'MPF is estimated from annual income spread across 12 months; check actual qualifying employee contributions.',
         'Any 2026/27 tax reduction is not yet announced; provisional tax instalments assume the usual 75% / 25% split.'
       ],
       page: (i, n) => 'Page ' + i + ' of ' + n
