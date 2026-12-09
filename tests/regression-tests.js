@@ -267,7 +267,7 @@ check('Forecast independently includes optional other income','Provisional scena
   plus('a_kid'); plus('a_new');
   $('forecastMore').open = true; $('forecastEdit').click();
   check('Next-year forecast keeps the newborn count', 'IRD: born on or after 1 April 2025, first two years',
-    {year: doc.querySelector('#yearSeg .on, #yearSeg [aria-pressed="true"]')?.dataset.v, newborn: $('a_new').textContent},
+    {year: $('yearSelect').value, newborn: $('a_new').textContent},
     {year: '2026/27', newborn: '1'});
   $('forecastBack').click(); $('reset').click();
 }
@@ -442,7 +442,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
 {
   $('reset').click();
   doc.querySelector('#langSeg [data-v="en"]').click();
-  doc.querySelector('#yearSeg [data-v="2025/26"]').click();
+  $('yearSelect').value='2025/26';fire($('yearSelect'),'change');
   const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
   put('inc_y','584005');put('d_mpf','18000');
   const rows=w.hkSheet.sheet().left;
@@ -495,9 +495,9 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   doc.querySelector('#langSeg [data-v="en"]').click();
   const select=(id,v)=>{$(id).value=v;fire($(id),'change');};
   const put=(el,v)=>{el.value=v;fire(el,'input');};
-  select('historicalYear','2021/22');
+  select('yearSelect','2021/22');
   check('Historical selection hides not-yet-enacted deductions','UI',{year:w.hkSheet.sheet().year,rentHidden:doc.querySelector('.tg[data-on="rent"]').closest('.it').hidden},{year:'2021/22',rentHidden:true});
-  select('historicalYear','2024/25');
+  select('yearSelect','2024/25');
   check('Historical selection restores applicable deductions','UI',{year:w.hkSheet.sheet().year,rentHidden:doc.querySelector('.tg[data-on="rent"]').closest('.it').hidden},{year:'2024/25',rentHidden:false});
   doc.querySelector('.tg[data-on="rent"]').click();select('leaseMode','segments');
   const v=(i,k)=>doc.querySelector('[data-lease="'+i+'"][data-field="'+k+'"]');
@@ -554,6 +554,15 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('50 large households: exhaustive independent legal allocation comparison','Independent 12,800 discrete combinations per case',{failures,example},{failures:0,example:2090});
   const overlap=compute(yr,{...base,a_p60:6,a_p60l:0,a_p60d:0,a_p60ld:0,el:base.el.map(e=>({...e,dd:false,overlap:1})),inc_y:1400000,inc_y_s:1500000});
   check('Six overlapping care claims with deductions at least equal to allowances','Dominance reduction',{tax:overlap.tax,limited:!!overlap.careLimit,approx:overlap.approx},{tax:58605,limited:false,approx:false});
+}
+{
+  $('reset').click();
+  const select=$('yearSelect'), years=[...select.options].map(o=>o.value);
+  check('One assessment-year selector, newest first','UI',{years:years.join(','),selected:select.value,old:!!$('historicalYear')},{years:'2026/27,2025/26,2024/25,2023/24,2022/23,2021/22,2020/21',selected:'2026/27',old:false});
+  select.value='2022/23';fire(select,'change');
+  for(const lg of ['yue','hans','en'])doc.querySelector('#langSeg [data-v="'+lg+'"]').click();
+  check('Language switches preserve historical year and selector options','UI',{selected:select.value,year:w.hkSheet.sheet().year,count:select.options.length},{selected:'2022/23',year:'2022/23',count:7});
+  $('reset').click();
 }
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
