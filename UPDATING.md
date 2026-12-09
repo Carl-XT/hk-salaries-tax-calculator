@@ -25,13 +25,16 @@ python3 -m pip install numpy playwright
 python3 -m playwright install chromium
 python3 tests/engine3.py 1000
 python3 tests/ui_scan.py
+python3 tests/edge_cases.py
 ```
 
 UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽略。注意：獨立引擎目前未生成僱主住所、MPF 免供月份、QDAP 獨立分配、非均等業權及配偶傷殘等隨機情境；不可把 2,000 組一致當成這些規則已獨立驗證。engine3.py 與 ui_scan.py 原始腳本目前僅列印差異／問題，尚未設定失敗退出碼；接入 CI 前須修正。
 
 重構必須保留 `window.hkTax` 的 `compute`、`Y`、`C`、`billCalc` 接口及結果格式；如拆分源碼，須保留可離線運行的單 HTML 打包產物並驗證其結果及匯出。
 
-補測重點：
+新增 `tests/edge_cases.py`：10 類各 50 個人工構造的邊界／組合情境，兩個年度共 1,000 組計算及 2,450 項數值斷言。已在 HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91` 重跑，全部通過，無頁面腳本錯誤；失敗時回傳非零退出碼。需要 NumPy、Playwright 和 Chromium；可使用 `CHROMIUM_PATH` 指定瀏覽器。這是獨立計算的合成案例，不是 500 個稅務局公布的實例，亦不涵蓋所有法定資格或日期情境。
+
+後續補測及規則核對重點：
 - 僱主住所：4% / 8% / 10%、實際期間收入、自付租金、應課差餉租值選擇及租金扣除期間互斥。[IRD](https://www.ird.gov.hk/eng/tax/ere_house.htm)
 - MPF：首 30 日及隨後不完整糧期的僱員供款假期；目前只可輸入免供款整月估算，實際供款以糧單為準。[MPFA](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)
 - 認可慈善捐款：本人及沒有分居的配偶合計達 HK$100，另檢查 35% 上限、分配及不得重複申索。[DIPN 37](https://www.ird.gov.hk/eng/pdf/dipn37.pdf)
