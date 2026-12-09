@@ -2198,7 +2198,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const i2 = i1 === null ? null : Math.max(0, tot - i1);
       return {bal, prov, tot, household, unknown, i1, i2, refund: Math.max(0, -tot)};
     }
-    const out = estimate(compute(PROV, st));
+    const prior=compute(PROV,st);
+    const out = {...estimate(prior),invalid:!!(prior.careOmitted||prior.careAmbiguous||prior.careLimit||prior.home?.rent?.needsConfirmation)};
     const next = forecastState(st);
     if (next) {
       const assessed = compute(PROV, next);
@@ -2336,11 +2337,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const mj = x => monthlyJobs(S, x), mtot = x => mj(x).reduce((t, j) => t + j.m * j.n + j.b, 0),
       mmpf = x => mj(x).reduce((t, j) => t + autoMpf(j.m, j.n, j.b), 0);
     $('helpSum').textContent = l.helpSum(mtot(''), mtot('_s'), mmpf(''), mmpf('_s'), S.mar === 'married');
-    document.body.classList.toggle('stale', bad.length > 0 || !!r.careOmitted || !!r.careAmbiguous || !!r.careLimit || !!r.home?.rent?.needsConfirmation || !!r._bill?.forecast?.invalid);
+    document.body.classList.toggle('stale', bad.length > 0 || !!r.careOmitted || !!r.careAmbiguous || !!r.careLimit || !!r.home?.rent?.needsConfirmation || !!r._bill?.invalid || !!r._bill?.forecast?.invalid);
     if (bad.length) $('rSub').textContent = bad.every(e => e.id.startsWith('h_share')) ? $('shareError').textContent : l.badIn;
     for (const e of bad) for (let d = e.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
-    for(const id of ['pdf','csv','copy']) $(id).disabled=bad.length>0||!!r.careOmitted||!!r.careAmbiguous||!!r.careLimit||!!r.home?.rent?.needsConfirmation||!!r._bill?.forecast?.invalid;
-    if(r._bill?.forecast?.invalid) $('rSub').textContent += ' '+ft().invalid;
+    for(const id of ['pdf','csv','copy']) $(id).disabled=bad.length>0||!!r.careOmitted||!!r.careAmbiguous||!!r.careLimit||!!r.home?.rent?.needsConfirmation||!!r._bill?.invalid || !!r._bill?.forecast?.invalid;
+    if(r._bill?.invalid || r._bill?.forecast?.invalid) $('rSub').textContent += ' '+ft().invalid;
     if(r.careOmitted) $('rSub').textContent+=' '+careNote.omit;
     else if(r.careAdjusted) $('rSub').textContent+=' '+careNote.adjust;
     if(r.parentAmbiguous) $('rSub').textContent += ' '+$('disabledParentSplitHint').textContent;
@@ -2349,6 +2350,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('rentReconfirm').hidden=!rent?.needsConfirmation;
     $('rentReconfirm').textContent=({yue:'住所期間或租約已改，請核對合資格租金，再按此確認',hans:'住所期间或租约已变更，请核对合资格租金，再点击确认',en:'Housing or tenancy changed. Check eligible rent, then click to confirm'})[S.lang];
     if(rent?.needsConfirmation) $('rSub').textContent+=' '+$('rentReconfirm').textContent;
+    if(S.mar!=='married'&&S.on_vhis&&(S.vh||[]).some(v=>v.jointOwner==='s'&&num(v,'jointTotal')>0)) $('rSub').textContent+=' '+({yue:'只屬另一半嘅聯名醫保保費已排除。',hans:'仅属于配偶的联名医保保费已排除。',en:'Spouse-only joint VHIS premiums are excluded.'})[S.lang];
     if(r.careLimit) $('rSub').textContent += ' '+l.careLimit;
     if(r.approx&&!bad.length) $('rSub').textContent += ' '+hx().approx;
     const totInc = r.inc + r.si;
@@ -3249,21 +3251,21 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         const x = strip(lab);
         return { k, t: x.t, s: x.s, a: amt, m: m || '' };
       },
-      neg = n => '(' + f(n) + ')',
+      neg = n => '(' + money(n) + ')',
       used = l.cUse;
     const money=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
     const comp = (title, incRows, D, p, A) => {
       const o = [row('h2', title), row('sec', l.sec.inc)];
-      incRows.forEach(x => o.push(row('ln', x[0], f(x[1]))));
+      incRows.forEach(x => o.push(row('ln', x[0], money(x[1]))));
       if (D.length) {
         o.push(row('sec', l.sec.ded));
         D.forEach(d => o.push(row('ln', (d.pre || '') + l.de[d.k] + (d.c > d.a ? l.capd(d.c) : ''), neg(d.a))));
       }
-      o.push(row('tot', l.ni, f(p.NI)));
+      o.push(row('tot', l.ni, money(p.NI)));
       o.push(row('sec', l.sec.alw));
       if (!A.length) o.push(row('ln', '—', '—'));
       A.forEach(a => o.push(row('ln', l.al[a.k] + (a.n > 1 ? ' × ' + a.n : ''), neg(a.a))));
-      o.push(row('tot', l.nci, f(p.nci)));
+      o.push(row('tot', l.nci, money(p.nci)));
       o.push(row('sec', l.sec.tax));
       p.b.forEach(b => {
         if (b.a > 0) o.push(row('ln', money(b.a) + ' × ' + Math.round(b.t * 100) + '%', money(b.x)));
