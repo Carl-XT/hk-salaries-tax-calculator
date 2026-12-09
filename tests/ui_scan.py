@@ -32,11 +32,10 @@ async def new_page(b, vw=1280, scheme='light', *, height=900, load=True):
     return ctx, pg, errs
 
 async def every_field(pg):
-    # The scan exercises every field: monthly income working, all three family groups, and 2025/26
+    # The scan exercises annual income, all three family groups, and 2025/26
     # so that step 4 shows, with the amount of provisional tax paid. first_use() covers the defaults.
     await pg.evaluate("""()=>{const c=s=>document.querySelector(s);
       c('#yearSeg [data-v="2025/26"]').click();
-      if(c('#inc_y').offsetParent){ c('#incHelp').click(); c('#helpUse').click(); }
       for(const k of ['fk','fp','fo']){const b=c('.tg[data-on="'+k+'"]'); if(b.getAttribute('aria-pressed')!=='true') b.click();}
       c('#paidSeg [data-v="y"]').click();}""")
 
@@ -48,30 +47,20 @@ async def first_use(b):
         else: await pg.goto(URL)
         seen = await pg.evaluate("""()=>({lang:document.documentElement.lang,
           year:document.querySelector('#yearSeg [aria-pressed="true"]').dataset.v,
-          yearly:!!document.getElementById('inc_y').offsetParent, monthly:!!document.getElementById('inc_m').offsetParent,
+          yearly:!!document.getElementById('inc_y').offsetParent, monthly:!!document.getElementById('inc_m'),
           kids:!!document.querySelector('.step[data-k="a_kid"]').offsetParent, tax:document.getElementById('rBig').textContent})""")
         want = {'lang': 'en', 'year': '2026/27', 'yearly': True, 'monthly': False, 'kids': False, 'tax': 'HK$ 20,590'}
         for k, v in want.items():
             if seen[k] != v: bad(f'first use: {k} is {seen[k]!r}, expected {v!r}')
-        await pg.click('#incHelp'); await pg.fill('#inc_m', '10000')
-        await pg.fill('#inc_m', 'abc'); await pg.click('#helpCancel')
         assert await pg.is_visible('#rSample')
-        assert await pg.get_attribute('#inc_m', 'aria-invalid') != 'true'
+        assert await pg.locator('#incHelp, #inc_m, #inc_n, #inc_b').count() == 0
+        assert await pg.locator('#mSeg button').all_text_contents() == ['Single', 'Married']
+        assert await pg.evaluate("Math.abs(document.querySelector('#mSeg button:first-child').getBoundingClientRect().top-document.querySelector('#mSeg button:last-child').getBoundingClientRect().top)<1")
         await pg.fill('#inc_y', '-5')
         error_id = await pg.get_attribute('#inc_y', 'aria-describedby')
         assert await pg.is_visible('#' + error_id) and 'positive' in await pg.text_content('#' + error_id)
         await pg.fill('#inc_y', '250000'); await pg.locator('#inc_y').blur()
         if (await pg.text_content('#rBig')) != 'HK$ 3,550': bad('first use: yearly 250,000 should give HK$ 3,550')
-        await pg.click('#incHelp'); await pg.fill('#inc_m', '20000'); await pg.fill('#inc_n', '8.5'); await pg.fill('#inc_b', '15000')
-        await pg.locator('#inc_b').blur()
-        if (await pg.text_content('#rBig')) != 'HK$ 3,550': bad('first use: the monthly helper must not change the result before it is used')
-        await pg.click('#helpCancel')
-        if (await pg.input_value('#inc_y')) != '250,000': bad('first use: cancelling the helper should keep 250,000')
-        await pg.click('#incHelp')
-        assert await pg.input_value('#inc_m') == '20,833' and await pg.input_value('#inc_n') == '12'
-        await pg.fill('#inc_m', '20000'); await pg.fill('#inc_n', '8.5'); await pg.fill('#inc_b', '15000')
-        await pg.click('#helpUse'); await pg.click('#helpUse')
-        if (await pg.input_value('#inc_y')) != '185,000': bad('first use: 20,000 x 8.5 + 15,000 should fill 185,000')
         await pg.fill('#inc_y', '120000'); await pg.locator('#inc_y').blur()
         assert await pg.input_value('#d_mpf') == '6,000'
         await pg.click('#mSeg [data-v="married"]'); await pg.fill('#inc_y_s', '360000')
@@ -82,7 +71,7 @@ async def first_use(b):
         if errs: bad(f'first use: errors {set(errs)}')
     finally:
         await ctx.close()
-    print('  defaults, yearly income, monthly helper and family box checked')
+    print('  defaults, annual income, compact marital buttons and family box checked')
 
 async def set_val(pg, sel, v):
     await pg.fill(sel, v)
@@ -91,7 +80,7 @@ async def open_everything(pg):
     await pg.click('#mSeg button[data-v="married"]')
     for on in ['vhis', 'hli', 'rent', 'tvc', 'don', 'edu', 'exp', 'eld', 'ars']:
         await pg.click(f'.tg[data-on="{on}"]')
-    await pg.click('#vhAdd'); await pg.click('#elAdd'); await pg.click('#jobAdd')
+    await pg.click('#vhAdd'); await pg.click('#elAdd')
     await pg.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
     for q in await pg.query_selector_all('.q'):
         if await q.is_visible(): await q.click()
@@ -165,10 +154,6 @@ async def controls(b):
     if not await pg.is_enabled('#mpfChip'): bad('MPF: back-to-auto button not offered after typing')
     await pg.click('#mpfChip')
     if await pg.is_enabled('#mpfChip'): bad('MPF: auto status should not look clickable')
-    await pg.click('#jobAdd'); await pg.fill('#jobList input[data-f="m"]', '12000'); await pg.fill('#jobList input[data-f="n"]', '5')
-    await pg.fill('#jobList input[data-f="m_s"]', '9000'); await pg.click('#jobAdd'); await pg.click('#jobList [data-jdel="1"]')
-    jobs = await pg.evaluate("document.querySelectorAll('#jobList .jobH').length")
-    if jobs != 1: bad(f'jobs: expected 1 extra job block, got {jobs}')
     await pg.click('#vhAdd'); await pg.click('#vhAdd')
     dels = await pg.query_selector_all('#vhList [data-del]')
     if dels: await dels[0].click()
@@ -185,10 +170,9 @@ async def edge_inputs(b):
     print('== Edge inputs')
     ctx, pg, errs = await new_page(b, 390)
     big = lambda: pg.text_content('#rBig')
-    cases = [('#inc_m', '', True), ('#inc_m', '0', True), ('#inc_m', '９９，０００', True), ('#inc_m', ' 1,234.5 ', True),
-             ('#inc_m', 'HK$ 30,000', True), ('#inc_m', '-5', False), ('#inc_m', '1e6', False), ('#inc_m', '1.2.3', False),
-             ('#inc_m', 'abc', False), ('#inc_m', '999999999999', True), ('#inc_n', '13', True), ('#inc_n', '0', True),
-             ('#inc_n', '-1', False), ('#inc_b', '0.4', True), ('#inc_m', '30000', True)]
+    cases = [('#inc_y', '', True), ('#inc_y', '0', True), ('#inc_y', '９９，０００', True), ('#inc_y', ' 1,234.5 ', True),
+             ('#inc_y', 'HK$ 30,000', True), ('#inc_y', '-5', False), ('#inc_y', '1e6', False), ('#inc_y', '1.2.3', False),
+             ('#inc_y', 'abc', False), ('#inc_y', '999999999999', True), ('#inc_y', '0.4', True), ('#inc_y', '360000', True)]
     for sel, v, ok in cases:
         before = await big()
         await set_val(pg, sel, v)
@@ -200,10 +184,8 @@ async def edge_inputs(b):
         await page_text_checks(pg, 'yue', f'edge {sel}={v!r}')
         print(f'  {sel} {v!r:>16} -> {after.strip()} {"(held)" if stale else ""}')
         if not ok: await set_val(pg, sel, '30000')
-    # months field shows clamp after blur
-    await set_val(pg, '#inc_n', '13'); await pg.click('h1'); print('  months 13 shows', await pg.input_value('#inc_n'))
     # huge income: standard-rate two-tier label
-    await set_val(pg, '#inc_m', '0'); await set_val(pg, '#inc_b', '80000000')
+    await set_val(pg, '#inc_y', '80000000')
     await pg.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
     txt = await pg.evaluate("document.body.innerText")
     print('  80M income ->', (await big()).strip())
@@ -212,10 +194,10 @@ async def edge_inputs(b):
     await ctx.close()
 
 SCEN = {
-    'single':  [('#inc_m', '35000'), ('#inc_b', '40000')],
-    'refund':  [('#inc_m', '20000'), ('#inc_b', '0'), ('#c_paid', '30000')],
-    'ultra':   [('#inc_m', '0'), ('#inc_b', '8000000')],
-    'couple':  [('click', '#mSeg button[data-v="married"]'), ('#inc_m', '60000'), ('#inc_m_s', '12000'),
+    'single':  [('#inc_y', '460000')],
+    'refund':  [('#inc_y', '240000'), ('#c_paid', '30000')],
+    'ultra':   [('#inc_y', '8000000')],
+    'couple':  [('click', '#mSeg button[data-v="married"]'), ('#inc_y', '720000'), ('#inc_y_s', '144000'),
                 ('click', '.tg[data-on="rent"]'), ('#d_rent', '90000'), ('click', '.tg[data-on="hli"]'), ('#d_hli', '120000'),
                 ('click', '#rWhoSeg [data-v="b"]'), ('#h_m', '4')],
 }
@@ -305,10 +287,10 @@ async def inactive_inputs(b):
         await blocked(True)
         await pg.evaluate("document.querySelector('#c3').open=true")
         await toggle('edu'); await blocked(False)
-        await pg.click('#mSeg [data-v="married"]'); await invalid('#inc_m_s')
+        await pg.click('#mSeg [data-v="married"]'); await invalid('#inc_y_s')
         await pg.click('#mSeg [data-v="single"]'); await blocked(False)
         await pg.click('#mSeg [data-v="married"]'); await blocked(False)
-        assert await pg.input_value('#inc_m_s') == '1,200'
+        assert await pg.input_value('#inc_y_s') == '1,200'
         await pg.click('#mSeg [data-v="single"]'); await invalid('#c_paid')
         await pg.click('#yearSeg [data-v="2026/27"]'); await blocked(False)
         await pg.click('#yearSeg [data-v="2025/26"]'); await blocked(False)
@@ -370,8 +352,7 @@ async def provisional_forecast(b):
             await load()
             await every_field(pg)
             await pg.click('#langSeg [data-v="en"]')
-            await pg.fill("#inc_m", "50000")
-            await pg.fill("#inc_b", "50000")
+            await pg.fill("#inc_y", "650000")
             await pg.fill("#d_mpf", "0")
             await pg.fill("#c_paid", "20000")
             await pg.locator("#c_paid").blur()
@@ -381,17 +362,16 @@ async def provisional_forecast(b):
             await pg.click("#forecastEdit")
             assert (await state())["forecastEditing"] and (await state())["year"] == "2026/27"
             assert await pg.is_visible("#forecastBanner") and not await pg.is_visible("#cashCard")
-            await pg.fill("#inc_m", "40000")
-            await pg.fill("#inc_b", "20000")
+            await pg.fill("#inc_y", "500000")
             await pg.fill("#d_mpf", "0")
             await pg.click('.tg[data-on="edu"]')
             await pg.fill("#d_edu", "10000")
             await pg.locator("#d_edu").blur()
-            assert (await state())["forecastEditing"] and (await state())["inc_m"] == "40000"
+            assert (await state())["forecastEditing"] and (await state())["inc_y"] == "500000"
             await pg.click("#forecastBack")
             st = await state()
-            assert st["inc_m"] == "50000" and st["inc_b"] == "50000" and st["c_paid"] == "20000"
-            assert st["nextInputs"]["inc_m"] == "40000" and st["nextInputs"]["d_edu"] == "10000"
+            assert st["inc_y"] == "650000" and st["c_paid"] == "20000"
+            assert st["nextInputs"]["inc_y"] == "500000" and st["nextInputs"]["d_edu"] == "10000"
             after = await bill()
             assert all(after[k] == v for k, v in before.items()), (before, after)
             assert after["forecast"]["prov"] == 40650, after
@@ -415,12 +395,11 @@ async def provisional_forecast(b):
             await pg.click("#forecastEdit")
             assert await pg.is_visible("#forecastBanner")
             assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
-            await pg.fill("#inc_m", "0")
-            await pg.fill("#inc_b", "0")
-            await pg.locator("#inc_b").blur()
+            await pg.fill("#inc_y", "0")
+            await pg.locator("#inc_y").blur()
             await pg.click('#yearSeg [data-v="2025/26"]')
             assert (await bill())["forecast"]["prov"] == 0
-            assert (await state())["inc_m"] == "50000"
+            assert (await state())["inc_y"] == "650000"
             await pg.click("#forecastClear")
             assert "forecast" not in await bill() and await bill() == before
             await pg.click("#reset")
