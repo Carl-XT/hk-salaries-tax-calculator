@@ -32,7 +32,7 @@ MUTANTS = [
     ('Donation threshold 100 → 101', ">= 100) ? v('don') : 0", ">= 101) ? v('don') : 0"),
     ('Couple assisted-reproduction cap per person', "arsPool=st.on_ars?Math.min(C.ars,num(st,'d_ars')+num(st,'d_ars_s')):0",
      "arsPool=st.on_ars?Math.min(C.ars,num(st,'d_ars'))+Math.min(C.ars,num(st,'d_ars_s')):0"),
-    ('Rent cap not pro-rated by months', '((cap * m) / 12) * sh', 'cap * sh'),
+    ('Rent cap not pro-rated by months', 'ceiling = cap * eligibleMonths / 12', 'ceiling = cap'),
     ('Rent shared tenants ignored', "sh = k(w) / (k(w) + cn(st, 'h_ro')),", 'sh = 1,'),
 ]
 

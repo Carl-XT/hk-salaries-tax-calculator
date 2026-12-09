@@ -136,7 +136,8 @@ def cases():
     for (n1,s1,n2,s2),(rent,others) in it.product(((0,0,0,0),(3,0,0,0),(6,0,3,3),(3,0,3,6),(6,0,6,6)),
             it.product((60000,100000,120000,180000,300000),(0,1))):
         occupied=len(set(range(s1,s1+n1))|set(range(s2,s2+n2)))
-        cap=(100000*(12-occupied)/12)/(1+others); d=min(rent/(1+others),cap)
+        eligible_fraction = (12 - occupied) / 12
+        d = min(rent, 100000) * eligible_fraction / (1 + others)
         rv=30000*n1*.1+20000*n2*.1; inc=600000+rv
         st=dict(inc_m=30000,jobs=[dict(m=20000,n=12,b=0)],on_rent=True,d_rent=rent,h_m=12,h_ro=others,
                 hb={'0':dict(type=.1,months=n1,start=s1),'1':dict(type=.1,months=n2,start=s2)})

@@ -239,6 +239,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="rent" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_rent">我租樓住</span><small data-t="ih_rent">有書面租約兼打咗釐印；租住期間你同另一半都冇香港住宅物業</small></button>
      <div class="body" id="b_rent" hidden>
+      <p class="note" id="rentPeriodNote" data-t="rentPeriodNote" hidden>全年租金會按月平均估算。如果租金有變，或者只租咗部分年度，請只填合資格月份嘅實付租金，並喺進階欄填返相應月數。</p>
       <p class="note bothOnly" data-t="n_both">你兩樣都剔咗：租金只計未買樓之前嘅月份，喺下面「進階」填租咗幾多個月。</p>
       <div class="row"><label for="d_rent"><span data-t="l_rentamt">成份租約今年嘅租金</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small id="rentHint"></small></label><div class="money"><span>HK$</span><input id="d_rent" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_rent"><ul><li>填成份租約今年嘅租金，唔係你嗰份；上限會按租客人數同月數自動攤分。</li><li>要有書面兼打咗釐印嘅租約，單位係你嘅主要居所。上限 100,000 按租咗嘅月數同租客人數攤分；夫婦同住只計一份上限，可以協議點分，呢度會揀最慳稅嘅分法。</li><li>以下期間嘅租金唔扣得：你或者另一半持有香港住宅物業、住公屋、向屋企人或者自己控制嘅公司租、僱主提供或者資助住屋。</li><li>年中買樓搬入：租金只計買樓之前嘅月份，之後計供樓利息，兩樣可以同一年扣。</li><li>額外 20,000 只限同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女連續同住最少 6 個月（稅務局局長可以接納較短期間）；租金同供樓利息嘅額外扣除加埋，一世最多用 19 個課稅年度。</li></ul><a href="https://www.ird.gov.hk/eng/tax/budget/eg_domestic_rent.htm" target="_blank" rel="noopener">租金計算例子 ↗</a><a href="https://www.ird.gov.hk/eng/tax/eg_ahli.htm" target="_blank" rel="noopener">年中由租轉供例子 ↗</a><a href="https://www.ird.gov.hk/chi/faq/adc.htm" target="_blank" rel="noopener">額外扣除 ↗</a></div></div>
@@ -655,6 +656,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         A('https://www.vhis.gov.hk/en/consumer_corner/list-plans.html', '认可产品名单'),
 
       l_hliamt: '整笔房贷今年的利息',
+      rentPeriodNote: '全年租金按月平均估算。如果租金有变化，或只租了部分年度，请只填合资格月份实际支付的租金，并在进阶选项填写对应月数。',
       l_rentamt: '整份租约今年的租金',
       l_hwho: '业主',
       l_rwho: '租约上的租客',
@@ -863,6 +865,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         A('https://www.vhis.gov.hk/en/consumer_corner/list-plans.html', 'List of certified plans'),
 
       l_hliamt: 'Interest on the whole mortgage this year',
+      rentPeriodNote: 'Full-year rent is averaged by month. If rent changed or you rented for only part of the year, enter the actual rent for the eligible months and set the matching month count below.',
       l_rentamt: 'Rent for the whole tenancy this year',
       l_hwho: 'Owner(s)',
       l_rwho: 'Named tenant(s)',
@@ -1576,8 +1579,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const T = num(st, 'd_rent'),
         w = mar ? st.h_rwho || 'a' : 'a',
         sh = k(w) / (k(w) + cn(st, 'h_ro')),
-        m = Math.min(months(st, 'h_m'), 12-housingMonths(st));
-      rent = { hh: Math.min(T * sh, ((cap * m) / 12) * sh) };
+        rentedMonths = months(st, 'h_m'),
+        excludedMonths = housingMonths(st),
+        eligibleMonths = Math.min(rentedMonths, 12 - excludedMonths),
+        eligibleRent = rentedMonths ? T * eligibleMonths / rentedMonths : 0,
+        ceiling = cap * eligibleMonths / 12;
+      rent = { hh: Math.min(eligibleRent, ceiling) * sh, hasEmployerHousing: excludedMonths > 0 };
     }
     if (st.on_hli) {
       const T = num(st, 'd_hli'),
@@ -1973,6 +1980,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
    6. RENDERING
    ================================================================ */
   const COL = ['#f6c9d8', '#f09ab7', '#ea6b96', '#e43d77', '#e0115f'];
+  function assessmentMethod(r, l) {
+    const rate = r.p.useStd ? l.std : l.prog;
+    if (r.way === 'joint') return l.joint + ' · ' + rate;
+    if (r.way !== 'sep') return rate;
+    if (r.p.useStd === r.pp.useStd) return l.sep + ' · ' + rate;
+    const spouseRate = r.pp.useStd ? l.std : l.prog;
+    return [l.sep, tx('colYou') + ' · ' + rate, tx('colSp') + ' · ' + spouseRate].join(' / ');
+  }
   function render() {
     housingSync();
     shareSync();
@@ -1997,16 +2012,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const totInc = r.inc + r.si;
     $('rEff').textContent = (totInc ? (r.tax / totInc) * 100 : 0).toFixed(1) + '%';
     $('rMon').textContent = f(r.tax / 12);
-    $('rWay').textContent =
-      (r.way === 'joint' ? l.joint + ' · ' : r.way === 'sep' ? l.sep + ' · ' : '') +
-      (p.useStd ? l.std : l.prog);
+    $('rWay').textContent = assessmentMethod(r, l);
     const gI = r.way === 'joint' ? r.inc + r.si : r.inc,
-      aU = Math.min(p.allow, p.NI);
+      aU = p.useStd ? 0 : Math.min(p.allow, p.NI);
     const segs = [
       { c: 'var(--ded)', w: gI - p.NI, l: l.ded },
       { c: 'var(--alw)', w: aU, l: l.alw }
     ];
-    if (p.useStd) segs.push({ c: COL[4], w: p.NI - aU, l: l.std });
+    if (p.useStd) segs.push({ c: COL[4], w: p.NI, l: l.std });
     else p.b.forEach((o, i) => segs.push({ c: COL[i], w: o.a, l: Math.round(o.t * 100) + '%' }));
     const tot = Math.max(
         1,
@@ -2119,6 +2132,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       $('mpfBox' + x).classList.toggle('auto', !man);
       if (!man && document.activeElement !== $('d_mpf' + x)) $('d_mpf' + x).value = f(a);
     }
+    $('rentPeriodNote').hidden = !r.home?.rent?.hasEmployerHousing;
     $('rentHint').textContent = r.home && r.home.rent ? l.homeH(r.home.rent.hh) : '';
     $('hliHint').textContent = r.home && r.home.hli ? l.homeH(r.home.hli.hh) : '';
     $('eldHint').textContent = l.cap(Y[S.year].eld);
@@ -2800,9 +2814,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       },
       neg = n => '(' + f(n) + ')',
       used = l.cUse;
-    const wayTxt =
-      (r.way === 'joint' ? l.joint + ' · ' : r.way === 'sep' ? l.sep + ' · ' : '') +
-      (r.p.useStd ? l.std : l.prog);
     const comp = (title, incRows, D, p, A) => {
       const o = [row('h2', title), row('sec', l.sec.inc)];
       incRows.forEach(x => o.push(row('ln', x[0], f(x[1]))));
@@ -2830,7 +2841,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     // Key figures for the band at the top: the answer first.
     const kpi = [
       { t: l.lab(S.year, r.way === 'sep'), v: 'HK$ ' + f(r.tax), big: true },
-      { t: P.way, v: wayTxt },
+      { t: P.way, v: assessmentMethod(r, l) },
       { t: document.querySelector('[data-t="st_eff"]').textContent, v: eff }
     ];
     let bill = [];
@@ -3146,9 +3157,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   // A tall desktop result follows the page until its bottom is visible; no nested scrollbar.
   const resultPanel = document.querySelector('.res');
   const resultGrid = document.querySelector('.main');
-  const desktopResult = window.matchMedia('(min-width: 1051px)');
+  const desktopResult = window.matchMedia?.('(min-width: 1051px)');
   function fitRes() {
-    if (!desktopResult.matches) {
+    if (!desktopResult?.matches) {
       resultPanel.style.removeProperty('--res-top');
       document.documentElement.style.removeProperty('--pillR');
       return;
@@ -3169,7 +3180,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitRes);
   // Return to the natural grid start on desktop (a sticky element may already be in view).
   $('mbar').addEventListener('click', () => {
-    (desktopResult.matches ? resultGrid : resultPanel).scrollIntoView({behavior: 'smooth', block:'start'});
+    (desktopResult?.matches ? resultGrid : resultPanel).scrollIntoView({behavior: 'smooth', block:'start'});
   });
   if ('IntersectionObserver' in window)
     new IntersectionObserver(([e]) => $('mbar').classList.toggle('away', e.isIntersecting)).observe($('rBig'));
