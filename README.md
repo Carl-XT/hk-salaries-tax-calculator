@@ -28,13 +28,11 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 已知問題及適用範圍
 
-以下是已公開版本的限制及待驗證情況（審查基準：`747ae94`）。開發中的修正須合併並通過相關測試後，才會從清單移除。未有具代表性的納稅人樣本驗證，因此不聲稱覆蓋 99% 的納稅人。
+以下是已公開版本的限制及待驗證情況（審查基準：`cb9c83f`）。開發中的修正須合併並通過相關測試後，才會從清單移除。未有具代表性的納稅人樣本驗證，因此不聲稱覆蓋 99% 的納稅人。
 
 | 情況 | 現有限制／建議做法 |
 | --- | --- |
-| 全年入息與按月計算互換 | 轉換可能覆蓋原有全年金額，或重新估算 MPF、遺漏其他工作住所福利；核對轉換前後的入息及扣除。 |
-| 隱藏欄位的錯誤輸入 | 按月／全年或暫繳稅選項切換後，隱藏的非法輸入可能仍阻止匯出；待專項修正及測試。 |
-| 不規則入息及 MPF | 全年模式假設 12 個相同月份；按月模式以整月估算，花紅假設集中於一個月。月中入職離職、供款假期、收入波動、免供款及 ORSO 等，請以實際合資格雇員供款為準，手動輸入。 |
+| 不規則入息及 MPF | 全年模式假設 12 個相同月份；按月模式支援小數月數，MPF 按比例估算，花紅假設集中於一個月。月中入職離職、供款假期、收入波動、免供款及 ORSO 等，請以實際合資格雇員供款為準，手動輸入。 |
 | 多份租約或租客人數變化 | 現有單一租約資料不足以精確反映年中搬家、租客人數變動及不同租期；須逐份租約核對法定扣除及上限。預付租金須按合資格租住期間核對。 |
 | 年中結婚、離婚、分居或喪偶 | 單身／已婚選項不能完整表達婚姻狀態變動及其對申索資格、租金與評稅方式的影響。 |
 | 一次性入息追溯評稅（Lump sum relating back） | 尚未自動計算合資格補發薪金、約滿酬金、離職／退休酬金追溯至相關期間的稅負；可參考官方計算工具（一般最多 36 個月，須符合條件）。 |
@@ -77,7 +75,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ### 使用方式與私隱
 
-[打開計算器](https://hksalarytax.pages.dev/)，選擇課稅年度，填寫全年總入息（唔知可以按月計），再剔適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接在現代瀏覽器中離線使用（下載的檔案為 `HK-Salaries-Tax-Calculator.html`）；外部字型無法載入時會使用系統字型。
+[打開計算器](https://hksalarytax.pages.dev/)，選擇課稅年度，填寫全年總入息（唔知可以用按月輔助計算器；支援小數工作月數），再剔適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接在現代瀏覽器中離線使用（下載的檔案為 `HK-Salaries-Tax-Calculator.html`）；外部字型無法載入時會使用系統字型。
 
 稅務計算在瀏覽器內完成，沒有專門收集稅務資料的後端或登入系統。表格資料透過 `localStorage` 保存在本機，可以重設表格或清除網站資料。共用裝置時請留意。Google Fonts、Cloudflare Pages 及 GitHub Pages 等服務仍可能處理一般網站存取資訊。
 
@@ -111,13 +109,11 @@ The point is not to replace the IRD. It is to make the same tax concepts easier 
 
 ### Known limitations and scope
 
-These are the limitations and verification gaps of the reviewed public revision (`747ae94`). Work in progress is not treated as resolved until merged and tested. No representative taxpayer dataset has established a 99% coverage rate.
+These are the limitations and verification gaps of the reviewed public revision (`cb9c83f`). Work in progress is not treated as resolved until merged and tested. No representative taxpayer dataset has established a 99% coverage rate.
 
 | Situation | Current limitation / recommended action |
 | --- | --- |
-| Yearly/monthly income switching | Switching may overwrite the yearly amount, re-estimate MPF or omit housing benefits from another job. Check income and deductions before and after switching. |
-| Invalid hidden inputs | Invalid drafts may continue to block exports after changing income mode or provisional-tax options; targeted fixes and tests are pending. |
-| Irregular income and MPF | Annual mode assumes twelve equal months; monthly mode uses whole months and a single bonus month. Use actual eligible employee contributions for partial months, contribution holidays, variable pay, exempt employees or ORSO. |
+| Irregular income and MPF | Annual mode assumes twelve equal months; monthly mode supports fractional months and prorates estimated MPF, assuming a single bonus month. Use actual eligible employee contributions for partial months, contribution holidays, variable pay, exempt employees or ORSO. |
 | Multiple tenancies or changing co-tenants | A single tenancy entry cannot precisely represent moves, changes in co-tenants or differing tenancy periods. Check each qualifying tenancy and the statutory ceilings separately; check prepaid rent against the qualifying rental period. |
 | Changes in marital status during the year | Single/married inputs cannot fully represent marriage, divorce, separation or widowhood and their effects on eligibility, rent and assessment method. |
 | Lump sum relating back | Does not automatically calculate qualifying back pay, gratuities or termination/retirement awards related back to earlier periods; see the official tool (normally up to 36 months, subject to eligibility). |
@@ -160,7 +156,7 @@ It's a free personal project and still in beta. Bugs, criticism, suggestions, or
 
 ### How to use
 
-[Open the calculator](https://hksalarytax.pages.dev/), select the year of assessment, enter your total income for the year (or work it out by month), and tick the allowances and deductions that apply. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Web fonts load from Google Fonts when online; offline, system fonts are used instead.
+[Open the calculator](https://hksalarytax.pages.dev/), select the year of assessment, enter your total income for the year (or use the monthly helper, which supports fractional working months), and tick the allowances and deductions that apply. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Web fonts load from Google Fonts when online; offline, system fonts are used instead.
 
 ### Privacy
 

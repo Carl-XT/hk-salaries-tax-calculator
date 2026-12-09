@@ -176,7 +176,7 @@ check('Each spouse claims one dependent parent 60+ (360,000 each) → 10,400 + 1
   (()=>{const r=compute('2026/27',st({mar:'married',inc_b:'360000',inc_b_s:'360000',a_p60:2}));return{way:r.way,tax:r.tax}})(),{way:'sep',tax:20800});
 check('Child allowances still go to one spouse en bloc (360,000 each, 2 children) 2026/27','GovHK: all child allowances claimed by one spouse',
   (()=>{const r=compute('2026/27',st({mar:'married',inc_b:'360000',inc_b_s:'360000',a_kid:2}));const kidsY=r.A.filter(o=>o.k==='child').length,kidsS=(r.spA||[]).filter(o=>o.k==='child').length;return{claimants:kidsY+kidsS}})(),{claimants:1});
-{const el=$('inc_b'),big=()=>$('rBig').textContent,before=big();
+{const el=$('inc_y'),big=()=>$('rBig').textContent,before=big();
  const typ=v=>{el.value=v;el.dispatchEvent(new w.Event('input',{bubbles:true}))};
  const res={};for(const v of['-1000','1e6','1.2.3']){typ(v);res[v]=(el.getAttribute('aria-invalid')==='true'&&big()===before&&doc.body.classList.contains('stale'))?'held':'changed'}
  typ('１２０，０００');res.fullwidth=(el.getAttribute('aria-invalid')==='false'&&!doc.body.classList.contains('stale'))?'ok':'bad';
@@ -283,6 +283,35 @@ check('Forecast independently includes optional other income','Provisional scena
   check('An explicit zero overrides the rent estimate', 'No eligible rent',
     {rent: dsum(compute('2025/26', {...lease, rentEligible: 0}), 'rent')}, {rent: 0});
 }
+// ---------- The monthly working is a helper: it previews, then is used or cancelled. Hand computation for
+// 60,000 a month for 6 months: income 360,000, MPF 6 × 1,500 = 9,000; 2026/27 NI 351,000 − 145,000 → 17,020.
+// Going back to one yearly figure keeps that MPF rather than re-estimating it on twelve months (which gave 15,580).
+{
+  w.scrollTo = () => {};
+  $('reset').click();
+  doc.querySelector('#langSeg [data-v="en"]').click();
+  const put = (id, value) => { $(id).value = value; fire($(id), 'input'); };
+  put('inc_y', '250000');
+  const before = $('rBig').textContent;
+  $('incHelp').click(); put('inc_m', '60000'); put('inc_n', '6'); put('inc_b', '0');
+  const preview = $('rBig').textContent;
+  put('inc_m', 'abc');
+  const blocked = $('pdf').disabled || $('csv').disabled;
+  put('inc_m', '60000');
+  $('helpCancel').click();
+  check('Monthly helper previews without changing the result; cancel keeps the yearly figure', 'UI',
+    {same: preview === before, exportsFree: !blocked, kept: $('inc_y').value}, {same: true, exportsFree: true, kept: '250,000'});
+  $('incHelp').click(); $('helpUse').click();
+  const used = $('rBig').textContent;
+  $('helpUse').click();
+  check('Using the monthly working, then going back to a yearly figure, keeps its MPF', 'Hand computation',
+    {used, back: $('rBig').textContent, income: $('inc_y').value, mpf: $('d_mpf').value},
+    {used: 'HK$ 17,020', back: 'HK$ 17,020', income: '360,000', mpf: '9,000'});
+  $('reset').click();
+}
+check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
+  (()=>{const r=compute('2026/27',st({inc_m:'20000',inc_n:'2.5',mpfMan:false}));return{inc:r.inc,mpf:dsum(r,'mpf')}})(),{inc:50000,mpf:2500});
+
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;
