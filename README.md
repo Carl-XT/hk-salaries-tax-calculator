@@ -139,6 +139,8 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 整個項目由我一個人維護（開發、測試、客服都是同一個人）。如果哪裏算錯了、哪裏不好用，或者你遇到甚麼比較特殊的薪俸稅問題，歡迎透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[電郵](mailto:carl.xutao@outlook.com)告訴我，有錯就改。
 
+或者只是想和我交個朋友，也歡迎給我發電郵 😊
+
 報告計算錯誤時，最好附上課稅年度、匿名測試數字、預期結果及官方依據（方便我和 AI 一起找出到底哪裏算錯了）。請勿提交真實稅單、身份證、薪金紀錄或其他敏感資料。
 
 ---
@@ -159,7 +161,9 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 目前仍是测试版，不是官方报税工具。跨境收入、股票奖励、离职补偿、追溯评税、折旧及亏损、复杂家庭和租约等情形尚未完全支持，也不支持个人入息课税。具体限制请参阅[已知问题及适用范围](#已知問題及適用範圍)。计算结果仅供参考，以税务局实际评税为准。
 
-我在香港做审计，目前还在考 HKICPA，并非税务专家。如果发现计算错误或有改善建议，欢迎通过 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[邮件](mailto:carl.xutao@outlook.com)告诉我。请只提供匿名测试数字，不要发送真实税单或个人敏感信息。
+我在香港做审计，目前还在考 HKICPA，并非税务专家。如果发现计算错误或有改善建议，欢迎通过 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[邮件](mailto:carl.xutao@outlook.com)告诉我。或许只是想和我交个朋友，也欢迎给我发邮件 😊
+
+请只提供匿名测试数字，不要发送真实税单或个人敏感信息。
 
 ---
 
@@ -285,6 +289,8 @@ Prioritise accurate calculations and the capabilities of the official IRD salari
 ### Contact
 
 I maintain this project on my own (developer, tester and customer support are all the same person). If something is wrong or awkward to use, or you have an unusual salaries tax scenario, please let me know via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or [email](mailto:carl.xutao@outlook.com).
+
+And if you just feel like making a new friend, feel free to drop me an email too 😊
 
 For calculation errors, please include the year, anonymised test inputs, expected result and official reference if available. Do not share HKID numbers, actual tax bills, salary records or other sensitive information.
 
