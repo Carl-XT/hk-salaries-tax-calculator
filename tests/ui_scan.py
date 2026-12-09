@@ -403,7 +403,8 @@ async def privacy_session(b):
     try:
         # A real origin with a routed local response, no external server needed.
         await ctx.route(origin + '**', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body=html))
-        await pg.add_init_script("""() => {
+        await ctx.add_init_script("""(() => {
+            if (location.origin !== "https://calculator.test") return;
             if (!localStorage.getItem('unrelated-test-key')) {
                 localStorage.setItem('unrelated-test-key', 'preserve');
                 localStorage.setItem('hk-salaries-tax-v4', JSON.stringify({inc_y:'987654'}));
@@ -415,7 +416,7 @@ async def privacy_session(b):
                 window.__storageWrites.push(k);
                 return original.call(this,k,v);
             };
-        }""")
+        })();""")
         await pg.goto(origin)
         async def clean(page):
             assert await page.evaluate("localStorage.getItem('unrelated-test-key') === 'preserve'")

@@ -10,7 +10,8 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 介面比較：同一件事，兩種填法
 
-<!-- 真實截圖待上傳後加入：本項目 docs/images/project-home-2026-27.png；稅務局 docs/images/ird-official-2026-27.png。 -->
+<!-- 上傳本項目真實截圖 docs/images/project-home-2026-27.png 後，取消下一行註解即可顯示。 -->
+<!-- ![本項目介面 / Calculator screenshot](docs/images/project-home-2026-27.png) -->
 
 我不是想取代稅務局，只是想把同一堆稅務規則換成比較容易理解的填寫流程（最好不用先上完一堂稅務課才知道自己要交多少稅）。
 
