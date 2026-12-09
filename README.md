@@ -8,17 +8,15 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 為甚麼做這個工具？
 
-先簡單介紹一下自己：本人只是一名在香港**Little Four**會計師事務所工作的 Auditor，並非稅務專家。這個項目由我借助 AI 開發，亦由我一人維護（開發、測試、客服都是同一個人）。
+大家好，我是 Carl。本人只是一名在香港 **Little Four** 會計師事務所工作的 Auditor，並非稅務專家。
 
-本人才疏學淺，程式難免有疏漏之處，還望各位多多包涵。如發現任何計算錯誤、Bug，或有任何改善建議，歡迎透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[電郵](mailto:carl.xutao@outlook.com)聯絡我，不吝賜教，不勝感激。
+原本只是想知道自己要交多少稅，結果先要搞懂一堆免稅額、扣除項目和評稅方式。香港稅務局的薪俸稅計算器又實在不太好用（介面頗有千禧年互聯網的美感），索性借助 AI 做了一個自己也願意用的版本，順便讓幾個 AI 互相挑錯。
 
-嫌香港稅務局的薪俸稅計算器太難用，索性自己做了一個。
+除了算稅，我還想知道有哪些合資格的扣除可以申索、夫婦怎樣評稅比較省稅，以及下一張稅單大概要交多少錢，免得收到稅單才發現沒有預留現金。
 
-原本只是想知道自己要交多少稅，結果先要搞懂一堆免稅額、扣除項目和評稅方式（官方介面頗有千禧年互聯網的美感）。於是借助 AI 做了個自己也願意用的版本，順便讓幾個 AI 互相挑錯。
+**免費、開源、無廣告、毋須註冊，手機和電腦都能用。** 所有計算均在自己的瀏覽器內完成，不設收集稅務資料的後端（一來沒錢，二來不想碰大家的私隱）。
 
-除了算稅，我還想知道有哪些合資格的扣除可以申索、下一張稅單大概要交多少錢，免得收到稅單才發現沒有預留現金。
-
-**免費、開源、無廣告、毋須註冊，手機和電腦都能用。** 計算在自己的瀏覽器完成，不設收集稅務資料的後端（一來沒錢，二來不想碰大家的私隱）。
+整個項目由我一人維護（開發、測試、客服都是同一個人）。本人才疏學淺，即使做了不少測試，程式仍難免有疏漏之處，還望各位多多包涵。如發現任何計算錯誤、Bug，或有任何改善建議，歡迎透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[電郵](mailto:carl.xutao@outlook.com)聯絡我，不吝賜教，不勝感激。
 
 <!-- 上傳本項目真實截圖 docs/images/project-home-2026-27.png 後，取消下一行註解即可顯示。 -->
 <!-- ![本項目介面 / Calculator screenshot](docs/images/project-home-2026-27.png) -->
@@ -114,17 +112,15 @@ Estimate your salaries tax and see how much to set aside for your next bill. Cov
 
 ### Why did I make this?
 
-A little about me: I'm an auditor at one of Hong Kong's “Little Four” accounting firms (as opposed to the Big Four), not a tax specialist. I built this project with the help of AI and maintain it on my own (developer, tester and customer support all happen to be the same person).
+Hi, I'm Carl, an Auditor at a **Little Four** accounting firm in Hong Kong, not a tax specialist.
 
-There's still a great deal for me to learn, and mistakes may slip through despite the testing. If you spot a calculation error, a bug or anything that could be improved, please let me know via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or [email](mailto:carl.xutao@outlook.com). Corrections and suggestions are genuinely appreciated.
+I just wanted to know how much tax I owed, but first I had to work my way through allowances, deductions and assessment rules. Hong Kong's official salaries tax calculator wasn't particularly easy to use (the interface has a certain early-2000s internet charm), so with some help from AI, I built a version I would actually want to use and got a few AIs to check one another's work.
 
-I found Hong Kong's official salaries tax calculator awkward to use, so I built my own.
+Beyond calculating tax, I wanted to know which deductions I might qualify for, how couples could minimise their tax legally, and how much cash to set aside for the next tax bill.
 
-I just wanted to know how much tax I owed, but first I had to work my way through allowances, deductions and assessment rules (the official interface has a certain early-2000s internet charm). With some help from AI, I built a version I would actually want to use, then got a few AIs to check one another's work.
+**Free, open source, ad-free, no account required, on phones and computers.** All calculations run in your own browser, with no backend collecting tax figures (partly because I have no budget for one, and partly because I'd rather not handle your private data).
 
-I also wanted to understand which deductions might apply and how much cash to set aside for the next tax bill.
-
-**Free, open source, ad-free, no account required, on phones and computers.** Calculations run in your own browser, with no backend collecting tax figures (partly because I have no budget for one, and partly because I'd rather not handle your private data).
+I maintain this entire project on my own (developer, tester and customer support all happen to be the same person). There's still a great deal for me to learn, and mistakes may slip through despite the testing. If you spot a calculation error, a bug or anything that could be improved, please let me know via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or [email](mailto:carl.xutao@outlook.com). Corrections and suggestions are genuinely appreciated.
 
 ### Features
 
