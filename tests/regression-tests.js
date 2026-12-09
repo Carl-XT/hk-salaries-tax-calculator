@@ -335,6 +335,37 @@ check('Forecast independently includes optional other income','Provisional scena
 check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   (()=>{const r=compute('2026/27',st({inc_m:'20000',inc_n:'2.5',mpfMan:false}));return{inc:r.inc,mpf:dsum(r,'mpf')}})(),{inc:50000,mpf:2500});
 
+// Check the year containing both a qualifying tenancy and the subsequent purchased home.
+{
+  const r = compute('2025/26', st({inc_b:'600000', on_rent:true, d_rent:'60000', h_m:'3',
+    on_hli:true, d_hli:'150000', d_kidlive:true}));
+  check('Rent followed by home ownership', 'IRD additional HLI worked example 5',
+    {rent:dsum(r,'rent'), interest:dsum(r,'hli')}, {rent:30000, interest:120000});
+}
+{
+  const half = (salary, bonus) => compute('2025/26', st({inc_m:salary, inc_n:'0.5', inc_b:bonus, mpfMan:false})).mpfA;
+  check('Partial-month MPF estimate with bonus','Prorated estimate',
+    {base:half('10000','0'), bonus:half('10000','1000'), cap:half('30000','10000')}, {base:250,bonus:300,cap:750});
+  const rent = start => compute('2025/26',st({inc_n:'2.5', on_rent:true, d_rent:'120000',hb:{0:{type:0.1,start}}})).home.rent;
+  check('Part month of employer housing occupies the same calendar months with or without a start month',
+    'Rent eligibility', {known:rent(0).availableMonths, estimated:rent('').availableMonths}, {known:9,estimated:9});
+}
+{
+  const tax = (parent, care, fee) => compute('2025/26',st({inc_b:'800000', a_p60:1, a_p60d:parent,
+    on_eld:true, el:[{overlap:1, dd:care, a:fee}]})).tax;
+  for(const fee of ['1000','100000']) check('Same disabled parent in both alternatives: '+fee, 'Overlap comparison',
+    {onlyParent:tax(1,false,fee), onlyCare:tax(0,true,fee)}, {onlyParent:tax(1,true,fee),onlyCare:tax(1,true,fee)});
+}
+
+{
+  const r = compute('2025/26', st({mar:'married', inc_b:'800000', inc_b_s:'750000',
+    on_vhis:true, vh:[{a:'28000',s:'0'}], on_tvc:true,d_qdap:'130000',on_ars:true,d_ars:'110000',
+    on_don:true,d_don:'600000'}));
+  const caps = Object.fromEntries((r.cappedClaims || []).map(row => [row.k,row.allowed]));
+  check('Separate assessment reports each household limit once','Shared allocation caps',
+    {way:r.way,...caps}, {way:'sep',vhis:16000,qdap:120000,ars:100000,don:542500});
+}
+
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;

@@ -2,6 +2,9 @@
 
 ## 未發佈 / Unreleased
 
+- 手機版精簡收入輸入及匯出操作，數字格式錯誤會在欄位旁提示。修正按月與按年切換時的強積金估算、僱主住所期間、重疊長者及夫婦分開評稅明細。
+- Simplified income entry and export controls on mobile and added inline number errors. Updated monthly-to-annual MPF estimates, employer housing periods, overlapping elderly claims and separate-assessment breakdowns.
+
 - 移除所有表格及偏好設定的持久儲存，開啟時清除本工具舊版儲存鍵；重新整理或關閉重開均以示例開始，加入私隱回歸測試。
 - Removed persistent form and preference storage; clear legacy calculator keys at startup, start fresh on reload or reopening, and add privacy regression checks.
 
