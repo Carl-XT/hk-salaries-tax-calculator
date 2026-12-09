@@ -1,0 +1,52 @@
+name: Calculator CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calculator-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Tax calculator checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: |
+          npm install --no-save --package-lock=false jsdom@26.1.0
+          python -m pip install numpy==2.3.5 playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils fonts-noto-cjk
+      - name: Regression and frozen cases
+        run: |
+          node tests/regression-tests.js
+          node tests/edge-cases.js
+      - name: Independent numerical checks
+        run: |
+          python tests/edge_cases.py
+          python tests/edge_cases_extended.py
+          python tests/engine3.py 1000
+      - name: Mutation checks
+        run: python tests/mutation_check.py
+      - name: Browser and export checks
+        run: |
+          python tests/inactive_inputs.py
+          python tests/provisional_forecast.py
+          python tests/ui_scan.py
