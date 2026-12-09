@@ -36,7 +36,7 @@ UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽�
 
 後續補測及規則核對重點：
 - 僱主住所：4% / 8% / 10%、實際期間收入、自付租金、應課差餉租值選擇及租金扣除期間互斥。[IRD](https://www.ird.gov.hk/eng/tax/ere_house.htm)
-- MPF：首 30 日及隨後不完整糧期的僱員供款假期；頁面不再詢問免供款月數：強積金預設 0，自動估算按每個工作月都有供款計，實際供款以糧單為準。[MPFA](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)
+- MPF：首 30 日及隨後不完整糧期的僱員供款假期；頁面不再詢問免供款月數：強積金預設自動估算（可手改），估算按每個工作月都有供款計，實際供款以糧單為準。[MPFA](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)
 - 認可慈善捐款：本人及沒有分居的配偶合計達 HK$100，另檢查 35% 上限、分配及不得重複申索。[DIPN 37](https://www.ird.gov.hk/eng/pdf/dipn37.pdf)
 - TVC/QDAP：每人合共 HK$60,000，TVC 優先且不可轉移；合資格年金保費可按夫婦規則分配。[IRD FAQ](https://www.ird.gov.hk/eng/faq/annuity_qp.htm)
 - 居所貸款利息：分權共有人按實際業權比例，利息及扣除上限皆須核對；另測配偶提名。[IRD examples](https://www.ird.gov.hk/eng/tax/ind_hli_scen.htm)

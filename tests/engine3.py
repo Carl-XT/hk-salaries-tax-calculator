@@ -67,8 +67,9 @@ class Earner:
         s.income = sum(m * n + b for m, n, b in jobs)
         # MPF: each employment separately; the 18,000 cap applies to the total deduction
         mpf = d['mpf_manual'] if d['mpf_manual'] is not None else sum(mpf_year(m, n, b) for m, n, b in jobs)
-        s12 = d['outgoings'] + min(d['self_edu'], SELF_EDU) + min(mpf, MPF_CAP)
+        s12 = d['outgoings'] + min(d['self_edu'], SELF_EDU)
         s.nai = max(0, s.income - s12)                     # net assessable income
+        s.mpf = min(mpf, MPF_CAP)  # s.26G: a Part 4A deduction, taken after s.12 and not capped at own income
         s.donation_base = max(0, s.income - d['outgoings'])
         s.donation = d['donation']
         s.own_conc = min(d['tvc'], TVC_CAP)  # deductions only this person can take
@@ -133,7 +134,7 @@ def household_tax(c, yr):
     if not spouse_earns:
         allow = (Y['married'] if married else Y['basic']) + fam_total + own_disability + sum(eld_dd)
         if not married and c['single_parent'] and c['kids'] > 0: allow += Y['single_parent']
-        conc = (earner.own_conc + min(qdap_paid, earner.qdap_room) + min(don_paid, 0.35 * earner.donation_base) + rent + ars + hli_me + hli_sp +
+        conc = (earner.mpf + earner.own_conc + min(qdap_paid, earner.qdap_room) + min(don_paid, 0.35 * earner.donation_base) + rent + ars + hli_me + hli_sp +
                 sum(min(t, VHIS_CAP) for t in vhis) + sum(eld_ded))
         tax, gross = salaries_tax(earner.nai - conc, allow, red)
         return float(tax), 'single' if not married else 'mpa'
@@ -151,8 +152,8 @@ def household_tax(c, yr):
     lo, hi = vh_lo + don_lo + q_lo, rent + vh_hi + ars + don_hi + q_hi
     x = np.arange(math.ceil(lo - 1e-9), math.floor(hi + 1e-9) + 1, dtype=float)
     if x.size == 0: x = np.array([lo])
-    base_me = me.nai - me.own_conc - hli_me
-    base_sp = sp.nai - sp.own_conc - hli_sp
+    base_me = me.nai - me.mpf - me.own_conc - hli_me
+    base_sp = sp.nai - sp.mpf - sp.own_conc - hli_sp
 
     fam_options = set()
     for child_to_me in ([True, False] if child_block else [True]):
@@ -168,7 +169,7 @@ def household_tax(c, yr):
             best_sep = min(best_sep, float((t_me + t_sp).min()))
 
     don_joint = min(don_paid, 0.35 * (me.donation_base + sp.donation_base))
-    joint_ni = (me.nai + sp.nai - me.own_conc - sp.own_conc - q_tot - don_joint - rent - ars - hli_me - hli_sp - vh_total - sum(eld_ded))
+    joint_ni = (me.nai + sp.nai - me.mpf - sp.mpf - me.own_conc - sp.own_conc - q_tot - don_joint - rent - ars - hli_me - hli_sp - vh_total - sum(eld_ded))
     t_joint, _ = salaries_tax(joint_ni, Y['married'] + fam_total + own_disability + sum(eld_dd), red)
     t_joint = float(t_joint)
     return (t_joint, 'joint') if t_joint < best_sep else (best_sep, 'sep')
