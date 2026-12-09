@@ -2,7 +2,7 @@
 
 Hong Kong Salaries Tax Calculator, Made Easy
 
-2020/21–2026/27 | Public Beta v0.1.0-beta.1 · [MIT License](LICENSE)
+2020/21–2026/27 | Public Beta v0.1.0-beta.2 · [MIT License](LICENSE)
 
 **[開啟計算器](https://hksalarytax.pages.dev/?lang=yue)** · **[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [GitHub 提出建議／報告問題](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [English](#english)
 
