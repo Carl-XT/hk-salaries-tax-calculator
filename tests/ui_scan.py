@@ -53,6 +53,13 @@ async def first_use(b):
         want = {'lang': 'en', 'year': '2026/27', 'yearly': True, 'monthly': False, 'kids': False, 'tax': 'HK$ 20,590'}
         for k, v in want.items():
             if seen[k] != v: bad(f'first use: {k} is {seen[k]!r}, expected {v!r}')
+        await pg.click('#incHelp'); await pg.fill('#inc_m', '10000')
+        await pg.fill('#inc_m', 'abc'); await pg.click('#helpCancel')
+        assert await pg.is_visible('#rSample')
+        assert await pg.get_attribute('#inc_m', 'aria-invalid') != 'true'
+        await pg.fill('#inc_y', '-5')
+        error_id = await pg.get_attribute('#inc_y', 'aria-describedby')
+        assert await pg.is_visible('#' + error_id) and 'positive' in await pg.text_content('#' + error_id)
         await pg.fill('#inc_y', '250000'); await pg.locator('#inc_y').blur()
         if (await pg.text_content('#rBig')) != 'HK$ 3,550': bad('first use: yearly 250,000 should give HK$ 3,550')
         await pg.click('#incHelp'); await pg.fill('#inc_m', '20000'); await pg.fill('#inc_n', '8.5'); await pg.fill('#inc_b', '15000')
@@ -62,6 +69,11 @@ async def first_use(b):
         if (await pg.input_value('#inc_y')) != '250,000': bad('first use: cancelling the helper should keep 250,000')
         await pg.click('#incHelp'); await pg.click('#helpUse'); await pg.click('#helpUse')
         if (await pg.input_value('#inc_y')) != '185,000': bad('first use: 20,000 x 8.5 + 15,000 should fill 185,000')
+        await pg.fill('#inc_y', '120000'); await pg.locator('#inc_y').blur()
+        assert await pg.input_value('#d_mpf') == '6,000'
+        await pg.click('#mSeg [data-v="married"]'); await pg.fill('#inc_y_s', '360000')
+        await pg.locator('#inc_y_s').blur()
+        assert await pg.input_value('#d_mpf_s') == '18,000'
         await pg.click('.tg[data-on="fk"]')
         if not await pg.is_visible('.step[data-k="a_kid"]'): bad('first use: ticking children should show the count')
         if errs: bad(f'first use: errors {set(errs)}')
