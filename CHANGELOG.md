@@ -19,6 +19,8 @@
 - Step 1 extras are now plain questions, with "Add another job" first and a note that most people can skip the rest; fixed colours on Safari before 17.5.
 - 為供養兄弟姊妹、傷殘受養人、本人傷殘及輔助生育開支加入說明及官方連結；其餘「進階」標題改為問句；官方資料加入稅務局官方計算器、免稅額常見問題及輔助生育扣除連結。
 - Added help with official links for dependent siblings, disabled dependants, personal disability and assisted reproduction; remaining "advanced" headings are now questions; official sources now list the IRD calculator, allowances FAQ and assisted reproduction deduction.
+- 下年度試算保留新生 BB 數目（2025 年 4 月 1 日或之後出生可連續兩年申索），並新增回歸測試；出生日期提示改為「或之後」；月數及花紅欄位註明課稅年度為 4 月 1 日至翌年 3 月 31 日。
+- The next-year forecast keeps the newborn count (born on or after 1 April 2025: two years), with a regression check; the birth-date hint says "on or after"; months and bonus fields state that the tax year runs 1 April to 31 March.
 
 ## v0.1.0-beta.1 · 2026-12-09
 
