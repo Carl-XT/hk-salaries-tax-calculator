@@ -4,17 +4,50 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 2025/26 · 2026/27 | Public Beta v0.1.0-beta.1 · [MIT License](LICENSE)
 
-**[開啟計算器](https://hksalarytax.pages.dev/)** · **[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [意見及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [已知問題](#已知問題及適用範圍) · [更新紀錄](CHANGELOG.md) · [English](#english)
+**[開啟計算器](https://hksalarytax.pages.dev/)** · **[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [GitHub 提出建議／報告問題](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [已知問題](#已知問題及適用範圍) · [更新紀錄](CHANGELOG.md) · [English](#english)
 
-**[Open calculator](https://hksalarytax.pages.dev/)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** · [Feedback](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [Email](mailto:carl.xutao@outlook.com) · [Known limitations](#known-limitations-and-scope) · [Changelog](CHANGELOG.md)
+**[Open calculator](https://hksalarytax.pages.dev/)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** · [Feedback / bug reports on GitHub](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [Email](mailto:carl.xutao@outlook.com) · [Known limitations](#known-limitations-and-scope) · [Changelog](CHANGELOG.md)
+
+## 介面比較：同一件事，兩種填法
+
+![介面比較示意：稅務局表格與本項目的按需展開介面](docs/images/ui-comparison.svg)
+
+*上圖是根據兩個工具的實際表單結構重繪的介面示意，並非實際截圖；本項目示例以 `747ae94` 為準。官方工具：[2026/27 薪俸稅計算表](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)。*
+
+我不是想取代稅務局，只是想把同一堆稅務規則換成比較容易理解的填寫流程（最好不用先上完一堂稅務課才知道自己要交多少稅）。
+
+| | 稅務局官方計算器 | 本項目 |
+| --- | --- | --- |
+| 填寫方式 | 按入息、扣除及免稅額的專業表格填寫 | 預設填全年總入息、按生活情況展開相關項目 |
+| 強積金 | 輸入符合資格的供款金額 | 自動估算，可按糧單修正 |
+| 結果 | 按表格提交計算 | 即時更新稅款、實際稅率、月均稅款及分項明細 |
+| 夫婦評稅 | 支援夫婦資料及評稅計算 | 自動比較分開及合併評稅；複雜分配可能是近似值 |
+| 稅務規劃 | 官方計算及適用的追溯評稅工具 | 暫繳稅、下年度情境試算及有條件的節稅提示 |
+| 使用體驗 | 傳統稅務表格 | 手機及桌面版、三語、深色模式、本機匯出 PDF/CSV |
+| 特殊情況與權威性 | 官方工具，包括部分本項目尚未支援的情況 | 非官方估算，不代替正式評稅或專業判斷 |
 
 ## 已知問題及適用範圍
 
-- **暫未支援：** 個人入息課稅、跨境受僱入息按日數比例分攤（time apportionment）、海外入息豁免及雙重課稅寬免。本工具僅估算香港薪俸稅；累進及標準稅率已支援。
-- 已計入 2025/26 一次性稅務寬減（100%，上限 $3,000）；2026/27 寬減尚未公布（預計 2027 年 2 月預算案），暫按 0 計。基本暫繳稅估算沿用 2025/26 入息及扣除。可在「下一張稅單」的進階選項獨立試算下年度入息及扣除，並比較調整後的稅單情境；正式暫繳稅仍以稅務局評稅為準。
-- 所有免稅額及扣除均須符合實際法定資格、金額及申索期限。其他應評稅入息須先自行確定應課稅金額及是否應排除於租值和 MPF 基數；不支援自動計算期權收益。
-- 強積金自動估算，可按糧單直接修改：直接填全年總入息時按 12 個相同月份計；用「按月幫我計」時按每份工每月計，並假設花紅集中於一個月發放。新入職免供款等情況請按糧單填寫。部分年度租住及僱主住所亦須按實際日期及文件核對。
-- 複雜夫婦扣除分配未保證全局最優；部分新功能仍待補充獨立測試，真實 Safari 兼容性仍待驗證。
+以下是已公開版本的限制及待驗證情況（審查基準：`cb9c83f`）。開發中的修正須合併並通過相關測試後，才會從清單移除。未有具代表性的納稅人樣本驗證，因此不聲稱覆蓋 99% 的納稅人。
+
+| 情況 | 現有限制／建議做法 |
+| --- | --- |
+| 不規則入息及 MPF | 全年模式假設 12 個相同月份；按月模式支援小數月數，MPF 按比例估算，花紅假設集中於一個月。月中入職離職、供款假期、收入波動、免供款及 ORSO 等，請以實際合資格雇員供款為準，手動輸入。 |
+| 多份租約或租客人數變化 | 現有單一租約資料不足以精確反映年中搬家、租客人數變動及不同租期；須逐份租約核對法定扣除及上限。預付租金須按合資格租住期間核對。 |
+| 年中結婚、離婚、分居或喪偶 | 單身／已婚選項不能完整表達婚姻狀態變動及其對申索資格、租金與評稅方式的影響。 |
+| 一次性入息追溯評稅（Lump sum relating back） | 尚未自動計算合資格補發薪金、約滿酬金、離職／退休酬金追溯至相關期間的稅負；可參考官方計算工具（一般最多 36 個月，須符合條件）。 |
+| 股份期權、RSU、股份獎勵 | 可輸入已確定的應評稅金額，但不自動判斷納稅時點、估值、成本、歸屬或跨境分攤。 |
+| 遣散費、長期服務金、其他離職補償 | 不自動判斷免稅與應課稅部分；先確定應評稅金額再輸入。 |
+| 僱主提供住所／報銷租金 | 可估算租值，但部分年度、非平均薪金、多份工作及複雜住宿情況需要核對。若入息已包含住所租值（例如 IR56B），避免重複計算。 |
+| 複雜夫婦扣除及免稅額分配 | 未保證全局最優；多名受養人、院費及多種共同扣除並存時尤其需要核對。 |
+| 跨境／海外入息 | 不支援受僱性質判斷、按日數分攤、海外入息豁免、雙重課稅寬免及其他特殊來源規則。 |
+| 個人入息課稅（Personal Assessment） | 暫不支援薪俸稅、物業稅及利得稅的綜合評稅。 |
+| 其他申索資格 | 不自動核實法定資格、申索期限、供樓利息或額外住宅扣除的累計申索年限，以及其他納稅人是否已申索同一受養人。 |
+| 未公布／未立法的政策 | 2025/26 寬減已計入（100%，上限 HK$3,000）；2026/27 寬減未公布，暫按 0 計。2026 年施政報告提出的第二名及其後合資格新生子女免稅額 HK$160,000 建議，在確認立法生效前不納入。 |
+| 暫繳稅及稅單 | 只屬估算；實際已評稅、已繳金額、寬減、緩繳及到期日均以稅務局通知書為準。 |
+| 瀏覽器及安全 | 真實 Safari／微信內置瀏覽器兼容性與完整安全審計尚待驗證；自動化測試不等同全面驗證。 |
+
+以上是一般薪俸稅工具的適用邊界，不代表所有情況都需要在下一版本新增功能。對於複雜個案，建議參考[稅務局官方計算器](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)及相關指引。
 
 本工具僅供一般估算及教育用途，不構成個人稅務、法律或財務意見，亦不能代替正式報稅表或稅務局評稅。如有疑問，請向稅務局或合資格專業人士查詢。
 
@@ -42,7 +75,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ### 使用方式與私隱
 
-[打開計算器](https://hksalarytax.pages.dev/)，選擇課稅年度，填寫全年總入息（唔知可以按月計），再剔適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接在現代瀏覽器中離線使用（下載的檔案為 `HK-Salaries-Tax-Calculator.html`）；外部字型無法載入時會使用系統字型。
+[打開計算器](https://hksalarytax.pages.dev/)，選擇課稅年度，填寫全年總入息（唔知可以用按月輔助計算器；支援小數工作月數），再剔適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接在現代瀏覽器中離線使用（下載的檔案為 `HK-Salaries-Tax-Calculator.html`）；外部字型無法載入時會使用系統字型。
 
 稅務計算在瀏覽器內完成，沒有專門收集稅務資料的後端或登入系統。表格資料透過 `localStorage` 保存在本機，可以重設表格或清除網站資料。共用裝置時請留意。Google Fonts、Cloudflare Pages 及 GitHub Pages 等服務仍可能處理一般網站存取資訊。
 
@@ -56,15 +89,46 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## English
 
-**[Open calculator](https://hksalarytax.pages.dev/)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** · [Feedback](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [Email](mailto:carl.xutao@outlook.com) · [Known limitations](#known-limitations-and-scope) · [Changelog](CHANGELOG.md) · [中文](#香港薪俸稅傻瓜式計算器)
+**[Open calculator](https://hksalarytax.pages.dev/)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** · [Feedback / bug reports on GitHub](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [Email](mailto:carl.xutao@outlook.com) · [Known limitations](#known-limitations-and-scope) · [Changelog](CHANGELOG.md) · [中文](#香港薪俸稅傻瓜式計算器)
+
+### Interface comparison
+
+The illustration above compares the actual form structures of the [IRD 2026/27 calculator](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm) and this project (revision `747ae94`). It is a schematic, not a browser screenshot.
+
+The point is not to replace the IRD. It is to make the same tax concepts easier to navigate (preferably without taking a tax course first).
+
+| | Official IRD calculator | This project |
+| --- | --- | --- |
+| Inputs | Tax-form categories and fields | Annual income first; relevant sections expand on demand |
+| MPF | Enter eligible contributions | Estimate automatically; override from payslips |
+| Results | Submit form for computation | Live tax estimate, effective rate, monthly average and breakdown |
+| Married couples | Household inputs and assessment calculations | Compares separate and joint assessment; complex allocations may be approximate |
+| Planning | Official computation, including applicable relating-back tools | Provisional tax scenarios and conditional tax-saving tips |
+| Interface | Traditional tax form | Responsive layout, three languages, dark mode, local PDF/CSV exports |
+| Authority and special cases | Official tool, including some cases not supported here | Unofficial estimate, not a substitute for assessment or professional judgement |
 
 ### Known limitations and scope
 
-- **Not yet supported:** personal assessment, cross-border time apportionment of employment income, offshore income exemptions and double taxation relief. The calculator estimates Hong Kong salaries tax only; both progressive and standard rates are supported.
-- The one-off 2025/26 reduction (100% of final tax, capped at HK$3,000) is applied. Any reduction for 2026/27 has not been announced yet (expected in the February 2027 Budget) and is taken as nil. The baseline provisional tax estimate reuses 2025/26 income and deductions; under the advanced options in **Next tax bill**, you can enter separate next-year figures and compare an adjusted scenario. Actual provisional tax is determined by the IRD.
-- Allowances and deductions remain subject to actual statutory eligibility, amounts and claim deadlines. The calculator cannot determine eligibility on its own. For other assessable income, work out the taxable amount yourself, and whether it should be excluded from the rental value and MPF bases, before entering it. Share option gains are not calculated automatically.
-- MPF is estimated and can be typed over from payslips: from a yearly total it assumes twelve equal months; with "Work it out by month" it follows each job's months and assumes the bonus is paid in one month. New employees exempt from early contributions should enter their payslip figure. Check actual dates and documents for part-year tenancy and employer housing.
-- Global optimality is not guaranteed for very complex married-couple allocations. Some newer features still lack independent test coverage, and Safari compatibility has not yet been tested on real devices.
+These are the limitations and verification gaps of the reviewed public revision (`cb9c83f`). Work in progress is not treated as resolved until merged and tested. No representative taxpayer dataset has established a 99% coverage rate.
+
+| Situation | Current limitation / recommended action |
+| --- | --- |
+| Irregular income and MPF | Annual mode assumes twelve equal months; monthly mode supports fractional months and prorates estimated MPF, assuming a single bonus month. Use actual eligible employee contributions for partial months, contribution holidays, variable pay, exempt employees or ORSO. |
+| Multiple tenancies or changing co-tenants | A single tenancy entry cannot precisely represent moves, changes in co-tenants or differing tenancy periods. Check each qualifying tenancy and the statutory ceilings separately; check prepaid rent against the qualifying rental period. |
+| Changes in marital status during the year | Single/married inputs cannot fully represent marriage, divorce, separation or widowhood and their effects on eligibility, rent and assessment method. |
+| Lump sum relating back | Does not automatically calculate qualifying back pay, gratuities or termination/retirement awards related back to earlier periods; see the official tool (normally up to 36 months, subject to eligibility). |
+| Share options, RSUs and stock awards | Enter taxable amounts already determined; the tool does not establish taxable timing, valuation, costs, vesting or cross-border allocation. |
+| Severance, long-service and termination payments | Does not determine which components are exempt or taxable. Determine taxable amounts before entering them. |
+| Employer-provided housing or rent reimbursement | Rental value estimates need checking for part-year benefits, irregular pay, multiple jobs or complex accommodation. Avoid double-counting a rental value already included in assessable income (e.g. IR56B). |
+| Complex married-couple allocations | Global optimality is not guaranteed, particularly with overlapping dependant allowances, care fees and multiple shared deductions. |
+| Cross-border / offshore employment income | No employment-source determination, time apportionment, offshore exemptions, double-tax relief or other special source rules. |
+| Personal assessment | No combined assessment of salaries tax, property tax and profits tax. |
+| Eligibility and claim history | Statutory eligibility, deadlines, lifetime claim limits for home loan interest and additional housing deductions, and claims by other taxpayers must be checked independently. |
+| Unannounced or unenacted measures | The 2025/26 reduction is included (100%, capped at HK$3,000); the 2026/27 reduction is not yet announced and is assumed nil. The proposed HK$160,000 allowance for eligible second and subsequent newborns in the 2026 Policy Address is excluded pending confirmation of enactment and commencement. |
+| Provisional tax and tax bills | Estimates only. Actual assessments, payments, reductions, holdovers and due dates depend on the IRD notice. |
+| Browser and security assurance | Real-device Safari/WeChat compatibility and a comprehensive security audit remain to be verified; automated tests are not exhaustive. |
+
+These are scope boundaries, not a promise to implement every special case. For complex cases, refer to the [official IRD calculator](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm) and guidance.
 
 **Disclaimer:** For general estimation and educational purposes only. This is not personal tax, legal or financial advice, nor a substitute for an official tax return or IRD assessment. Check your eligibility, inputs and results, and consult the IRD or a qualified professional if needed.
 
@@ -92,7 +156,7 @@ It's a free personal project and still in beta. Bugs, criticism, suggestions, or
 
 ### How to use
 
-[Open the calculator](https://hksalarytax.pages.dev/), select the year of assessment, enter your total income for the year (or work it out by month), and tick the allowances and deductions that apply. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Web fonts load from Google Fonts when online; offline, system fonts are used instead.
+[Open the calculator](https://hksalarytax.pages.dev/), select the year of assessment, enter your total income for the year (or use the monthly helper, which supports fractional working months), and tick the allowances and deductions that apply. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Web fonts load from Google Fonts when online; offline, system fonts are used instead.
 
 ### Privacy
 
