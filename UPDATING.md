@@ -26,6 +26,7 @@ python3 -m playwright install chromium
 python3 tests/engine3.py 1000
 python3 tests/ui_scan.py
 python3 tests/edge_cases.py
+python3 tests/provisional_forecast.py
 ```
 
 UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽略。注意：獨立引擎目前未生成僱主住所、MPF 免供月份、QDAP 獨立分配、非均等業權及配偶傷殘等隨機情境；不可把 2,000 組一致當成這些規則已獨立驗證。engine3.py 與 ui_scan.py 原始腳本目前僅列印差異／問題，尚未設定失敗退出碼；接入 CI 前須修正。
@@ -51,3 +52,11 @@ CHANGELOG 按正式發佈版本整理，不按每次 commit 或細微修改新�
 ## 文件及程式碼命名原則
 
 專案文件、網頁、測試及程式碼註釋不使用特定 AI 工具或模型名稱。驗收結果以測試方法、版本及實際結果記錄，並區分既有報告與獨立重跑；不改寫驗證來源或誇大覆蓋範圍。
+
+## 雙語文件同步及暫繳稅試算
+
+每次修改 README 的功能、限制、使用方式或測試紀錄時，繁體中文及英文必須同步更新，不可只改其中一種語言。
+
+新增獨立下一年度試算：預設稅單金額及兩期分期沿用本年度資料，另以獨立快照重用完整表格輸入下一年度資料，不覆蓋本年度資料。試算情境與正式暫繳稅估算分開顯示及匯出，不能將預測收入當作稅務局已批准的暫繳稅調整。參考 [IRD 暫繳稅緩繳 FAQ](https://www.ird.gov.hk/chi/faq/hpt.htm)。
+
+本次 HTML blob `2f1b0f57be74627492edd432d58f67e6fb509bcd` 的 Chromium 驗證：原有 103/103 回歸斷言，500 個疑難案例（兩年度 1,000/1,000 組計算、2,450/2,450 項數值斷言），兩年度資料隔離、預測結果、取消、重設、窄屏及三語 PDF/CSV 專項通過。本地測試環境限制網頁導覽，儲存恢復以 localStorage 模擬資料重建頁面驗證；未執行真實 Safari 及完整 UI 掃描。
