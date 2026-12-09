@@ -321,18 +321,17 @@ async def provisional_forecast(b):
     pg.set_default_timeout(10000)
     try:
         with TemporaryDirectory() as tmp:
-            # Explicit storage substitute makes the recovery check independent of file-origin
-            # storage restrictions. This does not test real browser persistence.
-            async def load(saved=None):
-                stub = '<script>Object.defineProperty(window,"localStorage",{configurable:true,value:{getItem:k=>window.__store[k]??null,setItem:(k,v)=>window.__store[k]=v}});window.__store=' + json.dumps(saved or {}) + ';</script>'
-                await pg.set_content(html.replace("<head>", "<head>" + stub, 1), wait_until="domcontentloaded")
-    
+            # State inspection is injected only into the test copy, never exposed by the deployed page.
+            instrumented = html.replace("window.hkTax = { compute, Y, C, billCalc };", "window.hkTax = { compute, Y, C, billCalc }; window.__testState = () => JSON.parse(JSON.stringify(S));", 1)
+            async def load():
+                await pg.set_content(instrumented, wait_until="domcontentloaded")
+
             async def state():
-                return await pg.evaluate("JSON.parse(localStorage.getItem('hk-salaries-tax-v4'))")
-    
+                return await pg.evaluate("window.__testState()")
+
             async def bill():
-                return await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem('hk-salaries-tax-v4'));return hkTax.billCalc(hkTax.compute('2025/26',st),st)}")
-    
+                return await pg.evaluate("()=>{const st=window.__testState();return hkTax.billCalc(hkTax.compute('2025/26',st),st)}")
+
             await load()
             await every_field(pg)
             await pg.click('#langSeg [data-v="en"]')
@@ -353,7 +352,6 @@ async def provisional_forecast(b):
             await pg.click('.tg[data-on="edu"]')
             await pg.fill("#d_edu", "10000")
             await pg.locator("#d_edu").blur()
-            await load(await pg.evaluate("window.__store"))
             assert (await state())["forecastEditing"] and (await state())["inc_m"] == "40000"
             await pg.click("#forecastBack")
             st = await state()
@@ -395,7 +393,56 @@ async def provisional_forecast(b):
             assert not errs, errs
     finally:
         await ctx.close()
-    print('PASS: provisional forecast, year isolation, storage recovery, three-language exports, mobile, clear and reset')
+    print('PASS: provisional forecast, year isolation within one page, three-language exports, mobile, clear and reset')
+
+async def privacy_session(b):
+    print('== Privacy: no persistent form data')
+    html = Path(LOCAL_HTML or (Path(__file__).resolve().parents[1] / 'index.html')).read_text(encoding='utf-8')
+    ctx, pg, errs = await new_page(b, load=False)
+    origin = 'https://calculator.test/'
+    try:
+        # A real origin with a routed local response, no external server needed.
+        await ctx.route(origin + '**', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body=html))
+        await pg.add_init_script("""() => {
+            if (!localStorage.getItem('unrelated-test-key')) {
+                localStorage.setItem('unrelated-test-key', 'preserve');
+                localStorage.setItem('hk-salaries-tax-v4', JSON.stringify({inc_y:'987654'}));
+                sessionStorage.setItem('hk-salaries-tax-v4', 'old data');
+            }
+            window.__storageWrites = [];
+            const original = Storage.prototype.setItem;
+            Storage.prototype.setItem = function(k,v) {
+                window.__storageWrites.push(k);
+                return original.call(this,k,v);
+            };
+        }""")
+        await pg.goto(origin)
+        async def clean(page):
+            assert await page.evaluate("localStorage.getItem('unrelated-test-key') === 'preserve'")
+            assert await page.evaluate("!Object.keys(localStorage).some(k=>k.startsWith('hk-salaries-tax-')) && !Object.keys(sessionStorage).some(k=>k.startsWith('hk-salaries-tax-'))")
+            assert await page.evaluate("window.__storageWrites.length === 0")
+        await clean(pg)
+        assert await pg.input_value('#inc_y') == '390,000'
+        await pg.fill('#inc_y', '765432')
+        await pg.locator('#inc_y').blur()
+        await pg.click('#mSeg [data-v="married"]')
+        await pg.fill('#inc_y_s', '123456')
+        await pg.click('.tg[data-on="fk"]')
+        await clean(pg)
+        await pg.reload()
+        assert await pg.input_value('#inc_y') == '390,000'
+        assert await pg.input_value('#inc_y_s') == ''
+        await clean(pg)
+        await pg.fill('#inc_y', '888888')
+        await pg.locator('#inc_y').blur()
+        await pg.close()
+        pg = await ctx.new_page()
+        await pg.goto(origin)
+        assert await pg.input_value('#inc_y') == '390,000'
+        await clean(pg)
+    finally:
+        await ctx.close()
+    print('PASS: legacy data removed, unrelated data retained, no writes, reload and close/reopen reset')
 
 async def main():
     async with async_playwright() as p:
@@ -404,7 +451,7 @@ async def main():
         if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b)
         else: print('(layout matrix skipped)')
         await controls(b); await edge_inputs(b)
-        await first_use(b); await inactive_inputs(b); await provisional_forecast(b); await exports(b)
+        await first_use(b); await inactive_inputs(b); await provisional_forecast(b); await privacy_session(b); await exports(b)
         await b.close()
     print('\nPROBLEMS:', len(problems)); [print(' -', x) for x in problems]
     return int(bool(problems))

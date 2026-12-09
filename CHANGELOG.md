@@ -2,6 +2,9 @@
 
 ## 未發佈 / Unreleased
 
+- 移除所有表格及偏好設定的持久儲存，開啟時清除本工具舊版儲存鍵；重新整理或關閉重開均以示例開始，加入私隱回歸測試。
+- Removed persistent form and preference storage; clear legacy calculator keys at startup, start fresh on reload or reopening, and add privacy regression checks.
+
 - 新增預設摺疊的其他應評稅入息選項，支援本人及配偶，計入薪俸稅及捐款扣除基數，不計入租值及自動 MPF 基數。
 - Added a collapsed optional other assessable income field for each spouse; included in salaries tax and the donation ceiling, excluded from rental value and automatic MPF.
 - 新增計算及介面回歸案例 / Added calculation and UI regression cases.

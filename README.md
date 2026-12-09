@@ -38,13 +38,14 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 一次性入息追溯評稅（Lump sum relating back） | 尚未自動計算合資格補發薪金、約滿酬金、離職／退休酬金追溯至相關期間的稅負；可參考官方計算工具（一般最多 36 個月，須符合條件）。 |
 | 股份期權、RSU、股份獎勵 | 可輸入已確定的應評稅金額，但不自動判斷納稅時點、估值、成本、歸屬或跨境分攤。 |
 | 遣散費、長期服務金、其他離職補償 | 不自動判斷免稅與應課稅部分；先確定應評稅金額再輸入。 |
+| 認可退休計劃及已確定租值 | 強制供款欄主要以 MPF 為名；其他認可退休計劃須按實際合資格金額手動輸入。尚無專門直接輸入已確定住所租值的欄位。 |
 | 僱主提供住所／報銷租金 | 可估算租值，但部分年度、非平均薪金、多份工作及複雜住宿情況需要核對。若入息已包含住所租值（例如 IR56B），避免重複計算。 |
 | 複雜夫婦扣除及免稅額分配 | 未保證全局最優；多名受養人、院費及多種共同扣除並存時尤其需要核對。 |
 | 跨境／海外入息 | 不支援受僱性質判斷、按日數分攤、海外入息豁免、雙重課稅寬免及其他特殊來源規則。 |
 | 個人入息課稅（Personal Assessment） | 暫不支援薪俸稅、物業稅及利得稅的綜合評稅。 |
 | 其他申索資格 | 不自動核實法定資格、申索期限、供樓利息或額外住宅扣除的累計申索年限，以及其他納稅人是否已申索同一受養人。 |
 | 未公布／未立法的政策 | 2025/26 寬減已計入（100%，上限 HK$3,000）；2026/27 寬減未公布，暫按 0 計。2026 年施政報告提出的第二名及其後合資格新生子女免稅額 HK$160,000 建議，在確認立法生效前不納入。 |
-| 暫繳稅及稅單 | 只屬估算；實際已評稅、已繳金額、寬減、緩繳及到期日均以稅務局通知書為準。 |
+| 暫繳稅及稅單 | 只屬估算；年中入職等情況可能須按全年入息折算，現有基準並不自動處理。實際已評稅、已繳金額、寬減、緩繳及到期日均以稅務局通知書為準。 |
 | 瀏覽器及安全 | 真實 Safari／微信內置瀏覽器兼容性與完整安全審計尚待驗證；自動化測試不等同全面驗證。 |
 
 以上是一般薪俸稅工具的適用邊界，不代表所有情況都需要在下一版本新增功能。對於複雜個案，建議參考[稅務局官方計算器](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)及相關指引。
@@ -77,7 +78,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 [打開計算器](https://hksalarytax.pages.dev/)，選擇課稅年度，填寫全年總入息（唔知可以用按月輔助計算器；支援小數工作月數），再剔適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接在現代瀏覽器中離線使用（下載的檔案為 `HK-Salaries-Tax-Calculator.html`）；外部字型無法載入時會使用系統字型。
 
-稅務計算在瀏覽器內完成，沒有專門收集稅務資料的後端或登入系統。表格資料透過 `localStorage` 保存在本機，可以重設表格或清除網站資料。共用裝置時請留意。Google Fonts、Cloudflare Pages 及 GitHub Pages 等服務仍可能處理一般網站存取資訊。
+稅務計算在瀏覽器內完成，沒有專門收集稅務資料的後端或登入系統。表格資料只在目前頁面的記憶體中處理，不寫入 localStorage、sessionStorage、Cookie 或資料庫。重新整理、關閉頁面後重新開啟，均由示例數字開始；舊版在同一網站留下的計算器儲存資料會在開啟新版時移除。語言及主題選擇也不會保存。瀏覽器或作業系統的快取、記憶體交換、擴充套件及工作階段恢復並非本工具可完全控制；自行下載的 PDF／CSV 或複製的資料須自行刪除。Google Fonts、Cloudflare Pages 及 GitHub Pages 等服務仍可能處理一般網站存取資訊。
 
 ### 聯絡我
 
@@ -119,13 +120,14 @@ These are the limitations and verification gaps of the reviewed public revision 
 | Lump sum relating back | Does not automatically calculate qualifying back pay, gratuities or termination/retirement awards related back to earlier periods; see the official tool (normally up to 36 months, subject to eligibility). |
 | Share options, RSUs and stock awards | Enter taxable amounts already determined; the tool does not establish taxable timing, valuation, costs, vesting or cross-border allocation. |
 | Severance, long-service and termination payments | Does not determine which components are exempt or taxable. Determine taxable amounts before entering them. |
+| Recognised retirement schemes and known rental value | The mandatory contribution field is labelled MPF; enter actual eligible contributions for other recognised schemes manually. There is no dedicated direct entry for an already determined rental value. |
 | Employer-provided housing or rent reimbursement | Rental value estimates need checking for part-year benefits, irregular pay, multiple jobs or complex accommodation. Avoid double-counting a rental value already included in assessable income (e.g. IR56B). |
 | Complex married-couple allocations | Global optimality is not guaranteed, particularly with overlapping dependant allowances, care fees and multiple shared deductions. |
 | Cross-border / offshore employment income | No employment-source determination, time apportionment, offshore exemptions, double-tax relief or other special source rules. |
 | Personal assessment | No combined assessment of salaries tax, property tax and profits tax. |
 | Eligibility and claim history | Statutory eligibility, deadlines, lifetime claim limits for home loan interest and additional housing deductions, and claims by other taxpayers must be checked independently. |
 | Unannounced or unenacted measures | The 2025/26 reduction is included (100%, capped at HK$3,000); the 2026/27 reduction is not yet announced and is assumed nil. The proposed HK$160,000 allowance for eligible second and subsequent newborns in the 2026 Policy Address is excluded pending confirmation of enactment and commencement. |
-| Provisional tax and tax bills | Estimates only. Actual assessments, payments, reductions, holdovers and due dates depend on the IRD notice. |
+| Provisional tax and tax bills | Estimates only. The baseline does not automatically annualise part-year earnings where required. Actual assessments, payments, reductions, holdovers and due dates depend on the IRD notice. |
 | Browser and security assurance | Real-device Safari/WeChat compatibility and a comprehensive security audit remain to be verified; automated tests are not exhaustive. |
 
 These are scope boundaries, not a promise to implement every special case. For complex cases, refer to the [official IRD calculator](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm) and guidance.
@@ -160,7 +162,7 @@ It's a free personal project and still in beta. Bugs, criticism, suggestions, or
 
 ### Privacy
 
-Tax calculations run in your browser, with no dedicated tax-data collection backend or login system. Form data is saved locally using `localStorage`; reset the form or clear site data to remove saved figures. Take care when using a shared device. Third-party services such as Google Fonts, Cloudflare Pages and GitHub Pages may still process standard access data (e.g. IP addresses).
+Tax calculations run in your browser, with no dedicated tax-data collection backend or login system. Form data is kept only in the current page's memory; the calculator does not write it to localStorage, sessionStorage, cookies or a database. Reloading or reopening starts with sample figures. Legacy calculator storage on the same origin is removed when the new version opens. Language and theme preferences are not persisted either. Browser or OS caches, memory swapping, extensions and session restoration are outside the calculator's full control; downloaded PDFs/CSVs and clipboard copies must be managed separately. Third-party services such as Google Fonts, Cloudflare Pages and GitHub Pages may still process standard access data (e.g. IP addresses).
 
 ### Contact
 
