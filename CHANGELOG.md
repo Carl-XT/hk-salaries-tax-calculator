@@ -17,6 +17,8 @@
 - The bill estimate no longer implies personal due dates; the step-4 hint gives the usual January and April 2027 instalments and defers to the notice. Help buttons now name the item they explain; added link-preview metadata and a site icon.
 - 第 1 步的選填項目改為問句（例如「公司提供住所／報銷租金，或者今年新入職？」），「加一份工」移到前面，並註明大部分人可以略過；修正 Safari 17.5 以前版本的顏色。
 - Step 1 extras are now plain questions, with "Add another job" first and a note that most people can skip the rest; fixed colours on Safari before 17.5.
+- 為供養兄弟姊妹、傷殘受養人、本人傷殘及輔助生育開支加入說明及官方連結；其餘「進階」標題改為問句；官方資料加入稅務局官方計算器、免稅額常見問題及輔助生育扣除連結。
+- Added help with official links for dependent siblings, disabled dependants, personal disability and assisted reproduction; remaining "advanced" headings are now questions; official sources now list the IRD calculator, allowances FAQ and assisted reproduction deduction.
 
 ## v0.1.0-beta.1 · 2026-12-09
 
