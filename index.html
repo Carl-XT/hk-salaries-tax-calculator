@@ -442,7 +442,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         <li data-t="n2">已婚而另一半有收入，會同時計分開評稅同合併評稅，顯示較低嗰個。分開評稅時，子女同供養類免稅額、每位長者嘅院費、租金同自願醫保，會自動揀最慳稅嘅分法；合併評稅就先合併兩個人嘅入息淨額，再扣除。</li>
         <li data-t="n3">強積金按每月人工計，假設花紅喺同一個月出；同糧單唔同可以自己改。</li>
         <li data-t="n4">2026/27 嘅寬減要等 2027 年 2 月預算案先知，呢度當 0。暫繳稅分期按一般 75%／25% 估算，以稅單為準。</li>
-        <li data-t="n5">未計：個人入息課稅（有租金或者生意收入）、海外入息豁免、按日數分攤應課稅入息。</li>
+        <li data-t="n5">已知限制：未支援個人入息課稅、跨境受僱按在港日數比例分攤入息、海外入息豁免及雙重課稅寬免。新入職 MPF 供款假期只按整月估算；複雜夫婦扣除分配未保證全局最優。</li>
       </ul>
     </details>
     <details class="refBox"><summary><span data-t="nh3">官方資料</span></summary>
@@ -457,7 +457,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   </div>
 </section>
 
-<footer class="foot"><div class="wrap"><span data-t="ftD">輸入嘅數字只儲存喺你自己嘅瀏覽器，方便下次打開。</span><span id="releaseVersion">v0.1.0-beta.1</span><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator" target="_blank" rel="noopener" id="repoLink">GitHub 原始碼</a><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">報告問題／提出建議</a><span id="fontPrivacy">網頁字型由 Google Fonts 提供；載入字型不會傳送表格數字。</span></div></footer>
+<footer class="foot"><div class="wrap"><span data-t="ftD">輸入嘅數字只儲存喺你自己嘅瀏覽器，方便下次打開。</span><span id="releaseVersion">v0.1.0-beta.1</span><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator" target="_blank" rel="noopener" id="repoLink">GitHub 原始碼</a><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">報告問題／提出建議</a><a id="feedbackEmail" href="mailto:carl.xutao@outlook.com">電郵：carl.xutao@outlook.com</a><span id="fontPrivacy">網頁字型由 Google Fonts 提供；載入字型不會傳送表格數字。</span></div></footer>
 <div id="printArea"></div>
 <button type="button" class="mbar away" id="mbar"><span id="mLab"></span><span class="mR"><span class="num" id="mBig">HK$ 0</span><small data-t="mGo">睇明細</small></span></button>
 
@@ -724,7 +724,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       n2: '已婚而配偶有收入时，同时计算分开评税和合并评税，显示较低者。分开评税时，子女及供养类免税额、每位长者的院费、租金和自愿医保，会自动选择最省税的分法；合并评税则先合并两人的入息净额，再作扣除。',
       n3: '强积金按每月工资计算，假设花红在同一个月发放；与工资单不同可自行修改。',
       n4: '2026/27 的减免要等 2027 年 2 月预算案才知道，这里按 0 计。暂缴税分期按一般 75%／25% 估算，以税单为准。',
-      n5: '未计入：个人入息课税（有租金或业务收入）、海外入息豁免、按日数分摊应课税入息。',
+      n5: '已知限制：未支持个人入息课税、跨境受雇按在港日数比例分摊收入、海外收入豁免及双重课税宽免。新入职 MPF 供款假期仅按整月估算；复杂夫妻扣除分配未保证全局最优。',
       nh3: '官方资料',
       k1: '税务局：2026-27 预算案税务措施 FAQ',
       k2: 'GovHK：基本及其他免税额',
@@ -929,7 +929,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       n2: "For married couples where both earn, separate and joint assessment are both computed and the lower is shown. Under separate taxation, child and dependant allowances, each elderly person's care fees, rent and VHIS are split the way that saves the most tax; under joint assessment the couple's net incomes are combined first, then deductions are taken.",
       n3: 'MPF is worked out month by month, assuming the bonus is paid in one month. Edit it if your payslip differs.',
       n4: 'Any 2026/27 tax reduction will only be known in the February 2027 Budget, so it is taken as nil. Provisional tax instalments assume the usual 75% / 25% split; your bill is final.',
-      n5: 'Not covered: personal assessment (rental or business income), foreign income exemption, time-apportioned assessable income.',
+      n5: 'Known limitations: personal assessment, cross-border time apportionment of employment income, foreign income exemptions and double taxation relief are not covered. New employment MPF contribution holidays are estimated in whole months; global optimality is not guaranteed for complex married-couple allocations.',
       nh3: 'Official sources',
       k1: 'IRD: 2026-27 Budget tax measures FAQ',
       k2: 'GovHK: basic and other allowances',
@@ -2143,6 +2143,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     document.title = (dict && dict.title) || Y0.title;
     $('repoLink').textContent = lg === 'en' ? 'Source on GitHub' : lg === 'hans' ? 'GitHub 源代码' : 'GitHub 原始碼';
     $('feedbackLink').textContent = lg === 'en' ? 'Report an issue / send feedback' : lg === 'hans' ? '报告问题／提出建议' : '報告問題／提出建議';
+    $('feedbackEmail').textContent = lg === 'en' ? 'Email: carl.xutao@outlook.com' : lg === 'hans' ? '邮箱：carl.xutao@outlook.com' : '電郵：carl.xutao@outlook.com';
     $('fontPrivacy').textContent = lg === 'en' ? 'Web fonts are provided by Google Fonts; form values are not sent with font requests.' : lg === 'hans' ? '网页字体由 Google Fonts 提供；加载字体不会发送表格数字。' : '網頁字型由 Google Fonts 提供；載入字型不會傳送表格數字。';
     fillRef();
     applyTheme();
