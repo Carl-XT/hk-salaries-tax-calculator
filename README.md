@@ -4,7 +4,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 2025/26 · 2026/27 | Public Beta v0.1.0-beta.1 · [MIT License](LICENSE)
 
-**[開啟計算器](https://hksalarytax.pages.dev/)** · **[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [GitHub 提出建議／報告問題](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [English](#english)
+**[開啟計算器](https://hksalarytax.pages.dev/?lang=yue)** · **[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [GitHub 提出建議／報告問題](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [English](#english)
 
 ## 為甚麼做這個工具？
 
@@ -31,7 +31,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 使用方式與私隱
 
-[打開計算器](https://hksalarytax.pages.dev/)，選擇課稅年度，填寫全年總入息（不知道全年總額，可用按月輔助計算器，支援小數工作月數），再剔適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接在現代瀏覽器中離線使用（下載的檔案為 `HK-Salaries-Tax-Calculator.html`）；外部字型無法載入時會使用系統字型。
+[打開計算器](https://hksalarytax.pages.dev/?lang=yue)，選擇課稅年度，填寫全年總入息（不知道全年總額，可用按月輔助計算器，支援小數工作月數），再剔適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接在現代瀏覽器中離線使用（下載的檔案為 `HK-Salaries-Tax-Calculator.html`）；外部字型無法載入時會使用系統字型。
 
 **不保存填寫資料。** 表格只在目前頁面的記憶體內處理；計算器不會把稅務資料寫入 `localStorage`、`sessionStorage`、Cookie 或資料庫。重新整理、關閉頁面後重新開啟，均由示例數字開始；舊版在同一網站留下的計算器儲存資料會在開啟新版時移除。語言及主題選擇也不會保存。瀏覽器或作業系統的快取、記憶體交換、擴充套件及工作階段恢復並非本工具可完全控制；自行下載的 PDF／CSV 或複製的資料須自行刪除。 
 
@@ -87,7 +87,15 @@ Google Fonts、Cloudflare Pages 及 GitHub Pages 等服務仍可能處理一般�
 
 ## English
 
-**[Open calculator](https://hksalarytax.pages.dev/)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** · [Feedback / bug reports on GitHub](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [Email](mailto:carl.xutao@outlook.com) · [Known limitations](#known-limitations-and-scope) · [Official references](#官方資料--official-references) · [Changelog](CHANGELOG.md) · [中文](#香港薪俸稅傻瓜式計算器)
+**Hong Kong Salaries Tax Calculator**
+
+Estimate your salaries tax and see how much to set aside for your next bill. Covers 2025/26 and 2026/27, including provisional tax.
+
+**[Open calculator in English](https://hksalarytax.pages.dev/?lang=en)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)**
+
+![Example bill in HK dollars. Final tax of 21,160 less 10,000 already paid, plus provisional tax of 21,950, gives an estimated bill of 33,110.](docs/images/next-tax-bill.svg)
+
+*Why can my next bill be higher than this year’s tax?* In this example, the bill settles the balance for 2025/26 and includes a provisional payment for 2026/27. [IRD worked example 1](https://www.ird.gov.hk/eng/pdf/2026/example2627.pdf)
 
 ### Why did I make this?
 
@@ -109,9 +117,11 @@ I also wanted to understand which deductions might apply and how much cash to se
 - Cantonese (Traditional Chinese), Simplified Chinese and English; light and dark themes; phone and desktop layouts.
 - Export to PDF or CSV (generated locally), or copy the computation details.
 
+The test suite checks published IRD examples and independently recalculates test cases. [CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml) · [Known limitations](#known-limitations-and-scope) · [Official references](#官方資料--official-references)
+
 ### How to use
 
-[Open the calculator](https://hksalarytax.pages.dev/), select the year of assessment, enter your total income for the year (or use the monthly helper, which supports fractional working months), and tick the allowances and deductions that apply. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Web fonts load from Google Fonts when online; offline, system fonts are used instead.
+[Open the calculator](https://hksalarytax.pages.dev/?lang=en), select the year of assessment, enter your total income for the year (or use the monthly helper, which supports fractional working months), and tick the allowances and deductions that apply. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Web fonts load from Google Fonts when online; offline, system fonts are used instead.
 
 ### Privacy
 
@@ -181,8 +191,8 @@ Testing includes official worked examples, boundary cases, independent-engine co
 The test suite is available in [tests/](tests/). The recorded test run passed all 103 regression assertions, 2,000 tax comparisons and the UI/export scan on revision `1c620a8`. A separate [500-case edge suite](tests/edge_cases.py) passed all 1,000 year-specific comparisons and 2,450 numerical assertions on HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`. An additional 500-record extended boundary and mixed-case suite (496 distinct raw input states) was independently recalculated and checked against the browser engine: all 1,000 frozen tax amounts matched, and all 23 injected calculation mutations were detected in Chromium on HTML Git blob `2f1b0f57be74627492edd432d58f67e6fb509bcd`. See the [changelog](CHANGELOG.md) and [maintenance guide](UPDATING.md) for version-specific results and remaining coverage gaps.
 
 ```sh
-npm install --no-save --package-lock=false jsdom
-python3 -m pip install numpy playwright
+npm install --no-save --package-lock=false jsdom@26.1.0
+python3 -m pip install numpy==2.3.5 playwright==1.57.0
 python3 -m playwright install chromium
 node tests/regression-tests.js
 python3 tests/engine3.py 1000
