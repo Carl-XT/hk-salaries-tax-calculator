@@ -4,24 +4,42 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 2020/21–2026/27 | Public Beta v0.1.0-beta.2 · [MIT License](LICENSE)
 
-**[開啟計算器](https://hksalarytax.pages.dev/?lang=yue)** · **[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [GitHub 提出建議／報告問題](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [English](#english)
+**直接使用： [粵語](https://hksalarytax.pages.dev/?lang=yue) · [简体中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
+
+**[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [简体中文说明](#简体中文) · [English README](#english)
+
+免費 · 開源 · 無廣告 · 毋須註冊 · 手機及電腦均可使用
 
 ## 為甚麼做這個工具？
 
-大家好，我是 Carl。本人只是一名在香港 **Little Four** 會計師事務所工作的 Auditor，目前仍在備考 HKICPA，並非稅務專家。
+大家好，我是 Carl，在香港做審計，目前仍在考 HKICPA，並非稅務專家。
 
-原本只是想知道自己要交多少稅，結果先要搞懂一堆免稅額、扣除項目和評稅方式。香港稅務局的薪俸稅計算器又實在不太好用（介面頗有千禧年互聯網的美感），索性借助 AI 做了一個自己也願意用的版本。
+一直覺得稅務局的薪俸稅計算器不太好用，介面也頗有千禧年互聯網的美感。原本只是想知道自己要交多少稅，結果還得先搞懂一堆免稅額、扣除項目和評稅方式。
 
-除了算稅，我還想知道有哪些合資格的扣除可以申索、夫婦怎樣評稅比較省稅（可惜我連女朋友都沒有😂），以及下一張稅單大概要交多少錢，免得收到稅單才發現沒有預留現金。
+所以索性借助 AI 做了一個自己也願意用的版本。
 
-**免費、開源、無廣告、毋須註冊，手機和電腦都能用。** 所有計算均在自己的瀏覽器內完成，不設收集稅務資料的後端（一來沒錢，二來不想碰大家的私隱）。
+除了算稅，我還想知道自己有哪些扣除可以申索、夫婦怎樣評稅比較慳稅（可惜我連女朋友都沒有😂），以及下一張稅單大概要交多少錢，免得收到稅單才發現沒有預留現金。
 
-整個項目由我一人維護（開發、測試、客服都是同一個人）。本人才疏學淺，即使做了不少測試，程式仍難免有疏漏之處，還望各位多多包涵。如發現任何計算錯誤、Bug，或有任何改善建議，歡迎透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[電郵](mailto:carl.xutao@outlook.com)聯絡我，不吝賜教，不勝感激。
+所有稅務數字都在自己的瀏覽器裏計算，不設收集稅務資料的後端（一來沒錢，二來不想碰大家的私隱）。
 
 <!-- 上傳本項目真實截圖 docs/images/project-home-2026-27.png 後，取消下一行註解即可顯示。 -->
 <!-- ![本項目介面 / Calculator screenshot](docs/images/project-home-2026-27.png) -->
 
 ## 有甚麼功能？
+
+| 你可能想知道 | 計算器可以幫你做甚麼 |
+| --- | --- |
+| 我今年要交多少稅？ | 輸入收入，即時查看稅款、實際稅率、月均稅款和計算明細；強積金也可以自動估算。 |
+| 我還有甚麼可以扣稅？ | 按你填寫的情況提示可能適用的扣除及估算慳稅金額，例如租金、自願醫保、TVC 和進修開支。 |
+| 結婚後怎樣評稅比較划算？ | 比較夫婦分開及合併評稅，在支援範圍內比較合資格申索方案。 |
+| 下一張稅單要預留多少錢？ | 用最終稅減去已繳暫繳稅，再加上新一年度暫繳稅，也可以試算收入變動。 |
+| 可以查以前的稅嗎？ | 支援 2020/21 至 2026/27 課稅年度。 |
+| 算完可以留底嗎？ | 可以下載 PDF、CSV，或者複製計算明細。 |
+
+支援粵語、簡體中文、英文，手機版及深色模式。複雜個案請先看看[適用範圍及限制](#已知問題及適用範圍)。
+
+<details>
+<summary>完整功能及支援的稅務情況</summary>
 
 - 支援 2020/21 至 2026/27 課稅年度，按各年度適用稅率、免稅額、扣除生效日期及寬減計算；全部年度集中在同一個選單，預設為 2026/27。
 - 只需輸入 4 月 1 日至翌年 3 月 31 日的全年總入息（包括多份工作、花紅等），支援強積金供款估算，以及僱主提供住所或合資格租金報銷的租值估算；可選填其他應評稅入息（例如已實現股份期權收益及合適的獨立董事袍金），不計入租值或自動 MPF 基數。
@@ -31,13 +49,28 @@ Hong Kong Salaries Tax Calculator, Made Easy
 - 支援繁體粵語、簡體中文及英文介面，淺色及深色模式。
 - 匯出 PDF、CSV，或直接複製計算明細。
 
+</details>
+
 ## 使用方式與私隱
+
+1. [打開計算器](https://hksalarytax.pages.dev/?lang=yue)，選擇課稅年度。
+2. 填寫全年總入息（4 月 1 日至翌年 3 月 31 日，未扣強積金），再填適用的免稅額和扣除。
+3. 看結果；想留底可以下載 PDF 或 CSV。
+
+不想連網也可以：[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接用瀏覽器打開，不用安裝程式。舊的離線檔案不會自動更新，有新版本請重新下載。
+
+**我不想知道你賺多少錢。** 計算器不會上傳或保存你填入的稅務數字；重新整理或關閉後重新開啟，會回到示例數字。
+
+<details>
+<summary>私隱、離線版與網站託管的技術細節</summary>
 
 [打開計算器](https://hksalarytax.pages.dev/?lang=yue)，選擇課稅年度，填寫全年總入息（4 月 1 日至翌年 3 月 31 日），再剔適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接在現代瀏覽器中離線使用（下載的檔案為 `HK-Salaries-Tax-Calculator.html`）；使用裝置字型，毋須連接任何第三方服務。離線版與網頁版共用同一份 HTML；合併至 main 後，由[發佈檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)核對線上頁面、下載檔案及 main 的內容是否一致。已下載至自己裝置的舊檔案不會自動更新，請重新下載。
 
 **不保存填寫資料。** 表格只在目前頁面的記憶體內處理；計算器不會把稅務資料寫入 `localStorage`、`sessionStorage`、Cookie 或資料庫。重新整理、關閉頁面後重新開啟，均由示例數字開始；舊版在同一網站留下的計算器儲存資料會在開啟新版時移除。語言及主題選擇也不會保存。瀏覽器或作業系統的快取、記憶體交換、擴充套件及工作階段恢復並非本工具可完全控制；自行下載的 PDF／CSV 或複製的資料須自行刪除。 
 
 線上版本的 Cloudflare Pages 及 GitHub Pages 等託管服務仍可能處理一般網站存取資訊（例如 IP 位址）；計算器本身不載入第三方資源。
+
+</details>
 
 ## 與稅務局官方計算器有甚麼不同？
 
@@ -54,6 +87,15 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 特殊情況與權威性 | 官方工具，包括部分本項目尚未支援的情況 | 非官方估算，不代替正式評稅或專業判斷 |
 
 ## 已知問題及適用範圍
+
+目前仍是測試版。一般受薪人士可以用它估算薪俸稅，但不代表所有個案都能算準，也不是正式報稅工具。
+
+尤其要留意：跨境入息、股份獎勵、離職補償、追溯評稅、薪俸稅虧損及折舊、複雜家庭或租約申索，以及個人入息課稅，並未全部支援。自動估算的強積金、住所福利及扣除額亦應按實際資料核對。稅單金額及繳款日期以稅務局通知為準。
+
+2026/27 稅款寬減未公布，暫按零計。測試通過不等於每個個案均已驗證。
+
+<details>
+<summary>詳細限制、需要核對的情況及開發方向</summary>
 
 本工具以適用的香港薪俸稅規則為基礎，在已確認的合資格資料及支援範圍內，自動比較評稅及申索方案，盡可能降低合法應繳稅款。目前仍屬測試版；未有具代表性的納稅人樣本驗證，不能保證所有個案的準確性或實際覆蓋率。
 
@@ -89,13 +131,35 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 優先確保計算準確，補齊稅務局官方薪俸稅計算器的計算能力，再考慮額外功能；預設自動比較合法申索，不為增加功能而增加填寫負擔。追溯評稅的跨年度比較暫緩；其後須在符合資格且能降低整體稅負時才建議申請。其他待完善項目包括進一步驗證極端家庭搜尋及整元分配、離婚、分居及喪偶年度的完整夫妻評稅及特殊租約組合。以上均為開發方向，並非已支援功能或發布承諾。
 
+</details>
+
 本工具僅供一般估算及教育用途，不構成個人稅務、法律或財務意見，亦不能代替正式報稅表或稅務局評稅。特殊個案請參考[稅務局官方計算器](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)及相關指引，或向稅務局或合資格專業人士查詢。
 
 ## 聯絡我
 
-目前還是測試版，有錯就改。歡迎透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 留言，或直接電郵給我：[carl.xutao@outlook.com](mailto:carl.xutao@outlook.com)。
+整個項目由我一個人維護（開發、測試、客服都是同一個人）。如果哪裏算錯了、哪裏不好用，或者你遇到甚麼比較特殊的薪俸稅問題，歡迎透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[電郵](mailto:carl.xutao@outlook.com)告訴我，有錯就改。
 
-中文、英文，甚麼語言都可以。若發現計算錯誤，最好附上課稅年度、匿名測試數字、預期結果及官方依據（方便我和 AI 一起找出到底哪裏算錯了）。請不要附上身份證、真實稅單、薪金紀錄或其他任何敏感資料。
+報告計算錯誤時，最好附上課稅年度、匿名測試數字、預期結果及官方依據（方便我和 AI 一起找出到底哪裏算錯了）。請勿提交真實稅單、身份證、薪金紀錄或其他敏感資料。
+
+---
+
+## 简体中文
+
+一直觉得香港税务局的薪俸税计算器不太好用，所以借助 AI 做了一个自己也愿意用的版本。
+
+**[在线使用（简体中文）](https://hksalarytax.pages.dev/?lang=hans)** · [下载离线版](https://hksalarytax.pages.dev/download)
+
+- **算税：** 输入全年收入，自动估算强积金，实时查看税款、实际税率及每月平均税款。
+- **省税：** 看看自己可能有哪些合资格的扣除可以申索，以及大概能省多少钱。
+- **夫妻评税：** 比较分开评税和合并评税哪种更划算。
+- **下一张税单：** 估算最终税及暂缴税，提前预留现金，也可以试算下一年度的收入变动。
+- **方便使用：** 支持 2020/21 至 2026/27 课税年度、三种语言、手机及电脑、深色模式、PDF 和 CSV 导出。
+
+完全免费、开源、无广告，不用注册。税务数据只在浏览器里计算，计算器不会上传或保存填写的数据；刷新或关闭后重新打开会恢复示例数字。也可以下载 HTML 文件离线使用。浏览器恢复、缓存和自行导出的文件等不完全由计算器控制，详见[隐私说明](#使用方式與私隱)。
+
+目前仍是测试版，不是官方报税工具。跨境收入、股票奖励、离职补偿、追溯评税、折旧及亏损、复杂家庭和租约等情形尚未完全支持，也不支持个人入息课税。具体限制请参阅[已知问题及适用范围](#已知問題及適用範圍)。计算结果仅供参考，以税务局实际评税为准。
+
+我在香港做审计，目前还在考 HKICPA，并非税务专家。如果发现计算错误或有改善建议，欢迎通过 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[邮件](mailto:carl.xutao@outlook.com)告诉我。请只提供匿名测试数字，不要发送真实税单或个人敏感信息。
 
 ---
 
@@ -113,17 +177,29 @@ Estimate your salaries tax and see how much to set aside for your next bill. Cov
 
 ### Why did I make this?
 
-Hi, I'm Carl, an Auditor at a **Little Four** accounting firm in Hong Kong. I'm still working through my HKICPA exams and am by no means a tax specialist.
+Hi, I'm Carl. I work in audit in Hong Kong and am still working through my HKICPA exams. I'm not a tax specialist.
 
-I just wanted to know how much tax I owed, but first I had to work my way through allowances, deductions and assessment rules. Hong Kong's official salaries tax calculator wasn't particularly easy to use (the interface has a certain early-2000s internet charm), so with some help from AI, I built a version I would actually want to use.
+I just wanted to know how much tax I owed, but the official calculator wasn't particularly easy to use (the interface has a certain early-2000s internet charm). So I built a version I would actually want to use, with some help from AI.
 
-Beyond calculating tax, I wanted to know which deductions I might qualify for, how couples could minimise their tax legally (unfortunately, I don't even have a girlfriend 😂), and how much cash to set aside for the next tax bill.
+Besides calculating tax, I wanted to see which deductions I might qualify for, whether couples could save tax by choosing a different assessment method (unfortunately, I don't even have a girlfriend 😂), and how much cash to set aside for the next bill.
 
-**Free, open source, ad-free, no account required, on phones and computers.** All calculations run in your own browser, with no backend collecting tax figures (partly because I have no budget for one, and partly because I'd rather not handle your private data).
+**Free, open source, ad-free, no account required.** The figures stay in your own browser, with no backend collecting tax data (partly because I have no budget for one, and partly because I'd rather not handle your private data).
 
-I maintain this entire project on my own (developer, tester and customer support all happen to be the same person). There's still a great deal for me to learn, and mistakes may slip through despite the testing. If you spot a calculation error, a bug or anything that could be improved, please let me know via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or [email](mailto:carl.xutao@outlook.com). Corrections and suggestions are genuinely appreciated.
+### What can it help you with?
 
-### Features
+| What you want to know | What the calculator does |
+| --- | --- |
+| How much tax do I owe? | Enter your income and see a live estimate, effective tax rate, monthly average, breakdown and estimated MPF. |
+| Am I missing any deductions? | See conditional tips and estimated savings for potentially applicable deductions. |
+| How should married couples be assessed? | Compare separate and joint assessment and eligible claim allocations within the supported scope. |
+| How much should I set aside for my next bill? | Estimate final tax, provisional tax and the impact of a change in next-year income. |
+| Can I check earlier years? | Calculate salaries tax from 2020/21 through 2026/27. |
+| Can I keep the result? | Export PDF or CSV, or copy the computation. |
+
+Cantonese, Simplified Chinese and English; phone and desktop layouts; light and dark modes.
+
+<details>
+<summary>Full feature list and supported tax scenarios</summary>
 
 - Supports 2020/21 through 2026/27, applying year-specific allowances, deduction commencement dates, rates and reductions; one year selector, defaulting to 2026/27.
 - Annual income only (1 April to 31 March, including all jobs and bonuses), estimated mandatory MPF contributions, rental value estimates for employer-provided accommodation or qualifying rent reimbursement, and optional other assessable income (e.g. realised share option gains or qualifying independent director fees) excluded from rental value and automatic MPF.
@@ -134,6 +210,8 @@ I maintain this entire project on my own (developer, tester and customer support
 - Export to PDF or CSV (generated locally), or copy the computation details.
 
 The test suite checks published IRD examples and independently recalculates test cases. [CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml) · [Known limitations](#known-limitations-and-scope) · [Official references](#官方資料--official-references)
+
+</details>
 
 ### How to use
 
@@ -160,6 +238,11 @@ This project is meant to make tax rules easier to navigate, not to replace the [
 | Authority and special cases | Official tool, including some cases not supported here | Unofficial estimate, not a substitute for assessment or professional judgement |
 
 ### Known limitations and scope
+
+This is a public beta, not an official tax filing tool. It can help with everyday salaries tax estimates, but not every case is supported. Take particular care with cross-border income, equity awards, termination payments, relating-back, depreciation and losses, complicated household or tenancy claims, and personal assessment. Check estimated MPF, housing benefits and deductions against actual records. The IRD notice determines actual tax and payment dates.
+
+<details>
+<summary>Detailed limitations, eligibility checks and development priorities</summary>
 
 The calculator compares assessment methods and eligible claim allocations under applicable Hong Kong salaries tax rules to minimise lawful tax within its supported scope. It remains a beta; no representative taxpayer dataset has established a coverage rate or guaranteed accuracy for every case.
 
@@ -195,11 +278,15 @@ The calculator compares assessment methods and eligible claim allocations under 
 
 Prioritise accurate calculations and the capabilities of the official IRD salaries tax calculator before additional features; keep automatic lawful claim optimisation as the default without unnecessary form complexity. Cross-year relating-back is deferred; when implemented it should recommend an application only when eligible and beneficial to the overall tax liability. Remaining priorities include exact complex household allocations, full couple assessment in years of divorce, separation and widowhood and special tenancy combinations. These are development priorities, not implemented features or release commitments.
 
+</details>
+
 **Disclaimer:** For general estimation and educational purposes only. This is not personal tax, legal or financial advice or a substitute for an official tax return or IRD assessment. Refer to the [official IRD calculator](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm) and guidance for special cases, and consult the IRD or a qualified professional if needed.
 
 ### Contact
 
-Still in beta; bug reports, corrections and suggestions are welcome via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or email: [carl.xutao@outlook.com](mailto:carl.xutao@outlook.com). Feel free to write in Chinese, English or any other language. For calculation errors, please include the year of assessment, anonymised test inputs, expected result and official reference if available (so the AIs and I can work out what went wrong). Please do not share HKID numbers, actual tax bills, salary records or any other sensitive information.
+I maintain this project on my own (developer, tester and customer support are all the same person). If something is wrong or awkward to use, or you have an unusual salaries tax scenario, please let me know via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or [email](mailto:carl.xutao@outlook.com).
+
+For calculation errors, please include the year, anonymised test inputs, expected result and official reference if available. Do not share HKID numbers, actual tax bills, salary records or other sensitive information.
 
 ---
 
