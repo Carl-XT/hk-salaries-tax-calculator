@@ -10,7 +10,9 @@ Then the cheaper of separate taxation and joint assessment.
 Rules used (IRO and IRD guidance):
   progressive bands 50,000 at 2/6/10/14%, rest 17%; standard rate 15% on first 5M of net income, 16% above;
   tax = lower of the two, cents dropped; one-off reduction 2025/26 = 100% capped 3,000; 2026/27 none.
-  s.12(1) deductions (outgoings, self-education <=100,000, MPF <=18,000) come off own income, floor 0.
+  s.12(1) deductions (outgoings, self-education <=100,000) come off own income, floor 0; MPF <=18,000 is Part 4A.
+  Joint assessment: outgoings beyond own income come off the spouse's net assessable income (s.12(3), DIPN 18
+  para 18); self-education is never transferred.
   Concessionary deductions: TVC + qualifying deferred annuity premiums (QDAP) <=60,000 per person, TVC first;
   QDAP paid by either spouse may be claimed by either (GovHK annuity.htm), within each claimant's remaining room; VHIS <=8,000 per insured per taxpayer;
   donations: at least 100 in total (a married couple's donations counted together, DIPN 37 para 2(e)),
@@ -69,8 +71,12 @@ class Earner:
         mpf = d['mpf_manual'] if d['mpf_manual'] is not None else sum(mpf_year(m, n, b) for m, n, b in jobs)
         s12 = d['outgoings'] + min(d['self_edu'], SELF_EDU)
         s.nai = max(0, s.income - s12)                     # net assessable income
+        # s.12(1)(a) outgoings beyond own income: set off against the spouse under joint assessment (s.12(3), DIPN 18 para 18).
+        # Self-education (s.12(1)(e)) is never transferred.
+        s.excess_out = max(0, d['outgoings'] - s.income)
         s.mpf = min(mpf, MPF_CAP)  # s.26G: a Part 4A deduction, taken after s.12 and not capped at own income
         s.donation_base = max(0, s.income - d['outgoings'])
+        s.donation_base_raw = s.income - d['outgoings']   # joint: 35% of the couple's combined figure (DIPN 37 para 16)
         s.donation = d['donation']
         s.own_conc = min(d['tvc'], TVC_CAP)  # deductions only this person can take
         s.qdap_room = TVC_CAP - s.own_conc      # what is left of the 60,000 for annuity premiums
@@ -168,8 +174,9 @@ def household_tax(c, yr):
             t_sp, _ = salaries_tax(base_sp - e_sp - (pool - x), Y['basic'] + fam_total - fam_me + dd_sp, red)
             best_sep = min(best_sep, float((t_me + t_sp).min()))
 
-    don_joint = min(don_paid, 0.35 * (me.donation_base + sp.donation_base))
-    joint_ni = (me.nai + sp.nai - me.mpf - sp.mpf - me.own_conc - sp.own_conc - q_tot - don_joint - rent - ars - hli_me - hli_sp - vh_total - sum(eld_ded))
+    don_joint = min(don_paid, 0.35 * max(0, me.donation_base_raw + sp.donation_base_raw))
+    set_off = min(me.excess_out, sp.nai) + min(sp.excess_out, me.nai)
+    joint_ni = (me.nai + sp.nai - set_off - me.mpf - sp.mpf - me.own_conc - sp.own_conc - q_tot - don_joint - rent - ars - hli_me - hli_sp - vh_total - sum(eld_ded))
     t_joint, _ = salaries_tax(joint_ni, Y['married'] + fam_total + own_disability + sum(eld_dd), red)
     t_joint = float(t_joint)
     return (t_joint, 'joint') if t_joint < best_sep else (best_sep, 'sep')

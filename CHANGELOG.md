@@ -2,6 +2,11 @@
 
 ## 未發佈 / Unreleased
 
+- 修正合併評稅：一方入息不足以扣除嘅工作開支（第 12(1)(a) 條），超出部分改為抵扣另一半嘅應評稅入息（第 12(3) 條；DIPN 18 第 18 段），之前會被截斷。個人進修開支照舊只扣至本人入息。合併評稅嘅捐款 35% 上限改按夫婦合計入息減合計開支計算。獨立引擎及凍結基準同步更新（只有一組案例改變）。
+- Fixed joint assessment: outgoings (s.12(1)(a)) one spouse's income cannot absorb are now set off against the other spouse's net assessable income (s.12(3); DIPN 18 para 18) instead of being cut off. Self-education still stops at the payer's own income. The joint donation cap now uses the couple's combined income less combined outgoings. Independent engine and frozen baseline updated (one case changed).
+- 新增「部分出租，或者唔係全部自住？」：居所貸款利息先按自住比例攤分，再套用上限（DIPN 35 第 14 段；稅務局居所貸款利息情況 3）。比例須大於 0% 及不超過 100%。
+- Added "Part of the home let?": home loan interest is apportioned to the residential share before the ceiling applies (DIPN 35 para 14; IRD home loan interest scenario 3). The share must be above 0% and at most 100%.
+
 - 統一介面控件：所有「選填問題」改為同一款帶箭嘴嘅展開行；下拉選單與金額欄同高、同邊框；表格內剔選框與第 2、3 步一致；頁頂課稅年度選單與語言、主題按鈕同款。「✓ 自動計」貼齊欄位右邊；手機版剔選框及加減掣留喺標籤同一行，選擇按鈕填滿整行；說明文字避免單字落行；修正 320px 英文版稅率表超出邊框。
 - Unified controls: every optional question opens as the same chevron row; selects match money fields; in-row checkboxes match the step 2/3 ticks; the header year picker matches the language and theme groups. "✓ auto" aligns under the field; on phones checkboxes and steppers stay on the label's line and segmented choices fill the row; hints avoid orphaned characters; fixed the rates table overflowing at 320px in English.
 

@@ -68,6 +68,24 @@ check('IRD Ex.5  Mr & Mrs Chan, salaries part only (rental income / personal ass
     {tax25: compute('2025/26', lone).tax, tax26: compute('2026/27', lone).tax}, {tax25: 109560, tax26: 110350});
 }
 
+// ---------- Joint assessment: one spouse's s.12(1)(a) outgoings beyond own income come off the other spouse's
+// net assessable income (s.12(3); DIPN 18 para 18). Self-education (s.12(1)(e)) is not transferred (see the
+// self-education check further down). Hand computation, 2024/25: 500,000 + 10,000 − 30,000 = 480,000 − MPA 264,000
+// = 216,000 → 18,720 − 1,500 reduction = 17,220. Capping the outgoings at the low earner's income gives 20,620.
+{
+  const a = st({mar: 'married', inc_b: '500000', inc_b_s: '10000', on_exp: true, d_exp_s: '30000'});
+  const b = st({mar: 'married', inc_b: '10000', inc_b_s: '500000', on_exp: true, d_exp: '30000'});
+  const ra = compute('2024/25', a), rb = compute('2024/25', b);
+  check('Joint: unabsorbed outgoings of the low earner come off the other spouse (spouse paid)', 'IRO s.12(3); DIPN 18 para 18; hand computation',
+    {way: ra.way, tax: ra.tax, setOff: ra.setOff, shown: dsum(ra, 'exp')}, {way: 'joint', tax: 17220, setOff: 20000, shown: 30000});
+  check('Joint: unabsorbed outgoings of the low earner come off the other spouse (you paid)', 'IRO s.12(3); DIPN 18 para 18; hand computation',
+    {way: rb.way, tax: rb.tax, setOff: rb.setOff}, {way: 'joint', tax: 17220, setOff: 20000});
+  // Outgoings larger than the couple's combined income: nothing negative, tax nil.
+  const c = compute('2024/25', st({mar: 'married', inc_b: '40000', inc_b_s: '10000', on_exp: true, d_exp_s: '90000'}));
+  check('Joint: set-off stops at the other spouse’s net assessable income', 'IRO s.12(3); hand computation',
+    {tax: c.tax}, {tax: 0});
+}
+
 // ---------- MPF is a Part 4A deduction (s.26G): under joint assessment it is not lost when a spouse's
 // s.12 outgoings use up their own income. Hand computation: you 600,000; spouse 120,000 with expenses 20,000,
 // self-education 100,000 and automatic MPF 6,000. Joint NI 594,000 − MPA → 2025/26 38,100 − 3,000 = 35,100;
@@ -175,7 +193,7 @@ check('VHIS: both spouses earn, 14,000 paid for one child → 14,000 in total, e
   (()=>{const r=compute('2025/26',st({mar:'married',inc_b:'600000',inc_b_s:'600000',on_vhis:true,vh:[{a:'14000',s:''}]}));const y=r.D.filter(o=>o.k==='vhis').reduce((t,o)=>t+o.a,0),z=(r.spD||[]).filter(o=>o.k==='vhis').reduce((t,o)=>t+o.a,0);return{total:Math.round(y+z),eachOK:(y<=8000&&z<=8000)?'yes':'no'}})(),{total:14000,eachOK:'yes'});
 
 // ---------- Fourth review: IRD 2026/27 salaries tax computation form (ird.gov.hk/eng/ese/st_comp_2026_27_budget)
-check('Self-education stops at the payer\'s own income under joint assessment (20,000 + 500,000; low earner paid 100,000) → 17,700','IRD 2026/27 computation form; s.12(1) deductions cannot exceed own income',
+check('Self-education stops at the payer\'s own income under joint assessment (20,000 + 500,000; low earner paid 100,000) → 17,700','IRD 2026/27 computation form; s.12(1)(e) self-education cannot exceed own income and is not transferred (only s.12(1)(a) outgoings are, s.12(3))',
   (()=>{const r=compute('2026/27',st({mar:'married',inc_b:'20000',inc_b_s:'500000',on_edu:true,d_edu:'100000'}));return{way:r.way,tax:r.tax}})(),{way:'joint',tax:17700});
 check('Donation cap is 35% of income before self-education (600,000; course 100,000; donations 250,000) → 8,500','IRD 2026/27 computation form; DIPN 37 para 15',
   (()=>{const r=compute('2026/27',st({inc_b:'600000',on_edu:true,d_edu:'100000',on_don:true,d_don:'250000'}));return{don:dsum(r,'don'),tax:r.tax}})(),{don:210000,tax:8500});
@@ -539,6 +557,33 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('Switching back restores original mortgage inputs','UI',{hidden:$('hliDirectFields').hidden,oldHidden:$('d_hli').closest('.row').classList.contains('modeOff')},{hidden:true,oldHidden:false});
   $('reset').click();
   check('Reset clears new direct controls','UI',{direct:$('hliDirect').checked,part:$('partMarriage').checked,amount:$('hliActual').value,spouse:$('partialSpouseDd').checked},{direct:false,part:false,amount:'',spouse:false});
+}
+// Home partly let: only the residential part of the interest counts; the ceiling is not reduced
+// (s.26E(2)(a)(i)(B); DIPN 35 para 14 example 8; IRD HLI scenario 3: 120,000 interest, half let → 60,000).
+{
+  const h = o => dsum(compute('2025/26', st({inc_b: '900000', on_hli: true, ...o})), 'hli');
+  check('Home half let: interest apportioned to the residential part', 'IRD HLI scenario 3; DIPN 35 example 8',
+    {half: h({d_hli: '120000', h_res: '50'}), blank: h({d_hli: '120000', h_res: ''}), full: h({d_hli: '120000', h_res: '100'})},
+    {half: 60000, blank: 100000, full: 100000});
+  check('Home half let: ceiling applied after apportioning, not halved', 'DIPN 35 para 14; hand computation',
+    {big: h({d_hli: '250000', h_res: '50'}), joint: dsum(compute('2025/26', st({mar: 'married', inc_b: '900000', inc_b_s: '900000', on_hli: true, d_hli: '120000', h_res: '50', h_hwho: 'b'})), 'hli')},
+    {big: 100000, joint: 60000});
+}
+{
+  $('reset').click();
+  doc.querySelector('.tg[data-on="hli"]').click();
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  put('d_hli','120000');
+  put('h_res','150');
+  check('Residence share above 100% is rejected', 'UI', {blocked: $('pdf').disabled, invalid: $('h_res').getAttribute('aria-invalid')}, {blocked: true, invalid: 'true'});
+  put('h_res','50');
+  // Sample income 390,000 (2026/27): 390,000 − MPF 18,000 − interest 60,000 − 145,000 = 167,000 → 11,380.
+  // Guards against the field being treated as a month count (capped at 12).
+  check('Residence share of 50% is accepted and used as entered', 'UI; hand computation', {blocked: $('pdf').disabled, invalid: $('h_res').getAttribute('aria-invalid'), tax: $('rBig').textContent.replace(/[^\d]/g, '')}, {blocked: false, invalid: 'false', tax: '11380'});
+  put('h_res','12.5');
+  check('Residence share accepts decimals', 'UI; hand computation 390,000 − 18,000 − 15,000 − 145,000 = 212,000 → 18,040', {tax: $('rBig').textContent.replace(/[^\d]/g, '')}, {tax: '18040'});
+  $('reset').click();
+  check('Reset clears the residence share', 'UI', {value: $('h_res').value}, {value: ''});
 }
 // Large household: independent enumeration, no calls to production tax or allocation helpers.
 {
