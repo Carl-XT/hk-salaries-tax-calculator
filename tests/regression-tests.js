@@ -1,11 +1,13 @@
 // Regression tests: runs the calculator's own engine against published worked answers.
-// Usage: put this file next to index.html, run `npm install jsdom` once, then `node regression-tests.js`.
+// Usage: npm install jsdom; node tests/regression-tests.js [path/to/index.html]  (default: ../index.html)
 // Exits with code 1 if any check fails.
 const fs=require('fs'),path=require('path');
-let JSDOM;try{({JSDOM}=require('jsdom'))}catch(e){console.error('jsdom is missing. Run: npm install jsdom');process.exit(2)}
-const file=process.argv[2]||path.join(__dirname,'index.html');
+let JSDOM,VirtualConsole;try{({JSDOM,VirtualConsole}=require('jsdom'))}catch(e){console.error('jsdom is missing. Run: npm install jsdom');process.exit(2)}
+const file=process.argv[2]||[path.join(__dirname,'..','index.html'),path.join(__dirname,'index.html')].find(f=>fs.existsSync(f));
 const html=fs.readFileSync(file,'utf8');
-const w=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true}).window;
+// Any script error on the page fails the run.
+const pageErrors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>pageErrors.push(e.message));vc.on('error',m=>pageErrors.push(String(m)));
+const w=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc}).window;
 const {compute,Y,C,billCalc}=w.hkTax;
 
 // Base state = a blank form. Income entered as one annual figure in "bonus" with months=12,
@@ -112,5 +114,43 @@ check('VHIS: spouse with no income paid 14,000 for one child → you claim 8,000
 check('VHIS: both spouses earn, 14,000 paid for one child → 14,000 in total, each ≤ 8,000','IRD VHIS FAQ scenario 2',
   (()=>{const r=compute('2025/26',st({mar:'married',inc_b:'600000',inc_b_s:'600000',on_vhis:true,vh:[{a:'14000',s:''}]}));const y=r.D.filter(o=>o.k==='vhis').reduce((t,o)=>t+o.a,0),z=(r.spD||[]).filter(o=>o.k==='vhis').reduce((t,o)=>t+o.a,0);return{total:Math.round(y+z),eachOK:(y<=8000&&z<=8000)?'yes':'no'}})(),{total:14000,eachOK:'yes'});
 
+// ---------- Fourth review: IRD 2026/27 salaries tax computation form (ird.gov.hk/eng/ese/st_comp_2026_27_budget)
+check('Self-education stops at the payer\'s own income under joint assessment (20,000 + 500,000; low earner paid 100,000) → 17,700','IRD 2026/27 computation form; s.12(1) deductions cannot exceed own income',
+  (()=>{const r=compute('2026/27',st({mar:'married',inc_b:'20000',inc_b_s:'500000',on_edu:true,d_edu:'100000'}));return{way:r.way,tax:r.tax}})(),{way:'joint',tax:17700});
+check('Donation cap is 35% of income before self-education (600,000; course 100,000; donations 250,000) → 8,500','IRD 2026/27 computation form; DIPN 37 para 15',
+  (()=>{const r=compute('2026/27',st({inc_b:'600000',on_edu:true,d_edu:'100000',on_don:true,d_don:'250000'}));return{don:dsum(r,'don'),tax:r.tax}})(),{don:210000,tax:8500});
+check('Each spouse claims one dependent parent 60+ (360,000 each) → 10,400 + 10,400 = 20,800','IRD 2026/27 computation form; one claimant per dependant',
+  (()=>{const r=compute('2026/27',st({mar:'married',inc_b:'360000',inc_b_s:'360000',a_p60:2}));return{way:r.way,tax:r.tax}})(),{way:'sep',tax:20800});
+check('Child allowances still go to one spouse en bloc (360,000 each, 2 children) 2026/27','GovHK: all child allowances claimed by one spouse',
+  (()=>{const r=compute('2026/27',st({mar:'married',inc_b:'360000',inc_b_s:'360000',a_kid:2}));const kidsY=r.A.filter(o=>o.k==='child').length,kidsS=(r.spA||[]).filter(o=>o.k==='child').length;return{claimants:kidsY+kidsS}})(),{claimants:1});
+{const el=$('inc_b'),big=()=>$('rBig').textContent,before=big();
+ const typ=v=>{el.value=v;el.dispatchEvent(new w.Event('input',{bubbles:true}))};
+ const res={};for(const v of['-1000','1e6','1.2.3']){typ(v);res[v]=(el.getAttribute('aria-invalid')==='true'&&big()===before&&doc.body.classList.contains('stale'))?'held':'changed'}
+ typ('１２０，０００');res.fullwidth=(el.getAttribute('aria-invalid')==='false'&&!doc.body.classList.contains('stale'))?'ok':'bad';
+ check('Invalid numbers are flagged and the tax is held until fixed','Fourth review',res,{'-1000':'held','1e6':'held','1.2.3':'held',fullwidth:'ok'});
+ $('reset').click();}
+
+// ---------- Rent and mortgage interest in the same year
+check('IRD Example 5: rent Apr–Jun (60,000) then mortgage interest (150,000), living with a young child → 30,000 + 120,000','ird.gov.hk/eng/tax/eg_ahli.htm Example 5',
+  (()=>{const r=compute('2025/26',st({inc_b:'800000',on_rent:true,d_rent:'60000',h_m:'3',on_hli:true,d_hli:'150000',d_kidlive:true}));return{rent:dsum(r,'rent'),hli:dsum(r,'hli')}})(),{rent:30000,hli:120000});
+check('Old saved form (home = rent) still works','Migration',
+  {rent:dsum(compute('2025/26',st({inc_b:'500000',home:'rent',d_home:'80000'})),'rent'),hli:dsum(compute('2025/26',st({inc_b:'500000',home:'hli',d_home:'80000'})),'hli')},{rent:80000,hli:80000});
+{const tg=k=>doc.querySelector('.tg[data-on="'+k+'"]');tg('rent').click();tg('hli').click();
+ check('Both housing boxes can be ticked; the rent box then explains the months',' UI',
+  {rent:tg('rent').getAttribute('aria-pressed'),hli:tg('hli').getAttribute('aria-pressed'),note:$('b_rent').querySelector('.bothOnly').classList.contains('hide')?'hidden':'shown',more:$('rMore').open?'open':'closed'},
+  {rent:'true',hli:'true',note:'shown',more:'open'});
+ $('reset').click();}
+
+// ---------- Several jobs (job change, part-time)
+check('Changed jobs: 30,000 × 6 months then 40,000 × 6 months, single, 2025/26 → income 420,000, MPF 18,000, tax 24,900','Hand computation from IRD rates',
+  (()=>{const r=compute('2025/26',st({inc_m:'30000',inc_n:'6',mpfMan:false,jobs:[{m:'40000',n:'6',b:''}]}));return{inc:r.inc,mpf:dsum(r,'mpf'),tax:r.tax}})(),{inc:420000,mpf:18000,tax:24900});
+check('Full-time 30,000 plus part-time 8,000 all year: MPF 18,000 + 4,800 paid, deduction capped at 18,000','MPF: each employment separately; tax cap 18,000',
+  (()=>{const r=compute('2025/26',st({inc_m:'30000',inc_n:'12',mpfMan:false,jobs:[{m:'8000',n:'12',b:''}]}));return{inc:r.inc,mpfPaid:r.mpfA,mpf:dsum(r,'mpf')}})(),{inc:456000,mpfPaid:22800,mpf:18000});
+{$('jobAdd').click();
+ check('Adding a job shows "Job 2" and labels the first job','UI',{blocks:doc.querySelectorAll('#jobList .jobH').length,job1:$('job1H').classList.contains('hide')?'hidden':'shown'},{blocks:1,job1:'shown'});
+ $('reset').click();
+ check('Reset removes extra jobs','UI',{blocks:doc.querySelectorAll('#jobList .jobH').length},{blocks:0});}
+
+check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;
