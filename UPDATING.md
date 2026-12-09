@@ -18,7 +18,18 @@ npm install --no-save --package-lock=false jsdom
 node tests/regression-tests.js index.html
 ```
 
-目前腳本有 74 項斷言，已在 Chromium 對 Git blob `a64796c1817ececd41f4d682c605a7d7d17ac828` 執行相同斷言並全部通過；以上 Node/jsdom 指令尚未在本環境實測。新版 103 項、獨立 Python 引擎及 UI/匯出掃描未取得，不可聲稱已完成。
+目前已納入新版四份測試檔案（103 項回歸斷言、獨立 NumPy 引擎、Node bridge、Playwright UI scan）。Claude 報告在原始 Git blob `a64796c1817ececd41f4d682c605a7d7d17ac828` 完成 103/103、2,000 組稅額一致及 UI 無問題。GPT 在 Chromium（載入原始 HTML 及修改後 HTML，並執行原有斷言，非 jsdom）獨立重跑：兩版均 103/103；針對本次修改的 4 種寬度 × 3 種語言 UI 檢查全部通過。原始完整 NumPy 隨機及 UI scan 未在 GPT 環境重跑。
+
+```sh
+python3 -m pip install numpy playwright
+python3 -m playwright install chromium
+python3 tests/engine3.py 1000
+python3 tests/ui_scan.py
+```
+
+UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽略。注意：獨立引擎目前未生成僱主住所、MPF 免供月份、QDAP 獨立分配、非均等業權及配偶傷殘等隨機情境；不可把 2,000 組一致當成這些規則已獨立驗證。engine3.py 與 ui_scan.py 原始腳本目前僅列印差異／問題，尚未設定失敗退出碼；接入 CI 前須修正。
+
+重構必須保留 `window.hkTax` 的 `compute`、`Y`、`C`、`billCalc` 接口及結果格式；如拆分源碼，須保留可離線運行的單 HTML 打包產物並驗證其結果及匯出。
 
 補測重點：
 - 僱主住所：4% / 8% / 10%、實際期間收入、自付租金、應課差餉租值選擇及租金扣除期間互斥。[IRD](https://www.ird.gov.hk/eng/tax/ere_house.htm)
