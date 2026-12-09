@@ -4,15 +4,15 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 2020/21–2026/27 | Public Beta v0.1.0-beta.2 · [MIT License](LICENSE)
 
-**直接使用： [粵語](https://hksalarytax.pages.dev/?lang=yue) · [简体中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
+**直接使用： [粵語](https://hksalarytax.pages.dev/?lang=yue) · [簡體中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
 
-**[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [简体中文说明](#简体中文) · [English README](#english)
+**[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [English README](#english)
 
 免費 · 開源 · 無廣告 · 毋須註冊 · 手機及電腦均可使用
 
 ## 為甚麼做這個工具？
 
-大家好，我是 Carl，在香港做審計，目前仍在考 HKICPA，並非稅務專家。
+大家好，我是 Carl，在香港一間 **Little Four** 會計師事務所做審計，目前仍在考 HKICPA，並非稅務專家。
 
 一直覺得稅務局的薪俸稅計算器不太好用，介面也頗有千禧年互聯網的美感。原本只是想知道自己要交多少稅，結果還得先搞懂一堆免稅額、扣除項目和評稅方式。
 
@@ -145,28 +145,6 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ---
 
-## 简体中文
-
-一直觉得香港税务局的薪俸税计算器不太好用，所以借助 AI 做了一个自己也愿意用的版本。
-
-**[在线使用（简体中文）](https://hksalarytax.pages.dev/?lang=hans)** · [下载离线版](https://hksalarytax.pages.dev/download)
-
-- **算税：** 输入全年收入，自动估算强积金，实时查看税款、实际税率及每月平均税款。
-- **省税：** 看看自己可能有哪些合资格的扣除可以申索，以及大概能省多少钱。
-- **夫妻评税：** 比较分开评税和合并评税哪种更划算。
-- **下一张税单：** 估算最终税及暂缴税，提前预留现金，也可以试算下一年度的收入变动。
-- **方便使用：** 支持 2020/21 至 2026/27 课税年度、三种语言、手机及电脑、深色模式、PDF 和 CSV 导出。
-
-完全免费、开源、无广告，不用注册。税务数据只在浏览器里计算，计算器不会上传或保存填写的数据；刷新或关闭后重新打开会恢复示例数字。也可以下载 HTML 文件离线使用。浏览器恢复、缓存和自行导出的文件等不完全由计算器控制，详见[隐私说明](#使用方式與私隱)。
-
-目前仍是测试版，不是官方报税工具。跨境收入、股票奖励、离职补偿、追溯评税、折旧及亏损、复杂家庭和租约等情形尚未完全支持，也不支持个人入息课税。具体限制请参阅[已知问题及适用范围](#已知問題及適用範圍)。计算结果仅供参考，以税务局实际评税为准。
-
-我在香港做审计，目前还在考 HKICPA，并非税务专家。如果发现计算错误或有改善建议，欢迎通过 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[邮件](mailto:carl.xutao@outlook.com)告诉我。或许只是想和我交个朋友，也欢迎给我发邮件 😊
-
-请只提供匿名测试数字，不要发送真实税单或个人敏感信息。
-
----
-
 ## English
 
 **Hong Kong Salaries Tax Calculator**
@@ -181,7 +159,7 @@ Estimate your salaries tax and see how much to set aside for your next bill. Cov
 
 ### Why did I make this?
 
-Hi, I'm Carl. I work in audit in Hong Kong and am still working through my HKICPA exams. I'm not a tax specialist.
+Hi, I'm Carl, an auditor at a **Little Four** accounting firm in Hong Kong. I'm still working through my HKICPA exams and am not a tax specialist.
 
 I just wanted to know how much tax I owed, but the official calculator wasn't particularly easy to use (the interface has a certain early-2000s internet charm). So I built a version I would actually want to use, with some help from AI.
 
