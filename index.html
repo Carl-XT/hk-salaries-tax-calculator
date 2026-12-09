@@ -603,24 +603,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       s1: '你的收入',
       s1h: '示例，可直接修改。',
       job1: '第 1 份工',
-      jobN: n => '第 ' + n + ' 份工',
-      jobAdd: '＋ 添加一份工作',
-      h_job: '换过工作、同时做兼职，每份工作分开填',
-      t_job: '<ul><li>换过工作：每份工作分开填，月数填该份工作做了多久。</li><li>同时做几份工作（例如正职加兼职）也这样填，月数可以重叠。</li><li>时薪或每月收入不固定：填平均每月收入；或者月薪填 0，全年总数填在「花红」，再按工资单修改强积金。</li><li>强积金每份工作分开计算，全年最多扣 18,000。</li><li>自雇或做生意的收入不属于薪俸税，本页不计。</li></ul>',
       l_y: '全年总收入',
       h_y: '未扣强积金；工资、花红、双粮、加班费、佣金、津贴都算',
-      l_m: '每月工资',
-      h_m: '未扣强积金的底薪',
-      l_n: '课税年度内工作了几个月',
-      h_n: '4 月 1 日至次年 3 月 31 日；不足一个月可填小数，例如 2.5',
       otherTitle: '其他应评税收入（选填）',
       otherAsk: '有股份期权收益或董事袍金？',
       extraH: '大部分人不用管下面两项，有相关情况才填。',
       otherLabel: '股份期权收益、董事袍金等',
       otherHint: '全年总额，没有就不用填',
       t_other: '<ul><li>填写已确认须缴薪俸税、但不计入住所租值和 MPF 收入基数的全年总额，例如已实现的股份期权收益、独立非执行董事袍金（不属于提供住所的雇主或其关联公司收入）。</li><li>一般佣金、津贴、受雇董事薪酬及应计入租值的股份奖励等，请计入全年总收入；必要时手动修正 MPF 和住所一项的收入。不要重复填写。</li><li>本工具不计算期权收益、不判断豁免或分摊海外收入。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">税务局说明 ↗</a>',
-      l_b: '花红、双粮、津贴',
-      h_b: '课税年度内合计，没有就填 0',
       t_b: '<ul><li>需要报税的入息包括工资、花红、佣金、各种津贴、假期旅费，以及雇主代你支付的开支。</li><li>公司提供住所的话，要另加"租值"（一般为该份工作入息扣除开支后的 10%），请在下面「公司提供住所／报销租金」一项填写。</li><li>法定范围内的遣散费、长期服务金，以及雇主的强积金供款，一般不用课税。</li></ul>',
       l_mpf: '强积金强制性供款',
       t_mpf:
@@ -841,24 +831,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       s1: 'Your income',
       s1h: 'Sample; enter your own.',
       job1: 'Job 1',
-      jobN: n => 'Job ' + n,
-      jobAdd: '+ Add another job',
-      h_job: 'Changed jobs or have a part-time job? One entry per job',
-      t_job: '<ul><li>Changed jobs: enter each job separately, with the months you worked there.</li><li>Several jobs at once (say a full-time and a part-time job): same, the months can overlap.</li><li>Hourly or irregular pay: enter your average monthly pay; or put 0 as salary, the year\'s total under Bonus, and correct the MPF from your payslips.</li><li>MPF is worked out for each job; the deduction is capped at 18,000 a year in total.</li><li>Self-employed or business income is not salaries tax and is not covered here.</li></ul>',
       l_y: 'Total income for the year',
       h_y: 'Before MPF: salary, bonus, 13th month, overtime, commission and allowances',
-      l_m: 'Monthly salary',
-      h_m: 'Before MPF',
-      l_n: 'Months employed in the tax year',
-      h_n: '1 April to 31 March; part months as decimals, e.g. 2.5',
       otherTitle: 'Other assessable income (optional)',
       otherAsk: "Share option gains or director's fees?",
       extraH: 'Most people can skip the next two; fill them in only if they apply.',
       otherLabel: 'Share option gains, director fees, etc.',
       otherHint: 'Annual total; leave blank if none',
       t_other: '<ul><li>Enter the annual total already determined to be subject to salaries tax but excluded from both rental value and MPF relevant income, e.g. realised share option gains or independent non-executive director fees not attributable to the housing-providing employer or its associated corporation.</li><li>Enter ordinary commissions, allowances, employment-related director remuneration and share awards included in rental value under the relevant job; adjust MPF and the income in the housing question manually if needed. Do not enter amounts twice.</li><li>This field does not calculate option gains, determine exemptions or apportion offshore income.</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">IRD guidance ↗</a>',
-      l_b: 'Bonus, 13th month, allowances',
-      h_b: 'Total for the tax year, 0 if none',
       t_b: "<ul><li>Taxable income includes salary, bonus, commission, allowances, leave pay and expenses your employer pays for you.</li><li>If your employer provides housing, a rental value (usually 10% of that job's income after expenses) is added. Use the “Housing or rent paid by your employer” question below.</li><li>Severance and long service payments within the statutory amounts, and your employer's MPF contributions, are generally not taxable.</li></ul>",
       l_mpf: 'MPF mandatory contributions',
       t_mpf:
@@ -1607,12 +1587,17 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     r.push({ t, a: left, x: left * t });
     return r;
   }
+  // Shared by the detailed computation and the allocation search's fast path.
+  function standardTax(NI, R) {
+    return R.standardTier === false ? RULES.std * NI :
+      RULES.std * Math.min(NI, RULES.stdCut) + RULES.std2 * Math.max(0, NI - RULES.stdCut);
+  }
   function person(NI, allow, red, R) {
     NI = Math.max(0, NI);
     const nci = Math.max(0, NI - allow),
       b = bands(nci, R),
       prog = b.reduce((s, o) => s + o.x, 0),
-      std = R.standardTier === false ? RULES.std * NI : RULES.std * Math.min(NI, RULES.stdCut) + RULES.std2 * Math.max(0, NI - RULES.stdCut),
+      std = standardTax(NI, R),
       useStd = std < prog,
       gross = Math.floor(Math.min(prog, std) + 1e-6),
       rd = Math.min(gross, red);
@@ -1644,6 +1629,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     }
     return monthlyJobs(st, x);
   }
+  // Compatibility adapter for existing independent and frozen numerical fixtures.
+  // The public form always collects annual totals; do not expose monthly fields again.
   function monthlyJobs(st, x) {
     const J = [{ m: num(st, 'inc_m' + x), n: months(st, 'inc_n' + x), b: num(st, 'inc_b' + x) }];
     for (const j of Array.isArray(st.jobs) ? st.jobs : []) J.push({ m: num(j, 'm' + x), n: months(j, 'n' + x), b: num(j, 'b' + x) });
@@ -2108,7 +2095,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       let n=Math.max(0,income-allow),p=0;
       for(let i=0;i<RULES.rates.length-1;i++){const a=Math.min(n,RULES.bw);p+=a*RULES.rates[i];n-=a;}
       p+=n*RULES.rates[RULES.rates.length-1];
-      const std=R.standardTier===false?income*RULES.std:RULES.std*Math.min(income,RULES.stdCut)+RULES.std2*Math.max(0,income-RULES.stdCut);
+      const std=standardTax(income,R);
       return Math.max(0,Math.min(p,std)-R.red);
     };
     let best=null;
@@ -3659,7 +3646,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 @media(hover:hover){.chip:not(:disabled):hover,.more>summary:hover,.vhx:hover{border-color:var(--mag);color:var(--mag)}}
 @media(max-width:420px){:root{--control-pad:10px}.more>summary{max-width:100%;text-align:left}.seg button{padding-inline:8px}.row:has(.chip)> .lb{min-width:0}.step button{width:36px;height:40px}}
 #incomeSample{display:inline;font-weight:400}#incomeSample[hidden]{display:none}
-.income-helper{border-top:0;padding-top:0}
 #housingMore>summary,#otherMore>summary{background:transparent;border:0;padding-inline:0}
 .money:has(.field-error){flex-wrap:wrap;height:auto;padding-block:6px}
 .money:has(.field-error) input{flex:1;width:0}
