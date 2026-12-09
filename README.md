@@ -48,7 +48,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 歡迎透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 留言，或直接電郵給我：[carl.xutao@outlook.com](mailto:carl.xutao@outlook.com)。
 
-中文、英文都可以。若發現計算錯誤，最好附上課稅年度、匿名測試數字、預期結果及官方依據（方便我和 AI 一起找出到底哪裏算錯了）。請不要附上身份證、真實稅單、薪金紀錄或其他敏感資料。
+中文、英文，甚麼語言都可以。若發現計算錯誤，最好附上課稅年度、匿名測試數字、預期結果及官方依據（方便我和 AI 一起找出到底哪裏算錯了）。請不要附上身份證、真實稅單、薪金紀錄或其他任何敏感資料。
 
 ---
 
@@ -96,7 +96,7 @@ Tax calculations run in your browser, with no dedicated tax-data collection back
 
 ### Contact
 
-Criticism and suggestions are welcome via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or email: [carl.xutao@outlook.com](mailto:carl.xutao@outlook.com). Chinese and English are both fine. For calculation errors, please include the assessment year, anonymised test inputs, expected result and official reference if available (so the AIs and I can work out what went wrong). Do not share HKID numbers, actual tax bills, salary records or other sensitive personal information.
+Criticism and suggestions are welcome via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or email: [carl.xutao@outlook.com](mailto:carl.xutao@outlook.com). Chinese, English, or any other language is welcome. For calculation errors, please include the assessment year, anonymised test inputs, expected result and official reference if available (so the AIs and I can work out what went wrong). Please do not share HKID numbers, actual tax bills, salary records or any other sensitive information.
 
 ---
 
