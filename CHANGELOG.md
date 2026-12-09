@@ -31,6 +31,8 @@
 - Step 1 shows the selected tax year's dates; step status reads "Skip if not applicable" and step 2 is "Dependants"; dependent parents must ordinarily reside in Hong Kong; remaining "this year" labels name the tax year; blank month fields show 12; single parent is hidden without children; sections holding an error open, with a specific ownership message; PDFs work on older Safari, highlight the 2nd instalment when a refund covers the 1st, and title a spouse-only sheet as the spouse's.
 - 介面減法：收入預設只填全年總入息（按月計算放入「唔知全年收入？按月幫我計」，返回時自動回填）；強積金按 12 個相同月份估算；供養屋企人改為三個勾選，剔咗先展開；已繳暫繳稅分「唔清楚／冇／有」，唔清楚時稅單註明未減已繳暫繳稅；夫婦評稅比較預設收起；「重設」改為表單底部嘅「清除所有輸入」；網頁預設英文及 2026/27。舊表單照舊按月計算。
 - Simpler first use: income is one yearly total by default (monthly working moves into "Don't know the total? Work it out by month" and fills the total back); MPF on twelve equal months; dependants are three boxes that open when ticked; provisional tax paid is "Not sure / No / Yes", and "Not sure" shows the bill before payments; the couple comparison is collapsed; Reset becomes "Clear all inputs" below the form; the page opens in English for 2026/27. Saved forms keep working by month.
+- 按月計算改為獨立輔助工具：打開後只預覽全年入息及強積金，撳「用按月計法」先生效，「取消」保留原本全年數字；由按月改返全年時保留按月估算嘅強積金（唔再按 12 個月重估）及第 2 份工嘅僱主住所；隱藏欄位嘅錯誤唔再阻止匯出。工作月數可填小數（例如 2.5），強積金按比例計算。
+- The monthly working is now a separate helper: it previews the yearly income and MPF, and changes nothing until "Use this working"; "Cancel" keeps the yearly figure. Going back from monthly to yearly keeps the month-by-month MPF (no longer re-estimated on twelve months) and a later job's employer housing; errors in hidden fields no longer block exports. Months worked accept decimals (e.g. 2.5), with MPF pro rata.
 
 ## v0.1.0-beta.1 · 2026-12-09
 
