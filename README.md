@@ -6,6 +6,8 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 **[開啟計算器](https://hksalarytax.pages.dev/)** · **[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [意見及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [已知問題](#已知問題及適用範圍) · [更新紀錄](CHANGELOG.md) · [English](#english)
 
+**[Open calculator](https://hksalarytax.pages.dev/)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** · [Feedback](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [Email](mailto:carl.xutao@outlook.com) · [Known limitations](#known-limitations-and-scope) · [Changelog](CHANGELOG.md)
+
 ## 已知問題及適用範圍
 
 - **暫未支援：** 個人入息課稅、跨境受僱入息按日數比例分攤（time apportionment）、海外入息豁免及雙重課稅寬免。本工具僅估算香港薪俸稅；累進及標準稅率已支援。
@@ -53,6 +55,8 @@ Hong Kong Salaries Tax Calculator, Made Easy
 ---
 
 ## English
+
+**[Open calculator](https://hksalarytax.pages.dev/)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** · [Feedback](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [Email](mailto:carl.xutao@outlook.com) · [Known limitations](#known-limitations-and-scope) · [Changelog](CHANGELOG.md) · [中文](#香港薪俸稅傻瓜式計算器)
 
 ### Known limitations and scope
 
