@@ -68,6 +68,8 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 複雜夫婦扣除及免稅額分配 | 未保證全局最優；多名受養人、院費及多種共同扣除並存時尤其需要核對。若重疊長者的傷殘身份無法確認，或超過四位重疊長者未完整比較，結果只供預覽，暫停匯出；可按實際申索分別填寫免稅額和院費，避免重複。 |
 | 跨境／海外入息 | 不支援受僱性質判斷、按日數分攤、海外入息豁免、雙重課稅寬免及其他特殊來源規則。 |
 | 個人入息課稅（Personal Assessment） | 暫不支援薪俸稅、物業稅及利得稅的綜合評稅。 |
+| 聯名自願醫保保單 | 如與第三方共同持有保單，按法例以相等份額分攤合資格保費；可使用每名受保人的選填聯名保單輔助欄。多份保單請先合計家庭法定份額，避免重複填寫。 |
+| 額外住宅扣除 | 確認符合資格後，預設以夫婦均選擇額外扣除計算當年度最高合法扣除；如只有一方符合資格或選擇，請修改選項。須核對 19 年累計年限及實際書面選擇；當年最低稅款不一定是跨年度最優。 |
 | 其他申索資格 | 不自動核實法定資格、申索期限、供樓利息或額外住宅扣除的累計申索年限，以及其他納稅人是否已申索同一受養人。 |
 | 未公布／未立法的政策 | 2025/26 寬減已計入（100%，上限 HK$3,000）；2026/27 寬減未公布，暫按 0 計。2026 年施政報告提出的合資格第二名及其後子女免稅額、額外新生子女免稅額各增至 HK$160,000 的建議，在確認立法生效前不納入。 |
 | 暫繳稅及稅單 | 只屬估算；年中入職等情況可能須按全年入息折算，現有基準並不自動處理。實際已評稅、已繳金額、寬減、緩繳及到期日均以稅務局通知書為準。 |
@@ -157,6 +159,8 @@ This is still a beta. It is intended for general salaries tax estimates; the fol
 | Severance, long-service and termination payments | Does not determine which components are exempt or taxable. Determine taxable amounts before entering them. |
 | Recognised retirement schemes | The mandatory contribution field is labelled MPF; enter actual eligible contributions for other recognised schemes manually. |
 | Employer-provided housing or rent reimbursement | Enter a known final taxable rental value for each job and year (including zero), or leave it blank for an estimate. Estimates need checking for part-year benefits, irregular pay, multiple jobs or complex accommodation. Avoid double-counting a rental value already included in assessable income (e.g. IR56B). |
+| Joint VHIS policies | Equal statutory shares apply to jointly held policies; use the optional helper per insured person. For multiple policies, combine the household's statutory shares and avoid duplication. |
+| Additional housing deduction | Once eligibility is confirmed, both spouses elect by default for maximum current-year relief; change the selection if only one qualifies or elects. Check the cumulative 19-year limit and actual written elections. Current-year minimisation is not lifetime optimisation. |
 | Complex married-couple allocations | Global optimality is not guaranteed, particularly with overlapping dependant allowances, care fees and multiple shared deductions. Unresolved disability identity or more than four overlapping care-home claims block export; enter the actual non-overlapping claims instead. |
 | Cross-border / offshore employment income | No employment-source determination, time apportionment, offshore exemptions, double-tax relief or other special source rules. |
 | Personal assessment | No combined assessment of salaries tax, property tax and profits tax. |
@@ -177,9 +181,9 @@ Still in beta; bugs, criticism and suggestions are welcome (there is no customer
 
 ## 測試與維護 · Testing & maintenance
 
-這個項目不是算出幾個看似合理的數字就算完成。測試包括官方例子、邊界個案、獨立引擎重算、故意植入錯誤的變異測試，以及瀏覽器介面和匯出檢查。
+這個項目不是算出幾個看似合理的數字就算完成。測試包括官方例子、HKICPA M14（2024 年 12 月至 2026 年 6 月）歷屆試題的數值基準、邊界個案、獨立引擎重算、故意植入錯誤的變異測試，以及瀏覽器介面和匯出檢查。歷屆試題的指定申索分配與自動慳稅方案分開測試；年中婚姻變化只驗證分段租金公式，未支援整體個案。
 
-Testing includes official worked examples, boundary cases, independent-engine comparisons, mutation checks, and browser and export checks. Passing these tests is not a guarantee of correctness for every taxpayer.
+Testing includes official worked examples, numerical benchmarks derived from HKICPA M14 exam answers (Dec 2024–Jun 2026), boundary cases, independent-engine comparisons, mutation checks, and browser and export checks. Specified claims are tested separately from automatic tax optimisation. For a mid-year marriage, only the period-specific rent components are tested; the full scenario is not supported. Passing these tests is not a guarantee of correctness for every taxpayer.
 
 [最新 CI 紀錄 / CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml) · [更新紀錄 / Changelog](CHANGELOG.md) · [維護指南 / Maintenance guide](UPDATING.md) · [測試源碼 / Test suite](tests/)
 
