@@ -324,7 +324,10 @@ check('Forecast independently includes optional other income','Provisional scena
   $('helpCancel').click();
   check('Monthly helper previews without changing the result; cancel keeps the yearly figure', 'UI',
     {same: preview === before, exportsFree: !blocked, kept: $('inc_y').value}, {same: true, exportsFree: true, kept: '250,000'});
-  $('incHelp').click(); $('helpUse').click();
+  $('incHelp').click();
+  check('Cancel discards monthly draft and reseeds from annual income', 'UI', {monthly: $('inc_m').value, months: $('inc_n').value}, {monthly: '20,833', months: '12'});
+  put('inc_m','60000'); put('inc_n','6'); put('inc_b','0');
+  $('helpUse').click();
   const used = $('rBig').textContent;
   $('helpUse').click();
   check('Using the monthly working, then going back to a yearly figure, keeps its MPF', 'Hand computation',
@@ -354,7 +357,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   const tax = (parent, care, fee) => compute('2025/26',st({inc_b:'800000', a_p60:1, a_p60d:parent,
     on_eld:true, el:[{overlap:1, dd:care, a:fee}]})).tax;
   for(const fee of ['1000','100000']) check('Same disabled parent in both alternatives: '+fee, 'Overlap comparison',
-    {onlyParent:tax(1,false,fee), onlyCare:tax(0,true,fee)}, {onlyParent:tax(1,true,fee),onlyCare:tax(1,true,fee)});
+    {onlyParent:tax(1,undefined,fee), onlyCare:tax(0,true,fee)}, {onlyParent:tax(1,true,fee),onlyCare:tax(1,true,fee)});
 }
 
 {
@@ -366,6 +369,75 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
     {way:r.way,...caps}, {way:'sep',vhis:16000,qdap:120000,ars:100000,don:542500});
 }
 
+{
+  const base=st({incMode:'y',inc_y:800000,a_p60:2,a_p60d:1,on_eld:true});
+  const rows=[{overlap:1,a:110000},{overlap:1,a:110000}];
+  check('Partially disabled overlapping parents require identity confirmation','IRO s.31A',
+    {ambiguous:compute('2026/27',{...base,el:rows}).careAmbiguous,
+     resolved:compute('2026/27',{...base,el:[{...rows[0],dd:true},{...rows[1],dd:false}]}).tax},
+    {ambiguous:true,resolved:43200});
+  const r=compute('2026/27',st({inc_m:10000,inc_n:0.5,hb:{0:{type:0.1}}}));
+  check('Housing provided for whole partial employment period','IRD housing benefits',{rv:r.rv},{rv:500});
+  const rent=st({incMode:'y',inc_y:800000,on_rent:true,d_rent:120000,h_m:3,hb:{0:{type:0.1,months:3}},monthsEligible:9,rentEligible:90000});
+  check('Eligible period cannot exceed contract; contractual ceiling is not reduced twice','IRO s.26Y, s.26ZA',
+    {short:dsum(compute('2026/27',rent),'rent'),full:dsum(compute('2026/27',{...rent,h_m:12}),'rent'),zero:dsum(compute('2026/27',{...rent,monthsEligible:0}),'rent'),actual:dsum(compute('2026/27',{...rent,h_m:12,d_rent:20000}),'rent')},
+    {short:25000,full:90000,zero:0,actual:20000});
+  check('Sample figures are identified in report notes','Export', {sample:w.hkSheet.sheet().notes.includes('Sample figures')},{sample:true});
+}
+
+
+ // ---------- HKICPA Module 14: independently published historical exam answer benchmarks.
+ // Historical rule fixtures are used only here; the public form continues to offer its current two years.
+ // Input amounts are paraphrased numerical fixtures, not reproduced examination papers.
+ {
+   const current=Y['2025/26'];
+   Y['2022/23']={...current,red:6000,adc:false,standardTier:false,child:120000,newb:120000};
+   Y['2023/24']={...current,red:3000,adc:false,standardTier:false};
+   Y['2024/25']={...current,red:1500,adc:true,standardTier:true};
+   const b=st({incMode:'y',d_mpf:18000,d_mpf_s:18000});
+   const p=compute('2022/23',{...b,inc_y:584000,inc_other:12500,on_exp:true,d_exp:2500,a_p55:1,a_p55l:1});
+   check('HKICPA Dec 2024 Q7(c): employment benefits and 55+ dependant','HKICPA M14 Dec 2024 suggested answer',{inc:p.inc,NI:p.p.NI,nci:p.p.nci,gross:p.gross,tax:p.tax},{inc:596500,NI:576000,nci:394000,gross:48980,tax:42980});
+   // Q8: segment the pre-marriage and married periods. The public form does not model changing marital status.
+   const rentPeriod=(months,paid)=>dsum(compute('2022/23',{...b,inc_y:1000000,on_rent:true,h_m:months,d_rent:paid}),'rent');
+   const before=rentPeriod(9,198000),after=rentPeriod(3,66000);
+   check('HKICPA Dec 2024 Q8(c): period ceilings and agreed half-share after marriage','HKICPA M14 Dec 2024 suggested answer; period components, not end-to-end marriage UI',{before,after,first:before+after/2,second:after/2},{before:75000,after:25000,first:87500,second:12500});
+   const h={...b,on_hli:true,d_hli:40000,on_rent:true,d_rent:25000,h_m:6};
+   const a=compute('2023/24',{...h,inc_y:910000,on_don:true,d_don:30000,on_eld:true,el:[{a:120000}],a_p60:1,a_p60l:1,on_tvc:true,d_tvc:24000});
+   const c=compute('2023/24',{...h,inc_y:720000,on_vhis:true,vh:[{jointTotal:10000,jointHolders:2}]});
+   check('HKICPA Jun 2025 Q6(b): stated individual claims','HKICPA M14 Jun 2025 suggested answer; independently entered agreed deductions',{first:a.tax,second:c.tax,firstNCI:a.p.nci,secondNCI:c.p.nci,vhis:dsum(c,'vhis')},{first:53970,second:64000,firstNCI:441000,secondNCI:500000,vhis:5000});
+   const couple={...b,mar:'married',inc_y:910000,inc_y_s:720000,on_hli:true,d_hli:80000,h_hwho:'b',on_rent:true,d_rent:96000,h_m:6,h_rwho:'b',on_don:true,d_don:30000,on_eld:true,el:[{a:120000}],a_p60:1,a_p60l:1,on_tvc:true,d_tvc:24000,on_vhis:true,vh:[{jointTotal:10000,jointHolders:2,jointFamily:1}]};
+   const opt=compute('2023/24',couple);
+   check('HKICPA Jun 2025 Q6(b): default optimisation must not exceed specified lawful claims','HKICPA M14 Jun 2025; optimiser may save an extra dollar due to individual tax rounding',{noWorse:opt.tax<=117970,vhis:dsum(opt,'vhis'),rent:dsum(opt,'rent'),hli:dsum(opt,'hli'),eld:dsum(opt,'eld')},{noWorse:true,vhis:5000,rent:50000,hli:80000,eld:100000});
+   const au={...b,mar:'married',inc_y:2000000,d_mpf_s:0,on_exp:true,d_exp:2300,hb:{0:{type:.1,months:12,exp:2300,own:108000}},a_kid:1,a_new:1};
+   const ar=compute('2023/24',au), pr=compute('2024/25',au);
+   check('HKICPA Dec 2025 Q6(a)-(b): rental refund, married allowance and provisional tax','HKICPA M14 Dec 2025 suggested answer',{rv:ar.rv,inc:ar.inc,nci:ar.p.nci,tax:ar.tax,provisional:pr.gross},{rv:91770,inc:2091770,nci:1547470,tax:242069,provisional:245069});
+   const ch={...b,mar:'married',inc_y:1111000,on_rent:true,d_rent:276000,h_m:12,d_kidlive:true,kidElection:'self',on_eld:true,el:[{a:96000,dd:true}],on_don:true,d_don:800,a_kid:1,a_new:1};
+   const cap=compute('2024/25',ch).home.rent.hh;
+   // Spouse income absent in question: check actual claimant separately using statutory rent ceiling
+   // computed from the married facts, with no invented spouse salary or married-person allowance.
+   const cr=compute('2024/25',{...ch,mar:'single',d_rent:cap,d_kidlive:true});
+   check('HKICPA Jun 2026 Q5: one additional rent election and claimant tax','HKICPA M14 Jun 2026 suggested answer',{cap,nci:cr.p.nci,tax:cr.tax},{cap:110000,nci:419200,tax:51764});
+   check('Default maximum legal housing deduction, opt-out cases and pre-2024/25 law','IRD adc and eg_adrd examples 3,4,6,7,8; actual election is required',{both:compute('2025/26',{...ch,kidElection:'both'}).home.rent.hh,one:compute('2025/26',ch).home.rent.hh,spouse:compute('2025/26',{...ch,kidElection:'spouse'}).home.rent.hh,halfYear:compute('2025/26',{...ch,h_m:6}).home.rent.hh,thirdParty:compute('2025/26',{...ch,h_m:9,h_rwho:'b',h_ro:1}).home.rent.hh,prior:compute('2023/24',ch).home.rent.hh},{both:120000,one:110000,spouse:110000,halfYear:55000,thirdParty:55000,prior:100000});
+   const hi={...ch,on_rent:false,on_hli:true,d_hli:200000,h_hwho:'b'};
+   check('Home loan additional deduction follows ownership and election','IRD adc; separate elections',{both:compute('2025/26',{...hi,kidElection:'both'}).home.hli.hh,one:compute('2025/26',hi).home.hli.hh},{both:120000,one:110000});
+   check('Joint VHIS: third-party co-holders and two family co-holders','IRO s.26K(2); IRD VHIS FAQ',{outside:dsum(compute('2025/26',{...b,inc_y:1000000,on_vhis:true,vh:[{jointTotal:12000,jointHolders:2}]}),'vhis'),family:dsum(compute('2025/26',{...couple,vh:[{jointTotal:18000,jointHolders:3,jointFamily:2}]}),'vhis')},{outside:6000,family:12000});
+   delete Y['2022/23']; delete Y['2023/24']; delete Y['2024/25'];
+ }
+
+{
+  $('reset').click(); $('mSeg').querySelector('[data-v="married"]').click();
+  doc.querySelector('.tg[data-on="rent"]').click();
+  $('d_kidlive').click();
+  check('Additional housing election defaults to both when eligibility confirmed','UI',{choice:$('kidElectionRent').value,visible:!$('kidElectionRent').closest('.row').hidden},{choice:'both',visible:true});
+  $('kidElectionRent').value='self';fire($('kidElectionRent'),'change');
+  check('Rent and mortgage election inputs share one state','UI',{choice:$('kidElectionHli').value},{choice:'self'});
+  doc.querySelector('.tg[data-on="vhis"]').click();
+  const joint=doc.querySelector('#vhList input[data-w="jointTotal"]');
+  joint.value='10000';fire(joint,'input');
+  check('Joint VHIS input uses statutory 50% share in report','UI',{shown:w.hkSheet.sheet().left.some(o=>String(o.a).includes('5,000')) || w.hkSheet.sheet().right.some(o=>String(o.a).includes('5,000'))},{shown:true});
+  $('reset').click();
+  check('New controls reset to maximum eligible default and empty policy','UI',{choice:$('kidElectionRent').value,joint:doc.querySelector('#vhList input[data-w="jointTotal"]').value},{choice:'both',joint:''});
+}
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;
