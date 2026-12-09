@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="A simple Hong Kong salaries tax calculator for the 2025/26 and 2026/27 years of assessment, switchable between Simplified Chinese, Traditional Chinese (Cantonese) and English. Enter salary and bonus, optionally family allowances and deductions, and see tax payable, auto-calculated MPF, quick money-saving tips, a downloadable PDF computation sheet, side-by-side columns for you and a spouse with separate versus joint assessment, and the next tax bill. Deep blue result panel with a magenta stacked bar of income by tax band; each tricky field has a ? note with official links.">
+<meta name="theme-color" content="#0b1f4b">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hksalarytax.pages.dev/">
+<meta property="og:title" content="香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator">
+<meta property="og:description" content="免費、免註冊的香港薪俸稅估算工具，支援 2025/26 及 2026/27。Free Hong Kong salaries tax estimates; figures stay on your device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1f4b'/%3E%3Crect x='7' y='17' width='4' height='8' rx='1' fill='%23ffffff'/%3E%3Crect x='14' y='12' width='4' height='13' rx='1' fill='%23f7a8c4'/%3E%3Crect x='21' y='7' width='4' height='18' rx='1' fill='%23e0115f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -77,7 +83,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .foot .wrap{display:flex;flex-wrap:wrap;gap:8px 24px}
 .foot a{color:var(--ink)}
 </style>
-<div class="notice"><div class="wrap"><span><b data-t="pvH">冇雲端儲存</b><span data-t="pvT">：所有計算只喺你部機進行，表格會喺本機瀏覽器保存，數字唔會上傳去任何伺服器（一來冇錢，二來唔想碰你嘅私隱）。計完請自行下載 PDF 保存。</span></span><span data-t="pvD">計算只供參考，一切以香港稅務局評稅為準。</span></div></div>
+<div class="notice"><div class="wrap"><span><b data-t="pvH">數字唔會上傳</b><span data-t="pvT">：只喺你部機計算同保存，想留底請下載 PDF。</span></span><span data-t="pvD">結果只供參考，以稅務局評稅為準。</span></div></div>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-block:clamp(20px,3vw,36px) 48px;align-items:start}
@@ -87,7 +93,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .sh{display:flex;align-items:center;gap:10px}
 .sn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px "Red Hat Display",sans-serif;color:var(--ink);border:1.5px solid var(--ink)}
 .card.done .sn{background:var(--mag);border-color:var(--mag);color:#fff}
-.chead .st{font-size:13px;color:var(--mute)}.chead .st.need{color:var(--mag);font-weight:600}
+.chead .st{font-size:13px;color:var(--mute)}.chead .st.need{color:light-dark(var(--mag),#ff5c93);font-weight:600}
 .card>p.hint{margin-left:36px}
 /* the card you are filling in */
 .card{transition:border-color .15s,box-shadow .15s}
@@ -297,7 +303,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 
   <section class="card" id="cashCard">
     <div class="chead"><div class="sh"><span class="sn" id="sn4">4</span><h2 data-t="s4">下一張稅單</h2></div><span class="st" id="st4"></span></div>
-    <p class="hint" data-t="s4h">2025/26 嘅最終稅同 2026/27 嘅暫繳稅，通常一齊喺 2027 年初張稅單出現。</p>
+    <p class="hint" data-t="s4h">2025/26 嘅最終稅同 2026/27 嘅暫繳稅會喺同一張稅單出現。大部分人第一期喺 2027 年 1 月交、第二期喺 4 月交，實際日期以你張稅單為準。</p>
     <div class="row"><label for="c_paid"><span data-t="l_paid">已經交咗嘅 2025/26 暫繳稅（已婚填兩個人加埋）</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_paid">睇返舊年張稅單；唔肯定可以留空</small></label><div class="money"><span>HK$</span><input id="c_paid" inputmode="numeric"></div>
       <div class="tip" hidden data-h="t_paid"><ul><li>暫繳稅一般用上一年度嘅入息預先估本年度嘅稅，年度完結後多退少補。</li><li>多咗免稅額或者扣除、入息預計明顯減少、或者冇再打工，可以書面申請緩繳。限期係繳款日前 28 日，或者通知書發出後 14 日內，以較遲者為準。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/taxfiling/object/provisional.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <details class="more" id="forecastMore"><summary data-t="forecastTitle">進階：自訂下一年度入息及扣除</summary>
@@ -313,6 +319,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .res{position:sticky;top:16px;align-self:start;border-radius:16px}
 .panel{background:var(--ox2);color:#fff;border-radius:14px;padding:clamp(18px,2.2vw,26px)}
 .panel .lab{color:#b8c3de;font-size:13.5px}
+.smp{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:#ffffff26;color:#fff;font-size:11.5px;font-weight:600;white-space:nowrap}
 .big{font-family:"Red Hat Display",sans-serif;font-weight:700;font-size:clamp(36px,4.6vw,50px);line-height:1;letter-spacing:-.02em;margin:8px 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .big b{color:#ff4d8a;font-weight:700}
 .sub{color:#b8c3de;font-size:12.5px;min-height:1.5em}
@@ -382,7 +389,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 </style>
 <aside class="res" aria-live="polite">
   <div class="panel">
-    <div class="lab" id="rLab"></div>
+    <div class="lab"><span id="rLab"></span><span class="smp hide" id="rSample"></span></div>
     <div class="big" id="rBig">HK$ 0</div>
     <div class="sub" id="rSub"></div>
     <div class="btns"><button class="btn pdf hide" id="pdf"></button><button class="btn hide" id="csv">CSV</button><button class="btn" id="copy" data-t="copy">複製計算明細</button><button class="btn" id="reset" data-t="reset">重設</button></div>
@@ -475,7 +482,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 
 <footer class="foot"><div class="wrap"><span data-t="ftD">輸入嘅數字只儲存喺你自己嘅瀏覽器，方便下次打開。</span><span id="releaseVersion">v0.1.0-beta.1</span><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator" target="_blank" rel="noopener" id="repoLink">GitHub 原始碼</a><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">報告問題／提出建議</a><a id="feedbackEmail" href="mailto:carl.xutao@outlook.com">電郵：carl.xutao@outlook.com</a><span id="fontPrivacy">網頁字型由 Google Fonts 提供；載入字型不會傳送表格數字。</span></div></footer>
 <div id="printArea"></div>
-<button type="button" class="mbar away" id="mbar"><span id="mLab"></span><span class="mR"><span class="num" id="mBig">HK$ 0</span><small data-t="mGo">睇明細</small></span></button>
+<button type="button" class="mbar away" id="mbar"><span><span id="mLab"></span><span class="smp hide" id="mSample"></span></span><span class="mR"><span class="num" id="mBig">HK$ 0</span><small data-t="mGo">睇明細</small></span></button>
 
 <script>
 {
@@ -549,9 +556,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const T = {
     hans: {
       title: '香港薪俸税傻瓜式计算器',
-      pvH: '没有云端储存',
-      pvT: '：所有计算只在你的设备上进行，表格保存在本机浏览器，数字不会上传到任何服务器（一来没钱，二来不想碰你的隐私）。算完请自行下载 PDF 保存。',
-      pvD: '计算仅供参考，一切以香港税务局评税为准。',
+      pvH: '数字不会上传',
+      pvT: '：只在你的设备上计算和保存，需要留底请下载 PDF。',
+      pvD: '结果仅供参考，以税务局评税为准。',
       ftD: '输入的数字只保存在你自己的浏览器，方便下次打开。',
       sub: '填几个数字，马上知道要交多少税，以及怎样可以少交一点税。',
       s1: '你的收入',
@@ -708,7 +715,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         '<ul><li>只限获豁免缴税的慈善机构（《税务条例》第 88 条），全年本人及配偶（如适用）合计最少 100。</li><li>上限是入息扣除工作支出后的 35%。</li></ul>' +
         A('https://www.ird.gov.hk/eng/pdf/s88list_emb.pdf', '第 88 条机构名单'),
       s4: '下一张税单',
-      s4h: '2025/26 的最终税和 2026/27 的暂缴税，通常一起出现在 2027 年初的税单上。',
+      s4h: '2025/26 的最终税和 2026/27 的暂缴税会出现在同一张税单上。大部分人第一期在 2027 年 1 月缴付、第二期在 4 月，实际日期以你的税单为准。',
       l_paid: '已缴 2025/26 暂缴税（已婚填两人合计）',
       h_paid: '看去年的税单；不确定可以留空',
       t_paid:
@@ -758,9 +765,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     },
     en: {
       title: 'Hong Kong Salaries Tax Calculator, Made Easy',
-      pvH: 'No cloud storage',
-      pvT: ": every calculation runs on your own device, the form is saved in your browser, and input figures are not uploaded to any server (I can't afford one, and I'd rather not hold your data). Download the PDF to keep your results.",
-      pvD: "Estimates only; the Inland Revenue Department's assessment is final.",
+      pvH: 'Nothing is uploaded',
+      pvT: ': figures are calculated and saved only on your device. Download the PDF to keep a copy.',
+      pvD: 'Estimates only; the IRD assessment is final.',
       ftD: 'Your figures are kept only in your own browser, for next time.',
       sub: 'Enter a few numbers to see how much salaries tax you will pay, and how to pay less.',
       s1: 'Your income',
@@ -920,7 +927,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         '<ul><li>Only to tax-exempt charities under section 88 of the Inland Revenue Ordinance, at least 100 in total for the year, including eligible donations by your spouse if applicable.</li><li>Capped at 35% of income after allowable employment expenses and depreciation (not self-education or MPF).</li></ul>' +
         A('https://www.ird.gov.hk/eng/pdf/s88list_emb.pdf', 'Section 88 charity list'),
       s4: 'Your next tax bill',
-      s4h: 'Your 2025/26 final tax and 2026/27 provisional tax usually arrive together on one bill in early 2027.',
+      s4h: 'Your 2025/26 final tax and 2026/27 provisional tax appear on the same notice. Most people pay the 1st instalment in January 2027 and the 2nd in April; the due dates on your notice apply.',
       l_paid: '2025/26 provisional tax already paid (couples: combined)',
       h_paid: "See last year's bill; leave blank if unsure",
       t_paid:
@@ -1008,6 +1015,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       vhDel: '移除',
       filled: n => '揀咗 ' + n + ' 項',
       req: '先改做你嘅數字',
+      smp: '示例數字',
       ok: '已填',
       empty: '冇就唔使理',
       sec: { inc: '入息', ded: '扣除', alw: '免稅額', tax: '稅款' },
@@ -1050,7 +1058,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         ars: '輔助生育服務',
         don: '慈善捐款'
       },
-      cashT: '2027 年初稅單估算',
+      cashT: '下一張稅單估算',
       rentMonthLimit: '可申索月數上限',
       householdNet: '家庭淨額',
       householdRefund: '家庭淨退稅',
@@ -1059,8 +1067,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       bal: '2025/26 最終稅減已交暫繳稅',
       prov: '2026/27 暫繳稅 <small>用同一入息、新免稅額計</small>',
       billT: '稅單合計',
-      i1: '第一期 <small>約 2027 年 1 月</small>',
-      i2: '第二期 <small>約 2027 年 4 月</small>',
+      i1: '第一期',
+      i2: '第二期',
       c27T: '暫繳稅',
       c27: '2026/27 嘅暫繳稅已經按 2025/26 入息預先收咗；年度完結後，最終稅減已交暫繳稅就係多退少補。',
       copied: '複製咗',
@@ -1089,8 +1097,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         joint: x => '記得同另一半喺報稅表一齊揀「合併評稅」，可以少交 <b>' + f(x) + '</b> 元稅款。',
         sep: x => '分開評稅比合併評稅少交 <b>' + f(x) + '</b> 元稅款，唔使揀合併評稅。',
         bill: (t, a) => a > 0
-          ? '2027 年初張稅單大約 <b>' + f(t) + '</b>，第一期約 <b>' + f(a) + '</b>，記得預留現金。'
-          : '2027 年初張稅單大約 <b>' + f(t) + '</b>（第一期已由退稅抵銷，全數於第二期約 2027 年 4 月繳交），記得預留現金。',
+          ? '下一張稅單大約 <b>' + f(t) + '</b>，第一期約 <b>' + f(a) + '</b>，記得預留現金。'
+          : '下一張稅單大約 <b>' + f(t) + '</b>（第一期已由退稅抵銷，全數於第二期繳交），記得預留現金。',
         refund: t => '已交嘅暫繳稅抵銷晒兩年稅款之後，預計會退返大約 <b>' + f(t) + '</b>。',
         eld: '同一位長者唔可以同時申索供養父母免稅額同長者住宿照顧開支，要二揀一。'
       }
@@ -1131,6 +1139,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       vhDel: '移除',
       filled: n => '已选 ' + n + ' 项',
       req: '先改成你的数字',
+      smp: '示例数字',
       ok: '已填',
       empty: '没有就不用管',
       sec: { inc: '入息', ded: '扣除', alw: '免税额', tax: '税款' },
@@ -1173,7 +1182,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         ars: '辅助生育服务',
         don: '慈善捐款'
       },
-      cashT: '2027 年初税单估算',
+      cashT: '下一张税单估算',
       rentMonthLimit: '可申索月数上限',
       householdNet: '家庭净额',
       householdRefund: '家庭净退税',
@@ -1182,8 +1191,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       bal: '2025/26 最终税减已缴暂缴税',
       prov: '2026/27 暂缴税 <small>以同一入息、新免税额计</small>',
       billT: '税单合计',
-      i1: '第一期 <small>约 2027 年 1 月</small>',
-      i2: '第二期 <small>约 2027 年 4 月</small>',
+      i1: '第一期',
+      i2: '第二期',
       c27T: '暂缴税',
       c27: '2026/27 的暂缴税已按 2025/26 入息预先征收；年度结束后，最终税减已缴暂缴税即多退少补。',
       copied: '已复制',
@@ -1212,8 +1221,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         joint: x => '记得和配偶在报税表上一起选择"合并评税"，可少交 <b>' + f(x) + '</b> 元税款。',
         sep: x => '分开评税比合并评税少交 <b>' + f(x) + '</b> 元税款，不用选择合并评税。',
         bill: (t, a) => a > 0
-          ? '2027 年初的税单约 <b>' + f(t) + '</b>，第一期约 <b>' + f(a) + '</b>，记得预留现金。'
-          : '2027 年初的税单约 <b>' + f(t) + '</b>（第一期已由退税抵销，全数于第二期约 2027 年 4 月缴付），记得预留现金。',
+          ? '下一张税单约 <b>' + f(t) + '</b>，第一期约 <b>' + f(a) + '</b>，记得预留现金。'
+          : '下一张税单约 <b>' + f(t) + '</b>（第一期已由退税抵销，全数于第二期缴付），记得预留现金。',
         refund: t => '已缴暂缴税抵销两年税款后，预计退回约 <b>' + f(t) + '</b>。',
         eld: '同一位长者不能同时申请供养父母免税额和长者住宿照顾开支，只能二选一。'
       }
@@ -1256,6 +1265,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       vhDel: 'Remove',
       filled: n => n + ' selected',
       req: 'Start here',
+      smp: 'Sample figures',
       ok: 'Done',
       empty: 'Skip if none',
       sec: { inc: 'Income', ded: 'Deductions', alw: 'Allowances', tax: 'Tax' },
@@ -1298,7 +1308,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         ars: 'Assisted reproductive services',
         don: 'Charitable donations'
       },
-      cashT: 'Estimated bill, early 2027',
+      cashT: 'Estimated next tax bill',
       rentMonthLimit: 'Maximum eligible months',
       householdNet: 'Household net balance',
       householdRefund: 'Household net refund',
@@ -1307,8 +1317,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       bal: '2025/26 final tax less provisional paid',
       prov: '2026/27 provisional tax <small>same income, new allowances</small>',
       billT: 'Total bill',
-      i1: '1st instalment <small>around Jan 2027</small>',
-      i2: '2nd instalment <small>around Apr 2027</small>',
+      i1: '1st instalment',
+      i2: '2nd instalment',
       c27T: 'Provisional tax',
       c27: 'Your 2026/27 provisional tax was already charged on 2025/26 income; after the year ends, final tax less that amount is paid or refunded.',
       copied: 'Copied',
@@ -1341,8 +1351,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           f(x) +
           '</b> less in tax than joint assessment, so there is no need to elect joint assessment.',
         bill: (t, a) => a > 0
-          ? 'Your early-2027 bill will be about <b>' + f(t) + '</b>, with about <b>' + f(a) + '</b> due first. Keep the cash ready.'
-          : 'Your early-2027 bill will be about <b>' + f(t) + '</b> (the 1st instalment is covered by your refund, with the balance due in the 2nd instalment around Apr 2027). Keep the cash ready.',
+          ? 'Your next tax bill will be about <b>' + f(t) + '</b>, with about <b>' + f(a) + '</b> due first. Keep the cash ready.'
+          : 'Your next tax bill will be about <b>' + f(t) + '</b> (the 1st instalment is covered by your refund, with the balance due in the 2nd instalment). Keep the cash ready.',
         refund: t =>
           'After the provisional tax you paid covers both years, about <b>' +
           f(t) +
@@ -2176,6 +2186,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     };
     $('st1').textContent = done[1] ? l.ok : l.req;
     $('st1').classList.toggle('need', !done[1]);
+    // Until step 1 has your income, the result is the sample's, so say so beside it.
+    ['rSample', 'mSample'].forEach(id => { $(id).textContent = l.smp; $(id).classList.toggle('hide', done[1]); });
     $('st4').textContent = done[4] ? l.ok : l.empty;
     for (const i in done) {
       $('sn' + i).textContent = done[i] ? '✓' : i;
@@ -2240,7 +2252,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     });
     document
       .querySelectorAll('.q')
-      .forEach(b => b.setAttribute('aria-label', lg === 'en' ? 'Explain' : lg === 'hans' ? '说明' : '說明'));
+      .forEach(b => b.setAttribute('aria-label', (lg === 'en' ? 'Explain: ' : lg === 'hans' ? '说明：' : '說明：') + ((b.previousElementSibling || {}).textContent || '').replace(/^[+＋]\s*/, '').trim()));
     document
       .querySelectorAll('.c2 input')
       .forEach(i =>
@@ -2395,9 +2407,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   function housingRender(){
     const h=hx(); if(!S.hb||typeof S.hb!=='object') S.hb={};
     const ui={
-      yue:{title:'僱主提供住所或者報銷租金',desc:'普通現金房屋津貼照計入人工',months:'提供住所嘅月數',income:'呢段期間嘅現金入息',incomeHint:'留空就按月數估算；唔包括合資格租金報銷',exp:'呢段期間嘅工作開支',expHint:'亦要喺「可以扣稅嘅支出」填全年開支',own:'自己俾嘅租金',ownHint:'扣除公司報銷後嘅金額',rv:'應課差餉租值',rvHint:'呢段期間嘅租值；唔知可以留空',mpf:'新入職免供款月數',mpfHint:'只填完整免供款月份；唔肯定就對返糧單',none:'冇',explain:'說明'},
-      hans:{title:'雇主提供住所或报销租金',desc:'普通现金住房津贴仍计入工资',months:'提供住所的月数',income:'这段期间的现金收入',incomeHint:'留空按月数估算；不含合资格租金报销',exp:'这段期间的工作开支',expHint:'也要在「可扣税的支出」填全年开支',own:'自己支付的租金',ownHint:'扣除公司报销后的金额',rv:'应课差饷租值',rvHint:'这段期间的租值；不清楚可留空',mpf:'新入职免供款月数',mpfHint:'只填完整免供款月份；不确定请核对工资单',none:'没有',explain:'说明'},
-      en:{title:'Employer-provided housing or rent reimbursement',desc:'Include ordinary cash housing allowances in salary',months:'Months of housing provided',income:'Cash income during this period',incomeHint:'Leave blank to estimate by months; exclude qualifying reimbursements',exp:'Work expenses during this period',expHint:'Also enter annual expenses in deductions',own:'Rent you paid yourself',ownHint:'After employer reimbursement',rv:'Rateable value',rvHint:'For this period; leave blank if unknown',mpf:'New-job MPF exempt months',mpfHint:'Whole exempt months only; check your payslip',none:'None',explain:'Explain'}
+      yue:{title:'僱主提供住所或者報銷租金',desc:'普通現金房屋津貼照計入人工',months:'提供住所嘅月數',income:'呢段期間嘅現金入息',incomeHint:'留空就按月數估算；唔包括合資格租金報銷',exp:'呢段期間嘅工作開支',expHint:'亦要喺「可以扣稅嘅支出」填全年開支',own:'自己俾嘅租金',ownHint:'扣除公司報銷後嘅金額',rv:'應課差餉租值',rvHint:'呢段期間嘅租值；唔知可以留空',mpf:'新入職免供款月數',mpfHint:'只填完整免供款月份；唔肯定就對返糧單',none:'冇',explain:'說明：'},
+      hans:{title:'雇主提供住所或报销租金',desc:'普通现金住房津贴仍计入工资',months:'提供住所的月数',income:'这段期间的现金收入',incomeHint:'留空按月数估算；不含合资格租金报销',exp:'这段期间的工作开支',expHint:'也要在「可扣税的支出」填全年开支',own:'自己支付的租金',ownHint:'扣除公司报销后的金额',rv:'应课差饷租值',rvHint:'这段期间的租值；不清楚可留空',mpf:'新入职免供款月数',mpfHint:'只填完整免供款月份；不确定请核对工资单',none:'没有',explain:'说明：'},
+      en:{title:'Employer-provided housing or rent reimbursement',desc:'Include ordinary cash housing allowances in salary',months:'Months of housing provided',income:'Cash income during this period',incomeHint:'Leave blank to estimate by months; exclude qualifying reimbursements',exp:'Work expenses during this period',expHint:'Also enter annual expenses in deductions',own:'Rent you paid yourself',ownHint:'After employer reimbursement',rv:'Rateable value',rvHint:'For this period; leave blank if unknown',mpf:'New-job MPF exempt months',mpfHint:'Whole exempt months only; check your payslip',none:'None',explain:'Explain: '}
     }[S.lang]||{};
     const input=(id,k,label,help,v,money=true)=>'<div class="row"><label for="hb-'+id+'-'+k+'"><span>'+label+'</span>'+(help?'<small>'+help+'</small>':'')+'</label><div class="money">'+(money?'<span>HK$</span>':'')+'<input id="hb-'+id+'-'+k+'" inputmode="'+(money?'decimal':'numeric')+'" data-hbid="'+id+'" data-hbf="'+k+'" value="'+(v==null||v===''?'':money?f(num({v},'v')):num({v},'v'))+'"></div></div>';
     const startText={yue:['開始提供住所嘅月份','唔肯定（按不重疊估算）','如同時有幾份工／夫妻都有住所，填開始月份先可以準確扣除重疊月份。'],hans:['开始提供住所的月份','不确定（按不重叠估算）','若同时有多份工作／夫妻均有住所，请填开始月份以准确处理重叠月份。'],en:['Housing start month','Unknown (assume no overlap)','For concurrent jobs or housing for both spouses, enter start months to count overlapping months only once.']}[S.lang]||[];
@@ -2405,7 +2417,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const html=[]; for(const x of ['',...(S.mar==='married'?['_s']:[])]) for(let i=0;i<=S.jobs.length;i++){
       const id=i+x,b=S.hb[id]||{},t=String(b.type||0),j=jobsOf(S,x)[i],mShown=housingDuration(j),label=jobName(i+1)+(S.mar==='married'?' · '+tx(x?'colSp':'colYou'):'');
       html.push('<div class="housing-job">'+((S.jobs.length||S.mar==='married')?'<div class="row jobH"><b>'+label+'</b></div>':'')+
-        '<div class="row"><label for="hb-'+id+'-type"><span>'+ui.title+'</span><button type="button" class="q" aria-label="'+ui.explain+'" aria-expanded="false">?</button><small>'+ui.desc+'</small></label><div class="hb-select"><select id="hb-'+id+'-type" data-hbid="'+id+'" data-hbf="type">'+[[0,ui.none],[.1,h.flat],[.08,h.two],[.04,h.one]].map(([v,l])=>'<option value="'+v+'" '+(String(v)===t?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="tip" hidden><ul><li>'+h.intro+'</li><li>'+h.rent+'</li></ul><a href="https://www.ird.gov.hk/chi/tax/ere_house.htm" target="_blank" rel="noopener">'+h.link+'</a></div></div><div class="hb-fields" '+(t==='0'?'hidden':'')+'>'+startField(id,b)+input(id,'months',ui.months,'',mShown,false)+input(id,'income',ui.income,ui.incomeHint,b.income)+input(id,'exp',ui.exp,ui.expHint,b.exp)+input(id,'own',ui.own,ui.ownHint,b.own)+'<div class="hb-rv" '+(t==='0.1'?'':'hidden')+'>'+input(id,'rv',ui.rv,ui.rvHint,b.rv)+'</div>'+'</div>'+input(id,'mpf',ui.mpf,ui.mpfHint,b.mpf==null||b.mpf===''?'':b.mpf,false)+'</div>');
+        '<div class="row"><label for="hb-'+id+'-type"><span>'+ui.title+'</span><button type="button" class="q" aria-label="'+ui.explain+ui.title+'" aria-expanded="false">?</button><small>'+ui.desc+'</small></label><div class="hb-select"><select id="hb-'+id+'-type" data-hbid="'+id+'" data-hbf="type">'+[[0,ui.none],[.1,h.flat],[.08,h.two],[.04,h.one]].map(([v,l])=>'<option value="'+v+'" '+(String(v)===t?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="tip" hidden><ul><li>'+h.intro+'</li><li>'+h.rent+'</li></ul><a href="https://www.ird.gov.hk/chi/tax/ere_house.htm" target="_blank" rel="noopener">'+h.link+'</a></div></div><div class="hb-fields" '+(t==='0'?'hidden':'')+'>'+startField(id,b)+input(id,'months',ui.months,'',mShown,false)+input(id,'income',ui.income,ui.incomeHint,b.income)+input(id,'exp',ui.exp,ui.expHint,b.exp)+input(id,'own',ui.own,ui.ownHint,b.own)+'<div class="hb-rv" '+(t==='0.1'?'':'hidden')+'>'+input(id,'rv',ui.rv,ui.rvHint,b.rv)+'</div>'+'</div>'+input(id,'mpf',ui.mpf,ui.mpfHint,b.mpf==null||b.mpf===''?'':b.mpf,false)+'</div>');
     } $('housingJobs').innerHTML=html.join('');
   }
   $('housingJobs').addEventListener('input',e=>{const el=e.target,k=el.dataset.hbf,id=el.dataset.hbid;if(!k)return;if(el.tagName==='INPUT'&&flag(el))return render();const b=S.hb[id]||(S.hb[id]={});b[k]=el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^\d.]/g,'');if(k==='type'){el.closest('.housing-job').querySelector('.hb-fields').hidden=!+b.type;el.closest('.housing-job').querySelector('.hb-rv').hidden=+b.type!==0.1;}if((k==='months'||k==='mpf')&&b[k]!=='')b[k]=String(Math.min(jobsOf(S,id.endsWith('_s')?'_s':'')[parseInt(id)].n,Math.max(0,Math.round(+b[k]||0))));housingSync();run();});
@@ -3219,7 +3231,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 </script>
 <style>
 /* Responsive refinements: retain readable figures and controls at narrow widths. */
-.seg{max-width:100%;flex-wrap:wrap}.seg button{white-space:normal;overflow-wrap:anywhere}.big,.stats .num,.mbar small,.sched td:last-child{white-space:normal;overflow-wrap:anywhere}.stats{gap:8px}.big{font-size:clamp(26px,4vw,48px)}.row>label,.row>.lb,.tip,.adv,.sched td{overflow-wrap:anywhere}.money input{min-width:0;font-size:16px}.money span{margin-right:3px}.ctl{max-width:100%}.housing-job{padding:8px 0;border-top:1px solid var(--line2)}.housing-job summary{font-size:13px;color:var(--mute)}.housing-job select,.overlap-select{width:100%;max-width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px}.housing-job .row{grid-template-columns:minmax(0,1fr) minmax(100px,160px)}.housing-job .hint{margin:4px 0}.housing-job .hbnote{color:var(--mute);font-size:12px}.housing-job .money{width:100%}.overlap-row{grid-column:1/-1;font-size:12px}.overlap-select{margin-top:4px}.stale .btn:disabled{opacity:.45;cursor:not-allowed}#cashCard .q{margin-right:10px}
+.seg{max-width:100%;flex-wrap:wrap}.seg button{white-space:normal;overflow-wrap:anywhere}.big,.stats .num,.mbar small{white-space:normal;overflow-wrap:anywhere}.stats{gap:8px}.big{font-size:clamp(26px,4vw,48px)}.row>label,.row>.lb,.tip,.adv,.sched td{overflow-wrap:anywhere}.money input{min-width:0;font-size:16px}.money span{margin-right:3px}.ctl{max-width:100%}.housing-job{padding:8px 0;border-top:1px solid var(--line2)}.housing-job summary{font-size:13px;color:var(--mute)}.housing-job select,.overlap-select{width:100%;max-width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px}.housing-job .row{grid-template-columns:minmax(0,1fr) minmax(100px,160px)}.housing-job .hint{margin:4px 0}.housing-job .hbnote{color:var(--mute);font-size:12px}.housing-job .money{width:100%}.overlap-row{grid-column:1/-1;font-size:12px}.overlap-select{margin-top:4px}.stale .btn:disabled{opacity:.45;cursor:not-allowed}#cashCard .q{margin-right:10px}
 @media(max-width:1050px){.main{grid-template-columns:minmax(0,1fr)}.res{position:static}}@media(max-width:600px){.card{padding-inline:14px}.panel{padding:16px}.row.two .money{padding-inline:6px}.stats .num{font-size:15px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.mbar .mR{flex-wrap:wrap;gap:4px}.housing-job .row{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:360px){.card{padding-inline:10px}.step button{width:32px}.seg button{padding-inline:8px}.big{font-size:28px}.stats .num{font-size:13px}.money span{font-size:11px}.wrap{padding-inline:12px}}
 </style>

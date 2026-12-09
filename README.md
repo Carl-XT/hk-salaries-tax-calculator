@@ -145,4 +145,4 @@ Fixed export blocking caused by invalid drafts in disabled fields. The last vali
 
 This project is free and open source under the [MIT License](LICENSE). Feel free to use, modify and share it, including commercially, subject to the copyright and license notice requirements (and let me know if you make it better).
 
-Copyright © 2026 Carl-XT.
+Copyright © 2026 Carl Xu.

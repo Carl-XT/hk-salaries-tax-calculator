@@ -11,6 +11,11 @@
 - 修正僱主只資助部分年度時的租金扣除估算、標準稅率圖表，以及夫婦各用不同稅率時的摘要。
 - Corrected part-year employer housing in rent estimates, the standard-rate chart base and mixed-rate summaries for separately assessed spouses.
 
+- 修正手機版稅單金額會從數字中間斷行；結果在填入收入前標示為「示例數字」；私隱提示縮短為一行。
+- Fixed bill amounts breaking mid-number on phones; results are labelled as sample figures until income is entered; shortened the privacy notice.
+- 稅單估算不再預設個人繳款日期，改為說明大部分人於 2027 年 1 月及 4 月繳交、以稅單為準；說明按鈕會讀出對應項目名稱；加入分享預覽資料及網站圖示。
+- The bill estimate no longer implies personal due dates; the step-4 hint gives the usual January and April 2027 instalments and defers to the notice. Help buttons now name the item they explain; added link-preview metadata and a site icon.
+
 ## v0.1.0-beta.1 · 2026-12-09
 
 首次公開測試版 / Initial public beta
