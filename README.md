@@ -31,11 +31,11 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 使用方式與私隱
 
-[打開計算器](https://hksalarytax.pages.dev/?lang=yue)，選擇課稅年度，填寫全年總入息（不知道全年總額，可用按月輔助計算器，支援小數工作月數），再剔適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接在現代瀏覽器中離線使用（下載的檔案為 `HK-Salaries-Tax-Calculator.html`）；外部字型無法載入時會使用系統字型。
+[打開計算器](https://hksalarytax.pages.dev/?lang=yue)，選擇課稅年度，填寫全年總入息（不知道全年總額，可用按月輔助計算器，支援小數工作月數），再剔適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接在現代瀏覽器中離線使用（下載的檔案為 `HK-Salaries-Tax-Calculator.html`）；使用裝置字型，毋須連接任何第三方服務。
 
 **不保存填寫資料。** 表格只在目前頁面的記憶體內處理；計算器不會把稅務資料寫入 `localStorage`、`sessionStorage`、Cookie 或資料庫。重新整理、關閉頁面後重新開啟，均由示例數字開始；舊版在同一網站留下的計算器儲存資料會在開啟新版時移除。語言及主題選擇也不會保存。瀏覽器或作業系統的快取、記憶體交換、擴充套件及工作階段恢復並非本工具可完全控制；自行下載的 PDF／CSV 或複製的資料須自行刪除。 
 
-Google Fonts、Cloudflare Pages 及 GitHub Pages 等服務仍可能處理一般網站存取資訊。
+線上版本的 Cloudflare Pages 及 GitHub Pages 等託管服務仍可能處理一般網站存取資訊（例如 IP 位址）；計算器本身不載入第三方資源。
 
 ## 與稅務局官方計算器有甚麼不同？
 
@@ -58,14 +58,14 @@ Google Fonts、Cloudflare Pages 及 GitHub Pages 等服務仍可能處理一般�
 | 情況 | 現有限制／建議做法 |
 | --- | --- |
 | 不規則入息及 MPF | 全年模式假設 12 個相同月份；按月模式支援小數月數，MPF 按比例估算，花紅假設集中於一個月。月中入職離職、供款假期、收入波動、免供款及 ORSO 等，請以實際合資格雇員供款為準，手動輸入。 |
-| 多份租約或租客人數變化 | 現有單一租約資料不足以精確反映年中搬家、租客人數變動及不同租期；須逐份租約核對法定扣除及上限。預付租金須按合資格租住期間核對。 |
+| 多份租約或租客人數變化 | 現有單一租約資料不足以精確反映年中搬家、租客人數變動及不同租期；須逐份租約核對法定扣除及上限。預付租金須按合資格租住期間核對。若同時有僱主住所，合約期及合資格期間分開輸入；不足一個月可按日數折算為小數月，實際扣除仍須核對。 |
 | 年中結婚、離婚、分居或喪偶 | 單身／已婚選項不能完整表達婚姻狀態變動及其對申索資格、租金與評稅方式的影響。 |
 | 一次性入息追溯評稅（Lump sum relating back） | 尚未自動計算合資格補發薪金、約滿酬金、離職／退休酬金追溯至相關期間的稅負；可參考官方計算工具（一般最多 36 個月，須符合條件）。 |
 | 股份期權、RSU、股份獎勵 | 可輸入已確定的應評稅金額，但不自動判斷納稅時點、估值、成本、歸屬或跨境分攤。 |
 | 遣散費、長期服務金、其他離職補償 | 不自動判斷免稅與應課稅部分；先確定應評稅金額再輸入。 |
 | 認可退休計劃 | 強制供款欄主要以 MPF 為名；其他認可退休計劃須按實際合資格金額手動輸入。 |
 | 僱主提供住所／報銷租金 | 每份工作可直接輸入該年度已確定的應評稅租值（包括零），留空則自動估算。部分年度、非平均薪金、多份工作及複雜住宿情況的估算需要核對。若入息已包含住所租值（例如 IR56B），避免重複計算。 |
-| 複雜夫婦扣除及免稅額分配 | 未保證全局最優；多名受養人、院費及多種共同扣除並存時尤其需要核對。 |
+| 複雜夫婦扣除及免稅額分配 | 未保證全局最優；多名受養人、院費及多種共同扣除並存時尤其需要核對。若重疊長者的傷殘身份無法確認，或超過四位重疊長者未完整比較，結果只供預覽，暫停匯出；可按實際申索分別填寫免稅額和院費，避免重複。 |
 | 跨境／海外入息 | 不支援受僱性質判斷、按日數分攤、海外入息豁免、雙重課稅寬免及其他特殊來源規則。 |
 | 個人入息課稅（Personal Assessment） | 暫不支援薪俸稅、物業稅及利得稅的綜合評稅。 |
 | 其他申索資格 | 不自動核實法定資格、申索期限、供樓利息或額外住宅扣除的累計申索年限，以及其他納稅人是否已申索同一受養人。 |
@@ -121,13 +121,13 @@ The test suite checks published IRD examples and independently recalculates test
 
 ### How to use
 
-[Open the calculator](https://hksalarytax.pages.dev/?lang=en), select the year of assessment, enter your total income for the year (or use the monthly helper, which supports fractional working months), and tick the allowances and deductions that apply. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Web fonts load from Google Fonts when online; offline, system fonts are used instead.
+[Open the calculator](https://hksalarytax.pages.dev/?lang=en), select the year of assessment, enter your total income for the year (or use the monthly helper, which supports fractional working months), and tick the allowances and deductions that apply. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Device fonts are used; the calculator does not load third-party resources.
 
 ### Privacy
 
 **No form data is saved.** The calculator keeps your entries only in the current page's memory and does not write tax data to `localStorage`, `sessionStorage`, cookies or a database. Reloading or reopening starts with sample figures. Legacy calculator storage on the same origin is removed when the new version opens. Language and theme preferences are not persisted either. Browser or OS caches, memory swapping, extensions and session restoration are outside the calculator's full control; downloaded PDFs/CSVs and clipboard copies must be managed separately. 
 
-Third-party services such as Google Fonts, Cloudflare Pages and GitHub Pages may still process standard access data (e.g. IP addresses).
+Hosting providers such as Cloudflare Pages and GitHub Pages may still process standard access data (e.g. IP addresses). The calculator itself loads no third-party resources.
 
 ### Interface comparison
 
@@ -150,14 +150,14 @@ This is still a beta. It is intended for general salaries tax estimates; the fol
 | Situation | Current limitation / recommended action |
 | --- | --- |
 | Irregular income and MPF | Annual mode assumes twelve equal months; monthly mode supports fractional months and prorates estimated MPF, assuming a single bonus month. Use actual eligible employee contributions for partial months, contribution holidays, variable pay, exempt employees or ORSO. |
-| Multiple tenancies or changing co-tenants | A single tenancy entry cannot precisely represent moves, changes in co-tenants or differing tenancy periods. Check each qualifying tenancy and the statutory ceilings separately; check prepaid rent against the qualifying rental period. |
+| Multiple tenancies or changing co-tenants | A single tenancy entry cannot precisely represent moves, changes in co-tenants or differing tenancy periods. Check each qualifying tenancy and the statutory ceilings separately; check prepaid rent against the qualifying rental period. With employer housing, the contractual and eligible periods are entered separately; prorate incomplete months using actual days. |
 | Changes in marital status during the year | Single/married inputs cannot fully represent marriage, divorce, separation or widowhood and their effects on eligibility, rent and assessment method. |
 | Lump sum relating back | Does not automatically calculate qualifying back pay, gratuities or termination/retirement awards related back to earlier periods; see the official tool (normally up to 36 months, subject to eligibility). |
 | Share options, RSUs and stock awards | Enter taxable amounts already determined; the tool does not establish taxable timing, valuation, costs, vesting or cross-border allocation. |
 | Severance, long-service and termination payments | Does not determine which components are exempt or taxable. Determine taxable amounts before entering them. |
 | Recognised retirement schemes | The mandatory contribution field is labelled MPF; enter actual eligible contributions for other recognised schemes manually. |
 | Employer-provided housing or rent reimbursement | Enter a known final taxable rental value for each job and year (including zero), or leave it blank for an estimate. Estimates need checking for part-year benefits, irregular pay, multiple jobs or complex accommodation. Avoid double-counting a rental value already included in assessable income (e.g. IR56B). |
-| Complex married-couple allocations | Global optimality is not guaranteed, particularly with overlapping dependant allowances, care fees and multiple shared deductions. |
+| Complex married-couple allocations | Global optimality is not guaranteed, particularly with overlapping dependant allowances, care fees and multiple shared deductions. Unresolved disability identity or more than four overlapping care-home claims block export; enter the actual non-overlapping claims instead. |
 | Cross-border / offshore employment income | No employment-source determination, time apportionment, offshore exemptions, double-tax relief or other special source rules. |
 | Personal assessment | No combined assessment of salaries tax, property tax and profits tax. |
 | Eligibility and claim history | Statutory eligibility, deadlines, lifetime claim limits for home loan interest and additional housing deductions, and claims by other taxpayers must be checked independently. |
