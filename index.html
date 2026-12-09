@@ -239,9 +239,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         <div class="tip" hidden data-h="t_rent"><ul><li>填成份租約今年嘅租金，唔係你嗰份；上限會按租客人數同月數自動攤分。</li><li>要有書面兼打咗釐印嘅租約，單位係你嘅主要居所。上限 100,000 按租咗嘅月數同租客人數攤分；夫婦同住只計一份上限，可以協議點分，呢度會揀最慳稅嘅分法。</li><li>以下期間嘅租金唔扣得：你或者另一半持有香港住宅物業、住公屋、向屋企人或者自己控制嘅公司租、僱主提供或者資助住屋。</li><li>年中買樓搬入：租金只計買樓之前嘅月份，之後計供樓利息，兩樣可以同一年扣。</li><li>額外 20,000 只限同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女連續同住最少 6 個月（稅務局局長可以接納較短期間）；租金同供樓利息嘅額外扣除加埋，一世最多用 19 個課稅年度。</li></ul><a href="https://www.ird.gov.hk/eng/tax/budget/eg_domestic_rent.htm" target="_blank" rel="noopener">租金計算例子 ↗</a><a href="https://www.ird.gov.hk/eng/tax/eg_ahli.htm" target="_blank" rel="noopener">年中由租轉供例子 ↗</a><a href="https://www.ird.gov.hk/chi/faq/adc.htm" target="_blank" rel="noopener">額外扣除 ↗</a></div></div>
       <div class="row mOnly"><div class="lb"><span data-t="l_rwho">租約上嘅租客</span></div><div class="seg" role="group" id="rWhoSeg" style="justify-self:end"><button data-v="a" aria-pressed="true" data-t="w_a">你</button><button data-v="s" aria-pressed="false" data-t="w_s">另一半</button><button data-v="b" aria-pressed="false" data-t="w_b">兩個都係</button></div></div>
       <div class="row"><label for="d_kidlive"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月；上限加 20,000</small></label><div class="chk"><input type="checkbox" id="d_kidlive"></div></div>
-      <details class="more" id="rMore"><summary data-t="l_more">進階：租咗唔夠 12 個月，或者同其他人合租</summary>
+      <div class="row"><div class="lb"><span data-t="l_ro">其他租客人數</span><small data-t="h_oth">唔計你同另一半；冇就 0</small></div><div class="step" data-k="h_ro"></div></div>
+      <details class="more" id="rMore"><summary data-t="l_more">進階：租咗唔夠 12 個月</summary>
        <div class="row"><label for="h_m"><span data-t="l_hm">今年租咗幾多個月</span><small data-t="h_hm">上限按月數攤分</small></label><div class="money"><input id="h_m" inputmode="numeric"></div></div>
-       <div class="row"><div class="lb"><span data-t="l_ro">其他租客人數</span><small data-t="h_oth">唔計你同另一半；冇就 0</small></div><div class="step" data-k="h_ro"></div></div>
       </details>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="tvc" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_tvc">我有供 TVC 或者買延期年金</span><small data-t="ih_tvc">強積金以外、寫明「可扣稅」嘅自願供款或者年金保單</small></button>
@@ -293,7 +293,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 </div>
 
 <style>
-/* Desktop: stationary sticky results; long content scrolls inside the panel. */
+/* Desktop: results scroll with the page; no nested scrollbar. */
 .res{position:sticky;top:16px;align-self:start;border-radius:16px}
 .panel{background:var(--ox2);color:#fff;border-radius:14px;padding:clamp(18px,2.2vw,26px)}
 .panel .lab{color:#b8c3de;font-size:13.5px}
@@ -646,7 +646,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       l_rwho: '租约上的租客',
       l_ho: '其他联名业主人数',
       l_ro: '其他租客人数',
-      l_more: '进阶：租住不足 12 个月，或与其他人合租',
+      l_more: '进阶：租住不足 12 个月',
       n_both: '你两项都勾选了：租金只计买房之前的月份，请在下方「进阶」填写租住月数。',
       t_hli:
         '<ul><li>填整笔房贷的利息，不是你那一份；联名业主会自动分摊。</li><li>自住、向认可机构借的房贷。联名业主按业权分摊利息和上限（默认平均分，可填写实际业权）；一生最多 20 个课税年度。</li><li>上限不按月数分摊：年中才买房，仍用全年上限。</li><li>业主配偶没有应课税收入时，可提名你申请。</li><li>额外 20,000 只限与 2023 年 10 月 25 日或之后出生、未满 18 岁的子女连续同住最少 6 个月（税务局局长可接纳较短期间）；租金和房贷利息的额外扣除合计一生最多 19 个课税年度。</li></ul>' +
@@ -850,7 +850,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       l_rwho: 'Named tenant(s)',
       l_ho: 'Other joint owners',
       l_ro: 'Other tenants',
-      l_more: 'More: rented for under 12 months, or shared with others',
+      l_more: 'More: rented for under 12 months',
       n_both:
         'You ticked both: rent counts only for the months before you bought. Enter the months under More below.',
       t_hli:
@@ -1035,7 +1035,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       a: {
         zero: '你嘅應課稅入息低過免稅額，<b>唔使交稅</b>。收到報稅表都要照交。',
         std: '按標準稅率計（首 500 萬 15%，餘額 16%），免稅額幫唔到你；合資格扣除先可以減稅。',
-        marg: p => '你嘅邊際稅率係 <b>' + p + '%</b>：每多扣 1,000，就少交 <b>' + f(p * 10) + '</b> 元稅款。',
         past: '2025/26 已經喺 2026 年 3 月 31 日完結。涉及新增扣除及邊際稅率嘅建議係 2026/27 嘅，截止 2027 年 3 月 31 日。',
         tvc: (r, s) =>
           '3 月 31 日前再供 TVC <b>' +
@@ -1155,7 +1154,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       a: {
         zero: '你的应课税入息低于免税额，<b>不用交税</b>。收到报税表仍要按时提交。',
         std: '按标准税率计算（首 500 万 15%，余额 16%），免税额不起作用；合资格扣除才能减少税款。',
-        marg: p => '你的边际税率是 <b>' + p + '%</b>：每多扣 1,000，就少交 <b>' + f(p * 10) + '</b> 元税款。',
         past: '2025/26 已于 2026 年 3 月 31 日结束。涉及新增扣除及边际税率的建议适用于 2026/27，截止 2027 年 3 月 31 日。',
         tvc: (r, s) =>
           '3 月 31 日前再供 TVC <b>' +
@@ -1277,13 +1275,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       a: {
         zero: 'Your income is below your allowances, so <b>no tax is payable</b>. You still need to file a return if you get one.',
         std: "At standard rates (15% on the first HK$5M, 16% above), allowances do not reduce tax; eligible deductions can.",
-        marg: p =>
-          'Your marginal rate is <b>' +
-          p +
-          '%</b>: each extra 1,000 of deductions saves <b>' +
-          f(p * 10) +
-          '</b> in tax.',
-        past: '2025/26 ended on 31 March 2026. Tips on additional deductions and marginal rates are for 2026/27, which ends on 31 March 2027.',
+        past: '2025/26 ended on 31 March 2026. Tips on additional deductions are for 2026/27, which ends on 31 March 2027.',
         tvc: (r, s) =>
           'Put another <b>' +
           f(r) +
@@ -1906,10 +1898,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const bp = x && base.way === 'sep' && base.pp ? base.pp : base.p;
     if (base.way==='sep'&&base.p.useStd!==base.pp.useStd) tip((EXTRA[S.lang]||EXTRA.yue).stdOne,1,true);
     if (bp.useStd) {if(base.way!=='sep'||base.p.useStd===base.pp.useStd)tip(l.std,1,true);}
-    else {
-      const m = Math.round(delta({ on_exp: true, [dk('exp')]: (S.on_exp ? num(S, dk('exp')) : 0) + 1000 }) / 10);
-      if (m > 0) tip(l.marg(m), 1, true);
-    }
+    // Only show savings from specific eligible deduction scenarios, not a generic HK$1,000 example.
     if (r.way === 'joint') tip(l.joint(r.sep - r.jnt));
     else if (r.way === 'sep' && r.jnt > r.sep) tip(l.sep(r.jnt - r.sep));
     if (S.year === FINAL && r._bill) {
@@ -3146,8 +3135,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const m = e.target.closest('.money');
     if (m && e.target.tagName !== 'INPUT') m.querySelector('input').focus();
   });
-  // Desktop has a stationary sticky result panel with its own scroll when tall.
-  // The floating live-tax bar is reserved for mobile/tablet, never covers desktop advice.
+  // The live-tax capsule appears when the main tax figure is out of view on any screen.
   $('mbar').addEventListener('click', () => {
     document.querySelector('.res').scrollIntoView({behavior: 'smooth', block:'start'});
   });
@@ -3173,8 +3161,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 <style>#shareMore [hidden]{display:none!important}#shareError{color:var(--mag)}#shareMore .money span{margin-left:6px}</style>
 <style>
 @media screen and (min-width:1051px){
- .res{top:16px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--ded) transparent;scrollbar-gutter:stable;overscroll-behavior-y:auto;}
- #mbar{display:none!important}
+ .res{position:static;max-height:none;overflow:visible;}
+ #mbar{display:flex;position:fixed;right:24px;bottom:20px;}
 }
 @media screen and (max-width:1050px){.res{max-height:none;overflow:visible}}
 .more{border-top:1px solid var(--line2);padding-top:8px;margin-top:8px}
