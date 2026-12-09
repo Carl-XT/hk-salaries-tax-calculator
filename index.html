@@ -266,6 +266,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
        <div class="row" id="shareS"><label for="h_share_s"><span data-t="shareS">另一半嘅業權比例</span><small data-t="shareHint">留空按業主數目平均分配（無其他業主時，自動計餘額）</small></label><div class="money"><input autocomplete="off" id="h_share_s" inputmode="decimal"><span>%</span></div></div>
        <p class="hint" id="shareError" hidden data-t="shareError">請核對業權比例：每位業主須大於 0%，總和唔可以超過 100%；冇其他業主時總和須等於 100%。</p>
       </details>
+      <details class="more" id="resMore"><summary data-t="resTitle">部分出租，或者唔係全部自住？</summary>
+       <div class="row"><label for="h_res"><span data-t="resLabel">用作自己居所嘅比例</span><small data-t="resHint">只有自住部分嘅利息可以扣；留空當 100%。例如一半出租就填 50</small></label><div class="money"><input autocomplete="off" id="h_res" inputmode="decimal"><span>%</span></div></div>
+      </details>
       <div class="row kidH"><label for="d_kidlive2"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月（或獲稅務局接納較短期間）；合資格上限最多加 20,000</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="d_kidlive2"></div></div><div class="row mOnly kidElectionRow" hidden><label for="kidElectionHli" class="kidElectionLabel"></label><select class="overlap-select" id="kidElectionHli" autocomplete="off"><option value="both"></option><option value="self"></option><option value="spouse"></option></select></div>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="rent" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_rent">我租樓住</span><small data-t="ih_rent">有書面租約兼打咗釐印；租住期間你同另一半都冇香港住宅物業</small></button>
@@ -1471,9 +1474,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const hx = () => HX[S.lang] || HX.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{hbTitle:HX[lg].title,hbIntro:HX[lg].intro,hbRent:HX[lg].rent,hbLink:HX[lg].link,spDis:HX[lg].dis});
   const EXTRA = {
-    yue:{tvcOnly:'可扣稅自願性供款（TVC）',qdapOnly:'合資格延期年金保費',qdapHint:'夫婦可以協議分配；先扣各自 TVC',shareTitle:'各業主嘅業權比例唔一樣？',shareA:'你嘅業權比例',shareS:'另一半嘅業權比例',shareHint:'留空按業主數目平均分配（無其他業主時，自動計餘額）',shareError:'請核對業權比例：每位業主須大於 0%，有其他業主時須留有餘額；冇其他業主時總和須等於 100%。',vhis:'受保人須持香港身份證；未滿 11 歲而冇身份證嘅受保人，出生或被領養時須有一位親生或養父母持香港身份證。子女及兄弟姊妹須未滿 18 歲、18 至未滿 25 歲全日制讀書，或年滿 18 歲但因傷殘無法工作；父母及祖父母須滿 55 歲或合資格攞傷殘津貼。',ann:'每人上限 60,000，先扣自己嘅 TVC，再分配夫婦合資格年金保費。TVC 唔可以轉俾另一半。舊版合計金額保留喺 TVC 欄，請按實際金額拆開。',hli:'分權共有可喺「各業主嘅業權比例唔一樣？」填實際比例；只應申索自己符合資格嘅貸款利息。',stdOne:'部分家庭成員按標準稅率計；免稅額只對按累進稅率計嘅部分有作用。',care:'已比較標記為重複嘅長者院費同供養免稅額；按家庭稅額選較低方案。'},
-    hans:{tvcOnly:'可扣税自愿性供款（TVC）',qdapOnly:'合资格延期年金保费',qdapHint:'夫妻可协议分配；先扣各自 TVC',shareTitle:'各业主的业权比例不一样？',shareA:'你的业权比例',shareS:'配偶的业权比例',shareHint:'留空按业主人数平均分配（无其他业主时自动计算余额）',shareError:'请核对业权比例：每位业主须大于 0%，有其他业主时须留有余额；无其他业主时合计须等于 100%。',vhis:'受保人须持香港身份证；未满 11 岁且没有身份证的受保人，出生或被领养时须有一位亲生或养父母持香港身份证。子女及兄弟姐妹须未满 18 岁、18 至未满 25 岁全日制就读，或年满 18 岁但因残疾无法工作；父母及祖父母须年满 55 岁或符合伤残津贴资格。',ann:'每人上限 60,000，先扣自己的 TVC，再分配夫妻合资格年金保费。TVC 不可转给配偶。旧版合计金额保留在 TVC 栏，请按实际金额拆分。',hli:'分权共有可在「各业主的业权比例不一样？」填写实际比例；只应申索自己符合资格的贷款利息。',stdOne:'部分家庭成员按标准税率计算；免税额只对按累进税率计算的部分有效。',care:'已比较标记为重复的长者院费及供养免税额，按家庭税额选择较低方案。'},
-    en:{tvcOnly:'Tax-deductible voluntary contributions (TVC)',qdapOnly:'Qualifying deferred annuity premiums',qdapHint:'Spouses may allocate premiums; own TVC takes priority',shareTitle:'Owners hold unequal shares?',shareA:'Your ownership share',shareS:'Spouse’s ownership share',shareHint:'Blank = equal shares (remaining share if no other owners)',shareError:'Check ownership shares: each owner must have a positive share; leave a remainder for other owners, or total 100% if there are none.',vhis:'The insured must hold an HKID; for a child under 11 without one, a natural or adoptive parent must have held an HKID at birth or adoption. Children and siblings must be under 18, aged 18–24 in full-time education, or aged 18+ and unable to work due to disability; parents and grandparents must be 55 or older or eligible for Disability Allowance.',ann:'The individual cap is 60,000: deduct own TVC first, then allocate qualifying annuity premiums between spouses. TVC is not transferable. Old combined figures remain in the TVC field; split them according to actual payments.',hli:'For tenants in common, enter actual shares under “Owners hold unequal shares?”. Claim only interest for which you qualify.',stdOne:'Some household members use standard rates; allowances only affect those taxed at progressive rates.',care:'Marked overlapping elderly expenses and parent allowances were compared to select the lower household tax.'}
+    yue:{resTitle:'部分出租，或者唔係全部自住？',resLabel:'用作自己居所嘅比例',resHint:'只有自住部分嘅利息可以扣；留空當 100%。例如一半出租就填 50',tvcOnly:'可扣稅自願性供款（TVC）',qdapOnly:'合資格延期年金保費',qdapHint:'夫婦可以協議分配；先扣各自 TVC',shareTitle:'各業主嘅業權比例唔一樣？',shareA:'你嘅業權比例',shareS:'另一半嘅業權比例',shareHint:'留空按業主數目平均分配（無其他業主時，自動計餘額）',shareError:'請核對業權比例：每位業主須大於 0%，有其他業主時須留有餘額；冇其他業主時總和須等於 100%。',vhis:'受保人須持香港身份證；未滿 11 歲而冇身份證嘅受保人，出生或被領養時須有一位親生或養父母持香港身份證。子女及兄弟姊妹須未滿 18 歲、18 至未滿 25 歲全日制讀書，或年滿 18 歲但因傷殘無法工作；父母及祖父母須滿 55 歲或合資格攞傷殘津貼。',ann:'每人上限 60,000，先扣自己嘅 TVC，再分配夫婦合資格年金保費。TVC 唔可以轉俾另一半。舊版合計金額保留喺 TVC 欄，請按實際金額拆開。',hli:'分權共有可喺「各業主嘅業權比例唔一樣？」填實際比例；只應申索自己符合資格嘅貸款利息。',stdOne:'部分家庭成員按標準稅率計；免稅額只對按累進稅率計嘅部分有作用。',care:'已比較標記為重複嘅長者院費同供養免稅額；按家庭稅額選較低方案。'},
+    hans:{resTitle:'部分出租，或不是全部自住？',resLabel:'用作自己居所的比例',resHint:'只有自住部分的利息可以扣除；留空按 100%。例如一半出租就填 50',tvcOnly:'可扣税自愿性供款（TVC）',qdapOnly:'合资格延期年金保费',qdapHint:'夫妻可协议分配；先扣各自 TVC',shareTitle:'各业主的业权比例不一样？',shareA:'你的业权比例',shareS:'配偶的业权比例',shareHint:'留空按业主人数平均分配（无其他业主时自动计算余额）',shareError:'请核对业权比例：每位业主须大于 0%，有其他业主时须留有余额；无其他业主时合计须等于 100%。',vhis:'受保人须持香港身份证；未满 11 岁且没有身份证的受保人，出生或被领养时须有一位亲生或养父母持香港身份证。子女及兄弟姐妹须未满 18 岁、18 至未满 25 岁全日制就读，或年满 18 岁但因残疾无法工作；父母及祖父母须年满 55 岁或符合伤残津贴资格。',ann:'每人上限 60,000，先扣自己的 TVC，再分配夫妻合资格年金保费。TVC 不可转给配偶。旧版合计金额保留在 TVC 栏，请按实际金额拆分。',hli:'分权共有可在「各业主的业权比例不一样？」填写实际比例；只应申索自己符合资格的贷款利息。',stdOne:'部分家庭成员按标准税率计算；免税额只对按累进税率计算的部分有效。',care:'已比较标记为重复的长者院费及供养免税额，按家庭税额选择较低方案。'},
+    en:{resTitle:'Part of the home let, or not all used as your home?',resLabel:'Share used as your own residence',resHint:'Only interest on the part you live in is deductible; blank means 100%. Half let out: enter 50',tvcOnly:'Tax-deductible voluntary contributions (TVC)',qdapOnly:'Qualifying deferred annuity premiums',qdapHint:'Spouses may allocate premiums; own TVC takes priority',shareTitle:'Owners hold unequal shares?',shareA:'Your ownership share',shareS:'Spouse’s ownership share',shareHint:'Blank = equal shares (remaining share if no other owners)',shareError:'Check ownership shares: each owner must have a positive share; leave a remainder for other owners, or total 100% if there are none.',vhis:'The insured must hold an HKID; for a child under 11 without one, a natural or adoptive parent must have held an HKID at birth or adoption. Children and siblings must be under 18, aged 18–24 in full-time education, or aged 18+ and unable to work due to disability; parents and grandparents must be 55 or older or eligible for Disability Allowance.',ann:'The individual cap is 60,000: deduct own TVC first, then allocate qualifying annuity premiums between spouses. TVC is not transferable. Old combined figures remain in the TVC field; split them according to actual payments.',hli:'For tenants in common, enter actual shares under “Owners hold unequal shares?”. Claim only interest for which you qualify.',stdOne:'Some household members use standard rates; allowances only affect those taxed at progressive rates.',care:'Marked overlapping elderly expenses and parent allowances were compared to select the lower household tax.'}
   };
   for(const lg of ['hans','en']) Object.assign(T[lg],EXTRA[lg]);
   for(const lg of ['yue','hans','en']) {D[lg].de.tvc=EXTRA[lg].tvcOnly;D[lg].de.qdap=EXTRA[lg].qdapOnly;}
@@ -1485,8 +1488,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const ft = () => FORECAST[S.lang] || FORECAST.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{forecastTitle:FORECAST[lg].title,forecastHint:FORECAST[lg].hint});
   const P2 = ['inc_y', 'inc_other', 'd_mpf', 'd_tvc', 'd_qdap', 'd_edu', 'd_exp', 'd_ars', 'd_don'];
-  const MONEY = [...P2, ...P2.map(k => k + '_s'), 'd_rent', 'rentEligible', 'monthsEligible', 'd_hli', 'h_m', 'c_paid', 'h_share', 'h_share_s'],
-    RAW = ['h_m', 'monthsEligible'];
+  const MONEY = [...P2, ...P2.map(k => k + '_s'), 'd_rent', 'rentEligible', 'monthsEligible', 'd_hli', 'h_m', 'c_paid', 'h_share', 'h_share_s', 'h_res'],
+    RAW = ['h_m', 'monthsEligible', 'h_res'];
   const STEPS = ['a_kid', 'a_new', 'a_kidd', 'a_p60', 'a_p60l', 'a_p60d', 'a_p55', 'a_p55l', 'a_sib', 'a_sibd', 'h_ro', 'h_ho'];
   const CHKS = ['a_dis', 'a_dis_s', 'a_sp', 'd_kidlive'];
   const FAM = ['fk', 'fp', 'fo'],
@@ -1674,6 +1677,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     };
     s12('exp', v('exp'), v('exp'));
     s12('edu', v('edu'), Math.min(v('edu'), C.edu));
+    // Outgoings and expenses (s.12(1)(a)) this person's own income could not absorb. Under joint assessment the
+    // excess comes off the spouse's net assessable income (s.12(1)(d), s.12(3); DIPN 18 paras 18-19); otherwise it
+    // is a loss carried forward (s.12A, not modelled). Self-education (s.12(1)(e)) cannot exceed own income and is not transferred.
+    const used12 = k => (DD.find(o => o.k === k) || { a: 0 }).a,
+      s12x = { exp: Math.max(0, v('exp') - used12('exp')) },
+      nai = room;
     // MPF mandatory contributions are a Part 4A deduction (s.26G), not an s.12 outgoing: not capped at this
     // person's own income, so under joint assessment any excess comes off the couple's aggregate.
     add('mpf', mpf, Math.min(mpf, C.mpf));
@@ -1692,7 +1701,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       donA = ex.don === undefined ? Math.min(donC, C.donPct * base) : ex.don;
     if (ex.don === undefined ? donC > 0 : donA > 0) add('don', ex.don === undefined ? donC : donA, donA);
     const raw = inc - DD.reduce((s, o) => s + o.a, 0);
-    return { inc, cash, rv, other, mpfA, DD, raw, NI: Math.max(0, raw), base, donC, donA };
+    return { inc, cash, rv, other, mpfA, DD, raw, NI: Math.max(0, raw), base, baseRaw: inc - v('exp'), donC, donA, s12x, nai };
   }
   // Older saved forms (and older tests) had one housing choice: home = 'rent' | 'hli' with d_home, h_who, h_o.
   function mig(st) {
@@ -1803,7 +1812,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         invalid=st.hliActual==null||st.hliActual===''||a+b>limit||part&&(a>C.home+(electA?C.homeKid:0)||b>C.home+(electS?C.homeKid:0))||(st.hliActualContext!=null&&st.hliActualContext!==actualRentContext(st,R));
       hli={hh:Math.min(a+b,limit),you:Math.min(a,limit),sp:Math.min(b,Math.max(0,limit-a)),manualActual:true,needsConfirmation:!!invalid};
     } else if (st.on_hli) {
-      const T = num(st, 'd_hli'),
+      // Partly let or not wholly a residence: only the residential part of the interest counts, and the
+      // ceiling is then applied unchanged (s.26E(2)(a)(i)(B); DIPN 35 para 14; IRD home loan interest scenario 3).
+      const resPct = st.h_res == null || st.h_res === '' ? 100 : Math.min(100, Math.max(0, num(st, 'h_res'))),
+        T = num(st, 'd_hli') * resPct / 100,
         w = mar ? st.h_hwho || 'a' : 'a',
         shares=ownership(st), ya=Math.min(T,C.home+(electA?C.homeKid:0))*shares.ya,
         ys=Math.min(T,C.home+(electS?C.homeKid:0))*shares.ys;
@@ -2145,8 +2157,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       pp = person(sp.NI, sum(A2), R.red, R),
       sep = ps.net + pp.net;
     // Joint assessment: aggregate first, then concessionary deductions; donations capped at 35% of the aggregate.
-    const donJ = Math.min(me.donC + sp.donC, C.donPct * Math.max(0, me.base + sp.base)),
-      rawJ = me.raw + sp.raw + me.donA + sp.donA - donJ;
+    // Unabsorbed outgoings of one spouse come off the other's net assessable income (s.12(3); DIPN 18 para 18).
+    const setOff = (a, b) => { let cap = Math.max(0, b.nai); const t = {}; for (const k of ['exp']) { const u = Math.min(a.s12x[k] || 0, cap); cap -= u; if (u > 0) t[k] = u; } return t; },
+      tMe = setOff(me, sp), tSp = setOff(sp, me), tSum = t => Object.values(t).reduce((x, y) => x + y, 0);
+    const donJ = Math.min(me.donC + sp.donC, C.donPct * Math.max(0, me.baseRaw + sp.baseRaw)),
+      rawJ = me.raw + sp.raw + me.donA + sp.donA - donJ - tSum(tMe) - tSum(tSp);
     const JA = [{ k: 'married', a: R.married }, ...F, ...DIS,...DIS_S],
       pj = person(Math.max(0, rawJ), sum(JA), R.red, R);
     const o = { si: sp.inc, sm: sp.inc - sp.NI, sNI: sp.NI, sep, jnt: pj.net, spD: sp.DD, spA: A2, spRv:sp.rv,spCash:sp.cash,spOther:sp.other };
@@ -2159,6 +2174,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         else jSpD.push({ k: 'don', c: dExtra, a: dExtra });
         o.spD = jSpD;
       }
+      const lift = (rows, t) => rows.map(d => t[d.k] ? Object.assign({}, d, { a: d.a + t[d.k], c: Math.max(d.c, d.a + t[d.k]) }) : d);
+      o.spD = lift(o.spD, tSp);
+      if (tSum(tMe)) o.D = lift(me.DD, tMe);
+      o.setOff = tSum(tMe) + tSum(tSp);
       o.sNI = sp.inc - sum(o.spD);
       o.sm = sum(o.spD);
       return fin(
@@ -2639,7 +2658,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('partMarriageTitle').textContent=({yue:'今年先結婚？',hans:'今年才结婚？',en:'Married during this tax year?'})[S.lang];$('marJointHint').textContent=o.yearNote;
     document.querySelector('label[for="a_dis_s"] span').textContent=o.spFact;
     $('marJointHint').hidden=!mar||!S.partMarriage;
-    for(const e of [$('d_hli').closest('.row'),$('hWhoSeg').closest('.row'),document.querySelector('.step[data-k="h_ho"]').closest('.row'),$('shareMore')]) e.classList.toggle('modeOff',!!S.hliDirect);
+    for(const e of [$('d_hli').closest('.row'),$('hWhoSeg').closest('.row'),document.querySelector('.step[data-k="h_ho"]').closest('.row'),$('shareMore'),$('resMore')]) e.classList.toggle('modeOff',!!S.hliDirect);
     const yearLabel=({yue:'課稅年度',hans:'课税年度',en:'Year of assessment'})[S.lang];
     $('yearSelect').setAttribute('aria-label',yearLabel);$('yearSelect').title=yearLabel;
     for(const [k,allowed] of [['rent',Y[S.year].rentEnabled!==false],['ars',Y[S.year].arsEnabled!==false]])document.querySelector('.tg[data-on="'+k+'"]').closest('.it').hidden=!allowed;
@@ -2869,7 +2888,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   }
   const flag = el => {
     const parsed=Number(norm(el.value).replace(/[^\d.]/g,''));
-    const bad = !okNum(el.value) || !Number.isFinite(parsed) || parsed>1e12;
+    const bad = !okNum(el.value) || !Number.isFinite(parsed) || parsed>1e12 || (el.id==='h_res' && norm(el.value).trim()!=='' && (parsed<=0 || parsed>100));
     const m = el.closest('.money');
     if (m) m.classList.toggle('bad', bad);
     el.setAttribute('aria-invalid', String(bad));
@@ -2885,7 +2904,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         return;
       }
       S[k] = norm(el.value).replace(/[^\d.]/g, '');
-      if (RAW.includes(k) && S[k] !== '') {
+      // Month fields are capped at 12; the residence share keeps its own 0-100 validation in flag().
+      if (RAW.includes(k) && k !== 'h_res' && S[k] !== '') {
         const max = k === 'monthsEligible' ? Math.min(months(S,'h_m'), 12 - housingMonths(S)) : 12;
         const v = parseFloat(S[k]) || 0, part = RAW.includes(k); // months worked may be part months
         S[k] = String(Math.min(max, part ? Math.round(v * 100) / 100 : Math.round(v)));
@@ -3061,6 +3081,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   if(num(S,'inc_other')>0||(S.mar==='married'&&num(S,'inc_other_s')>0)) $('otherMore').open=true;
   if (Object.entries(S.hb||{}).some(([k,h])=>(S.mar==='married'||!k.endsWith('_s'))&&h&&+h.type)) $('housingMore').open=true;
   if(S.h_share||S.h_share_s) $('shareMore').open=true;
+  if(S.h_res) $('resMore').open=true;
   if (months(S, 'h_m') < 12 || cn(S, 'h_ro') > 0 || (S.on_rent && S.on_hli)) $('rMore').open = true;
   if (!Y[S.year]) S.year = DEF.year;
   if (!Array.isArray(S.vh) || !S.vh.length) S.vh = fresh();
