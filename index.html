@@ -1052,7 +1052,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       chipAuto: '自動計',
       chipMan: '改返自動',
       newH: y =>
-        Y[y].newbYears < 2 ? '今年出世，多一份子女免稅額' : '2025 年 4 月 1 日後出世，頭兩年多一份',
+        Y[y].newbYears < 2 ? '今年出世，多一份子女免稅額' : '2025 年 4 月 1 日或之後出世，頭兩年多一份',
       cap: c => '每位長者上限 ' + f(c),
       homeH: a => '按你填嘅資料，可扣 ' + f(a),
       vhP: n => '受保人 ' + n,
@@ -1176,7 +1176,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       chipAuto: '自动计算',
       chipMan: '改回自动',
       newH: y =>
-        Y[y].newbYears < 2 ? '今年出生，额外一份子女免税额' : '2025 年 4 月 1 日后出生，首两年额外一份',
+        Y[y].newbYears < 2 ? '今年出生，额外一份子女免税额' : '2025 年 4 月 1 日或之后出生，首两年额外一份',
       cap: c => '每位长者上限 ' + f(c),
       homeH: a => '按你填写的资料，可扣 ' + f(a),
       vhP: n => '受保人 ' + n,
@@ -1302,7 +1302,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       newH: y =>
         Y[y].newbYears < 2
           ? 'Born this year: one extra child allowance'
-          : 'Born after 1 Apr 2025: extra for two years',
+          : 'Born on or after 1 Apr 2025: extra for two years',
       cap: c => 'Cap ' + f(c) + ' per person',
       homeH: a => 'Deductible on these details: ' + f(a),
       vhP: n => 'Insured person ' + n,
@@ -1425,9 +1425,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   for(const lg of ['hans','en']) Object.assign(T[lg],EXTRA[lg]);
   for(const lg of ['yue','hans','en']) {D[lg].de.tvc=EXTRA[lg].tvcOnly;D[lg].de.qdap=EXTRA[lg].qdapOnly;}
   const FORECAST = {
-    yue:{title:'預計下年收入或者扣除會明顯唔同？',hint:'預設沿用本年度資料；可以另外試算下年度預計稅款。正式暫繳稅仍以稅單為準。',edit:'自訂 2026/27 資料',editSaved:'編輯 2026/27 資料',clear:'取消自訂',same:'沿用本年度資料',saved:'已儲存獨立預計資料',banner:'正在編輯 2026/27 預計資料；不會改動 2025/26。',back:'儲存並返回 2025/26',invalid:'請先修正目前表格中的錯誤。',heading:'按自訂資料試算（未計寬減）',forecastTax:'2026/27 預計稅款',scenario:'若暫繳稅按預計資料調整，稅單總額',refund:'若按預計資料調整，預計退稅',note:'自訂資料只供試算；正式暫繳稅一般按上年度入息評定，須獲稅務局批准才可調整。',newborn:'新生子女額外免稅額預設不帶入新年度，請按實際資格填寫。'},
-    hans:{title:'预计明年收入或扣除会明显不同？',hint:'默认沿用本年度资料；可另行试算下一年度预计税款。正式暂缴税仍以税单为准。',edit:'自定义 2026/27 资料',editSaved:'编辑 2026/27 资料',clear:'取消自定义',same:'沿用本年度资料',saved:'已保存独立预计资料',banner:'正在编辑 2026/27 预计资料；不会改动 2025/26。',back:'保存并返回 2025/26',invalid:'请先修正当前表格中的错误。',heading:'按自定义资料试算（未计减免）',forecastTax:'2026/27 预计税款',scenario:'若暂缴税按预计资料调整，税单总额',refund:'若按预计资料调整，预计退税',note:'自定义资料仅供试算；正式暂缴税一般按上年度收入评定，须获税务局批准才可调整。',newborn:'新生子女额外免税额默认不带入新年度，请按实际资格填写。'},
-    en:{title:"Expect next year's income or deductions to change a lot?",hint:'By default, reuse this year’s figures. Optionally estimate next-year tax independently. The official provisional tax remains subject to your assessment.',edit:'Customise 2026/27 figures',editSaved:'Edit 2026/27 figures',clear:'Remove custom estimate',same:'Reuse current-year figures',saved:'Independent estimate saved',banner:'Editing your 2026/27 forecast; 2025/26 figures are unchanged.',back:'Save and return to 2025/26',invalid:'Please correct the errors in the current form first.',heading:'Custom forecast (before any reduction)',forecastTax:'Estimated 2026/27 tax',scenario:'Total bill if provisional tax is adjusted to forecast',refund:'Estimated refund if adjusted to forecast',note:'Custom figures are a scenario only. Official provisional tax is generally assessed on prior-year income; an adjustment requires IRD approval.',newborn:'The additional newborn allowance is not carried forward by default; enter it only if eligible.'}
+    yue:{title:'預計下年收入或者扣除會明顯唔同？',hint:'預設沿用本年度資料；可以另外試算下年度預計稅款。正式暫繳稅仍以稅單為準。',edit:'自訂 2026/27 資料',editSaved:'編輯 2026/27 資料',clear:'取消自訂',same:'沿用本年度資料',saved:'已儲存獨立預計資料',banner:'正在編輯 2026/27 預計資料；不會改動 2025/26。',back:'儲存並返回 2025/26',invalid:'請先修正目前表格中的錯誤。',heading:'按自訂資料試算（未計寬減）',forecastTax:'2026/27 預計稅款',scenario:'若暫繳稅按預計資料調整，稅單總額',refund:'若按預計資料調整，預計退稅',note:'自訂資料只供試算；正式暫繳稅一般按上年度入息評定，須獲稅務局批准才可調整。',newborn:'新生 BB 數目沿用本年度；2026/27 只計 2025 年 4 月 1 日或之後出世嘅 BB，請核對。'},
+    hans:{title:'预计明年收入或扣除会明显不同？',hint:'默认沿用本年度资料；可另行试算下一年度预计税款。正式暂缴税仍以税单为准。',edit:'自定义 2026/27 资料',editSaved:'编辑 2026/27 资料',clear:'取消自定义',same:'沿用本年度资料',saved:'已保存独立预计资料',banner:'正在编辑 2026/27 预计资料；不会改动 2025/26。',back:'保存并返回 2025/26',invalid:'请先修正当前表格中的错误。',heading:'按自定义资料试算（未计减免）',forecastTax:'2026/27 预计税款',scenario:'若暂缴税按预计资料调整，税单总额',refund:'若按预计资料调整，预计退税',note:'自定义资料仅供试算；正式暂缴税一般按上年度收入评定，须获税务局批准才可调整。',newborn:'新生子女数目沿用本年度；2026/27 只计 2025 年 4 月 1 日或之后出生的子女，请核对。'},
+    en:{title:"Expect next year's income or deductions to change a lot?",hint:'By default, reuse this year’s figures. Optionally estimate next-year tax independently. The official provisional tax remains subject to your assessment.',edit:'Customise 2026/27 figures',editSaved:'Edit 2026/27 figures',clear:'Remove custom estimate',same:'Reuse current-year figures',saved:'Independent estimate saved',banner:'Editing your 2026/27 forecast; 2025/26 figures are unchanged.',back:'Save and return to 2025/26',invalid:'Please correct the errors in the current form first.',heading:'Custom forecast (before any reduction)',forecastTax:'Estimated 2026/27 tax',scenario:'Total bill if provisional tax is adjusted to forecast',refund:'Estimated refund if adjusted to forecast',note:'Custom figures are a scenario only. Official provisional tax is generally assessed on prior-year income; an adjustment requires IRD approval.',newborn:"This year's newborn count is carried forward; for 2026/27 only children born on or after 1 April 2025 count, so please check."}
   };
   const ft = () => FORECAST[S.lang] || FORECAST.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{forecastTitle:FORECAST[lg].title,forecastHint:FORECAST[lg].hint});
@@ -2644,7 +2644,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const lang=S.lang,theme=S.theme;
     if(enter){
       const original=forecastInputs(S), saved=forecastState(S);
-      const next=saved?forecastInputs(saved):{...forecastInputs(S),a_new:0,c_paid:''};
+      const next=saved?forecastInputs(saved):{...forecastInputs(S),c_paid:''};
       S={...next,year:PROV,lang,theme,forecastEditing:true,finalInputs:original};
     }else{
       const next=forecastInputs(S), original=S.finalInputs;

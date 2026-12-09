@@ -186,6 +186,19 @@ check('Forecast independently includes optional other income','Provisional scena
     {method: 'Separate / You · Standard rate / Spouse · Progressive'});
 }
 {
+  // A child born in 2025/26 still has the additional allowance in 2026/27 (two-year rule),
+  // so the next-year forecast must start from the same newborn count as the baseline estimate.
+  w.scrollTo = () => {}; // jsdom has no scrolling; the forecast button scrolls to the form
+  $('reset').click();
+  const plus = k => doc.querySelector('.step[data-k="' + k + '"] [data-d="1"]').click();
+  plus('a_kid'); plus('a_new');
+  $('forecastMore').open = true; $('forecastEdit').click();
+  check('Next-year forecast keeps the newborn count', 'IRD: born on or after 1 April 2025, first two years',
+    {year: doc.querySelector('#yearSeg .on, #yearSeg [aria-pressed="true"]')?.dataset.v, newborn: $('a_new').textContent},
+    {year: '2026/27', newborn: '1'});
+  $('forecastBack').click(); $('reset').click();
+}
+{
   const couple = {mar: 'married', inc_m: 50000, inc_m_s: 50000, c_paid: 120000};
   const bill = billCalc(compute('2025/26', couple), couple);
   check('Separate bills with combined provisional payments', 'Household balance only',
