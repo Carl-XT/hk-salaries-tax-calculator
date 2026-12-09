@@ -49,7 +49,7 @@ h1,h2,h3{font-family:"Red Hat Display","Noto Sans TC","Noto Sans SC",sans-serif;
  .mbar:hover{filter:brightness(1.2)}
  .det summary:hover{color:#ff7aa8}
 }
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
 </style>
 <header class="top">
   <div class="wrap">
@@ -239,8 +239,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="rent" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_rent">我租樓住</span><small data-t="ih_rent">有書面租約兼打咗釐印；租住期間你同另一半都冇香港住宅物業</small></button>
      <div class="body" id="b_rent" hidden>
-      <p class="note" id="rentPeriodNote" data-t="rentPeriodNote" hidden>全年租金會按月平均估算。如果租金有變，或者只租咗部分年度，請只填合資格月份嘅實付租金，並喺進階欄填返相應月數。</p>
-      <p class="note bothOnly" data-t="n_both">你兩樣都剔咗：租金只計未買樓之前嘅月份，喺下面「進階」填租咗幾多個月。</p>
+      <div id="eligibleRentFields" hidden>
+       <div class="row"><label for="rentEligible" data-t="rentEligible">合資格月份實付租金（成份租約）</label><div class="money"><span>HK$</span><input id="rentEligible" inputmode="numeric" aria-describedby="rentPeriodNote"></div></div>
+       <div class="row"><label for="monthsEligible" data-t="monthsEligible">合資格租住月數</label><div class="money"><input id="monthsEligible" inputmode="numeric" aria-describedby="rentPeriodNote"></div></div>
+       <p class="hint" id="rentPeriodNote"><span data-t="rentPeriodNote">扣除你或配偶獲僱主提供住所或報銷租金嘅月份。留空時用欄內嘅估算值。</span> <span id="rentMonthsLimit"></span></p>
+       <small id="eligibleRentHint"></small>
+      </div>
+      <p class="note bothOnly" data-t="n_both">你兩樣都剔咗：租金只計未買樓之前嘅月份，請填買樓前合資格嘅租金同月數。</p>
       <div class="row"><label for="d_rent"><span data-t="l_rentamt">成份租約今年嘅租金</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small id="rentHint"></small></label><div class="money"><span>HK$</span><input id="d_rent" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_rent"><ul><li>填成份租約今年嘅租金，唔係你嗰份；上限會按租客人數同月數自動攤分。</li><li>要有書面兼打咗釐印嘅租約，單位係你嘅主要居所。上限 100,000 按租咗嘅月數同租客人數攤分；夫婦同住只計一份上限，可以協議點分，呢度會揀最慳稅嘅分法。</li><li>以下期間嘅租金唔扣得：你或者另一半持有香港住宅物業、住公屋、向屋企人或者自己控制嘅公司租、僱主提供或者資助住屋。</li><li>年中買樓搬入：租金只計買樓之前嘅月份，之後計供樓利息，兩樣可以同一年扣。</li><li>額外 20,000 只限同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女連續同住最少 6 個月（稅務局局長可以接納較短期間）；租金同供樓利息嘅額外扣除加埋，一世最多用 19 個課稅年度。</li></ul><a href="https://www.ird.gov.hk/eng/tax/budget/eg_domestic_rent.htm" target="_blank" rel="noopener">租金計算例子 ↗</a><a href="https://www.ird.gov.hk/eng/tax/eg_ahli.htm" target="_blank" rel="noopener">年中由租轉供例子 ↗</a><a href="https://www.ird.gov.hk/chi/faq/adc.htm" target="_blank" rel="noopener">額外扣除 ↗</a></div></div>
       <div class="row mOnly"><div class="lb"><span data-t="l_rwho">租約上嘅租客</span></div><div class="seg" role="group" id="rWhoSeg" style="justify-self:end"><button data-v="a" aria-pressed="true" data-t="w_a">你</button><button data-v="s" aria-pressed="false" data-t="w_s">另一半</button><button data-v="b" aria-pressed="false" data-t="w_b">兩個都係</button></div></div>
@@ -656,14 +661,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         A('https://www.vhis.gov.hk/en/consumer_corner/list-plans.html', '认可产品名单'),
 
       l_hliamt: '整笔房贷今年的利息',
-      rentPeriodNote: '全年租金按月平均估算。如果租金有变化，或只租了部分年度，请只填合资格月份实际支付的租金，并在进阶选项填写对应月数。',
+      rentEligible: '合资格月份实付租金（整份租约）',
+      monthsEligible: '合资格租住月数',
+      rentPeriodNote: '排除你或配偶获雇主提供住所或报销租金的月份。留空时使用栏内的估算值。',
       l_rentamt: '整份租约今年的租金',
       l_hwho: '业主',
       l_rwho: '租约上的租客',
       l_ho: '其他联名业主人数',
       l_ro: '其他租客人数',
       l_more: '进阶：租住不足 12 个月',
-      n_both: '你两项都勾选了：租金只计买房之前的月份，请在下方「进阶」填写租住月数。',
+      n_both: '你两项都勾选了：租金只计买房之前的月份，请填写买房前合资格的租金及月数。',
       t_hli:
         '<ul><li>填整笔房贷的利息，不是你那一份；联名业主会自动分摊。</li><li>自住、向认可机构借的房贷。联名业主按业权分摊利息和上限（默认平均分，可填写实际业权）；一生最多 20 个课税年度。</li><li>上限不按月数分摊：年中才买房，仍用全年上限。</li><li>业主配偶没有应课税收入时，可提名你申请。</li><li>额外 20,000 只限与 2023 年 10 月 25 日或之后出生、未满 18 岁的子女连续同住最少 6 个月（税务局局长可接纳较短期间）；租金和房贷利息的额外扣除合计一生最多 19 个课税年度。</li></ul>' +
         A(GOV + 'salaries/allowances/deductions/homeloan.htm', '房贷利息') +
@@ -865,7 +872,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         A('https://www.vhis.gov.hk/en/consumer_corner/list-plans.html', 'List of certified plans'),
 
       l_hliamt: 'Interest on the whole mortgage this year',
-      rentPeriodNote: 'Full-year rent is averaged by month. If rent changed or you rented for only part of the year, enter the actual rent for the eligible months and set the matching month count below.',
+      rentEligible: 'Rent paid for eligible months (all tenants)',
+      monthsEligible: 'Eligible months rented',
+      rentPeriodNote: 'Exclude months when either spouse received employer housing or rent reimbursement. Blank fields use the estimates shown.',
       l_rentamt: 'Rent for the whole tenancy this year',
       l_hwho: 'Owner(s)',
       l_rwho: 'Named tenant(s)',
@@ -873,7 +882,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       l_ro: 'Other tenants',
       l_more: 'More: rented for under 12 months',
       n_both:
-        'You ticked both: rent counts only for the months before you bought. Enter the months under More below.',
+        'You ticked both: rent counts only for the months before you bought. Enter the eligible rent and months before purchase.',
       t_hli:
         '<ul><li>Enter the interest on the whole mortgage, not your share; joint owners are split automatically.</li><li>A home you own and live in, on a loan from an approved lender. Joint owners split both the interest and the cap by share (equal shares by default; actual shares optional); up to 20 years in a lifetime.</li><li>The cap is not pro-rated by months: if you bought during the year, the full-year cap still applies.</li><li>If the owner spouse has no chargeable income, they can nominate you.</li><li>The extra 20,000 needs a child born on or after 25 October 2023, under 18, living with you for at least 6 continuous months (the Commissioner may accept a shorter period); the extra deduction for rent and mortgage interest together is limited to 19 years in a lifetime.</li></ul>' +
         A(GOVEN + 'salaries/allowances/deductions/homeloan.htm', 'Mortgage interest') +
@@ -1042,6 +1051,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         don: '慈善捐款'
       },
       cashT: '2027 年初稅單估算',
+      rentMonthLimit: '可申索月數上限',
+      householdNet: '家庭淨額',
+      householdRefund: '家庭淨退稅',
+      separateBills: '分開評稅時，每人按自己張稅單交稅或收退款，日期同金額可以唔同。',
       refT: '預計退稅',
       bal: '2025/26 最終稅減已交暫繳稅',
       prov: '2026/27 暫繳稅 <small>用同一入息、新免稅額計</small>',
@@ -1161,6 +1174,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         don: '慈善捐款'
       },
       cashT: '2027 年初税单估算',
+      rentMonthLimit: '可申索月数上限',
+      householdNet: '家庭净额',
+      householdRefund: '家庭净退税',
+      separateBills: '分开评税时，每人按自己的税单缴税或收取退款，日期和金额可能不同。',
       refT: '预计退税',
       bal: '2025/26 最终税减已缴暂缴税',
       prov: '2026/27 暂缴税 <small>以同一入息、新免税额计</small>',
@@ -1282,6 +1299,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         don: 'Charitable donations'
       },
       cashT: 'Estimated bill, early 2027',
+      rentMonthLimit: 'Maximum eligible months',
+      householdNet: 'Household net balance',
+      householdRefund: 'Household net refund',
+      separateBills: 'Under separate assessment, each spouse pays or receives a refund on their own bill. Amounts and dates can differ.',
       refT: 'Expected refund',
       bal: '2025/26 final tax less provisional paid',
       prov: '2026/27 provisional tax <small>same income, new allowances</small>',
@@ -1356,8 +1377,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const ft = () => FORECAST[S.lang] || FORECAST.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{forecastTitle:FORECAST[lg].title,forecastHint:FORECAST[lg].hint});
   const P2 = ['inc_m', 'inc_n', 'inc_b', 'inc_other', 'd_mpf', 'd_tvc', 'd_qdap', 'd_edu', 'd_exp', 'd_ars', 'd_don'];
-  const MONEY = [...P2, ...P2.map(k => k + '_s'), 'd_rent', 'd_hli', 'h_m', 'c_paid', 'h_share', 'h_share_s'],
-    RAW = ['inc_n', 'inc_n_s', 'h_m'];
+  const MONEY = [...P2, ...P2.map(k => k + '_s'), 'd_rent', 'rentEligible', 'monthsEligible', 'd_hli', 'h_m', 'c_paid', 'h_share', 'h_share_s'],
+    RAW = ['inc_n', 'inc_n_s', 'h_m', 'monthsEligible'];
   const STEPS = ['a_kid', 'a_new', 'a_p60', 'a_p60l', 'a_p55', 'a_p55l', 'a_sib', 'a_dd', 'h_ro', 'h_ho'];
   const CHKS = ['a_dis', 'a_dis_s', 'a_sp', 'd_kidlive'];
   const SEC2 = ['a_kid', 'a_p60', 'a_p55', 'a_sib', 'a_dd', 'a_dis', 'a_dis_s', 'a_sp'],
@@ -1581,10 +1602,15 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         sh = k(w) / (k(w) + cn(st, 'h_ro')),
         rentedMonths = months(st, 'h_m'),
         excludedMonths = housingMonths(st),
-        eligibleMonths = Math.min(rentedMonths, 12 - excludedMonths),
-        eligibleRent = rentedMonths ? T * eligibleMonths / rentedMonths : 0,
+        availableMonths = 12 - excludedMonths,
+        estimatedMonths = Math.min(rentedMonths, availableMonths),
+        hasValue = key => excludedMonths > 0 && st[key] != null && st[key] !== '',
+        eligibleMonths = hasValue('monthsEligible') ? Math.min(months(st, 'monthsEligible'), availableMonths) : estimatedMonths,
+        estimatedRent = rentedMonths ? T * eligibleMonths / rentedMonths : 0,
+        eligibleRent = hasValue('rentEligible') ? num(st, 'rentEligible') : estimatedRent,
         ceiling = cap * eligibleMonths / 12;
-      rent = { hh: Math.min(eligibleRent, ceiling) * sh, hasEmployerHousing: excludedMonths > 0 };
+      rent = { hh: Math.min(eligibleRent, ceiling) * sh, hasEmployerHousing: excludedMonths > 0,
+        availableMonths, eligibleMonths, estimatedMonths, estimatedRent };
     }
     if (st.on_hli) {
       const T = num(st, 'd_hli'),
@@ -1902,16 +1928,19 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   // Next tax bill: retain the prior-year-based estimate, and report an optional revised scenario separately.
   function billCalc(r, st) {
     st = st || S;
-    const prov = compute(PROV, st).gross,
-      bal = r.tax - num(st, 'c_paid'),
-      tot = bal + prov;
-    const i1 = tot<=0 ? 0 : Math.min(tot, Math.max(0, Math.round(bal + prov * 0.75)));
-    const out = {bal,prov,tot,i1,i2:tot<=0?0:tot-i1,refund:Math.max(0,-tot)};
-    const next=forecastState(st);
-    if(next){
-      const estimated=compute(PROV,next), p=estimated.gross, total=bal+p;
-      const first=total<=0?0:Math.min(total,Math.max(0,Math.round(bal+p*.75)));
-      out.forecast={prov:p,tot:total,i1:first,i2:total<=0?0:total-first,refund:Math.max(0,-total),invalid:!!estimated.careOmitted};
+    const bal = r.tax - num(st, 'c_paid');
+    function estimate(nextYear) {
+      const prov = nextYear.gross, tot = bal + prov;
+      const household = r.way === 'sep' || nextYear.way === 'sep';
+      const i1 = household ? null : Math.max(0, Math.min(tot, Math.round(bal + prov * 0.75)));
+      const i2 = household ? null : Math.max(0, tot - i1);
+      return {bal, prov, tot, household, i1, i2, refund: Math.max(0, -tot)};
+    }
+    const out = estimate(compute(PROV, st));
+    const next = forecastState(st);
+    if (next) {
+      const assessed = compute(PROV, next);
+      out.forecast = {...estimate(assessed), invalid: !!assessed.careOmitted};
     }
     return out;
   }
@@ -1944,7 +1973,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     // Only show savings from specific eligible deduction scenarios, not a generic HK$1,000 example.
     if (r.way === 'joint') tip(l.joint(r.sep - r.jnt));
     else if (r.way === 'sep' && r.jnt > r.sep) tip(l.sep(r.jnt - r.sep));
-    if (S.year === FINAL && r._bill) {
+    if (S.year === FINAL && r._bill && !r._bill.household) {
       if (r._bill.tot > 0) tip(l.bill(r._bill.tot, r._bill.i1));
       else if (r._bill.refund > 0) tip(l.refund(r._bill.refund));
     }
@@ -1980,6 +2009,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
    6. RENDERING
    ================================================================ */
   const COL = ['#f6c9d8', '#f09ab7', '#ea6b96', '#e43d77', '#e0115f'];
+  function balanceLabel(b, l) {
+    if (b.household) return b.tot < 0 ? l.householdRefund : l.householdNet;
+    return b.tot < 0 ? l.refT : l.billT;
+  }
   function assessmentMethod(r, l) {
     const rate = r.p.useStd ? l.std : l.prog;
     if (r.way === 'joint') return l.joint + ' · ' + rate;
@@ -1998,6 +2031,21 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('rLab').textContent = l.lab(S.year, r.way === 'sep');
     $('rBig').innerHTML = 'HK$ <b>' + f(r.tax) + '</b>';
     $('rSub').textContent = r.rd > 0 ? l.red(r.rd, r.gross) : Y[S.year].redKnown ? '' : l.nored;
+    const rent = r.home?.rent;
+    const exactRent = !!rent?.hasEmployerHousing;
+    $('eligibleRentFields').hidden = !exactRent;
+    $('d_rent').closest('.row').classList.toggle('hide', exactRent);
+    $('rMore').hidden = exactRent;
+    const rentHint = rent ? l.homeH(rent.hh) : '';
+    $('rentHint').textContent = $('eligibleRentHint').textContent = rentHint;
+    if (exactRent) {
+      $('rentMonthsLimit').textContent = l.rentMonthLimit + ' · ' + rent.availableMonths;
+      $('rentEligible').placeholder = f(rent.estimatedRent);
+      const monthsField = $('monthsEligible');
+      monthsField.placeholder = String(rent.estimatedMonths);
+      if (S.monthsEligible != null && S.monthsEligible !== '' && document.activeElement !== monthsField && !BAD.has(monthsField))
+        monthsField.value = String(rent.eligibleMonths);
+    }
     // Disabled sections do not contribute to the calculation. Discard only their invalid drafts.
     // A closed <details> is still active and must not bypass validation.
     for (const e of [...BAD]) if (!e.isConnected || e.closest('[hidden], .hide') || (e.closest('.c2') && S.mar!=='married')) clearInvalidDraft(e);
@@ -2077,45 +2125,19 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('rTab').innerHTML = R.join('');
     if (r._bill) {
       const b = r._bill;
-      $('rCash').innerHTML =
-        '<h3>' +
-        l.cashT +
-        '</h3><table class="sched"><tr><td>' +
-        l.bal +
-        '</td><td>' +
-        f(b.bal) +
-        '</td></tr><tr><td>' +
-        l.prov +
-        '</td><td>' +
-        f(b.prov) +
-        '</td></tr>' +
-        (b.tot > 0
-          ? '<tr class="tot"><td>' +
-            l.billT +
-            '</td><td>' +
-            f(b.tot) +
-            '</td></tr><tr class="key"><td>' +
-            l.i1 +
-            '</td><td>' +
-            f(b.i1) +
-            '</td></tr><tr><td>' +
-            l.i2 +
-            '</td><td>' +
-            f(b.i2) +
-            '</td></tr>'
-          : '<tr class="final"><td>' +
-            (b.refund > 0 ? l.refT : l.billT) +
-            '</td><td>' +
-            f(b.refund) +
-            '</td></tr>') +
-        '</table>';
+      const billRow = (label, amount, style = '') =>
+        '<tr class="' + style + '"><td>' + label + '</td><td>' + f(amount) + '</td></tr>';
+      const rows = [billRow(l.bal, b.bal), billRow(l.prov, b.prov),
+        billRow(balanceLabel(b, l), Math.abs(b.tot), 'tot')];
+      if (!b.household && b.tot > 0) rows.push(billRow(l.i1, b.i1, 'key'), billRow(l.i2, b.i2));
+      $('rCash').innerHTML = '<h3>' + l.cashT + '</h3><table class="sched">' + rows.join('') + '</table>';
     } else
       $('rCash').innerHTML =
         '<h3>' + l.c27T + '</h3><p style="margin:0;font-size:14px;color:#c4cde4">' + l.c27 + '</p>';
     if(r._bill) {
-      $('rCash').insertAdjacentHTML('beforeend','<p class="sub">'+hx().prov+'</p>');
+      $('rCash').insertAdjacentHTML('beforeend','<p class="sub">'+(r._bill.household || r._bill.forecast?.household ? l.separateBills + ' ' : '')+hx().prov+'</p>');
       const q=r._bill.forecast,t=ft();
-      if(q&&!q.invalid) $('rCash').insertAdjacentHTML('beforeend','<table class="sched"><tr class="sec"><td colspan="2">'+t.heading+'</td></tr><tr><td>'+t.forecastTax+'</td><td>'+f(q.prov)+'</td></tr><tr class="tot"><td>'+(q.tot<0?t.refund:t.scenario)+'</td><td>'+f(q.tot<0?q.refund:q.tot)+'</td></tr></table><p class="sub">'+t.note+'</p>');
+      if(q&&!q.invalid) $('rCash').insertAdjacentHTML('beforeend','<table class="sched"><tr class="sec"><td colspan="2">'+t.heading+'</td></tr><tr><td>'+t.forecastTax+'</td><td>'+f(q.prov)+'</td></tr><tr class="tot"><td>'+(q.household ? balanceLabel(q,l) : q.tot<0?t.refund:t.scenario)+'</td><td>'+f(q.tot<0?q.refund:q.tot)+'</td></tr></table><p class="sub">'+t.note+'</p>');
     }
     forecastSync();
     $('mLab').textContent = l.mLab(S.year);
@@ -2132,8 +2154,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       $('mpfBox' + x).classList.toggle('auto', !man);
       if (!man && document.activeElement !== $('d_mpf' + x)) $('d_mpf' + x).value = f(a);
     }
-    $('rentPeriodNote').hidden = !r.home?.rent?.hasEmployerHousing;
-    $('rentHint').textContent = r.home && r.home.rent ? l.homeH(r.home.rent.hh) : '';
+
     $('hliHint').textContent = r.home && r.home.hli ? l.homeH(r.home.hli.hh) : '';
     $('eldHint').textContent = l.cap(Y[S.year].eld);
     $('newHint').textContent = l.newH(S.year);
@@ -2506,7 +2527,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         return;
       }
       S[k] = norm(el.value).replace(/[^\d.]/g, '');
-      if (RAW.includes(k) && S[k] !== '') S[k] = String(Math.min(12, Math.round(parseFloat(S[k]) || 0)));
+      if (RAW.includes(k) && S[k] !== '') {
+        const max = k === 'monthsEligible' ? 12 - housingMonths(S) : 12;
+        S[k] = String(Math.min(max, Math.round(parseFloat(S[k]) || 0)));
+      }
       if (k === 'd_mpf') S.mpfMan = true;
       (S.touched = S.touched || {})[k] = 1;
       if (k === 'd_mpf_s') S.mpfMan_s = true;
@@ -2848,16 +2872,17 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if (S.year === FINAL) {
       const B = billCalc(r);
       bill = [row('h2', l.cashT), row('ln', l.bal, f(B.bal)), row('ln', l.prov, f(B.prov))];
-      if (B.tot > 0) {
-        bill.push(row('tot', l.billT, f(B.tot)), row('pay', l.i1, f(B.i1)), row('ln', l.i2, f(B.i2)));
+      const label = balanceLabel(B, l), amount = f(Math.abs(B.tot));
+      bill.push(row('tot', label, amount));
+      kpi.push({ t: strip(label).t, v: amount });
+      if (B.tot > 0 && !B.household) {
+        bill.push(row('pay', l.i1, f(B.i1)), row('ln', l.i2, f(B.i2)));
         const i1 = strip(l.i1);
-        kpi.push({ t: strip(l.billT).t, v: f(B.tot) }, { t: i1.t + (i1.s ? ' · ' + i1.s : ''), v: f(B.i1) });
-      } else {
-        bill.push(row('pay', B.refund > 0 ? l.refT : l.billT, f(B.refund)));
-        kpi.push({ t: B.refund > 0 ? l.refT : strip(l.billT).t, v: f(B.refund) });
+        kpi.push({ t: i1.t + (i1.s ? ' · ' + i1.s : ''), v: f(B.i1) });
       }
+      if (B.household || B.forecast?.household) bill.push(row('note', l.separateBills));
       const q=B.forecast,t=ft();
-      if(q&&!q.invalid) bill.push(row('sec',t.heading),row('ln',t.forecastTax,f(q.prov)),row('tot',q.tot<0?t.refund:t.scenario,f(q.tot<0?q.refund:q.tot)));
+      if(q&&!q.invalid) bill.push(row('sec',t.heading),row('ln',t.forecastTax,f(q.prov)),row('tot',q.household ? balanceLabel(q,l) : q.tot<0?t.refund:t.scenario,f(q.tot<0?q.refund:q.tot)));
     }
     const mt = { yue: ['單身', '已婚'], hans: ['单身', '已婚'], en: ['Single', 'Married'] }[S.lang] || ['單身', '已婚'],
       d = new Date(),

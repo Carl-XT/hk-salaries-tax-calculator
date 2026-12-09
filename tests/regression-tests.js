@@ -185,6 +185,20 @@ check('Forecast independently includes optional other income','Provisional scena
   check('Separate assessment shows both rates', 'UI', {method: $('rWay').textContent},
     {method: 'Separate / You · Standard rate / Spouse · Progressive'});
 }
+{
+  const couple = {mar: 'married', inc_m: 50000, inc_m_s: 50000, c_paid: 120000};
+  const bill = billCalc(compute('2025/26', couple), couple);
+  check('Separate bills with combined provisional payments', 'Household balance only',
+    {total: bill.tot, suppressInstalments: bill.i1 === null && bill.i2 === null},
+    {total: 103580, suppressInstalments: true});
+  const lease = {inc_m: 50000, on_rent: true, h_m: 6, d_rent: 30000,
+    hb: {0: {type: 0.1, months: 6}}, rentEligible: 15000, monthsEligible: 3};
+  const actual = compute('2025/26', lease);
+  check('Three eligible months within a six-month lease', 'Actual rent for eligible months',
+    {rent: dsum(actual, 'rent'), tax: actual.tax}, {rent: 15000, tax: 58050});
+  check('An explicit zero overrides the rent estimate', 'No eligible rent',
+    {rent: dsum(compute('2025/26', {...lease, rentEligible: 0}), 'rent')}, {rent: 0});
+}
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;
