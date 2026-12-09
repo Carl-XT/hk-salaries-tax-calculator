@@ -2,6 +2,11 @@
 
 ## 未發佈 / Unreleased
 
+## v0.1.0-beta.2 · 2026-12-09
+
+- 統一課稅年度選單及多語言頁首佈局，修正手機版婚姻狀況標籤，更新網頁搜尋摘要及移除不再使用的字型名稱。
+- Unified assessment-year selector and multilingual header, fixed mobile marital label, refreshed page metadata and removed unused font names.
+
 - 第一欄只保留全年入息（4 月 1 日至翌年 3 月 31 日）、強積金及必要選填資料；移除按月輔助器及相關介面狀態。婚姻狀況用簡短雙按鈕，特殊情況摺疊顯示。
 - Simplified income to annual totals only; removed the monthly helper and UI state. Restored compact marital buttons and collapsed special cases.
 - 家庭分配以等價狀態合併及轉折點搜尋代替固定抽樣，取消固定四位／六位長者人數門檻，保留極端組合的資源上限及提示；新增 50 組大家庭獨立枚舉測試。
