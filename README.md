@@ -172,10 +172,20 @@ Criticism and suggestions are welcome via [GitHub Issues](https://github.com/Car
 
 ## 測試 / 测试 / Testing
 
-- [回歸測試腳本 / 回归测试脚本 / Regression tests](tests/regression-tests.js)：已保存較早版本的 74 項斷言，並以 Chromium 對發佈版 HTML 重跑，74/74 通過；不代表所有情境已驗證。
-- 已保存较早版本的 74 项断言；在与发布版 Git blob 一致的 HTML 上用 Chromium 重跑，74/74 通过。最新版 103 项测试、独立引擎及全面 UI 测试尚待整合。
-- The earlier regression suite contains 74 assertions, all of which passed when run in Chromium against the published HTML blob. The newer 103-assertion suite, independent engine and comprehensive UI tests have not yet been integrated.
-- Node.js / jsdom: from the repository root, run `npm install --no-save --package-lock=false jsdom`, then `node tests/regression-tests.js index.html`. This Node/jsdom invocation has not yet been validated in the current environment; the browser-based run used the original assertions. See [UPDATING.md](UPDATING.md).
+測試檔案已放入 [tests/](tests/)。Claude 報告對發佈版完成 103 項回歸斷言、1,000 個隨機個案 × 兩個年度及 UI 掃描；覆蓋範圍與獨立重跑情況見維護文件。
+测试文件已纳入仓库；Claude 报告 103 项回归断言、2,000 个随机计算结果一致及 UI 扫描无问题。这并不表示所有税务规则均已覆盖。
+The supplied suite contains regression assertions, an independent NumPy engine and a Playwright UI/export scan. Claude reported 103 passed assertions, 2,000 matching tax results and no scan findings on the original published HTML. These results are attributed to that run, not a guarantee of complete coverage.
+
+```sh
+npm install --no-save --package-lock=false jsdom
+python3 -m pip install numpy playwright
+python3 -m playwright install chromium
+node tests/regression-tests.js
+python3 tests/engine3.py 1000
+python3 tests/ui_scan.py
+```
+
+The UI scan also requires `pdfinfo` (poppler-utils). See [UPDATING.md](UPDATING.md).
 
 ## 官方資料 / 官方资料 / Official references
 
