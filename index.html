@@ -267,7 +267,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
        <div class="row" id="shareS"><label for="h_share_s"><span data-t="shareS">另一半嘅業權比例</span><small data-t="shareHint">留空按業主數目平均分配（無其他業主時，自動計餘額）</small></label><div class="money"><input autocomplete="off" id="h_share_s" inputmode="decimal"><span>%</span></div></div>
        <p class="hint" id="shareError" hidden data-t="shareError">請核對業權比例：每位業主須大於 0%，總和唔可以超過 100%；冇其他業主時總和須等於 100%。</p>
       </details>
-      <div class="row kidH"><label for="d_kidlive2"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月；上限加 20,000</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="d_kidlive2"></div></div>
+      <div class="row kidH"><label for="d_kidlive2"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月（或獲稅務局接納較短期間）；合資格上限最多加 20,000</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="d_kidlive2"></div></div><div class="row mOnly kidElectionRow" hidden><label for="kidElectionHli" class="kidElectionLabel"></label><select class="overlap-select" id="kidElectionHli" autocomplete="off"><option value="both"></option><option value="self"></option><option value="spouse"></option></select></div>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="rent" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_rent">我租樓住</span><small data-t="ih_rent">有書面租約兼打咗釐印；租住期間你同另一半都冇香港住宅物業</small></button>
      <div class="body" id="b_rent" hidden>
@@ -281,7 +281,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <div class="row"><label for="d_rent"><span data-t="l_rentamt">成份租約課稅年度內嘅租金</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small id="rentHint"></small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_rent" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_rent"><ul><li>填成份租約喺課稅年度內嘅租金，唔係你嗰份；上限會按租客人數同月數自動攤分。</li><li>要有書面兼打咗釐印嘅租約，單位係你嘅主要居所。上限 100,000 按租咗嘅月數同租客人數攤分；夫婦同住只計一份上限，可以協議點分，呢度會揀最慳稅嘅分法。</li><li>以下期間嘅租金唔扣得：你或者另一半持有香港住宅物業、住公屋、向屋企人或者自己控制嘅公司租、僱主提供或者資助住屋。</li><li>年中買樓搬入：租金只計買樓之前嘅月份，之後計供樓利息，兩樣可以同一年扣。</li><li>額外 20,000 只限同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女連續同住最少 6 個月（稅務局局長可以接納較短期間）；租金同供樓利息嘅額外扣除加埋，一世最多用 19 個課稅年度。</li></ul><a href="https://www.ird.gov.hk/eng/tax/budget/eg_domestic_rent.htm" target="_blank" rel="noopener">租金計算例子 ↗</a><a href="https://www.ird.gov.hk/eng/tax/eg_ahli.htm" target="_blank" rel="noopener">年中由租轉供例子 ↗</a><a href="https://www.ird.gov.hk/chi/faq/adc.htm" target="_blank" rel="noopener">額外扣除 ↗</a></div></div>
       <div class="row mOnly"><div class="lb"><span data-t="l_rwho">租約上嘅租客</span></div><div class="seg" role="group" id="rWhoSeg" style="justify-self:end"><button data-v="a" aria-pressed="true" data-t="w_a">你</button><button data-v="s" aria-pressed="false" data-t="w_s">另一半</button><button data-v="b" aria-pressed="false" data-t="w_b">兩個都係</button></div></div>
-      <div class="row"><label for="d_kidlive"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月；上限加 20,000</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="d_kidlive"></div></div>
+      <div class="row"><label for="d_kidlive"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月（或獲稅務局接納較短期間）；合資格上限最多加 20,000</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="d_kidlive"></div></div><div class="row mOnly kidElectionRow" hidden><label for="kidElectionRent" class="kidElectionLabel"></label><select class="overlap-select" id="kidElectionRent" autocomplete="off"><option value="both"></option><option value="self"></option><option value="spouse"></option></select></div>
       <div class="row"><div class="lb"><span data-t="l_ro">其他租客人數</span><small data-t="h_oth">唔計你同另一半；冇就 0</small></div><div class="step" data-k="h_ro"></div></div>
       <details class="more" id="rMore"><summary data-t="l_more">租咗唔夠 12 個月？</summary>
        <div class="row"><label for="h_m"><span data-t="l_hm">課稅年度內租咗幾多個月</span><small data-t="h_hm">上限按月數攤分</small></label><div class="money"><input autocomplete="off" id="h_m" inputmode="decimal" placeholder="12"></div></div>
@@ -743,7 +743,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         A('https://www.ird.gov.hk/eng/tax/eg_ahli.htm', '年中由租房转供房例子') +
         A('https://www.ird.gov.hk/chi/faq/adc.htm', '额外扣除'),
       l_kidlive: '与 2023 年 10 月 25 日或之后出生、未满 18 岁的子女同住',
-      h_kidlive: '连续同住满 6 个月；上限加 20,000',
+      h_kidlive: '连续同住满 6 个月（或获税务局接纳较短期间）；合资格上限最多加 20,000',
       l_edu: '个人进修',
       h_edu: '上限 100,000',
       t_edu:
@@ -984,7 +984,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         A('https://www.ird.gov.hk/eng/tax/eg_ahli.htm', 'Rent-then-mortgage example') +
         A('https://www.ird.gov.hk/eng/tax/adc.htm', 'Additional deduction'),
       l_kidlive: 'Living with a child born on or after 25 Oct 2023, under 18',
-      h_kidlive: 'At least 6 continuous months; cap +20,000',
+      h_kidlive: 'At least 6 continuous months (or shorter if accepted by IRD); cap up to +20,000',
       l_edu: 'Self-education',
       h_edu: 'Cap 100,000',
       t_edu:
@@ -1631,7 +1631,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const nci = Math.max(0, NI - allow),
       b = bands(nci, R),
       prog = b.reduce((s, o) => s + o.x, 0),
-      std = RULES.std * Math.min(NI, RULES.stdCut) + RULES.std2 * Math.max(0, NI - RULES.stdCut),
+      std = R.standardTier === false ? RULES.std * NI : RULES.std * Math.min(NI, RULES.stdCut) + RULES.std2 * Math.max(0, NI - RULES.stdCut),
       useStd = std < prog,
       gross = Math.floor(Math.min(prog, std) + 1e-6),
       rd = Math.min(gross, red);
@@ -1775,9 +1775,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('shareError').hidden=!S.on_hli||o.valid;
     for(const k of ['h_share','h_share_s']){const e=$(k);if(!S.on_hli||(k==='h_share'?!o.a:!o.b)){clearInvalidDraft(e);continue;} if(!o.valid){BAD.add(e);e.closest('.money').classList.add('bad');e.setAttribute('aria-invalid','true');}else if(okNum(e.value)&&Number(norm(e.value).replace(/[^\d.]/g,''))<=100){BAD.delete(e);e.removeAttribute('aria-invalid');e.closest('.money').classList.remove('bad');}}
   }
-  function housing(st) {
+  function housing(st, R) {
     const mar = st.mar === 'married',
-      cap = C.home + (st.d_kidlive ? C.homeKid : 0),
+      election = st.kidElection || 'both',
+      electA = R?.adc !== false && !!st.d_kidlive && (!mar || election !== 'spouse'),
+      electS = R?.adc !== false && !!st.d_kidlive && mar && election !== 'self',
+      cap = C.home + C.homeKid * (mar ? (Number(electA) + Number(electS))/2 : Number(electA)),
       k = w => (w === 'b' ? 2 : 1);
     let rent = null,
       hli = null;
@@ -1800,8 +1803,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if (st.on_hli) {
       const T = num(st, 'd_hli'),
         w = mar ? st.h_hwho || 'a' : 'a',
-        shares=ownership(st), per=Math.min(T,cap);
-      hli={hh:per*(shares.ya+shares.ys),you:per*shares.ya,sp:per*shares.ys};
+        shares=ownership(st), ya=Math.min(T,C.home+(electA?C.homeKid:0))*shares.ya,
+        ys=Math.min(T,C.home+(electS?C.homeKid:0))*shares.ys;
+      hli={hh:ya+ys,you:ya,sp:ys};
     }
     return rent || hli ? { rent, hli } : null;
   }
@@ -1821,7 +1825,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if (!st.on_vhis) return [];
     const mar = st.mar === 'married';
     return (Array.isArray(st.vh) ? st.vh : [])
-      .map(r => num(r, 'a') + (mar ? num(r, 's') : 0))
+      .map(r => {
+        // s.26K(2): each legal co-holder is deemed to pay an equal share.
+        const holders=Math.max(2,Math.min(12,Math.trunc(cn(r,'jointHolders'))||2));
+        const family=mar && +r.jointFamily===2 ? 2 : 1;
+        const shared=num(r,'jointTotal')*family/holders;
+        return num(r, 'a') + (mar ? num(r, 's') : 0) + shared;
+      })
       .filter(t => t > 0);
   }
   function nciForTax(T, R) {
@@ -1892,7 +1902,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   function computeCore(yr, st) {
     st = mig(st);
     const R = Y[yr],
-      H = housing(st),
+      H = housing(st, R),
       mar = st.mar === 'married',
       sum = A => A.reduce((s, o) => s + o.a, 0);
     const kids = Math.min(9, cn(st, 'a_kid')),
@@ -2215,7 +2225,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     }
     const vRows = S.on_vhis && Array.isArray(S.vh) && S.vh.length ? S.vh : [{ a: '', s: '' }],
       vR = vRows.reduce((t, r) => t + C.vhis - Math.min(num(r, vw), C.vhis), 0);
-    if (vR > 0) {
+    if (vR > 0 && !vRows.some(r=>num(r,'jointTotal')>0)) {
       const s = delta({ on_vhis: true, vh: vRows.map(r => ({ ...r, [vw]: String(Math.max(C.vhis,num(r,vw))) })) });
       if (s > 0) sv.push({ s, h: l.vhis(vR, s) });
     }
@@ -2524,6 +2534,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     document.body.classList.toggle('mar', S.mar === 'married');
     for (const k of CHKS) $(k).checked = !!S[k];
     $('d_kidlive2').checked = !!S.d_kidlive;
+    const elabel=({yue:['邊位符合資格並選用額外扣除？','兩位（預設，慳稅最多）','只得你','只得另一半'],hans:['谁符合资格并选择额外扣除？','双方（默认，节税最多）','仅本人','仅配偶'],en:['Who qualifies and elects the additional deduction?','Both (default, maximum relief)','Self only','Spouse only']})[S.lang];
+    for(const id of ['kidElectionRent','kidElectionHli']){
+      const e=$(id); e.value=S.kidElection||'both';e.previousElementSibling.textContent=elabel[0];
+      [...e.options].forEach((o,i)=>o.textContent=elabel[i+1]);
+      e.closest('.row').hidden=!S.d_kidlive||S.mar!=='married'||(id==='kidElectionHli'&&!!S.on_rent);
+    }
     const segSet = (id, val) =>
       $(id)
         .querySelectorAll('button')
@@ -2576,6 +2592,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const fresh = () => [{ a: '', s: '' }],
     clone = o => JSON.parse(JSON.stringify(o));
   const disabilityChoices = () => ({yue:['未確認','係','唔係'],hans:['未确认','是','否'],en:['Not specified','Yes','No']})[S.lang] || ['Not specified','Yes','No'];
+  function jointVhisFields(r,i) {
+    const l=({yue:['有聯名保單？（選填）','以下係額外一份聯名保單嘅全部合資格保費；唔好喺上面重複填。多份聯名保單可自行計法定份額後加總填上面。','全部保單持有人','你同另一半之中持有人數','所有持有人合資格保費'],hans:['有联名保单？（选填）','以下是另外一份联名保单的全部合资格保费；不要在上面重复填写。多份联名保单可自行计算法定份额后合计填在上方。','全部保单持有人','本人及配偶中持有人数','所有持有人合资格保费'],en:['Joint policy? (optional)','For one additional jointly held policy, enter total qualifying premiums across all holders. Do not duplicate them above. For several joint policies, combine their statutory shares in the fields above instead.','All policyholders','Policyholders within couple','Total qualifying premiums across holders']})[S.lang];
+    const n=Math.max(2,Math.min(12,Math.trunc(cn(r,'jointHolders'))||2)), family=+r.jointFamily===2?2:1;
+    return '<details class="overlap-row" '+(num(r,'jointTotal')?'open':'')+'><summary>'+l[0]+'</summary><p class="hint">'+l[1]+'</p><label>'+l[4]+'<span class="money"><span>HK$</span><input autocomplete="off" inputmode="numeric" data-i="'+i+'" data-w="jointTotal"></span></label><label>'+l[2]+'<select autocomplete="off" class="overlap-select" data-jh="'+i+'">'+Array.from({length:11},(_,j)=>j+2).map(v=>'<option value="'+v+'" '+(v===n?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label class="mOnly">'+l[3]+'<select autocomplete="off" class="overlap-select" data-jf="'+i+'">'+[1,2].map(v=>'<option value="'+v+'" '+(v===family?'selected':'')+'>'+v+'</option>').join('')+'</select></label></details>';
+  }
   function listRender(key) {
     const l = L(),
       cfg = LISTS[key];
@@ -2600,7 +2621,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           cfg.lab(l)(i + 1) +
           ' · ' +
           ((T[S.lang] || {}).colSp || Y0.colSp) +
-          '"></div>'+ (key==='el'?'<div class="overlap-row">'+hx().overlap+'<select autocomplete="off" class="overlap-select" data-ov="'+i+'">'+hx().ov.map((v,j)=>'<option value="'+j+'" '+((+r.overlap||0)===j?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+'<label class="overlap-row">'+hx().dd+' <select autocomplete="off" class="overlap-select" data-dd="'+i+'">'+disabilityChoices().map((v,j)=>'<option value="'+['','y','n'][j]+'" '+((r.dd==null?0:r.dd?1:2)===j?'selected':'')+'>'+v+'</option>').join('')+'</select></label>':'')+'</div>'
+          '"></div>'+ (key==='el'?'<div class="overlap-row">'+hx().overlap+'<select autocomplete="off" class="overlap-select" data-ov="'+i+'">'+hx().ov.map((v,j)=>'<option value="'+j+'" '+((+r.overlap||0)===j?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+'<label class="overlap-row">'+hx().dd+' <select autocomplete="off" class="overlap-select" data-dd="'+i+'">'+disabilityChoices().map((v,j)=>'<option value="'+['','y','n'][j]+'" '+((r.dd==null?0:r.dd?1:2)===j?'selected':'')+'>'+v+'</option>').join('')+'</select></label>':jointVhisFields(r,i))+'</div>'
       )
       .join('');
     listSync(key);
@@ -2721,6 +2742,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       box = $(cfg.box);
     box.addEventListener('input', e => {
       const el = e.target;
+      if(el.dataset.jh!=null){S[key][+el.dataset.jh].jointHolders=+el.value;run();return;}
+      if(el.dataset.jf!=null){S[key][+el.dataset.jf].jointFamily=+el.value;run();return;}
       if(el.dataset.ov!=null){S[key][+el.dataset.ov].overlap=+el.value;run();return;}
       if(el.dataset.dd!=null){const row=S[key][+el.dataset.dd];if(el.value==='')delete row.dd;else row.dd=el.value==='y';run();return;}
       if (el.dataset.i == null) return;
@@ -2906,6 +2929,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   segBind('mSeg', 'mar', housingRender);
   segBind('rWhoSeg', 'h_rwho');
   segBind('hWhoSeg', 'h_hwho');
+  for(const id of ['kidElectionRent','kidElectionHli']) $(id).addEventListener('change', e=>{S.kidElection=e.target.value;sync();run();});
   $('d_kidlive2').addEventListener('change', e => {
     S.d_kidlive = e.target.checked;
     sync();
