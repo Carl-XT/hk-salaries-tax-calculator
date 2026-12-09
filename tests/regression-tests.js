@@ -424,6 +424,20 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
    delete Y['2022/23']; delete Y['2023/24']; delete Y['2024/25'];
  }
 
+{
+  $('reset').click(); $('mSeg').querySelector('[data-v="married"]').click();
+  doc.querySelector('.tg[data-on="rent"]').click();
+  $('d_kidlive').click();
+  check('Additional housing election defaults to both when eligibility confirmed','UI',{choice:$('kidElectionRent').value,visible:!$('kidElectionRent').closest('.row').hidden},{choice:'both',visible:true});
+  $('kidElectionRent').value='self';fire($('kidElectionRent'),'change');
+  check('Rent and mortgage election inputs share one state','UI',{choice:$('kidElectionHli').value},{choice:'self'});
+  doc.querySelector('.tg[data-on="vhis"]').click();
+  const joint=doc.querySelector('#vhList input[data-w="jointTotal"]');
+  joint.value='10000';fire(joint,'input');
+  check('Joint VHIS input uses statutory 50% share in report','UI',{shown:w.hkSheet.sheet().left.some(o=>String(o.a).includes('5,000')) || w.hkSheet.sheet().right.some(o=>String(o.a).includes('5,000'))},{shown:true});
+  $('reset').click();
+  check('New controls reset to maximum eligible default and empty policy','UI',{choice:$('kidElectionRent').value,joint:doc.querySelector('#vhList input[data-w="jointTotal"]').value},{choice:'both',joint:''});
+}
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;
