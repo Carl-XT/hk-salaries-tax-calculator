@@ -189,7 +189,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="row marital"><div class="lb"><span data-t="l_mar">婚姻狀況</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></div><div class="seg" role="group" id="mSeg" style="justify-self:end"><button data-v="single" aria-pressed="true" data-t="single">單身</button><button data-v="married" aria-pressed="false" data-t="married">已婚</button></div>
       <div class="tip" hidden data-h="t_mar"><ul><li>另一半冇要交薪俸稅嘅入息：直接申索已婚人士免稅額，唔使揀合併評稅。</li><li>兩個都有收入：預設分開評稅。如果其中一個收入低過自己嘅免稅額，合併評稅通常會慳啲。呢度兩種都會計，顯示較低嗰個。</li><li>合併評稅要兩個人都同意，每年揀一次。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/salariestax/jointassessment.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <details class="more mOnly" id="partMarriageMore"><summary id="partMarriageTitle"></summary><p id="marJointHint" class="hint" style="grid-column:1/-1" hidden></p><div class="row mOnly" id="partMarriageRow" style="grid-column:1/-1"><label for="partMarriage" id="partMarriageLabel"></label><div class="chk"><input type="checkbox" autocomplete="off" id="partMarriage"></div></div></details>
-    <details class="more sOnly" id="marChangeMore"><summary id="marChangeTitle"></summary><div class="row"><label for="marChange" id="marChangeLabel"></label><select autocomplete="off" id="marChange" class="overlap-select"></select></div><div class="row" id="partialMpaRow" hidden><label for="partialMpa" id="partialMpaLabel"></label><input type="checkbox" autocomplete="off" id="partialMpa"></div><div class="row" id="partialSpouseDdRow" hidden><label for="partialSpouseDd" id="partialSpouseDdLabel"></label><div class="chk"><input type="checkbox" autocomplete="off" id="partialSpouseDd"></div></div><p class="hint" id="marChangeHint"></p></details>
+    <details class="more sOnly" id="marChangeMore"><summary id="marChangeTitle"></summary><div class="row"><label for="marChange" id="marChangeLabel"></label><select autocomplete="off" id="marChange" class="overlap-select"></select></div><div class="row" id="partialMpaRow" hidden><label for="partialMpa" id="partialMpaLabel"></label><div class="chk"><input type="checkbox" autocomplete="off" id="partialMpa"></div></div><div class="row" id="partialSpouseDdRow" hidden><label for="partialSpouseDd" id="partialSpouseDdLabel"></label><div class="chk"><input type="checkbox" autocomplete="off" id="partialSpouseDd"></div></div><p class="hint" id="marChangeHint"></p></details>
     <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
     <div class="row two"><label for="inc_y"><span data-t="l_y">全年總入息</span> <small id="incomeSample" data-t="s1h">示例，可直接改。</small><small data-t="h_y">未扣強積金；人工、花紅、雙糧、OT、佣金、津貼都計</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_y" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_y_s" inputmode="numeric"></div></div>
 
@@ -3646,13 +3646,66 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 @media(hover:hover){.chip:not(:disabled):hover,.more>summary:hover,.vhx:hover{border-color:var(--mag);color:var(--mag)}}
 @media(max-width:420px){:root{--control-pad:10px}.more>summary{max-width:100%;text-align:left}.seg button{padding-inline:8px}.row:has(.chip)> .lb{min-width:0}.step button{width:36px;height:40px}}
 #incomeSample{display:inline;font-weight:400}#incomeSample[hidden]{display:none}
-#housingMore>summary,#otherMore>summary{background:transparent;border:0;padding-inline:0}
 .money:has(.field-error){flex-wrap:wrap;height:auto;padding-block:6px}
 .money:has(.field-error) input{flex:1;width:0}
 .money .field-error{flex-basis:100%;color:var(--ink);font-size:13px;text-align:start;line-height:1.4;margin-top:4px}
 /* Keep the marital label intact even at small widths and with large fonts. */
 .row.marital{grid-template-columns:minmax(0,1fr) auto}.row.marital>.lb{white-space:nowrap}.row.marital .tip{grid-column:1/-1}
 @media(max-width:420px){.row.marital{grid-template-columns:minmax(0,1fr)}#mSeg{justify-self:start!important}}
+</style>
+<style id="ui-consistency">
+/* One look for each kind of control, applied last so earlier patches cannot diverge:
+   disclosure rows, selects, checkboxes, the header year picker and narrow-screen rows. */
+:root{
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a94ad' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chev-w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1.5 5.2l3.2 3.1L10.5 1.8' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Header: the year picker matches the language and theme groups beside it. */
+#yearSelect{appearance:none;-webkit-appearance:none;width:auto;min-width:112px;height:44px;padding:0 36px 0 14px;border:1px solid #ffffff33;border-radius:11px;
+  background:#ffffff14 var(--chev-w) no-repeat right 14px center/12px 8px;color:#fff;font:600 14px/1.2 "Red Hat Text","Noto Sans TC","Noto Sans SC",system-ui,sans-serif;color-scheme:dark;cursor:pointer;font-variant-numeric:tabular-nums}
+#yearSelect option{color:#0e1530;background:#fff}
+@media(hover:hover){#yearSelect:hover{background-color:#ffffff26}}
+
+/* Every "optional question" opens the same way: a plain row with a chevron, never a pill. */
+.more>summary,.overlap-row>summary{display:flex;width:100%;max-width:100%;justify-content:flex-start;align-items:center;gap:10px;min-height:40px;margin:0;padding:6px 0;
+  border:0;border-radius:0;background:none;color:var(--ink);font:500 14px/1.45 "Noto Sans TC","Noto Sans SC",system-ui,sans-serif;text-align:left;text-decoration:none}
+.more>summary::before,.overlap-row>summary::before{content:"";flex:none;width:7px;height:7px;margin:0 2px 0 3px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:rotate(-45deg);transition:transform .15s}
+.more[open]>summary::before,.overlap-row[open]>summary::before{content:"";transform:rotate(45deg) translate(-2px,-1px)}
+.more[open]>summary,.overlap-row[open]>summary{border:0;margin-bottom:2px}
+@media(hover:hover){.more>summary:hover,.overlap-row>summary:hover{color:var(--mag);border:0}.more>summary:hover::before,.overlap-row>summary:hover::before{border-color:var(--mag)}}
+
+/* Selects look like the money fields: same height, border, radius and one chevron. */
+.card select,#housingJobs .hb-select select{appearance:none;-webkit-appearance:none;width:100%;max-width:100%;height:var(--control-h);min-height:var(--control-h);padding:0 34px 0 12px;
+  border:1px solid var(--line);border-radius:var(--control-r);background:var(--panel) var(--chev) no-repeat right 12px center/12px 8px;
+  color:var(--ink);font:500 var(--control-font)/1.3 "Noto Sans TC","Noto Sans SC",system-ui,sans-serif;text-overflow:ellipsis;cursor:pointer}
+@media(hover:hover){.card select:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}}
+
+/* Rows whose field is a select may widen so options are not cut off. */
+@media(min-width:421px){.row:has(> select){grid-template-columns:minmax(0,1fr) minmax(150px,260px)}}
+
+/* Checkboxes inside rows match the step 2/3 ticks: 20px, rounded, magenta when on. */
+.row input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0;border:1.5px solid var(--mute);border-radius:6px;
+  background:var(--bg) no-repeat center/12px 10px;cursor:pointer;vertical-align:middle}
+.row input[type=checkbox]:checked{background-color:var(--mag);border-color:var(--mag);background-image:var(--tick)}
+.row input[type=checkbox]:disabled{opacity:.4;cursor:default}
+@media(hover:hover){.row input[type=checkbox]:not(:disabled):hover{border-color:var(--mag)}}
+.chk{justify-content:flex-end;min-height:var(--control-h)}
+
+/* Status under a field ("✓ auto") sits at the field's right edge, under the figure. */
+.cell .chip{width:fit-content;margin:4px 0 0 auto}
+
+/* No one- or two-character orphans in hints. */
+.row small,.card .hint,.tg small,.tip li{text-wrap:pretty}
+
+/* Phones: checkboxes and +/- steppers stay on the label's line; segmented choices fill the row. */
+@media(max-width:420px){
+  .row:has(> .chk),.row:has(> .step){grid-template-columns:minmax(0,1fr) auto!important}
+  .row>.chk,.row>.step{justify-content:flex-end}
+  .row>.seg{display:flex;width:100%;justify-self:stretch!important}.row>.seg button{flex:1 1 0}
+  .rt{font-size:12px}.rt th,.rt td{padding:6px 4px;overflow-wrap:anywhere}
+}
 </style>
 </body>
 </html>

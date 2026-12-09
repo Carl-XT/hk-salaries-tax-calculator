@@ -2,6 +2,9 @@
 
 ## 未發佈 / Unreleased
 
+- 統一介面控件：所有「選填問題」改為同一款帶箭嘴嘅展開行；下拉選單與金額欄同高、同邊框；表格內剔選框與第 2、3 步一致；頁頂課稅年度選單與語言、主題按鈕同款。「✓ 自動計」貼齊欄位右邊；手機版剔選框及加減掣留喺標籤同一行，選擇按鈕填滿整行；說明文字避免單字落行；修正 320px 英文版稅率表超出邊框。
+- Unified controls: every optional question opens as the same chevron row; selects match money fields; in-row checkboxes match the step 2/3 ticks; the header year picker matches the language and theme groups. "✓ auto" aligns under the field; on phones checkboxes and steppers stay on the label's line and segmented choices fill the row; hints avoid orphaned characters; fixed the rates table overflowing at 320px in English.
+
 ## v0.1.0-beta.2 · 2026-12-09
 
 - 統一課稅年度選單及多語言頁首佈局，修正手機版婚姻狀況標籤，更新網頁搜尋摘要及移除不再使用的字型名稱。
