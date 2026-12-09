@@ -29,7 +29,7 @@ python3 tests/edge_cases.py
 python3 tests/provisional_forecast.py
 ```
 
-UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽略。注意：獨立引擎目前未生成僱主住所、MPF 免供月份、非均等業權及配偶傷殘等隨機情境；不可把 2,000 組一致當成這些規則已獨立驗證。engine3.py 已補上差異或結果不完整時的非零退出；ui_scan.py 原始腳本仍須補強失敗退出碼。
+UI scan 需要 poppler-utils 的 `pdfinfo`。輸出 `tests/scan-output/` 已忽略。注意：獨立引擎目前未生成僱主住所、MPF 免供月份、非均等業權及配偶傷殘等隨機情境；不可把 2,000 組一致當成這些規則已獨立驗證。engine3.py 已補上差異或結果不完整時的非零退出；ui_scan.py 發現問題時亦回傳非零退出碼。
 
 重構必須保留 `window.hkTax` 的 `compute`、`Y`、`C`、`billCalc` 接口及結果格式；如拆分源碼，須保留可離線運行的單 HTML 打包產物並驗證其結果及匯出。
 
@@ -77,3 +77,12 @@ python3 tests/mutation_check.py
 - `engine3.py` 新增 TVC／QDAP 分配規則；原有隨機生成器仍未隨機化 QDAP。僱主住所租值、非均等業權、配偶傷殘、新入職 MPF 免供月份由原有專項案例另行驗證，仍未整合入此通用獨立引擎。
 - 於 HTML blob `2f1b0f57be74627492edd432d58f67e6fb509bcd` 實測：重新生成的 1,000 項獨立預期稅額及所有輸入狀態與凍結基準一致；A 類公式核對全部一致；Chromium 執行網頁引擎 1,000/1,000 通過，23/23 變異被偵測。環境未安裝 jsdom，以上為等價的 Chromium 比對，非直接執行 Node 測試命令。
 - 最弱的兩項變異為 MPF 門檻 7,100 改至 7,000（2 次差異）、進修扣除上限 100,000 改至 100,500（4 次差異）；後續應補強其靈敏度。23/23 並非所有可能錯誤的覆蓋率。
+
+## 停用欄位驗證及 CI
+
+- 已修正停用扣除項目、配偶欄、年度、住所類型及切換自動 MPF 時的殘留非法輸入。保留最後有效狀態；已摺疊但仍生效的欄位不可跳過驗證。
+- 新增 `python3 tests/inactive_inputs.py`，涵蓋九種扣除、摺疊、配偶、年度、MPF、住所、業權及實際下載。
+- `ui_scan.py` 發現問題以非零退出碼結束；列印驗證檢查實際產生的表格而非預設成功值。可使用 `CHROMIUM_PATH` 指定瀏覽器，受限本地環境可用 `CALC_HTML` 載入 HTML（不等同真實網址／來源儲存測試）。
+- HTML blob `d022d22f15a22d84cfaaab1547121da3d6115752`：Chromium 123/123 回歸、2,000/2,000 稅額比對及 2,450/2,450 專項斷言通過；停用欄位及 PDF/CSV 下載專項通過。UI 掃描的零／非零回傳值以模擬成功及注入問題核對。
+- `.github/workflows/ci.yml` 在 main push、PR 或手動執行，使用指定 Node/Python 版本與直接依賴版本，執行回歸、凍結基準、兩套獨立檢查、隨機、變異、UI 及匯出測試。首輪 Actions 尚待完成，不應宣稱全部 CI 已通過。
+- **部署門檻仍須設定：** Settings → Branches／Rulesets，保護 main，要求 PR 及通過 `Tax calculator checks`，限制繞過並要求分支更新。現有 GitHub Pages 和 Cloudflare 按 main 部署的設定不改動；單靠 CI workflow 不會阻止直接推送後的部署，現有連接沒有修改分支保護的管理權限。
