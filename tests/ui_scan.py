@@ -67,7 +67,10 @@ async def first_use(b):
         if (await pg.text_content('#rBig')) != 'HK$ 3,550': bad('first use: the monthly helper must not change the result before it is used')
         await pg.click('#helpCancel')
         if (await pg.input_value('#inc_y')) != '250,000': bad('first use: cancelling the helper should keep 250,000')
-        await pg.click('#incHelp'); await pg.click('#helpUse'); await pg.click('#helpUse')
+        await pg.click('#incHelp')
+        assert await pg.input_value('#inc_m') == '20,833' and await pg.input_value('#inc_n') == '12'
+        await pg.fill('#inc_m', '20000'); await pg.fill('#inc_n', '8.5'); await pg.fill('#inc_b', '15000')
+        await pg.click('#helpUse'); await pg.click('#helpUse')
         if (await pg.input_value('#inc_y')) != '185,000': bad('first use: 20,000 x 8.5 + 15,000 should fill 185,000')
         await pg.fill('#inc_y', '120000'); await pg.locator('#inc_y').blur()
         assert await pg.input_value('#d_mpf') == '6,000'
@@ -442,6 +445,8 @@ async def privacy_session(b):
                 return original.call(this,k,v);
             };
         })();""")
+        requests = []
+        pg.on('request', lambda req: requests.append(req.url))
         await pg.goto(origin)
         async def clean(page):
             assert await page.evaluate("localStorage.getItem('unrelated-test-key') === 'preserve'")
@@ -455,6 +460,7 @@ async def privacy_session(b):
         await pg.fill('#inc_y_s', '123456')
         await pg.click('.tg[data-on="fk"]')
         await clean(pg)
+        assert all(url.startswith(origin) or url.startswith('data:') or url.startswith('blob:') for url in requests), requests
         await pg.reload()
         assert await pg.input_value('#inc_y') == '390,000'
         assert await pg.input_value('#inc_y_s') == ''
