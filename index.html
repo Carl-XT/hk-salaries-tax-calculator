@@ -22,6 +22,8 @@
    LAYOUT laptop: steps left, sticky blue result right; phone: title, result, steps, slim sticky tax bar */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0e1530,#e8ecf6);--mute:light-dark(#56607a,#9aa6c4);--line:light-dark(#dde2ec,#1f2b52);--panel:light-dark(#f6f7fb,#0c1736);--ox2:light-dark(#0b1f4b,#0f2560);--mag:#e0115f;--ded:light-dark(#9aa6bd,#53618a);--alw:light-dark(#cdd5e6,#2e3c68);--line2:light-dark(#edf0f5,#16214a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Safari before 17.5 has no light-dark(): same palette, chosen by system setting or the theme button. */
+@supports not (color:light-dark(#fff,#000)){:root{--bg:#ffffff;--ink:#0e1530;--mute:#56607a;--line:#dde2ec;--panel:#f6f7fb;--ox2:#0b1f4b;--ded:#9aa6bd;--alw:#cdd5e6;--line2:#edf0f5}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070f26;--ink:#e8ecf6;--mute:#9aa6c4;--line:#1f2b52;--panel:#0c1736;--ox2:#0f2560;--ded:#53618a;--alw:#2e3c68;--line2:#16214a}}:root[data-theme=dark]{--bg:#070f26;--ink:#e8ecf6;--mute:#9aa6c4;--line:#1f2b52;--panel:#0c1736;--ox2:#0f2560;--ded:#53618a;--alw:#2e3c68;--line2:#16214a}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.6 "Red Hat Text","Noto Sans TC","Noto Sans SC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
@@ -93,7 +95,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .sh{display:flex;align-items:center;gap:10px}
 .sn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px "Red Hat Display",sans-serif;color:var(--ink);border:1.5px solid var(--ink)}
 .card.done .sn{background:var(--mag);border-color:var(--mag);color:#fff}
-.chead .st{font-size:13px;color:var(--mute)}.chead .st.need{color:light-dark(var(--mag),#ff5c93);font-weight:600}
+.chead .st{font-size:13px;color:var(--mute)}.chead .st.need{color:var(--mag);color:light-dark(#e0115f,#ff5c93);font-weight:600}
 .card>p.hint{margin-left:36px}
 /* the card you are filling in */
 .card{transition:border-color .15s,box-shadow .15s}
