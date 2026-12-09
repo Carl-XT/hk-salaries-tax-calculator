@@ -1,22 +1,20 @@
 # Full UI + export scan for the calculator (Playwright, Chromium).
-import asyncio, base64, re, subprocess, json, os
+import asyncio, re, subprocess, json, os
 from playwright.async_api import async_playwright
 
 # Usage: pip install playwright && playwright install chromium; python3 tests/ui_scan.py
 #        (needs pdfinfo from poppler-utils; CALC_URL=file:///... to test another file; SKIP_LAYOUT=1 for a quick run)
 URL = os.environ.get('CALC_URL', 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html')))
 JSPDF = os.environ.get('JSPDF', '/tmp/node_modules/jspdf/dist/jspdf.umd.min.js')
-STUB = """window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=new Uint8Array(await (data.arrayBuffer?data.arrayBuffer():new Blob([data]).arrayBuffer()));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));(window.__saved=window.__saved||[]).push({filename,size:b.length,b64:btoa(s)});return{status:'saved'}}}:null};"""
 OUT = os.environ.get('SCAN_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scan-output')); os.makedirs(OUT, exist_ok=True)
 problems = []
 
 def bad(msg):
     problems.append(msg); print('  PROBLEM:', msg)
 
-async def new_page(b, vw=1280, scheme='light', stub=False):
+async def new_page(b, vw=1280, scheme='light'):
     ctx = await b.new_context(viewport={'width': vw, 'height': 900}, color_scheme=scheme, accept_downloads=True)
     pg = await ctx.new_page()
-    if stub: await pg.add_init_script(STUB)
     await pg.add_init_script("window.__printed=0;window.print=()=>{window.__printed++}")
     await pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
     await pg.route('**/fonts.gstatic.com/**', lambda r: r.abort())
@@ -169,18 +167,25 @@ async def run_scen(pg, steps):
         else: await set_val(pg, a, v)
 
 async def exports(b):
-    print('== Exports (artifact mode: PDF + CSV)')
+    print('== Exports (native browser PDF + CSV)')
     for lg in ['yue', 'hans', 'en']:
         for name, steps in SCEN.items():
-            ctx, pg, errs = await new_page(b, 1280, stub=True)
+            ctx, pg, errs = await new_page(b, 1280)
             await pg.click(f'#langSeg [data-v="{lg}"]')
             await run_scen(pg, steps)
             await pg.wait_for_selector('#pdf:not(.hide)')
-            await pg.click('#pdf'); await pg.wait_for_function('window.__saved&&window.__saved.length>=1', timeout=20000)
-            await pg.click('#csv'); await pg.wait_for_function('window.__saved.length>=2', timeout=10000)
-            saved = await pg.evaluate('window.__saved')
-            pdf = f'{OUT}/{lg}_{name}.pdf'; open(pdf, 'wb').write(base64.b64decode(saved[0]['b64']))
-            csv = base64.b64decode(saved[1]['b64']).decode('utf-8-sig'); open(f'{OUT}/{lg}_{name}.csv', 'w').write(csv)
+            async with pg.expect_download(timeout=20000) as p_dl:
+                await pg.click('#pdf')
+            pdf_dl = await p_dl.value
+            pdf = f'{OUT}/{lg}_{name}.pdf'
+            await pdf_dl.save_as(pdf)
+            async with pg.expect_download(timeout=10000) as c_dl:
+                await pg.click('#csv')
+            csv_dl = await c_dl.value
+            csv_path = f'{OUT}/{lg}_{name}.csv'
+            await csv_dl.save_as(csv_path)
+            with open(csv_path, encoding='utf-8-sig') as f:
+                csv = f.read()
             pages = int(re.search(r'Pages:\s+(\d+)', subprocess.check_output(['pdfinfo', pdf]).decode()).group(1))
             if pages != 1: bad(f'pdf {lg}/{name}: {pages} pages')
             for w in ['NaN', 'undefined', 'Infinity']:
@@ -188,7 +193,7 @@ async def exports(b):
             big = (await pg.text_content('#rBig')).strip()
             if name == 'refund' and not re.search(r'-\d', csv): bad(f'csv {lg}/refund: no negative balance shown')
             if errs: bad(f'export {lg}/{name}: errors {set(errs)}')
-            print(f'  {lg}/{name}: tax {big}, PDF {pages} page(s) {saved[0]["size"]//1024} KB, CSV {len(csv.splitlines())} lines, files {saved[0]["filename"]}, {saved[1]["filename"]}')
+            print(f'  {lg}/{name}: tax {big}, PDF {pages} page(s) {os.path.getsize(pdf)//1024} KB, CSV {len(csv.splitlines())} lines, files {pdf_dl.suggested_filename}, {csv_dl.suggested_filename}')
             await ctx.close()
     print('== Standalone mode (opened as a plain file): CSV download + print')
     for lg in ['yue', 'hans', 'en']:
