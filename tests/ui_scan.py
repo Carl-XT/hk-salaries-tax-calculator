@@ -258,10 +258,17 @@ async def exports(b):
                 # Reuse its page for the three browser-print checks instead.
                 await pg.emulate_media(media='print')
                 print_path = f'{OUT}/print_{lg}.pdf'
+                # Capture the generated print DOM during beforeprint, before afterprint clears private data.
+                await pg.evaluate("""() => {window.addEventListener('beforeprint', () => {
+                  const p=document.getElementById('printArea');
+                  window.__printSnapshot=[p.textContent.length,p.querySelectorAll('table tr').length];
+                },{once:true})}""")
                 await pg.pdf(path=print_path, format='A4')
                 pages = int(re.search(r'Pages:\s+(\d+)', subprocess.check_output(['pdfinfo', print_path]).decode()).group(1))
-                filled = await pg.evaluate("document.getElementById('printArea').textContent.length")
-                printed = await pg.evaluate("document.getElementById('printArea').querySelectorAll('table tr').length")
+                filled, printed = await pg.evaluate("window.__printSnapshot || [0,0]")
+                assert await pg.evaluate("document.getElementById('printArea').textContent.length === 0"), "Print data must be cleared after printing"
+                printed_text = subprocess.check_output(['pdftotext', print_path, '-']).decode('utf-8')
+                assert re.search(r'\d[\d,]{2,}', printed_text), "Generated print PDF must contain numeric data"
                 if printed == 0 or filled < 200 or pages < 1: bad(f'print {lg}: print sheet empty')
                 if errs: bad(f'print {lg}: errors {set(errs)}')
                 print(f'  {lg}: print rows {printed}, {pages} page(s)')
