@@ -1564,7 +1564,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   function shareSync(){
     const o=ownership(S);$('shareA').hidden=!o.a;$('shareS').hidden=!o.b;
     $('shareError').hidden=!S.on_hli||o.valid;
-    for(const k of ['h_share','h_share_s']){const e=$(k);if(!S.on_hli||(k==='h_share'?!o.a:!o.b)){BAD.delete(e);e.removeAttribute('aria-invalid');e.closest('.money').classList.remove('bad');continue;} if(!o.valid){BAD.add(e);e.closest('.money').classList.add('bad');e.setAttribute('aria-invalid','true');}else if(okNum(e.value)&&Number(norm(e.value).replace(/[^\d.]/g,''))<=100){BAD.delete(e);e.removeAttribute('aria-invalid');e.closest('.money').classList.remove('bad');}}
+    for(const k of ['h_share','h_share_s']){const e=$(k);if(!S.on_hli||(k==='h_share'?!o.a:!o.b)){clearInvalidDraft(e);continue;} if(!o.valid){BAD.add(e);e.closest('.money').classList.add('bad');e.setAttribute('aria-invalid','true');}else if(okNum(e.value)&&Number(norm(e.value).replace(/[^\d.]/g,''))<=100){BAD.delete(e);e.removeAttribute('aria-invalid');e.closest('.money').classList.remove('bad');}}
   }
   function housing(st) {
     const mar = st.mar === 'married',
@@ -1983,7 +1983,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('rLab').textContent = l.lab(S.year, r.way === 'sep');
     $('rBig').innerHTML = 'HK$ <b>' + f(r.tax) + '</b>';
     $('rSub').textContent = r.rd > 0 ? l.red(r.rd, r.gross) : Y[S.year].redKnown ? '' : l.nored;
-    for (const e of [...BAD]) if (!e.isConnected || e.closest('.c2') && S.mar!=='married' || e.closest('.hb-fields[hidden], .hb-rv[hidden]')) { BAD.delete(e); e.removeAttribute('aria-invalid'); e.closest('.money')?.classList.remove('bad'); }
+    // Disabled sections do not contribute to the calculation. Discard only their invalid drafts.
+    // A closed <details> is still active and must not bypass validation.
+    for (const e of [...BAD]) if (!e.isConnected || e.closest('[hidden], .hide') || (e.closest('.c2') && S.mar!=='married')) clearInvalidDraft(e);
     const careNote=CARE_NOTES[S.lang]||CARE_NOTES.yue;
     document.body.classList.toggle('stale', BAD.size > 0 || !!r.careOmitted || !!r._bill?.forecast?.invalid);
     if (BAD.size) $('rSub').textContent = l.badIn;
@@ -2454,6 +2456,24 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   // is flagged in red, kept as typed, and the tax is not recalculated until it is fixed.
   const okNum = v => /^\s*(?:hk\$|\$)?\s*(?:\d[\d,\s]*)?(?:\.\d*)?\s*$/i.test(norm(v));
   const BAD = new Set();
+  // Restore the last accepted value when an invalid field becomes inapplicable.
+  function clearInvalidDraft(el) {
+    const wasBad=BAD.delete(el) || el.getAttribute('aria-invalid')==='true';
+    el.removeAttribute('aria-invalid');
+    el.closest('.money')?.classList.remove('bad');
+    if(!wasBad || !el.isConnected) return;
+    let v, raw=false;
+    if(el.dataset.hbf){
+      const id=el.dataset.hbid,k=el.dataset.hbf,j=jobsOf(S,id.endsWith('_s')?'_s':'')[parseInt(id)];
+      v=k==='months'&&j?housingDuration(j):(S.hb[id]||{})[k];
+      raw=k==='months'||k==='mpf';
+    }else if(el.dataset.j!=null){
+      v=(S.jobs[+el.dataset.j]||{})[el.dataset.f];raw=el.dataset.f.startsWith('n');
+    }else if(el.dataset.i!=null){
+      const key=el.closest('#vhList')?'vh':'el';v=(S[key][+el.dataset.i]||{})[el.dataset.w];
+    }else{v=S[el.id];raw=RAW.includes(el.id)||el.id.startsWith('h_share');}
+    el.value=v==null||v===''?'':raw?String(v):f(+v||0);
+  }
   const flag = el => {
     const parsed=Number(norm(el.value).replace(/[^\d.]/g,''));
     const bad = !okNum(el.value) || !Number.isFinite(parsed) || parsed>1e12;
@@ -2491,6 +2511,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       e.preventDefault();
       const k = 'mpfMan' + x;
       S[k] = !S[k];
+      if (!S[k]) clearInvalidDraft($('d_mpf' + x));
       if (S[k]) {
         const r = compute(S.year, S);
         S['d_mpf' + x] = String(x ? r.mpfA_s : r.mpfA);
