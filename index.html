@@ -1801,7 +1801,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const rows=Array.isArray(st.leases)?st.leases:[];
     let total=0,duration=0,invalid=!rows.length;
     for(const row of rows){
-      const n=num(row,'n'),amount=num(row,'rent'),others=num(row,'others'),count=mar&&row.who==='b'?2:1;
+      const n=num(row,'n'),amount=num(row,'rent'),others=num(row,'others'),count=(mar||partial)&&row.who==='b'?2:1;
       const claim=partial?num(row,'claim')/100:1;
       if(!(n>0&&n<=12)||row.rent==null||row.rent===''||!Number.isInteger(others)||others<0||partial&&(row.claim==null||row.claim===''||claim<0||claim>1))invalid=true;
       duration+=n;
@@ -1809,9 +1809,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     }
     // No double occupancy; combinations requiring different additional elections during a marital change
     // or employer housing need the independently confirmed actual deduction instead.
-    if(duration>12.000001||housingMonths(st)>0||partial&&st.d_kidlive)invalid=true;
+    if(duration>12.000001||housingMonths(st)>0||partial&&st.d_kidlive||!mar&&!partial&&rows.some(row=>row.who==='s'||row.who==='b'))invalid=true;
     return {hh:Math.min(total,cap),segmented:true,needsConfirmation:invalid,hasEmployerHousing:false,availableMonths:12,eligibleMonths:duration,estimatedMonths:duration,estimatedRent:total};
   }
+  function actualRentContext(st,R){return JSON.stringify([st.mar,st.marChange||'none',!!st.d_kidlive,st.kidElection||'both',R?.adc!==false,R?.rentEnabled!==false,housingMonths(st)]);}
   function housing(st, R) {
     const mar = st.mar === 'married',
       election = st.kidElection || 'both',
@@ -1822,7 +1823,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     let rent = null,
       hli = null;
     if (st.on_rent && st.leaseMode==='segments') rent=segmentedRent(st,R,cap);
-    else if(st.on_rent && st.leaseMode==='actual') {const n=num(st,'rentActual');rent={hh:Math.min(n,cap),manualActual:true,needsConfirmation:st.rentActual==null||st.rentActual===''||n>cap,hasEmployerHousing:false,availableMonths:12,eligibleMonths:12,estimatedMonths:12,estimatedRent:n};}
+    else if(st.on_rent && st.leaseMode==='actual') {const n=num(st,'rentActual');rent={hh:Math.min(n,cap),manualActual:true,needsConfirmation:st.rentActual==null||st.rentActual===''||n>cap||(st.rentActualContext!=null&&st.rentActualContext!==actualRentContext(st,R)),hasEmployerHousing:false,availableMonths:12,eligibleMonths:12,estimatedMonths:12,estimatedRent:n};}
     else if (st.on_rent) {
       const T = num(st, 'd_rent'), totalKnown = st.d_rent != null && st.d_rent !== '',
         w = mar ? st.h_rwho || 'a' : 'a',
@@ -2683,7 +2684,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const signature=JSON.stringify([S.lang,mar,partial,S.leases||[]]);
     const list=$('leaseList');
     if(list.dataset.sig!==signature){
-      list.innerHTML=(S.leases||[]).map((row,i)=>'<div class="row" style="display:block;border-bottom:1px solid var(--line);padding-block:8px">'+input(i,'n',l.months,row.n,'decimal')+input(i,'rent',l.rent,row.rent,'decimal')+input(i,'others',l.other,row.others??0,'numeric')+(mar?'<label>'+l.who+'<select autocomplete="off" class="overlap-select" data-lease="'+i+'" data-field="who">'+['a','s','b'].map(v=>'<option value="'+v+'" '+((row.who||'a')===v?'selected':'')+'>'+l[v]+'</option>').join('')+'</select></label>':'')+(partial?input(i,'claim',l.claim,row.claim,'decimal'):'')+'<button class="chip" type="button" data-lease-del="'+i+'">'+l.del+'</button></div>').join('');
+      list.innerHTML=(S.leases||[]).map((row,i)=>'<div class="row" style="display:block;border-bottom:1px solid var(--line);padding-block:8px">'+input(i,'n',l.months,row.n,'decimal')+input(i,'rent',l.rent,row.rent,'decimal')+input(i,'others',l.other,row.others??0,'numeric')+(mar||partial?'<label>'+l.who+'<select autocomplete="off" class="overlap-select" data-lease="'+i+'" data-field="who">'+['a','s','b'].map(v=>'<option value="'+v+'" '+((row.who||'a')===v?'selected':'')+'>'+l[v]+'</option>').join('')+'</select></label>':'')+(partial?input(i,'claim',l.claim,row.claim,'decimal'):'')+'<button class="chip" type="button" data-lease-del="'+i+'">'+l.del+'</button></div>').join('');
       list.dataset.sig=signature;
     }
   }
@@ -2693,7 +2694,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   $('leaseAdd').addEventListener('click',()=>{(S.leases=S.leases||[]).push({n:'',rent:'',others:'0'});advancedSync();run();});
   $('leaseList').addEventListener('click',e=>{const b=e.target.closest('[data-lease-del]');if(!b)return;S.leases.splice(+b.dataset.leaseDel,1);advancedSync();run();});
   $('leaseList').addEventListener('input',e=>{const el=e.target;if(el.dataset.lease==null)return;if(el.tagName==='INPUT'&&flag(el)){run();return;}S.leases[+el.dataset.lease][el.dataset.field]=el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^0-9.]/g,'');$('leaseList').dataset.sig=JSON.stringify([S.lang,S.mar==='married',S.mar==='single'&&S.marChange&&S.marChange!=='none',S.leases]);run();});
-  $('rentActual').addEventListener('input',e=>{if(flag(e.target)){run();return;}S.rentActual=norm(e.target.value).replace(/[^0-9.]/g,'');run();});
+  $('rentActual').addEventListener('input',e=>{if(flag(e.target)){run();return;}S.rentActual=norm(e.target.value).replace(/[^0-9.]/g,'');S.rentActualContext=actualRentContext(S,Y[S.year]);run();});
   function run() {
     render();
   }
