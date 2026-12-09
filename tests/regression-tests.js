@@ -210,9 +210,8 @@ check('Forecast independently includes optional other income','Provisional scena
   const enter = (id, value) => { $(id).value = value; fire($(id), 'input'); };
   enter('inc_m', '250000');
   enter('inc_b', '0');
-  check('MPF starts at 0, with a button to estimate it', 'UI', {value: $('d_mpf').value, button: $('mpfChip').textContent},
-    {value: '0', button: 'Calculate from pay'});
-  $('mpfChip').click(); // MPF starts at 0; the button fills in the estimate (18,000 here)
+  check('MPF starts as an estimate from pay', 'UI', {value: $('d_mpf').value, chip: $('mpfChip').textContent},
+    {value: '18,000', chip: '✓ Auto-filled'});
   check('Standard-rate chart shows net income', 'UI',
     {base: $('rLeg').textContent.includes('Standard rate 2,982,000')}, {base: true});
   doc.querySelector('#mSeg [data-v="married"]').click();

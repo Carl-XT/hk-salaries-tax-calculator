@@ -23,8 +23,12 @@
 - The next-year forecast keeps the newborn count (born on or after 1 April 2025: two years), with a regression check; the birth-date hint says "on or after"; months and bonus fields state that the tax year runs 1 April to 31 March.
 - 修正傷殘受養人免稅額分配：改為喺子女、60 歲以上父母、兄弟姊妹及院舍長者之下填寫，並跟隨同一受養人嘅申索人；夫婦分開評稅不再把兩項拆開申索。舊表格嘅單一數目按子女、父母、兄弟姊妹次序轉換。獨立引擎及延伸案例同步更新，並新增手算回歸測試。
 - Fixed disabled dependant allowances: entered under children, 60+ parents, siblings or care-home residents, and claimed by whoever claims that dependant; separately assessed couples can no longer split the two. Old forms' single count converts to children, then parents, then siblings. Independent engine and extended cases updated, with hand-computed regression checks.
-- 強積金預設填 0，旁邊加「按人工自動計」按鈕；移除新入職免供款月數欄位，住所一項標題改為「公司提供住所或者報銷租金？」。
-- MPF starts at 0 with a "Calculate from pay" button; the new-job exempt-months field is gone and the housing question no longer mentions new jobs.
+- 移除新入職免供款月數欄位；強積金照舊按人工自動估算，可按糧單直接修改；住所一項標題改為「公司提供住所或者報銷租金？」。
+- Removed the new-job exempt-months field; MPF is still estimated from pay and can be typed over from payslips; the housing question no longer mentions new jobs.
+- 強積金改按第 26G 條（第 4A 部）作特惠扣除，合併評稅時唔再因一方開支用盡入息而損失；簡單建議唔再重新計入已取消勾選嘅配偶金額。
+- MPF is deducted under s.26G (Part 4A), so under joint assessment it is no longer lost when a spouse's outgoings use up their income; tips no longer revive amounts from unticked boxes.
+- 第 1 步顯示所選課稅年度嘅日期；步驟狀態改為「唔適用就跳過」，第 2 步改名「供養屋企人」；供養父母註明須通常喺香港居住；其餘「今年」改為課稅年度；月數欄留空即 12；冇子女時隱藏單親；有錯誤嘅欄位所在區塊自動展開，業權錯誤顯示具體原因；PDF 喺舊 Safari 可以生成，退稅抵銷第一期時高亮第二期，只有配偶有收入時標題改為配偶嘅計算。
+- Step 1 shows the selected tax year's dates; step status reads "Skip if not applicable" and step 2 is "Dependants"; dependent parents must ordinarily reside in Hong Kong; remaining "this year" labels name the tax year; blank month fields show 12; single parent is hidden without children; sections holding an error open, with a specific ownership message; PDFs work on older Safari, highlight the 2nd instalment when a refund covers the 1st, and title a spouse-only sheet as the spouse's.
 
 ## v0.1.0-beta.1 · 2026-12-09
 
