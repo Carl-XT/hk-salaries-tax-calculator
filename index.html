@@ -3072,9 +3072,33 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const m = e.target.closest('.money');
     if (m && e.target.tagName !== 'INPUT') m.querySelector('input').focus();
   });
-  // The live-tax capsule appears when the main tax figure is out of view on any screen.
+  // A tall desktop result follows the page until its bottom is visible; no nested scrollbar.
+  const resultPanel = document.querySelector('.res');
+  const resultGrid = document.querySelector('.main');
+  const desktopResult = window.matchMedia('(min-width: 1051px)');
+  function fitRes() {
+    if (!desktopResult.matches) {
+      resultPanel.style.removeProperty('--res-top');
+      document.documentElement.style.removeProperty('--pillR');
+      return;
+    }
+    const rect = resultPanel.getBoundingClientRect();
+    const viewportHeight = document.documentElement.clientHeight;
+    const bottomGap = Math.max(76, Math.ceil($('mbar').getBoundingClientRect().height) + 28);
+    resultPanel.style.setProperty('--res-top', Math.min(16, viewportHeight - rect.height - bottomGap) + 'px');
+    document.documentElement.style.setProperty('--pillR', Math.max(0, document.documentElement.clientWidth - rect.right) + 'px');
+  }
+  if ('ResizeObserver' in window) {
+    const resultResize = new ResizeObserver(fitRes);
+    resultResize.observe(resultPanel);
+    resultResize.observe(resultGrid);
+    resultResize.observe($('mbar'));
+  }
+  window.addEventListener('resize', fitRes);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitRes);
+  // Return to the natural grid start on desktop (a sticky element may already be in view).
   $('mbar').addEventListener('click', () => {
-    document.querySelector('.res').scrollIntoView({behavior: 'smooth', block:'start'});
+    (desktopResult.matches ? resultGrid : resultPanel).scrollIntoView({behavior: 'smooth', block:'start'});
   });
   if ('IntersectionObserver' in window)
     new IntersectionObserver(([e]) => $('mbar').classList.toggle('away', e.isIntersecting)).observe($('rBig'));
@@ -3083,6 +3107,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   applyLang();
   sync();
   render();
+  fitRes();
 }
 </script>
 <style>
@@ -3098,8 +3123,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 <style>#shareMore [hidden]{display:none!important}#shareError{color:var(--mag)}#shareMore .money span{margin-left:6px}</style>
 <style>
 @media screen and (min-width:1051px){
- .res{position:static;max-height:none;overflow:visible;}
- #mbar{display:flex;position:fixed;right:24px;bottom:20px;}
+ .res{position:sticky;top:var(--res-top,16px);max-height:none;overflow:visible;}
+ #mbar{display:flex;position:fixed;right:var(--pillR,24px);bottom:20px;}
 }
 @media screen and (max-width:1050px){.res{max-height:none;overflow:visible}}
 .more{border-top:1px solid var(--line2);padding-top:8px;margin-top:8px}
