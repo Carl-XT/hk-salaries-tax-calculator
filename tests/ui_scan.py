@@ -123,7 +123,9 @@ async def layout_matrix(b):
                 hidden_tips = await pg.evaluate("[...document.querySelectorAll('.q')].filter(q=>q.offsetParent&&q.getAttribute('aria-expanded')!=='true').length")
                 if hidden_tips: bad(f'{tag}: {hidden_tips} ? buttons did not open')
                 # Keep the toolbar stable when switching between languages at the same width.
-                toolbar = "(()=>{const a=['#langSeg','#themeBtn','#yearSelect'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.x,r.y,r.width,r.height]});return a})()"
+                # Measure relative to the header, not the viewport: opening tips
+                # scrolls the page and clicking the toolbar scrolls it back.
+                toolbar = "(()=>{const h=document.querySelector('header.top').getBoundingClientRect();return ['#langSeg','#themeBtn','#yearSelect'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.x-h.x,r.y-h.y,r.width,r.height]})})()"
                 original = await pg.evaluate(toolbar)
                 for other in ['en', 'hans', 'yue']:
                     await pg.click(f'#langSeg [data-v="{other}"]')
