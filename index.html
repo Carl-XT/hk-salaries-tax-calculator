@@ -37,10 +37,15 @@ h1,h2,h3{font-family:"Red Hat Display","Noto Sans TC","Noto Sans SC",sans-serif;
 
 <style>
 .top{background:#0b1f4b;color:#fff;padding-block:clamp(18px,2.4vw,28px)}
-.top .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
-.top h1{font-size:clamp(24px,3vw,31px);font-weight:700}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.top h1{font-size:clamp(20px,3vw,31px);font-weight:700;line-height:1.2;min-height:1.2em;overflow-wrap:break-word}
+@media(max-width:900px){.top h1{min-height:2.4em}}
 .top p{margin:6px 0 0;color:#b8c3de;max-width:40em;font-size:14px}
-.ctl{display:flex;flex-wrap:wrap;gap:10px}
+.ctl{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.top .ctl .seg{flex:none;flex-wrap:nowrap}
+#langSeg button{width:38px;min-width:38px;padding-inline:0;white-space:nowrap}
+#yearSelect{flex:none;width:120px;height:44px;padding:0 8px;border:1px solid #ffffff33;border-radius:11px;background:#fff;color:#0b1f4b;font:600 14px/1.2 system-ui,sans-serif;color-scheme:light;cursor:pointer;font-variant-numeric:tabular-nums}
+@media(max-width:360px){.ctl{gap:6px}#langSeg button{width:34px;min-width:34px}#yearSelect{width:108px}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;background:var(--bg)}
 .seg button{font:inherit;font-size:14px;font-weight:500;min-height:36px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ink);cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
@@ -71,9 +76,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
         <button data-v="en" aria-pressed="false" lang="en" title="English">EN</button>
       </div>
       <div class="seg"><button type="button" id="themeBtn" class="themeBtn" aria-label="Dark mode"></button></div>
-      <div class="seg" role="group" aria-label="Year of assessment" id="yearSeg">
-
-      </div><select autocomplete="off" id="historicalYear" class="overlap-select" aria-label="Historical year"></select>
+      <select autocomplete="off" id="yearSelect" aria-label="Year of assessment"></select>
     </div>
   </div>
 </header>
@@ -146,14 +149,13 @@ body.stale #rBig{opacity:.35}
 .tip ul{margin:0 0 6px;padding-left:1.2em}.tip li{margin:3px 0}
 .tip a{color:var(--ink);font-weight:500;text-underline-offset:3px;margin-right:12px}
 .hide,.modeOff{display:none!important}
-#historicalYear{max-width:100%;color:var(--ink);background:var(--panel);margin-inline-start:4px}
 #mSeg{display:inline-flex;max-width:100%;flex-wrap:nowrap;justify-content:flex-end;justify-self:end!important}
 #mSeg button{white-space:nowrap;min-width:68px;text-align:center}
 #marJointHint{margin:0;line-height:1.45}
 #leaseList .row{border-radius:8px;padding:10px 0}
 #leaseList label{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(100px,150px);align-items:center;gap:8px}
 #leaseList .money{min-width:0;width:100%;margin-top:3px}
-@media(max-width:560px){#mSeg{justify-self:end!important}#mSeg button{min-width:60px}#historicalYear{margin-inline-start:0}#leaseList label{grid-template-columns:minmax(0,1fr) minmax(90px,42%)}}
+@media(max-width:560px){#mSeg{justify-self:end!important}#mSeg button{min-width:60px}#leaseList label{grid-template-columns:minmax(0,1fr) minmax(90px,42%)}}
 .row.two .c2{display:none}
 body.mar .row.two{grid-template-columns:minmax(0,1fr) minmax(100px,150px) minmax(100px,150px)}
 body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .colh>.c2{display:block}
@@ -1578,9 +1580,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       run();
     });
   }
-  $('yearSeg').innerHTML = [FINAL,PROV]
-    .map(y => '<button data-v="' + y + '" aria-pressed="false">' + y + '</button>')
-    .join('');
+  $('yearSelect').innerHTML = Object.keys(Y).reverse().map(y=>'<option value="'+y+'">'+y+'</option>').join('');
   const SUBS = [
     ['a_new', 'a_kid'],
     ['a_kidd', 'a_kid'],
@@ -2613,7 +2613,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       $(id)
         .querySelectorAll('button')
         .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === val)));
-    segSet('yearSeg', S.year);
+    $('yearSelect').value=S.year;
     advancedSync();
     fillRef();
     segSet('mSeg', S.mar);
@@ -2640,9 +2640,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   }
   function advancedWords(){
     return ({
-      yue:{past:'歷史課稅年度',title:'年中搬屋／多份租約？',mode:'租金計算方式',simple:'單一租約（預設）',segments:'按租約分段',actual:'已核實可扣除租金',hint:'填不重疊期間、完整租約嘅合資格租金及其他租客。婚姻變動按婚前、同住及分居後分段，填本人合法申索比例。複雜僱主住所或額外扣除請用已核實金額。',months:'合約期月數',rent:'全份租約合資格租金',other:'其他租客',who:'租約上嘅租客',a:'本人',s:'另一半',b:'兩位',claim:'本人申索比例（%）',add:'新增期間',del:'移除',actualLabel:'已按法例核實嘅最終住宅租金扣除（本人／夫婦合計）',invalid:'請核對租約資料、申索比例及全年上限。期間不可重疊或超過12個月；有僱主住所或婚姻變動兼額外扣除請用已核實金額。',marTitle:'年中結婚、離婚、分居或喪偶？',marLabel:'婚姻狀態變動',marOpts:['冇／不適用','年中結婚','年中離婚','年中分居','年中喪偶'],mpa:'已確認符合全年已婚人士免稅額（包括另一半全年冇應評稅薪俸入息、冇獨立選擇個人入息課稅，及其他法定條件）',marHint:'只計本人；填已確認屬本人嘅合資格申索。變動當年不計單親免稅額；如屬喪偶或有特殊資格須核對稅務局。暫不支援變動當年自動合併評稅。'},
-      hans:{past:'历史课税年度',title:'年中搬家／多份租约？',mode:'租金计算方式',simple:'单一租约（默认）',segments:'按租约分段',actual:'已核实可扣除租金',hint:'填写不重叠期间、整份租约的合资格租金及其他租客。婚姻变动按婚前、同住及分居后分段，填写本人合法申索比例。复杂雇主住所或额外扣除请使用已核实金额。',months:'合同期月数',rent:'整份租约合资格租金',other:'其他租客',who:'租约上的租客',a:'本人',s:'配偶',b:'双方',claim:'本人申索比例（%）',add:'新增期间',del:'移除',actualLabel:'已按法例核实的最终住宅租金扣除（本人／夫妻合计）',invalid:'请核对租约资料、申索比例及全年上限。期间不可重叠或超过12个月；有雇主住所或婚姻变动兼额外扣除请使用已核实金额。',marTitle:'年中结婚、离婚、分居或丧偶？',marLabel:'婚姻状态变动',marOpts:['无／不适用','年中结婚','年中离婚','年中分居','年中丧偶'],mpa:'已确认符合全年已婚人士免税额（包括配偶全年无应评税薪俸收入、无独立选择个人入息课税及其他法定条件）',marHint:'只计算本人；填写已确认属于本人的合资格申索。变动当年不计单亲免税额；丧偶或特殊资格须核对税务局。暂不支持变动当年的自动合并评税。'},
-      en:{past:'Historical year',title:'Moved home / multiple tenancies?',mode:'Rent calculation method',simple:'Single tenancy (default)',segments:'Tenancy segments',actual:'Verified rent deduction',hint:'Enter non-overlapping periods, eligible rent for the whole tenancy and other tenants. For marital changes split pre-marriage, cohabiting and post-separation periods, and enter your lawful claim share. Use the verified amount for complex employer housing or additional elections.',months:'Contract months',rent:'Eligible rent for whole tenancy',other:'Other tenants',who:'Tenants on agreement',a:'Self',s:'Spouse',b:'Both',claim:'Your claim share (%)',add:'Add period',del:'Remove',actualLabel:'Verified final domestic rent deduction (individual / household total)',invalid:'Check tenancy periods, claim shares and annual ceiling. Periods must not overlap or exceed 12 months; use a verified amount for employer housing or additional elections with marital changes.',marTitle:'Married, divorced, separated or widowed during the year?',marLabel:'Marital change',marOpts:['None / not applicable','Married during year','Divorced during year','Separated during year','Widowed during year'],mpa:'I confirm eligibility for the full married person’s allowance (including no chargeable salaries income or separate personal assessment election by spouse for the year and other statutory conditions)',marHint:'Individual computation only; enter confirmed eligible claims belonging to you. No single parent allowance in the year of change; check widowhood or special eligibility with IRD. Automatic joint assessment in the year of change is not supported.'}
+      yue:{title:'年中搬屋／多份租約？',mode:'租金計算方式',simple:'單一租約（預設）',segments:'按租約分段',actual:'已核實可扣除租金',hint:'填不重疊期間、完整租約嘅合資格租金及其他租客。婚姻變動按婚前、同住及分居後分段，填本人合法申索比例。複雜僱主住所或額外扣除請用已核實金額。',months:'合約期月數',rent:'全份租約合資格租金',other:'其他租客',who:'租約上嘅租客',a:'本人',s:'另一半',b:'兩位',claim:'本人申索比例（%）',add:'新增期間',del:'移除',actualLabel:'已按法例核實嘅最終住宅租金扣除（本人／夫婦合計）',invalid:'請核對租約資料、申索比例及全年上限。期間不可重疊或超過12個月；有僱主住所或婚姻變動兼額外扣除請用已核實金額。',marTitle:'年中結婚、離婚、分居或喪偶？',marLabel:'婚姻狀態變動',marOpts:['冇／不適用','年中結婚','年中離婚','年中分居','年中喪偶'],mpa:'已確認符合全年已婚人士免稅額（包括另一半全年冇應評稅薪俸入息、冇獨立選擇個人入息課稅，及其他法定條件）',marHint:'只計本人；填已確認屬本人嘅合資格申索。變動當年不計單親免稅額；如屬喪偶或有特殊資格須核對稅務局。暫不支援變動當年自動合併評稅。'},
+      hans:{title:'年中搬家／多份租约？',mode:'租金计算方式',simple:'单一租约（默认）',segments:'按租约分段',actual:'已核实可扣除租金',hint:'填写不重叠期间、整份租约的合资格租金及其他租客。婚姻变动按婚前、同住及分居后分段，填写本人合法申索比例。复杂雇主住所或额外扣除请使用已核实金额。',months:'合同期月数',rent:'整份租约合资格租金',other:'其他租客',who:'租约上的租客',a:'本人',s:'配偶',b:'双方',claim:'本人申索比例（%）',add:'新增期间',del:'移除',actualLabel:'已按法例核实的最终住宅租金扣除（本人／夫妻合计）',invalid:'请核对租约资料、申索比例及全年上限。期间不可重叠或超过12个月；有雇主住所或婚姻变动兼额外扣除请使用已核实金额。',marTitle:'年中结婚、离婚、分居或丧偶？',marLabel:'婚姻状态变动',marOpts:['无／不适用','年中结婚','年中离婚','年中分居','年中丧偶'],mpa:'已确认符合全年已婚人士免税额（包括配偶全年无应评税薪俸收入、无独立选择个人入息课税及其他法定条件）',marHint:'只计算本人；填写已确认属于本人的合资格申索。变动当年不计单亲免税额；丧偶或特殊资格须核对税务局。暂不支持变动当年的自动合并评税。'},
+      en:{title:'Moved home / multiple tenancies?',mode:'Rent calculation method',simple:'Single tenancy (default)',segments:'Tenancy segments',actual:'Verified rent deduction',hint:'Enter non-overlapping periods, eligible rent for the whole tenancy and other tenants. For marital changes split pre-marriage, cohabiting and post-separation periods, and enter your lawful claim share. Use the verified amount for complex employer housing or additional elections.',months:'Contract months',rent:'Eligible rent for whole tenancy',other:'Other tenants',who:'Tenants on agreement',a:'Self',s:'Spouse',b:'Both',claim:'Your claim share (%)',add:'Add period',del:'Remove',actualLabel:'Verified final domestic rent deduction (individual / household total)',invalid:'Check tenancy periods, claim shares and annual ceiling. Periods must not overlap or exceed 12 months; use a verified amount for employer housing or additional elections with marital changes.',marTitle:'Married, divorced, separated or widowed during the year?',marLabel:'Marital change',marOpts:['None / not applicable','Married during year','Divorced during year','Separated during year','Widowed during year'],mpa:'I confirm eligibility for the full married person’s allowance (including no chargeable salaries income or separate personal assessment election by spouse for the year and other statutory conditions)',marHint:'Individual computation only; enter confirmed eligible claims belonging to you. No single parent allowance in the year of change; check widowhood or special eligibility with IRD. Automatic joint assessment in the year of change is not supported.'}
     })[S.lang];
   }
   function officialWords(){return ({yue:{spdd:'配偶符合傷殘受養人免稅額資格',rentFixed:'按已協議申索金額計算（選填）',rentSelf:'本人已核實申索額',rentHint:'另一半申索餘額；唔剔就繼續自動慳稅分配。',hliTitle:'已知道可扣除嘅供樓利息？',hliMode:'直接輸入已核實扣除額',hliSelf:'本人合資格扣除',hliSp:'另一半合資格扣除',hliHint:'只填已按業權、法定上限及提名核實嘅最終扣除額，唔係整筆利息。唔會重新分配俾另一半。',invalid:'請核對已核實供樓利息扣除額同資格；改動資料後須重新輸入確認。',spFact:'另一半合資格攞傷殘津貼（按評稅方式計個人或受養人免稅額）',married:'已婚（全年或年內結婚）',single:'單身／分居／離婚／喪偶',yearNote:'如年內結婚且合資格合併評稅，選已婚並填兩位全年入息；租金用已核實申索額分開婚前及婚後資格。'},hans:{spdd:'配偶符合伤残受养人免税额资格',rentFixed:'按已协商申索金额计算（选填）',rentSelf:'本人已核实申索额',rentHint:'配偶申索余额；不勾选则继续自动节税分配。',hliTitle:'已知道可扣除的房贷利息？',hliMode:'直接输入已核实扣除额',hliSelf:'本人合资格扣除',hliSp:'配偶合资格扣除',hliHint:'只填已按业权、法定上限及提名核实的最终扣除额，不是整笔利息。不会重新分配给配偶。',invalid:'请核对已核实房贷利息扣除额及资格；修改资料后须重新输入确认。',spFact:'配偶符合伤残津贴资格（按评税方式计个人或受养人免税额）',married:'已婚（全年或年内结婚）',single:'单身／分居／离婚／丧偶',yearNote:'若年内结婚且符合合并评税资格，选已婚并填两人全年收入；租金用已核实申索额区分婚前及婚后资格。'},en:{spdd:'Spouse qualifies for disabled dependant allowance',rentFixed:'Use agreed claim amounts (optional)',rentSelf:'Your verified claim',rentHint:'The spouse claims the balance. Leave unchecked for automatic lawful optimisation.',hliTitle:'Know your allowable home loan interest?',hliMode:'Enter verified deduction directly',hliSelf:'Your qualifying deduction',hliSp:'Spouse’s qualifying deduction',hliHint:'Enter the final allowable deduction after ownership, statutory limits and nomination, not the whole loan interest. It will not be reassigned to your spouse.',invalid:'Check the verified home loan interest and eligibility; re-enter to confirm after relevant changes.',spFact:'Spouse qualifies for Disability Allowance (personal or dependant allowance according to assessment)',married:'Married (full or part year)',single:'Single / separated / divorced / widowed',yearNote:'If married during the year and eligible for joint assessment, select Married and enter both full-year incomes. Use verified rent claims to distinguish pre- and post-marriage eligibility.'}})[S.lang];}
@@ -2657,9 +2657,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     document.querySelector('label[for="a_dis_s"] span').textContent=o.spFact;
     $('marJointHint').hidden=!mar||!S.partMarriage;
     for(const e of [$('d_hli').closest('.row'),$('hWhoSeg').closest('.row'),document.querySelector('.step[data-k="h_ho"]').closest('.row'),$('shareMore')]) e.classList.toggle('modeOff',!!S.hliDirect);
-    $('historicalYear').setAttribute('aria-label',l.past);
-    $('historicalYear').innerHTML='<option value="">'+l.past+'</option>'+Object.keys(Y).filter(y=>y!==FINAL&&y!==PROV).reverse().map(y=>'<option value="'+y+'">'+y+'</option>').join('');
-    $('historicalYear').value=S.year===FINAL||S.year===PROV?'':S.year;
+    const yearLabel=({yue:'課稅年度',hans:'课税年度',en:'Year of assessment'})[S.lang];
+    $('yearSelect').setAttribute('aria-label',yearLabel);$('yearSelect').title=yearLabel;
     for(const [k,allowed] of [['rent',Y[S.year].rentEnabled!==false],['ars',Y[S.year].arsEnabled!==false]])document.querySelector('.tg[data-on="'+k+'"]').closest('.it').hidden=!allowed;
     for(const id of ['d_kidlive','d_kidlive2'])$(id).closest('.row').hidden=Y[S.year].adc===false;
     if(Y[S.year].adc===false)for(const id of ['kidElectionRent','kidElectionHli'])$(id).closest('.row').hidden=true;
@@ -2984,12 +2983,18 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   $('forecastEdit').addEventListener('click',()=>changeForecast(true));
   $('forecastBack').addEventListener('click',()=>changeForecast(false));
   $('forecastClear').addEventListener('click',()=>{delete S.nextInputs;run();});
-  $('historicalYear').addEventListener('change',e=>{const y=e.target.value;if(!Y[y]){sync();return;}if(S.forecastEditing){changeForecast(false);if(S.forecastEditing){sync();return;}}S.year=y;sync();run();});
-  $('yearSeg').addEventListener('click',e=>{
-    const b=e.target.closest('button');if(!b||b.dataset.v===S.year)return;
-    if(S.forecastEditing&&b.dataset.v===FINAL)return changeForecast(false);
-    if(S.year===FINAL&&b.dataset.v===PROV&&forecastState(S))return changeForecast(true);
-    S.year=b.dataset.v;sync();run();
+  $('yearSelect').addEventListener('change',e=>{
+    const y=e.target.value;
+    if(!Y[y]||y===S.year){sync();return;}
+    if(S.forecastEditing){
+      changeForecast(false);
+      if(S.forecastEditing){sync();return;}
+      if(y===FINAL)return;
+    }
+    if(S.year===FINAL&&y===PROV&&forecastState(S)){
+      changeForecast(true);sync();return;
+    }
+    S.year=y;sync();run();
   });
   segBind('mSeg', 'mar', housingRender);
   segBind('rWhoSeg', 'h_rwho');
