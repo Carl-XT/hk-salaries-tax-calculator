@@ -78,10 +78,17 @@ class Earner:
 
 
 def family_amounts(c, Y):
-    child_block = c['kids'] * Y['child'] + c['newborn'] * Y['newborn']
-    per_person = ([2 * Y['parent60']] * c['p60_live'] + [Y['parent60']] * (c['p60'] - c['p60_live']) +
+    # A disabled-dependant allowance (IRO s.31A) goes to whoever claims the related allowance for that
+    # dependant: with the children as a block, or with the particular parent or sibling.
+    dk = min(c.get('disabled_kids', 0), c['kids'])
+    dp = min(c.get('disabled_p60', 0), c['p60'])
+    dpl = min(dp, c['p60_live']); dpn = min(dp - dpl, c['p60'] - c['p60_live'])
+    ds = min(c.get('disabled_sibs', 0), c['siblings'])
+    child_block = c['kids'] * Y['child'] + c['newborn'] * Y['newborn'] + dk * DISABLED_DEP
+    per_person = ([2 * Y['parent60'] + DISABLED_DEP] * dpl + [2 * Y['parent60']] * (c['p60_live'] - dpl) +
+                  [Y['parent60'] + DISABLED_DEP] * dpn + [Y['parent60']] * (c['p60'] - c['p60_live'] - dpn) +
                   [2 * Y['parent55']] * c['p55_live'] + [Y['parent55']] * (c['p55'] - c['p55_live']) +
-                  [SIBLING] * c['siblings'] + [DISABLED_DEP] * c['disabled_deps'])
+                  [SIBLING + DISABLED_DEP] * ds + [SIBLING] * (c['siblings'] - ds))
     return child_block, per_person
 
 
@@ -113,8 +120,9 @@ def household_tax(c, yr):
         hli_sp = per if who in ('spouse', 'both') else 0.0
     # VHIS rows: (paid by me, paid by spouse) per insured person
     vhis = [(a + (s if married else 0)) for a, s in c['vhis']]
-    elderly = [(a + (s if married else 0)) for a, s in c['elderly']]
-    eld_ded = [min(t, Y['elderly_cap']) for t in elderly if t > 0]
+    elderly = [(e[0] + (e[1] if married else 0), len(e) > 2 and bool(e[2])) for e in c['elderly']]
+    eld_ded = [min(t, Y['elderly_cap']) for t, _ in elderly if t > 0]
+    eld_dd = [DISABLED_DEP if d else 0 for t, d in elderly if t > 0]
     ars = min(me.ars_paid + (sp.ars_paid if married else 0), ARS_CAP)
     qdap_paid = me.qdap_paid + (sp.qdap_paid if married else 0)
 
@@ -123,7 +131,7 @@ def household_tax(c, yr):
     if don_paid < 100: don_paid = 0
 
     if not spouse_earns:
-        allow = (Y['married'] if married else Y['basic']) + fam_total + own_disability
+        allow = (Y['married'] if married else Y['basic']) + fam_total + own_disability + sum(eld_dd)
         if not married and c['single_parent'] and c['kids'] > 0: allow += Y['single_parent']
         conc = (earner.own_conc + min(qdap_paid, earner.qdap_room) + min(don_paid, 0.35 * earner.donation_base) + rent + ars + hli_me + hli_sp +
                 sum(min(t, VHIS_CAP) for t in vhis) + sum(eld_ded))
@@ -153,14 +161,15 @@ def household_tax(c, yr):
     best_sep = math.inf
     for eld_assign in itertools.product((0, 1), repeat=len(eld_ded)):
         e_me = sum(d for d, a in zip(eld_ded, eld_assign) if a); e_sp = sum(eld_ded) - e_me
+        dd_me = sum(d for d, a in zip(eld_dd, eld_assign) if a); dd_sp = sum(eld_dd) - dd_me
         for fam_me in fam_options:
-            t_me, _ = salaries_tax(base_me - e_me - x, Y['basic'] + fam_me + own_disability, red)
-            t_sp, _ = salaries_tax(base_sp - e_sp - (pool - x), Y['basic'] + fam_total - fam_me, red)
+            t_me, _ = salaries_tax(base_me - e_me - x, Y['basic'] + fam_me + own_disability + dd_me, red)
+            t_sp, _ = salaries_tax(base_sp - e_sp - (pool - x), Y['basic'] + fam_total - fam_me + dd_sp, red)
             best_sep = min(best_sep, float((t_me + t_sp).min()))
 
     don_joint = min(don_paid, 0.35 * (me.donation_base + sp.donation_base))
     joint_ni = (me.nai + sp.nai - me.own_conc - sp.own_conc - q_tot - don_joint - rent - ars - hli_me - hli_sp - vh_total - sum(eld_ded))
-    t_joint, _ = salaries_tax(joint_ni, Y['married'] + fam_total + own_disability, red)
+    t_joint, _ = salaries_tax(joint_ni, Y['married'] + fam_total + own_disability + sum(eld_dd), red)
     t_joint = float(t_joint)
     return (t_joint, 'joint') if t_joint < best_sep else (best_sep, 'sep')
 
@@ -184,30 +193,37 @@ def rnd_case(rng):
     kids = rng.choice([0, 0, 0, 1, 2, 3]); p60 = rng.choice([0, 0, 1, 2, 3]); p55 = rng.choice([0, 0, 0, 1, 2])
     n_v = rng.choice([0, 0, 1, 2, 3]); n_e = rng.choice([0, 0, 0, 1, 2, 3])
     rent_on = rng.random() < 0.4; hli_on = rng.random() < 0.3
-    return dict(
+    case = dict(
         married=married, me=rnd_earner(rng), sp=rnd_earner(rng, rng.random() < 0.8),
         kids=kids, newborn=rng.randint(0, min(kids, 2)), p60=p60, p60_live=rng.randint(0, p60), p55=p55, p55_live=rng.randint(0, p55),
-        siblings=rng.choice([0, 0, 0, 1, 2]), disabled_deps=rng.choice([0, 0, 0, 1]), disabled_self=rng.random() < 0.1,
+        siblings=rng.choice([0, 0, 0, 1, 2]), disabled_self=rng.random() < 0.1,
         single_parent=rng.random() < 0.3, young_child=rng.random() < 0.25,
         rent=dict(on=rent_on, amount=rng.choice([30000, 96000, 180000, 360000]), months=rng.choice([12, 12, 12, 9, 3, 1]),
                   who=rng.choice(['me', 'spouse', 'both']) if married else 'me', others=rng.choice([0, 0, 0, 1, 2])),
         hli=dict(on=hli_on, amount=rng.choice([20000, 80000, 150000, 260000]), who=rng.choice(['me', 'spouse', 'both']) if married else 'me',
                  others=rng.choice([0, 0, 0, 1])),
         vhis=[(rng.choice([0, 3000, 6000, 9000, 20000]), rng.choice([0, 0, 4000, 9000])) for _ in range(n_v)],
-        elderly=[(rng.choice([0, 40000, 90000, 130000]), rng.choice([0, 0, 30000, 120000])) for _ in range(n_e)],
+        elderly=[(rng.choice([0, 40000, 90000, 130000]), rng.choice([0, 0, 30000, 120000]), rng.random() < 0.25) for _ in range(n_e)],
     )
+    c = case
+    c['disabled_kids'] = rng.choice([0, 0, 0, 1]) if c['kids'] else 0
+    c['disabled_p60'] = rng.choice([0, 0, 0, 1]) if c['p60'] else 0
+    c['disabled_sibs'] = rng.choice([0, 0, 1]) if c['siblings'] else 0
+    return c
 
 
 def page_state(c):
     W = {'me': 'a', 'spouse': 's', 'both': 'b'}
     st = dict(year='2025/26', mar='married' if c['married'] else 'single',
               a_kid=c['kids'], a_new=c['newborn'], a_p60=c['p60'], a_p60l=c['p60_live'], a_p55=c['p55'], a_p55l=c['p55_live'],
-              a_sib=c['siblings'], a_dd=c['disabled_deps'], a_dis=c['disabled_self'], a_sp=c['single_parent'], d_kidlive=c['young_child'],
+              a_sib=c['siblings'], a_kidd=c.get('disabled_kids', 0), a_p60d=c.get('disabled_p60', 0), a_sibd=c.get('disabled_sibs', 0),
+              a_dis=c['disabled_self'], a_sp=c['single_parent'], d_kidlive=c['young_child'],
               on_rent=c['rent']['on'], d_rent=str(c['rent']['amount']), h_m=str(c['rent']['months']), h_rwho=W[c['rent']['who']], h_ro=c['rent']['others'],
               on_hli=c['hli']['on'], d_hli=str(c['hli']['amount']), h_hwho=W[c['hli']['who']], h_ho=c['hli']['others'],
               on_exp=True, on_edu=True, on_tvc=True, on_don=True, on_ars=True, on_vhis=bool(c['vhis']), on_eld=bool(c['elderly']),
               vh=[{'a': str(a) if a else '', 's': str(s) if s else ''} for a, s in c['vhis']] or [{'a': '', 's': ''}],
-              el=[{'a': str(a) if a else '', 's': str(s) if s else ''} for a, s in c['elderly']] or [{'a': '', 's': ''}])
+              el=[{'a': str(e[0]) if e[0] else '', 's': str(e[1]) if e[1] else '', 'dd': len(e) > 2 and bool(e[2])}
+                  for e in c['elderly']] or [{'a': '', 's': ''}])
     n_extra = max(len(c['me']['extra_jobs']), len(c['sp']['extra_jobs']))
     jobs = []
     for i in range(n_extra):

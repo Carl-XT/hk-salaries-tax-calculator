@@ -41,6 +41,26 @@ const chan=compute('2025/26',st({mar:'married',inc_b:'335000',inc_b_s:'180000',o
 check('IRD Ex.5  Mr & Mrs Chan, salaries part only (rental income / personal assessment not modelled)',IRD+' — schedular basis',
   {way:chan.way,mr:chan.p.gross,mrs:chan.pp.gross,tax:chan.tax},{way:'sep',mr:2080,mrs:960,tax:0});
 
+// ---------- Disabled dependant allowance follows its dependant (IRO s.31A). Hand computations.
+{
+  const couple = st({mar: 'married', inc_b: '400000', inc_b_s: '400000'});
+  const both = s => ['2025/26', '2026/27'].map(y => compute(y, s));
+  const [k25, k26] = both({...couple, a_kid: 1, a_kidd: 1});
+  // 2025/26: one spouse 400,000 − 132,000 − 130,000 − 75,000 = 63,000 → 0 after the 3,000 reduction;
+  // the other 268,000 → 27,560 − 3,000 = 24,560. Split claims (child one side, disabled one the other) would give 16,820.
+  check('Disabled child: child and disabled dependant allowances go to the same spouse', 'IRO s.31A; hand computation',
+    {way: k25.way, tax25: k25.tax, tax26: k26.tax}, {way: 'sep', tax25: 24560, tax26: 26150});
+  check('Old form with one disabled-dependant count is read as a disabled child', 'Migration',
+    {tax: compute('2025/26', {...couple, a_kid: 1, a_dd: 1}).tax}, {tax: 24560});
+  const [e25, e26] = both({...couple, on_eld: true, el: [{a: '120000', s: '', dd: true}]});
+  // Fees (capped 100,000 / 110,000) and the 75,000 allowance land on the same spouse.
+  check('Care-home resident eligible for Disability Allowance: allowance follows the fees', 'IRO s.31A; hand computation',
+    {tax25: e25.tax, tax26: e26.tax}, {tax25: 25140, tax26: 27550});
+  const lone = st({inc_b: '900000', a_dd: 1});
+  check('A disabled dependant with no related claim adds nothing', 'IRO s.31A; hand computation',
+    {tax25: compute('2025/26', lone).tax, tax26: compute('2026/27', lone).tax}, {tax25: 109560, tax26: 110350});
+}
+
 // ---------- PwC Worldwide Tax Summaries, HK sample computation (YA 2026/27)
 const pwc=compute('2026/27',st({mar:'married',inc_b:'700000',d_mpf:'18000',a_kid:2,on_don:true,d_don:'3000'}));
 check('PwC 2026/27  married, spouse no income, 2 children, 700,000, MPF 18,000, donations 3,000','taxsummaries.pwc.com — HK sample computation',

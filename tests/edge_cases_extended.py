@@ -26,7 +26,7 @@ def E(m=0, n=12, b=0, mpf=0, exp=0, edu=0, tvc=0, ars=0, don=0, qdap=0, jobs=())
                 donation=don, qdap=qdap, extra_jobs=list(jobs))
 
 
-def add(cat, label, me=None, sp=None, married=False, kids=0, newborn=0, p60=0, p60l=0, p55=0, p55l=0, sib=0, dd=0,
+def add(cat, label, me=None, sp=None, married=False, kids=0, newborn=0, p60=0, p60l=0, p55=0, p55l=0, sib=0, kidd=0, p60d=0, sibd=0,
         dis=False, spar=False, young=False, rent=None, hli=None, vhis=(), eld=()):
     r = dict(on=False, amount=0, months=12, who='me', others=0)
     if rent: r.update(rent, on=True)
@@ -34,7 +34,7 @@ def add(cat, label, me=None, sp=None, married=False, kids=0, newborn=0, p60=0, p
     if hli: h.update(hli, on=True)
     CASES.append(dict(cat=cat, label=label, case=dict(
         married=married, me=me or E(), sp=sp or E(), kids=kids, newborn=newborn, p60=p60, p60_live=p60l, p55=p55,
-        p55_live=p55l, siblings=sib, disabled_deps=dd, disabled_self=dis, single_parent=spar, young_child=young,
+        p55_live=p55l, siblings=sib, disabled_kids=kidd, disabled_p60=p60d, disabled_sibs=sibd, disabled_self=dis, single_parent=spar, young_child=young,
         rent=r, hli=h, vhis=[tuple(v) for v in vhis], elderly=[tuple(v) for v in eld])))
 
 
@@ -216,8 +216,8 @@ for kids, nb in ((1, 1), (3, 2), (2, 2)):
 for p60, p60l, p55, p55l in ((1, 0, 0, 0), (1, 1, 0, 0), (4, 2, 0, 0), (0, 0, 2, 1), (2, 2, 2, 2), (8, 0, 0, 0)):
     add('K 供養父母', f'60+ {p60}（同住 {p60l}）55–59 {p55}（同住 {p55l}）', me=E(b=900000),
         p60=p60, p60l=p60l, p55=p55, p55l=p55l)
-for sib, dd in ((1, 0), (3, 0), (0, 1), (2, 2)):
-    add('K 兄弟姊妹及傷殘受養人', f'兄弟姊妹 {sib}，傷殘受養人 {dd}', me=E(b=900000), sib=sib, dd=dd)
+for sib, sibd in ((1, 0), (3, 0), (1, 1), (2, 2)):
+    add('K 兄弟姊妹及傷殘受養人', f'兄弟姊妹 {sib}，其中傷殘 {sibd}', me=E(b=900000), sib=sib, sibd=sibd)
 for kids in (0, 1, 3):
     add('K 單親', f'單親 {kids} 名子女', me=E(b=500000), kids=kids, spar=True)
 add('K 傷殘', '本人傷殘', me=E(b=500000), dis=True)
@@ -226,7 +226,7 @@ for mi, si in ((360000, 360000), (8000000, 300000), (300000, 8000000), (2000000,
     add('K 夫婦分配父母', f'兩位 60+ 父母；入息 {mi:,}/{si:,}', married=True, me=E(b=mi), sp=E(b=si), p60=2)
     add('K 子女畀邊個', f'兩名子女；入息 {mi:,}/{si:,}', married=True, me=E(b=mi), sp=E(b=si), kids=2)
 add('K 夫婦分配父母', '六位父母祖父母＋兄弟姊妹', married=True, me=E(b=500000), sp=E(b=450000), p60=4, p60l=2, p55=2, sib=2)
-add('K 子女', '九名子女加傷殘受養人，入息 0', kids=9, dd=2)
+add('K 子女', '九名子女，其中兩名傷殘，入息 0', kids=9, kidd=2)
 add('K 子女畀邊個', '一方用標準稅率，子女畀另一方', married=True, me=E(b=30000000), sp=E(b=600000), kids=3, newborn=1)
 
 # ---------------------------------------------------------------- L. couples (40)

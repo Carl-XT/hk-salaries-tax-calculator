@@ -21,6 +21,8 @@
 - Added help with official links for dependent siblings, disabled dependants, personal disability and assisted reproduction; remaining "advanced" headings are now questions; official sources now list the IRD calculator, allowances FAQ and assisted reproduction deduction.
 - 下年度試算保留新生 BB 數目（2025 年 4 月 1 日或之後出生可連續兩年申索），並新增回歸測試；出生日期提示改為「或之後」；月數及花紅欄位註明課稅年度為 4 月 1 日至翌年 3 月 31 日。
 - The next-year forecast keeps the newborn count (born on or after 1 April 2025: two years), with a regression check; the birth-date hint says "on or after"; months and bonus fields state that the tax year runs 1 April to 31 March.
+- 修正傷殘受養人免稅額分配：改為喺子女、60 歲以上父母、兄弟姊妹及院舍長者之下填寫，並跟隨同一受養人嘅申索人；夫婦分開評稅不再把兩項拆開申索。舊表格嘅單一數目按子女、父母、兄弟姊妹次序轉換。獨立引擎及延伸案例同步更新，並新增手算回歸測試。
+- Fixed disabled dependant allowances: entered under children, 60+ parents, siblings or care-home residents, and claimed by whoever claims that dependant; separately assessed couples can no longer split the two. Old forms' single count converts to children, then parents, then siblings. Independent engine and extended cases updated, with hand-computed regression checks.
 
 ## v0.1.0-beta.1 · 2026-12-09
 
