@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .foot .wrap{display:flex;flex-wrap:wrap;gap:8px 24px}
 .foot a{color:var(--ink)}
 </style>
-<div class="notice"><div class="wrap"><span><b data-t="pvH">數字唔會上傳</b><span data-t="pvT">：只喺你部機計算同保存，想留底請下載 PDF。</span></span><span data-t="pvD">結果只供參考，以稅務局評稅為準。</span></div></div>
+<div class="notice"><div class="wrap"><span><b data-t="pvH">數字唔會上傳</b><span data-t="pvT">：只喺目前頁面計算，唔會保存。重新整理或關閉後資料會清除。</span></span><span data-t="pvD">結果只供參考，以稅務局評稅為準。</span></div></div>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-block:clamp(20px,3vw,36px) 48px;align-items:start}
@@ -184,13 +184,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="row"><div class="lb"><span data-t="l_mar">婚姻狀況</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></div><div class="seg" role="group" id="mSeg" style="justify-self:end"><button data-v="single" aria-pressed="true" data-t="single">單身</button><button data-v="married" aria-pressed="false" data-t="married">已婚</button></div>
       <div class="tip" hidden data-h="t_mar"><ul><li>另一半冇要交薪俸稅嘅入息：直接申索已婚人士免稅額，唔使揀合併評稅。</li><li>兩個都有收入：預設分開評稅。如果其中一個收入低過自己嘅免稅額，合併評稅通常會慳啲。呢度兩種都會計，顯示較低嗰個。</li><li>合併評稅要兩個人都同意，每年揀一次。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/salariestax/jointassessment.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-    <div class="row two ym"><label for="inc_y"><span data-t="l_y">全年總入息</span><small data-t="h_y">未扣強積金；人工、花紅、雙糧、OT、佣金、津貼都計</small></label><div class="money"><span>HK$</span><input id="inc_y" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="inc_y_s" inputmode="numeric"></div></div>
+    <div class="row two ym"><label for="inc_y"><span data-t="l_y">全年總入息</span><small data-t="h_y">未扣強積金；人工、花紅、雙糧、OT、佣金、津貼都計</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_y" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_y_s" inputmode="numeric"></div></div>
     <div class="row"><div class="lb"><button type="button" class="chip" id="incHelp"></button></div></div>
     <div class="row mm"><div class="lb"><b id="helpH"></b></div></div>
     <div class="row jobH hide mm" id="job1H"><b data-t="job1">第 1 份工</b></div>
-    <div class="row two mm"><label for="inc_m"><span data-t="l_m">每月人工</span><small data-t="h_m">未扣強積金嘅底薪</small></label><div class="money"><span>HK$</span><input id="inc_m" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="inc_m_s" inputmode="numeric"></div></div>
-    <div class="row two mm"><label for="inc_n"><span data-t="l_n">課稅年度內做咗幾多個月</span><small data-t="h_n">4 月 1 日至翌年 3 月 31 日；唔足一個月可以填小數，例如 2.5</small></label><div class="money"><input id="inc_n" inputmode="decimal" placeholder="12"></div><div class="money c2"><input id="inc_n_s" inputmode="decimal" placeholder="12"></div></div>
-    <div class="row two mm"><label for="inc_b"><span data-t="l_b">花紅、雙糧、津貼</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_b">課稅年度內加埋，冇就填 0</small></label><div class="money"><span>HK$</span><input id="inc_b" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="inc_b_s" inputmode="numeric"></div>
+    <div class="row two mm"><label for="inc_m"><span data-t="l_m">每月人工</span><small data-t="h_m">未扣強積金嘅底薪</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_m" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_m_s" inputmode="numeric"></div></div>
+    <div class="row two mm"><label for="inc_n"><span data-t="l_n">課稅年度內做咗幾多個月</span><small data-t="h_n">4 月 1 日至翌年 3 月 31 日；唔足一個月可以填小數，例如 2.5</small></label><div class="money"><input autocomplete="off" id="inc_n" inputmode="decimal" placeholder="12"></div><div class="money c2"><input autocomplete="off" id="inc_n_s" inputmode="decimal" placeholder="12"></div></div>
+    <div class="row two mm"><label for="inc_b"><span data-t="l_b">花紅、雙糧、津貼</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_b">課稅年度內加埋，冇就填 0</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_b" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_b_s" inputmode="numeric"></div>
       <div class="tip" hidden data-h="t_b"><ul><li>要報稅嘅入息包括人工、花紅、佣金、各種津貼、假期旅費，同埋老闆幫你俾嘅開支。</li><li>公司提供宿舍嘅話，要另外加「租值」（一般係嗰份工入息扣除開支後嘅 10%），請喺下面「公司提供住所／報銷租金」嗰項填寫。</li><li>法定範圍內嘅遣散費、長期服務金，同埋老闆供嘅強積金，一般唔使課稅。</li></ul></div></div>
     <div id="jobList" class="mm"></div>
     <div class="row mm"><div class="lb"><button type="button" class="chip addJob" id="jobAdd" data-t="jobAdd">＋ 加一份工</button><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_job">轉過工、同時做兼職，每份工分開填</small></div>
@@ -200,10 +200,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="hint" data-t="extraH">大部分人唔使理下面兩項，有相關情況先填。</div>
     <details class="more" id="housingMore"><summary data-t="hbTitle">公司提供住所或者報銷租金？</summary><div id="housingJobs"></div></details>
     <details class="more" id="otherMore"><summary data-t="otherAsk">有股份期權收益或者董事袍金？</summary>
-      <div class="row two"><label for="inc_other"><span data-t="otherLabel">股份期權收益、董事袍金等</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="otherHint">全年總額；冇就唔使填</small></label><div class="money"><span>HK$</span><input id="inc_other" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="inc_other_s" inputmode="numeric"></div>
+      <div class="row two"><label for="inc_other"><span data-t="otherLabel">股份期權收益、董事袍金等</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="otherHint">全年總額；冇就唔使填</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_other" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_other_s" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_other"><ul><li>填已確定要交薪俸稅、但唔計入住所租值同 MPF 入息基數嘅全年總額，例如已實現股份期權收益、獨立非執行董事袍金（唔屬提供住所嘅僱主或其關聯公司入息）。</li><li>一般佣金、津貼、受僱董事薪酬及應計入租值嘅股份獎勵等，請按所屬工作填寫；如有需要，手動修正 MPF 同住所嗰項嘅入息。唔好重複填寫。</li><li>呢度唔會幫你計期權收益、判斷豁免或者分攤海外收入。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">稅務局說明 ↗</a></div>
       </div></details>
-    <div class="row two"><label for="d_mpf"><span data-t="l_mpf">強積金強制性供款</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_mpf">按每月人工自動估算；請同糧單核對，唔同就直接改</small></label><div class="cell"><div class="money auto" id="mpfBox"><span>HK$</span><input id="d_mpf" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip"></button></div><div class="cell c2"><div class="money auto" id="mpfBox_s"><span>HK$</span><input id="d_mpf_s" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip_s"></button></div>
+    <div class="row two"><label for="d_mpf"><span data-t="l_mpf">強積金強制性供款</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_mpf">按每月人工自動估算；請同糧單核對，唔同就直接改</small></label><div class="cell"><div class="money auto" id="mpfBox"><span>HK$</span><input autocomplete="off" id="d_mpf" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip"></button></div><div class="cell c2"><div class="money auto" id="mpfBox_s"><span>HK$</span><input autocomplete="off" id="d_mpf_s" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip_s"></button></div>
       <div class="tip" hidden data-h="t_mpf"><ul><li>按每月人工 5% 計，每月最多 1,500，全年最多 18,000；月入低過 7,100 唔使供。</li><li>出花紅嗰個月按人工加花紅計，但同樣每月最多 1,500。</li><li>自願性供款（VC）唔扣得稅，要供入 TVC 戶口先得。老闆供嗰份同你個稅無關。</li><li>新入職頭 30 日（同其後唔完整嘅糧期）唔使供；自動計當每個月都有供，同糧單唔同就直接改。</li></ul><a href="https://www.ird.gov.hk/eng/pdf/pam40e.pdf" target="_blank" rel="noopener">稅務局扣除指南 ↗</a></div></div>
   </section>
 
@@ -218,7 +218,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <div class="tip" hidden data-h="t_new"><ul><li>2025/26：出世嗰年多一份子女免稅額。</li><li>2026/27 起：2025 年 4 月 1 日或之後出世嘅 BB，出世後頭兩個課稅年度都多一份。</li><li>暫繳稅單冇計 BB 嘅話，可以申請緩繳。</li></ul><a href="https://www.ird.gov.hk/eng/faq/budget2026_27.htm" target="_blank" rel="noopener">稅務局 FAQ ↗</a></div></div>
     <div class="row t2"><div class="lb"><span data-t="l_ddsub">其中：合資格傷殘</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ddsub">合資格攞政府傷殘津貼；每位另加 75,000</small></div><div class="step" data-k="a_kidd"></div>
       <div class="tip" hidden data-h="t_dd"><ul><li>喺對應嘅受養人下面填：佢合資格根據政府傷殘津貼計劃領取津貼，每位另加 75,000。</li><li>呢份免稅額跟住嗰位受養人：邊個申索佢嘅子女、兄弟姊妹或者供養父母免稅額（或者佢嘅長者院費），就由邊個申索。</li><li>院舍長者喺「長者住宿照顧開支」逐位剔；另一半合資格就剔「另一半係合資格傷殘人士」。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
-    <div class="row sOnly"><label for="a_sp"><span data-t="l_spar">單親</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_spar">自己一個湊仔女</small></label><div class="chk"><input type="checkbox" id="a_sp"></div>
+    <div class="row sOnly"><label for="a_sp"><span data-t="l_spar">單親</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_spar">自己一個湊仔女</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="a_sp"></div>
       <div class="tip" hidden data-h="t_spar"><ul><li>年內獨力或者主力照顧仔女嘅日常起居；淨係俾贍養費唔計。</li><li>一般適用於未婚、喪偶、離婚或者分居人士，同時要符合子女免稅額條件。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
       </div></div>
     <div class="it"><button type="button" class="tg" data-on="fp" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_fp">我有供養父母或者祖父母</span><small data-t="ih_fp">佢要通常喺香港住；60 歲或以上，或者 55–59 歲</small></button>
@@ -240,9 +240,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <div class="tip" hidden data-h="t_sib"><ul><li>你或者另一半供養嘅未婚兄弟姊妹（包括另一半嘅兄弟姊妹），年內任何時間：未滿 18 歲；18 至未滿 25 歲讀緊全日制；或者 18 歲或以上因為身體或者精神傷殘唔能夠做嘢。</li><li>每位 37,500。同一位兄弟姊妹只可以由一個人申索。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row t2"><div class="lb"><span data-t="l_ddsub">其中：合資格傷殘</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ddsub">合資格攞政府傷殘津貼；每位另加 75,000</small></div><div class="step" data-k="a_sibd"></div>
       <div class="tip" hidden data-h="t_dd"><ul><li>喺對應嘅受養人下面填：佢合資格根據政府傷殘津貼計劃領取津貼，每位另加 75,000。</li><li>呢份免稅額跟住嗰位受養人：邊個申索佢嘅子女、兄弟姊妹或者供養父母免稅額（或者佢嘅長者院費），就由邊個申索。</li><li>院舍長者喺「長者住宿照顧開支」逐位剔；另一半合資格就剔「另一半係合資格傷殘人士」。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
-    <div class="row"><label for="a_dis"><span data-t="l_dis">本人係合資格傷殘人士</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></label><div class="chk"><input type="checkbox" id="a_dis"></div>
+    <div class="row"><label for="a_dis"><span data-t="l_dis">本人係合資格傷殘人士</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></label><div class="chk"><input autocomplete="off" type="checkbox" id="a_dis"></div>
       <div class="tip" hidden data-h="t_dis"><ul><li>你本人合資格根據政府傷殘津貼計劃領取津貼，就可以申索 75,000。</li><li>只係有傷殘、但唔合資格攞傷殘津貼，就唔可以申索。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
-    <div class="row mOnly"><label for="a_dis_s"><span data-t="spDis">另一半係合資格傷殘人士</span></label><div class="chk"><input type="checkbox" id="a_dis_s"></div></div>
+    <div class="row mOnly"><label for="a_dis_s"><span data-t="spDis">另一半係合資格傷殘人士</span></label><div class="chk"><input autocomplete="off" type="checkbox" id="a_dis_s"></div></div>
       </div></div>
   </details>
 
@@ -259,58 +259,58 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="hli" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_hli">我供緊自己住嘅樓</span><small data-t="ih_hli">計嘅係樓按利息，唔係還本金</small></button>
      <div class="body" id="b_hli" hidden>
-      <div class="row"><label for="d_hli"><span data-t="l_hliamt">成筆樓按課稅年度內嘅利息</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small id="hliHint"></small></label><div class="money"><span>HK$</span><input id="d_hli" inputmode="numeric"></div>
+      <div class="row"><label for="d_hli"><span data-t="l_hliamt">成筆樓按課稅年度內嘅利息</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small id="hliHint"></small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_hli" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_hli"><ul><li>填成筆樓按嘅利息，唔係你嗰份；聯名業主會自動攤分。</li><li>自住、向認可機構借嘅樓按。聯名業主按業權攤分利息同上限（預設平均分，可填實際業權）；一世最多 20 個課稅年度。</li><li>上限唔按月數攤分：年中先買樓，照用全年上限。</li><li>業主另一半冇應課稅收入，可以提名你申索。</li><li>額外 20,000 只限同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女連續同住最少 6 個月（稅務局局長可以接納較短期間）；租金同供樓利息嘅額外扣除加埋，一世最多用 19 個課稅年度。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/deductions/homeloan.htm" target="_blank" rel="noopener">供樓利息 ↗</a><a href="https://www.ird.gov.hk/eng/tax/eg_ahli.htm" target="_blank" rel="noopener">年中由租轉供例子 ↗</a><a href="https://www.ird.gov.hk/chi/faq/adc.htm" target="_blank" rel="noopener">額外扣除 ↗</a></div></div>
       <div class="row mOnly"><div class="lb"><span data-t="l_hwho">業主</span></div><div class="seg" role="group" id="hWhoSeg" style="justify-self:end"><button data-v="a" aria-pressed="true" data-t="w_a">你</button><button data-v="s" aria-pressed="false" data-t="w_s">另一半</button><button data-v="b" aria-pressed="false" data-t="w_b">兩個都係</button></div></div>
       <div class="row"><div class="lb"><span data-t="l_ho">其他聯名業主人數</span><small data-t="h_oth">唔計你同另一半；冇就 0</small></div><div class="step" data-k="h_ho"></div></div>
       <details class="more" id="shareMore"><summary data-t="shareTitle">各業主嘅業權比例唔一樣？</summary>
-       <div class="row" id="shareA"><label for="h_share"><span data-t="shareA">你嘅業權比例</span><small data-t="shareHint">留空按業主數目平均分配（無其他業主時，自動計餘額）</small></label><div class="money"><input id="h_share" inputmode="decimal"><span>%</span></div></div>
-       <div class="row" id="shareS"><label for="h_share_s"><span data-t="shareS">另一半嘅業權比例</span><small data-t="shareHint">留空按業主數目平均分配（無其他業主時，自動計餘額）</small></label><div class="money"><input id="h_share_s" inputmode="decimal"><span>%</span></div></div>
+       <div class="row" id="shareA"><label for="h_share"><span data-t="shareA">你嘅業權比例</span><small data-t="shareHint">留空按業主數目平均分配（無其他業主時，自動計餘額）</small></label><div class="money"><input autocomplete="off" id="h_share" inputmode="decimal"><span>%</span></div></div>
+       <div class="row" id="shareS"><label for="h_share_s"><span data-t="shareS">另一半嘅業權比例</span><small data-t="shareHint">留空按業主數目平均分配（無其他業主時，自動計餘額）</small></label><div class="money"><input autocomplete="off" id="h_share_s" inputmode="decimal"><span>%</span></div></div>
        <p class="hint" id="shareError" hidden data-t="shareError">請核對業權比例：每位業主須大於 0%，總和唔可以超過 100%；冇其他業主時總和須等於 100%。</p>
       </details>
-      <div class="row kidH"><label for="d_kidlive2"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月；上限加 20,000</small></label><div class="chk"><input type="checkbox" id="d_kidlive2"></div></div>
+      <div class="row kidH"><label for="d_kidlive2"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月；上限加 20,000</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="d_kidlive2"></div></div>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="rent" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_rent">我租樓住</span><small data-t="ih_rent">有書面租約兼打咗釐印；租住期間你同另一半都冇香港住宅物業</small></button>
      <div class="body" id="b_rent" hidden>
       <div id="eligibleRentFields" hidden>
-       <div class="row"><label for="rentEligible" data-t="rentEligible">合資格月份實付租金（成份租約）</label><div class="money"><span>HK$</span><input id="rentEligible" inputmode="numeric" aria-describedby="rentPeriodNote"></div></div>
-       <div class="row"><label for="monthsEligible" data-t="monthsEligible">合資格租住月數</label><div class="money"><input id="monthsEligible" inputmode="numeric" aria-describedby="rentPeriodNote"></div></div>
+       <div class="row"><label for="rentEligible" data-t="rentEligible">合資格月份實付租金（成份租約）</label><div class="money"><span>HK$</span><input autocomplete="off" id="rentEligible" inputmode="numeric" aria-describedby="rentPeriodNote"></div></div>
+       <div class="row"><label for="monthsEligible" data-t="monthsEligible">合資格租住月數</label><div class="money"><input autocomplete="off" id="monthsEligible" inputmode="numeric" aria-describedby="rentPeriodNote"></div></div>
        <p class="hint" id="rentPeriodNote"><span data-t="rentPeriodNote">扣除你或配偶獲僱主提供住所或報銷租金嘅月份。留空時用欄內嘅估算值。</span> <span id="rentMonthsLimit"></span></p>
        <small id="eligibleRentHint"></small>
       </div>
       <p class="note bothOnly" data-t="n_both">你兩樣都剔咗：租金只計未買樓之前嘅月份，請填買樓前合資格嘅租金同月數。</p>
-      <div class="row"><label for="d_rent"><span data-t="l_rentamt">成份租約課稅年度內嘅租金</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small id="rentHint"></small></label><div class="money"><span>HK$</span><input id="d_rent" inputmode="numeric"></div>
+      <div class="row"><label for="d_rent"><span data-t="l_rentamt">成份租約課稅年度內嘅租金</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small id="rentHint"></small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_rent" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_rent"><ul><li>填成份租約喺課稅年度內嘅租金，唔係你嗰份；上限會按租客人數同月數自動攤分。</li><li>要有書面兼打咗釐印嘅租約，單位係你嘅主要居所。上限 100,000 按租咗嘅月數同租客人數攤分；夫婦同住只計一份上限，可以協議點分，呢度會揀最慳稅嘅分法。</li><li>以下期間嘅租金唔扣得：你或者另一半持有香港住宅物業、住公屋、向屋企人或者自己控制嘅公司租、僱主提供或者資助住屋。</li><li>年中買樓搬入：租金只計買樓之前嘅月份，之後計供樓利息，兩樣可以同一年扣。</li><li>額外 20,000 只限同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女連續同住最少 6 個月（稅務局局長可以接納較短期間）；租金同供樓利息嘅額外扣除加埋，一世最多用 19 個課稅年度。</li></ul><a href="https://www.ird.gov.hk/eng/tax/budget/eg_domestic_rent.htm" target="_blank" rel="noopener">租金計算例子 ↗</a><a href="https://www.ird.gov.hk/eng/tax/eg_ahli.htm" target="_blank" rel="noopener">年中由租轉供例子 ↗</a><a href="https://www.ird.gov.hk/chi/faq/adc.htm" target="_blank" rel="noopener">額外扣除 ↗</a></div></div>
       <div class="row mOnly"><div class="lb"><span data-t="l_rwho">租約上嘅租客</span></div><div class="seg" role="group" id="rWhoSeg" style="justify-self:end"><button data-v="a" aria-pressed="true" data-t="w_a">你</button><button data-v="s" aria-pressed="false" data-t="w_s">另一半</button><button data-v="b" aria-pressed="false" data-t="w_b">兩個都係</button></div></div>
-      <div class="row"><label for="d_kidlive"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月；上限加 20,000</small></label><div class="chk"><input type="checkbox" id="d_kidlive"></div></div>
+      <div class="row"><label for="d_kidlive"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月；上限加 20,000</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="d_kidlive"></div></div>
       <div class="row"><div class="lb"><span data-t="l_ro">其他租客人數</span><small data-t="h_oth">唔計你同另一半；冇就 0</small></div><div class="step" data-k="h_ro"></div></div>
       <details class="more" id="rMore"><summary data-t="l_more">租咗唔夠 12 個月？</summary>
-       <div class="row"><label for="h_m"><span data-t="l_hm">課稅年度內租咗幾多個月</span><small data-t="h_hm">上限按月數攤分</small></label><div class="money"><input id="h_m" inputmode="numeric" placeholder="12"></div></div>
+       <div class="row"><label for="h_m"><span data-t="l_hm">課稅年度內租咗幾多個月</span><small data-t="h_hm">上限按月數攤分</small></label><div class="money"><input autocomplete="off" id="h_m" inputmode="numeric" placeholder="12"></div></div>
       </details>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="tvc" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_tvc">我有供 TVC 或者買延期年金</span><small data-t="ih_tvc">強積金以外、寫明「可扣稅」嘅自願供款或者年金保單</small></button>
      <div class="body" id="b_tvc" hidden>
       <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-      <div class="row two"><label for="d_tvc"><span data-t="tvcOnly">可扣稅自願性供款（TVC）</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_tvc">兩樣加埋上限 60,000</small></label><div class="money"><span>HK$</span><input id="d_tvc" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="d_tvc_s" inputmode="numeric"></div>
+      <div class="row two"><label for="d_tvc"><span data-t="tvcOnly">可扣稅自願性供款（TVC）</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_tvc">兩樣加埋上限 60,000</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_tvc" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_tvc_s" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_tvc"><ul><li>TVC 要供入強積金計劃嘅「可扣稅自願性供款戶口」；延期年金要係保監局認證嘅合資格保單。</li><li>兩樣加埋每年上限 60,000，按 4 月 1 日至翌年 3 月 31 日實際俾咗幾多計。</li><li>TVC 同強制性供款一樣，一般要到 65 歲先可以攞返。</li></ul><a href="https://www.ird.gov.hk/eng/pdf/pam40e.pdf" target="_blank" rel="noopener">稅務局扣除指南 ↗</a></div></div>
-       <div class="row two"><label for="d_qdap"><span data-t="qdapOnly">合資格延期年金保費</span><small data-t="qdapHint">夫婦可以協議分配；先扣各自 TVC</small></label><div class="money"><span>HK$</span><input id="d_qdap" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="d_qdap_s" inputmode="numeric"></div></div>
+       <div class="row two"><label for="d_qdap"><span data-t="qdapOnly">合資格延期年金保費</span><small data-t="qdapHint">夫婦可以協議分配；先扣各自 TVC</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_qdap" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_qdap_s" inputmode="numeric"></div></div>
       </div></div>
     <div class="it"><button type="button" class="tg" data-on="don" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_don">我有捐錢</span><small data-t="ih_don">俾有收據嘅認可慈善機構，全年最少 100</small></button>
      <div class="body" id="b_don" hidden>
       <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-      <div class="row two"><label for="d_don"><span data-t="l_amt">課稅年度內俾咗幾多</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_don">上限係入息嘅 35%</small></label><div class="money"><span>HK$</span><input id="d_don" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="d_don_s" inputmode="numeric"></div>
+      <div class="row two"><label for="d_don"><span data-t="l_amt">課稅年度內俾咗幾多</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_don">上限係入息嘅 35%</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_don" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_don_s" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_don"><ul><li>只限獲豁免繳稅嘅慈善機構（《稅務條例》第 88 條），全年你同另一半（如適用）加埋最少 100。</li><li>上限係入息扣除工作支出之後嘅 35%。</li></ul><a href="https://www.ird.gov.hk/eng/pdf/s88list_emb.pdf" target="_blank" rel="noopener">第 88 條機構名單 ↗</a></div></div>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="edu" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_edu">我有讀書或者考專業試</span><small data-t="ih_edu">例如大學、副學士、VTC、持續進修課程，或者專業資格試；要同工作有關</small></button>
      <div class="body" id="b_edu" hidden>
       <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-      <div class="row two"><label for="d_edu"><span data-t="l_amt">課稅年度內俾咗幾多</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_edu">上限 100,000</small></label><div class="money"><span>HK$</span><input id="d_edu" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="d_edu_s" inputmode="numeric"></div>
+      <div class="row two"><label for="d_edu"><span data-t="l_amt">課稅年度內俾咗幾多</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_edu">上限 100,000</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_edu" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_edu_s" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_edu"><ul><li>為咗取得或者維持現職或將來工作所需資格而讀嘅「訂明課程」：學費、考試費，同埋向課程主辦機構買嘅必需教材。</li><li>大學、大專、VTC、持續進修學院、專業團體等認可機構嘅課程都計；專業團體舉辦嘅資格試考試費，冇讀課程都可以扣。專業持續進修（CPD）課程都得。</li><li>同工作無關嘅興趣班（例如煮飯、樂器）唔計。</li><li>自修、自己買參考書唔計；公司已經報銷嘅部分唔扣得。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/deductions/selfeducation.htm" target="_blank" rel="noopener">官方說明 ↗</a><a href="https://www.ird.gov.hk/eng/faq/see.htm" target="_blank" rel="noopener">稅務局 FAQ ↗</a></div></div>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="exp" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_exp">份工要我自己出錢嘅開支</span><small data-t="ih_exp">例如公司要求嘅專業團體年費；交通、食飯唔計</small></button>
      <div class="body" id="b_exp" hidden>
       <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-      <div class="row two"><label for="d_exp"><span data-t="l_amt">課稅年度內俾咗幾多</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_exp">完全、純粹及必須為份工而俾</small></label><div class="money"><span>HK$</span><input id="d_exp" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="d_exp_s" inputmode="numeric"></div>
+      <div class="row two"><label for="d_exp"><span data-t="l_amt">課稅年度內俾咗幾多</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_exp">完全、純粹及必須為份工而俾</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_exp" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_exp_s" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_exp"><ul><li>法例要求「完全、純粹及必須」為賺呢份入息而俾，門檻好嚴，被拒好常見。</li><li>工作必須嘅專業團體年費一般扣得；返工交通、食晏、一般衫褲鞋襪唔扣得。讀書嘅錢請填「個人進修」。</li></ul><a href="https://www.ird.gov.hk/eng/pdf/pam40e.pdf" target="_blank" rel="noopener">稅務局扣除指南 ↗</a></div></div>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="eld" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_eld">屋企長者住安老院，院費我俾</span><small data-t="ih_eld">父母或者祖父母，60 歲或以上</small></button>
@@ -324,7 +324,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="it"><button type="button" class="tg" data-on="ars" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_ars">我做緊輔助生育，例如 IVF</span><small data-t="ih_ars">俾持牌機構嘅費用</small></button>
      <div class="body" id="b_ars" hidden>
       <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-      <div class="row two"><label for="d_ars"><span data-t="l_amt">課稅年度內俾咗幾多</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ars">夫婦合共上限 100,000</small></label><div class="money"><span>HK$</span><input id="d_ars" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input id="d_ars_s" inputmode="numeric"></div>
+      <div class="row two"><label for="d_ars"><span data-t="l_amt">課稅年度內俾咗幾多</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ars">夫婦合共上限 100,000</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_ars" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_ars_s" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_ars"><ul><li>你同／或另一半因為醫療原因，喺持牌中心接受輔助生育服務而俾嘅費用。</li><li>每年上限 100,000；夫婦合共都係 100,000，可以自己分配。喺俾錢嗰個課稅年度申索。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ars.htm" target="_blank" rel="noopener">稅務局說明 ↗</a></div></div>
      </div></div>
   </details>
@@ -333,7 +333,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="chead"><div class="sh"><span class="sn" id="sn4">4</span><h2 data-t="s4">下一張稅單</h2></div><span class="st" id="st4"></span></div>
     <p class="hint" data-t="s4h">2025/26 嘅最終稅同 2026/27 嘅暫繳稅會喺同一張稅單出現。大部分人第一期喺 2027 年 1 月交、第二期喺 4 月交，實際日期以你張稅單為準。</p>
     <div class="row"><div class="lb"><span data-t="q_paid">之前有冇交過 2025/26 暫繳稅？</span></div><div class="seg" role="group" id="paidSeg" style="justify-self:end"><button data-v="u" aria-pressed="true" data-t="pU">唔清楚</button><button data-v="n" aria-pressed="false" data-t="pN">冇</button><button data-v="y" aria-pressed="false" data-t="pY">有</button></div></div>
-    <div class="row t2" id="paidRow"><label for="c_paid"><span data-t="l_paid">已交金額（已婚填兩個人加埋）</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_paid">睇返舊年張稅單</small></label><div class="money"><span>HK$</span><input id="c_paid" inputmode="numeric"></div>
+    <div class="row t2" id="paidRow"><label for="c_paid"><span data-t="l_paid">已交金額（已婚填兩個人加埋）</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_paid">睇返舊年張稅單</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="c_paid" inputmode="numeric"></div>
       <div class="tip" hidden data-h="t_paid"><ul><li>暫繳稅一般用上一年度嘅入息預先估本年度嘅稅，年度完結後多退少補。</li><li>多咗免稅額或者扣除、入息預計明顯減少、或者冇再打工，可以書面申請緩繳。限期係繳款日前 28 日，或者通知書發出後 14 日內，以較遲者為準。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/taxfiling/object/provisional.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <details class="more" id="forecastMore"><summary data-t="forecastTitle">預計下年收入或者扣除會明顯唔同？</summary>
       <p class="hint" data-t="forecastHint">預設沿用本年度資料；可以另外試算下年度預計稅款。正式暫繳稅仍以稅單為準。</p>
@@ -513,7 +513,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   </div>
 </section>
 
-<footer class="foot"><div class="wrap"><span data-t="ftD">輸入嘅數字只儲存喺你自己嘅瀏覽器，方便下次打開。</span><span id="releaseVersion">v0.1.0-beta.1</span><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator" target="_blank" rel="noopener" id="repoLink">GitHub 原始碼</a><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">GitHub 提出建議／報告問題</a><a id="feedbackEmail" href="mailto:carl.xutao@outlook.com">電郵：carl.xutao@outlook.com</a><span id="fontPrivacy">網頁字型由 Google Fonts 提供；載入字型不會傳送表格數字。</span></div></footer>
+<footer class="foot"><div class="wrap"><span data-t="ftD">唔會保存填寫資料；如要留底，請自行下載 PDF 或 CSV。</span><span id="releaseVersion">v0.1.0-beta.1</span><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator" target="_blank" rel="noopener" id="repoLink">GitHub 原始碼</a><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">GitHub 提出建議／報告問題</a><a id="feedbackEmail" href="mailto:carl.xutao@outlook.com">電郵：carl.xutao@outlook.com</a><span id="fontPrivacy">網頁字型由 Google Fonts 提供；載入字型不會傳送表格數字。</span></div></footer>
 <div id="printArea"></div>
 <button type="button" class="mbar away" id="mbar"><span><span id="mLab"></span><span class="smp hide" id="mSample"></span></span><span class="mR"><span class="num" id="mBig">HK$ 0</span><small data-t="mGo">睇明細</small></span></button>
 
@@ -590,9 +590,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     hans: {
       title: '香港薪俸税傻瓜式计算器',
       pvH: '数字不会上传',
-      pvT: '：只在你的设备上计算和保存，需要留底请下载 PDF。',
+      pvT: '：只在当前页面计算，不保存资料。刷新或关闭页面后清除。',
       pvD: '结果仅供参考，以税务局评税为准。',
-      ftD: '输入的数字只保存在你自己的浏览器，方便下次打开。',
+      ftD: '不保存填写资料；需要留底请自行下载 PDF 或 CSV。',
       sub: '填几个数字，马上知道要交多少税，以及怎样可以少交一点税。',
       s1: '你的收入',
       s1h: '示例数字，改成你的就行。',
@@ -828,9 +828,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     en: {
       title: 'Hong Kong Salaries Tax Calculator, Made Easy',
       pvH: 'Nothing is uploaded',
-      pvT: ': figures are calculated and saved only on your device. Download the PDF to keep a copy.',
+      pvT: ': figures are calculated in this page only, never saved by the calculator. Reload or close to clear them.',
       pvD: 'Estimates only; the IRD assessment is final.',
-      ftD: 'Your figures are kept only in your own browser, for next time.',
+      ftD: 'No form data is saved. Download a PDF or CSV if you want a copy.',
       sub: 'Enter a few numbers to see how much salaries tax you will pay, and how to pay less.',
       s1: 'Your income',
       s1h: 'Sample figures; replace with yours.',
@@ -1540,7 +1540,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     mpfMan: false,
     mpfMan_s: false
   };
-  const KEY = 'hk-salaries-tax-v4';
+  // Never persist any form data or preferences. Remove only our own legacy keys.
+  function purgeLegacyData() {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      try {
+        const storage = window[name];
+        for (const key of Object.keys(storage))
+          if (/^hk-salaries-tax-v\d+$/.test(key)) storage.removeItem(key);
+      } catch (_) { /* storage may be disabled or unavailable for file URLs */ }
+    }
+  }
   const $ = id => document.getElementById(id);
   const Y0 = {},
     H0 = {};
@@ -2523,14 +2532,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('helpH').textContent = l.helpH;
     $('helpH').closest('.row').classList.toggle('modeOff', !open);
   }
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(S));
-    } catch (e) {}
-  }
   function run() {
     render();
-    save();
   }
 
   /* ================================================================
@@ -2554,19 +2557,19 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           (S[key].length > 1
             ? '<button type="button" class="vhx" data-del="' + i + '">' + l.vhDel + '</button>'
             : '') +
-          '</div><div class="money"><span>HK$</span><input inputmode="numeric" data-i="' +
+          '</div><div class="money"><span>HK$</span><input autocomplete="off" inputmode="numeric" data-i="' +
           i +
           '" data-w="a" aria-label="' +
           cfg.lab(l)(i + 1) +
           ' · ' +
           ((T[S.lang] || {}).colYou || Y0.colYou) +
-          '"></div><div class="money c2"><span>HK$</span><input inputmode="numeric" data-i="' +
+          '"></div><div class="money c2"><span>HK$</span><input autocomplete="off" inputmode="numeric" data-i="' +
           i +
           '" data-w="s" aria-label="' +
           cfg.lab(l)(i + 1) +
           ' · ' +
           ((T[S.lang] || {}).colSp || Y0.colSp) +
-          '"></div>'+ (key==='el'?'<div class="overlap-row">'+hx().overlap+'<select class="overlap-select" data-ov="'+i+'">'+hx().ov.map((v,j)=>'<option value="'+j+'" '+((+r.overlap||0)===j?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+'<label class="overlap-row"><input type="checkbox" data-dd="'+i+'" '+(r.dd?'checked':'')+'> '+hx().dd+'</label>':'')+'</div>'
+          '"></div>'+ (key==='el'?'<div class="overlap-row">'+hx().overlap+'<select autocomplete="off" class="overlap-select" data-ov="'+i+'">'+hx().ov.map((v,j)=>'<option value="'+j+'" '+((+r.overlap||0)===j?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+'<label class="overlap-row"><input autocomplete="off" type="checkbox" data-dd="'+i+'" '+(r.dd?'checked':'')+'> '+hx().dd+'</label>':'')+'</div>'
       )
       .join('');
     listSync(key);
@@ -2590,7 +2593,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if (!Array.isArray(S.jobs)) S.jobs = [];
     const cell = (i, f, money, lab) =>
       '<div class="money' + (f.endsWith('_s') ? ' c2' : '') + '">' + (money ? '<span>HK$</span>' : '') +
-      '<input inputmode="' + (f.startsWith('n') ? 'decimal' : 'numeric') + '" data-j="' + i + '" data-f="' + f + '" aria-label="' + lab + '"></div>';
+      '<input autocomplete="off" inputmode="' + (f.startsWith('n') ? 'decimal' : 'numeric') + '" data-j="' + i + '" data-f="' + f + '" aria-label="' + lab + '"></div>';
     const row = (i, f, k, money) =>
       '<div class="row two"><div class="lb"><span>' + tx(k) + '</span></div>' +
       cell(i, f, money, jobName(i + 2) + ' · ' + tx(k)) + cell(i, f + '_s', money, jobName(i + 2) + ' · ' + tx(k) + ' · ' + tx('colSp')) + '</div>';
@@ -2611,13 +2614,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       hans:{title:'雇主提供住所或报销租金',desc:'普通现金住房津贴仍计入工资',months:'提供住所的月数',income:'这段期间的现金收入',incomeHint:'留空按月数估算；不含合资格租金报销',exp:'这段期间的工作开支',expHint:'也要在「可扣税的支出」填全年开支',own:'自己支付的租金',ownHint:'扣除公司报销后的金额',rv:'应课差饷租值',rvHint:'这段期间的租值；不清楚可留空',none:'没有',explain:'说明：'},
       en:{title:'Employer-provided housing or rent reimbursement',desc:'Include ordinary cash housing allowances in salary',months:'Months of housing provided',income:'Cash income during this period',incomeHint:'Leave blank to estimate by months; exclude qualifying reimbursements',exp:'Work expenses during this period',expHint:'Also enter annual expenses in deductions',own:'Rent you paid yourself',ownHint:'After employer reimbursement',rv:'Rateable value',rvHint:'For this period; leave blank if unknown',none:'None',explain:'Explain: '}
     }[S.lang]||{};
-    const input=(id,k,label,help,v,money=true)=>'<div class="row"><label for="hb-'+id+'-'+k+'"><span>'+label+'</span>'+(help?'<small>'+help+'</small>':'')+'</label><div class="money">'+(money?'<span>HK$</span>':'')+'<input id="hb-'+id+'-'+k+'" inputmode="'+(money?'decimal':'numeric')+'" data-hbid="'+id+'" data-hbf="'+k+'" value="'+(v==null||v===''?'':money?f(num({v},'v')):num({v},'v'))+'"></div></div>';
+    const input=(id,k,label,help,v,money=true)=>'<div class="row"><label for="hb-'+id+'-'+k+'"><span>'+label+'</span>'+(help?'<small>'+help+'</small>':'')+'</label><div class="money">'+(money?'<span>HK$</span>':'')+'<input autocomplete="off" id="hb-'+id+'-'+k+'" inputmode="'+(money?'decimal':'numeric')+'" data-hbid="'+id+'" data-hbf="'+k+'" value="'+(v==null||v===''?'':money?f(num({v},'v')):num({v},'v'))+'"></div></div>';
     const startText={yue:['開始提供住所嘅月份','唔肯定（按不重疊估算）','如同時有幾份工／夫妻都有住所，填開始月份先可以準確扣除重疊月份。'],hans:['开始提供住所的月份','不确定（按不重叠估算）','若同时有多份工作／夫妻均有住所，请填开始月份以准确处理重叠月份。'],en:['Housing start month','Unknown (assume no overlap)','For concurrent jobs or housing for both spouses, enter start months to count overlapping months only once.']}[S.lang]||[];
-    const startField=(id,b)=>'<div class="row"><label for="hb-'+id+'-start"><span>'+startText[0]+'</span><small>'+startText[2]+'</small></label><div class="hb-select"><select id="hb-'+id+'-start" data-hbid="'+id+'" data-hbf="start"><option value="">'+startText[1]+'</option>'+Array.from({length:12},(_,i)=>'<option value="'+i+'" '+(String(b.start??'')===String(i)?'selected':'')+'>'+new Intl.DateTimeFormat(S.lang==='en'?'en-HK':'zh-HK',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,(i+3)%12,1)))+'</option>').join('')+'</select></div></div>';
+    const startField=(id,b)=>'<div class="row"><label for="hb-'+id+'-start"><span>'+startText[0]+'</span><small>'+startText[2]+'</small></label><div class="hb-select"><select autocomplete="off" id="hb-'+id+'-start" data-hbid="'+id+'" data-hbf="start"><option value="">'+startText[1]+'</option>'+Array.from({length:12},(_,i)=>'<option value="'+i+'" '+(String(b.start??'')===String(i)?'selected':'')+'>'+new Intl.DateTimeFormat(S.lang==='en'?'en-HK':'zh-HK',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,(i+3)%12,1)))+'</option>').join('')+'</select></div></div>';
     const html=[]; for(const x of ['',...(S.mar==='married'?['_s']:[])]) for(let i=0;i<=jobCount();i++){
       const id=i+x,b=S.hb[id]||{},t=String(b.type||0),j=jobsOf(S,x)[i],mShown=housingDuration(j),label=jobName(i+1)+(S.mar==='married'?' · '+tx(x?'colSp':'colYou'):'');
       html.push('<div class="housing-job">'+((jobCount()||S.mar==='married')?'<div class="row jobH"><b>'+label+'</b></div>':'')+
-        '<div class="row"><label for="hb-'+id+'-type"><span>'+ui.title+'</span><button type="button" class="q" aria-label="'+ui.explain+ui.title+'" aria-expanded="false">?</button><small>'+ui.desc+'</small></label><div class="hb-select"><select id="hb-'+id+'-type" data-hbid="'+id+'" data-hbf="type">'+[[0,ui.none],[.1,h.flat],[.08,h.two],[.04,h.one]].map(([v,l])=>'<option value="'+v+'" '+(String(v)===t?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="tip" hidden><ul><li>'+h.intro+'</li><li>'+h.rent+'</li></ul><a href="https://www.ird.gov.hk/chi/tax/ere_house.htm" target="_blank" rel="noopener">'+h.link+'</a></div></div><div class="hb-fields" '+(t==='0'?'hidden':'')+'>'+startField(id,b)+input(id,'months',ui.months,'',mShown,false)+input(id,'income',ui.income,ui.incomeHint,b.income)+input(id,'exp',ui.exp,ui.expHint,b.exp)+input(id,'own',ui.own,ui.ownHint,b.own)+'<div class="hb-rv" '+(t==='0.1'?'':'hidden')+'>'+input(id,'rv',ui.rv,ui.rvHint,b.rv)+'</div>'+'</div>'+'</div>');
+        '<div class="row"><label for="hb-'+id+'-type"><span>'+ui.title+'</span><button type="button" class="q" aria-label="'+ui.explain+ui.title+'" aria-expanded="false">?</button><small>'+ui.desc+'</small></label><div class="hb-select"><select autocomplete="off" id="hb-'+id+'-type" data-hbid="'+id+'" data-hbf="type">'+[[0,ui.none],[.1,h.flat],[.08,h.two],[.04,h.one]].map(([v,l])=>'<option value="'+v+'" '+(String(v)===t?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="tip" hidden><ul><li>'+h.intro+'</li><li>'+h.rent+'</li></ul><a href="https://www.ird.gov.hk/chi/tax/ere_house.htm" target="_blank" rel="noopener">'+h.link+'</a></div></div><div class="hb-fields" '+(t==='0'?'hidden':'')+'>'+startField(id,b)+input(id,'months',ui.months,'',mShown,false)+input(id,'income',ui.income,ui.incomeHint,b.income)+input(id,'exp',ui.exp,ui.expHint,b.exp)+input(id,'own',ui.own,ui.ownHint,b.own)+'<div class="hb-rv" '+(t==='0.1'?'':'hidden')+'>'+input(id,'rv',ui.rv,ui.rvHint,b.rv)+'</div>'+'</div>'+'</div>');
     } $('housingJobs').innerHTML=html.join('');
   }
   $('housingJobs').addEventListener('input',e=>{const el=e.target,k=el.dataset.hbf,id=el.dataset.hbid;if(!k)return;if(el.tagName==='INPUT'&&flag(el))return render();const b=S.hb[id]||(S.hb[id]={});b[k]=el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^\d.]/g,'');if(k==='type'){el.closest('.housing-job').querySelector('.hb-fields').hidden=!+b.type;el.closest('.housing-job').querySelector('.hb-rv').hidden=+b.type!==0.1;}if(k==='months'&&b[k]!=='')b[k]=String(Math.min(jobsOf(S,id.endsWith('_s')?'_s':'')[parseInt(id)].n,Math.max(0,Math.round(+b[k]||0))));housingSync();run();});
@@ -2893,7 +2896,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       el.value = '';
       flag(el);
     });
-    S = Object.assign(clone(DEF), { lang: lg, theme: S.theme }, S.forecastEditing ? {year:PROV,forecastEditing:true,finalInputs:S.finalInputs} : {});
+    S = Object.assign(clone(DEF), { lang: lg, theme: S.theme });
+    purgeLegacyData();
+    $('printArea').replaceChildren();
+    $('forecastMore').open = false;
     $('otherMore').open=false;
     vhRender();
     sync();
@@ -2903,14 +2909,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   /* ================================================================
    8. START-UP
    ================================================================ */
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-    if (Object.keys(saved).length && !saved.incMode) saved.incMode = 'm'; // saved before the yearly field
-    if (Object.keys(saved).length && !('c_paidK' in saved)) saved.c_paidK = num(saved, 'c_paid') > 0 ? 'y' : 'u';
-    S = mig(Object.assign(clone(DEF), saved));
-  } catch (e) {
-    S = clone(DEF);
-  }
+  purgeLegacyData();
+  S = clone(DEF);
+  // A history-cache restore must start a new calculator session too.
+  window.addEventListener('pageshow', e => { if (e.persisted) window.location.reload(); });
   delete S.home;
   if(S.forecastEditing&&(!S.finalInputs||typeof S.finalInputs!=='object'||Array.isArray(S.finalInputs))){delete S.forecastEditing;delete S.finalInputs;}
   if(S.forecastEditing) S.year=PROV;
@@ -3406,7 +3408,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   $('themeBtn').addEventListener('click', () => {
     S.theme = darkNow() ? 'light' : 'dark';
     applyTheme();
-    save();
   });
   if (sysDark && sysDark.addEventListener) sysDark.addEventListener('change', applyTheme);
   // A click anywhere on an amount box (including the "HK$" prefix) puts the cursor in its field.
