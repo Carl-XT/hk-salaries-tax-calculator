@@ -4,7 +4,7 @@ Hong Kong Salaries Tax Calculator, Made Easy · 2025/26 & 2026/27
 
 **公開測試版 / 公开测试版 / Public beta · v0.1.0-beta.1**
 
-[開啟計算器 / 打开计算器 / Open calculator](https://carl-xt.github.io/hk-salaries-tax-calculator/) ｜ [Issues / 意見及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) ｜ [Changelog / 更新紀錄](CHANGELOG.md)
+[開啟計算器 / 打开计算器 / Open calculator](https://hksalarytax.pages.dev/) ｜ [Issues / 意見及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) ｜ [Changelog / 更新紀錄](CHANGELOG.md)
 
 **語言 / 语言 / Language：** [繁體粵語](#cantonese) · [简体中文](#simplified-chinese) · [English](#english)
 
