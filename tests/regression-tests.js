@@ -324,7 +324,10 @@ check('Forecast independently includes optional other income','Provisional scena
   $('helpCancel').click();
   check('Monthly helper previews without changing the result; cancel keeps the yearly figure', 'UI',
     {same: preview === before, exportsFree: !blocked, kept: $('inc_y').value}, {same: true, exportsFree: true, kept: '250,000'});
-  $('incHelp').click(); $('helpUse').click();
+  $('incHelp').click();
+  check('Cancel discards monthly draft and reseeds from annual income', 'UI', {monthly: $('inc_m').value, months: $('inc_n').value}, {monthly: '20,833', months: '12'});
+  put('inc_m','60000'); put('inc_n','6'); put('inc_b','0');
+  $('helpUse').click();
   const used = $('rBig').textContent;
   $('helpUse').click();
   check('Using the monthly working, then going back to a yearly figure, keeps its MPF', 'Hand computation',
@@ -354,7 +357,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   const tax = (parent, care, fee) => compute('2025/26',st({inc_b:'800000', a_p60:1, a_p60d:parent,
     on_eld:true, el:[{overlap:1, dd:care, a:fee}]})).tax;
   for(const fee of ['1000','100000']) check('Same disabled parent in both alternatives: '+fee, 'Overlap comparison',
-    {onlyParent:tax(1,false,fee), onlyCare:tax(0,true,fee)}, {onlyParent:tax(1,true,fee),onlyCare:tax(1,true,fee)});
+    {onlyParent:tax(1,undefined,fee), onlyCare:tax(0,true,fee)}, {onlyParent:tax(1,true,fee),onlyCare:tax(1,true,fee)});
 }
 
 {
@@ -364,6 +367,22 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   const caps = Object.fromEntries((r.cappedClaims || []).map(row => [row.k,row.allowed]));
   check('Separate assessment reports each household limit once','Shared allocation caps',
     {way:r.way,...caps}, {way:'sep',vhis:16000,qdap:120000,ars:100000,don:542500});
+}
+
+{
+  const base=st({incMode:'y',inc_y:800000,a_p60:2,a_p60d:1,on_eld:true});
+  const rows=[{overlap:1,a:110000},{overlap:1,a:110000}];
+  check('Partially disabled overlapping parents require identity confirmation','IRO s.31A',
+    {ambiguous:compute('2026/27',{...base,el:rows}).careAmbiguous,
+     resolved:compute('2026/27',{...base,el:[{...rows[0],dd:true},{...rows[1],dd:false}]}).tax},
+    {ambiguous:true,resolved:43200});
+  const r=compute('2026/27',st({inc_m:10000,inc_n:0.5,hb:{0:{type:0.1}}}));
+  check('Housing provided for whole partial employment period','IRD housing benefits',{rv:r.rv},{rv:500});
+  const rent=st({incMode:'y',inc_y:800000,on_rent:true,d_rent:120000,h_m:3,hb:{0:{type:0.1,months:3}},monthsEligible:9,rentEligible:90000});
+  check('Eligible period cannot exceed contract; contractual ceiling is not reduced twice','IRO s.26Y, s.26ZA',
+    {short:dsum(compute('2026/27',rent),'rent'),full:dsum(compute('2026/27',{...rent,h_m:12}),'rent'),zero:dsum(compute('2026/27',{...rent,monthsEligible:0}),'rent'),actual:dsum(compute('2026/27',{...rent,h_m:12,d_rent:20000}),'rent')},
+    {short:25000,full:90000,zero:0,actual:20000});
+  check('Sample figures are identified in report notes','Export', {sample:w.hkSheet.sheet().notes.includes('Sample figures')},{sample:true});
 }
 
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
