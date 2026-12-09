@@ -2,7 +2,7 @@
 
 Hong Kong Salaries Tax Calculator, Made Easy
 
-2025/26 · 2026/27 | Public Beta v0.1.0-beta.1
+2025/26 · 2026/27 | Public Beta v0.1.0-beta.1 · [MIT License](LICENSE)
 
 **[開啟計算器](https://hksalarytax.pages.dev/)** · **[下載 HTML 離線版](https://raw.githubusercontent.com/Carl-XT/hk-salaries-tax-calculator/refs/heads/main/index.html?download=true)** · [意見及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [電郵](mailto:carl.xutao@outlook.com) · [更新紀錄](CHANGELOG.md) · [English](#english)
 
@@ -125,3 +125,11 @@ UI testing also requires `pdfinfo` (poppler-utils).
 - [GovHK：分開及合併評稅](https://www.gov.hk/tc/residents/taxes/salaries/salariestax/jointassessment.htm)
 - [稅務局：僱主提供住所](https://www.ird.gov.hk/chi/tax/ere_house.htm)
 - [自願醫保認可產品名單](https://www.vhis.gov.hk/en/consumer_corner/list-plans.html)
+
+## 開源授權 · License
+
+本項目免費及開源，採用 [MIT License](LICENSE)。歡迎使用、修改及分享，包括商業用途，惟須遵守原版權及許可聲明的保留要求（如果改得比我好，記得通知我）。
+
+This project is free and open source under the [MIT License](LICENSE). Feel free to use, modify and share it, including commercially, subject to the copyright and license notice requirements (and let me know if you make it better).
+
+Copyright © 2026 Carl-XT.
