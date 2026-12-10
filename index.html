@@ -1189,6 +1189,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           '有讀同工作有關嘅課程或者考專業試？學費同考試費扣得，上限 100,000；每 10,000 大約少交 <b>' +
           f(s) +
           '</b> 元稅款。',
+        elder: (a, s1, s2, cap) =>
+          '家中有 60 歲或以上嘅父母或者祖父母（包括另一半嘅）？符合條件每位可以申索供養父母免稅額 <b>' + f(a) + '</b>，全年同住再多 <b>' + f(a) + '</b>；一位長者大約少交 <b>' + f(s1) + '</b> 元稅款（全年同住約 <b>' + f(s2) + '</b>）。條件：① 長者通常喺香港住；② 年內同你或另一半連續住最少 6 個月而冇俾足錢，或者你／另一半年內俾咗佢最少 12,000 元生活費；③ 55–59 歲金額減半，未滿 60 歲但合資格攞傷殘津貼就按 60 歲計；④ 同一位長者只可以由一個人申索，兄弟姊妹要先傾好邊個報；住安老院嘅話可以改為扣院費（每位上限 ' + f(cap) + '），兩樣二揀一。',
         joint: x => '記得同另一半喺報稅表一齊揀「合併評稅」，可以少交 <b>' + f(x) + '</b> 元稅款。',
         sep: x => '分開評稅比合併評稅少交 <b>' + f(x) + '</b> 元稅款，唔使揀合併評稅。',
         bill: (t, a) => a > 0
@@ -1320,6 +1322,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           '有读与工作相关的课程或考专业资格试？学费和考试费可以扣，上限 100,000；每 10,000 约少交 <b>' +
           f(s) +
           '</b> 元税款。',
+        elder: (a, s1, s2, cap) =>
+          '家中有 60 岁或以上的父母或祖父母（包括配偶的）？符合条件每位可申请供养父母免税额 <b>' + f(a) + '</b>，全年同住再多 <b>' + f(a) + '</b>；一位长者约少交 <b>' + f(s1) + '</b> 元税款（全年同住约 <b>' + f(s2) + '</b>）。条件：① 长者通常在香港居住；② 年内与你或配偶连续同住最少 6 个月而没有付足费用，或你／配偶年内给予不少于 12,000 元生活费；③ 55–59 岁金额减半，未满 60 岁但合资格领取伤残津贴则按 60 岁计；④ 同一位长者只可由一人申请，兄弟姐妹需先协调由谁申报；如住安老院，可改为扣除院费（每位上限 ' + f(cap) + '），两者二选一。',
         joint: x => '记得和配偶在报税表上一起选择"合并评税"，可少交 <b>' + f(x) + '</b> 元税款。',
         sep: x => '分开评税比合并评税少交 <b>' + f(x) + '</b> 元税款，不用选择合并评税。',
         bill: (t, a) => a > 0
@@ -1453,6 +1457,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           'Taking a work-related course or a professional exam? Fees and exam fees are deductible up to 100,000; each 10,000 saves about <b>' +
           f(s) +
           '</b> in tax.',
+        elder: (a, s1, s2, cap) =>
+          'Supporting a parent or grandparent (yours or your spouse\'s) aged 60 or over? Each one can give a dependent parent allowance of <b>' + f(a) + '</b>, plus another <b>' + f(a) + '</b> if they lived with you all year; one parent saves about <b>' + f(s1) + '</b> in tax (about <b>' + f(s2) + '</b> if living with you all year). Conditions: (1) they ordinarily reside in Hong Kong; (2) they lived with you or your spouse for at least 6 continuous months without paying full cost, or you or your spouse gave them at least HK$12,000 during the year; (3) aged 55–59 gets half, and under 60 but eligible for Disability Allowance counts as 60+; (4) only one person can claim for the same parent, so agree with siblings who claims; if they live in a care home you can deduct the fees instead (up to ' + f(cap) + ' each), but not both.',
         joint: x =>
           'Elect joint assessment together with your spouse on your returns to save <b>' + f(x) + '</b> in tax.',
         sep: x =>
@@ -2307,6 +2313,15 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if (S.year === FINAL && r._bill && !r._bill.household && !r._bill.unknown) {
       if (r._bill.tot > 0) tip(l.bill(r._bill.tot, r._bill.i1));
       else if (r._bill.refund > 0) tip(l.refund(r._bill.refund));
+    }
+    // Parents and grandparents: nothing entered yet, so show the saving with the conditions to check.
+    const fp = S.on_fp !== false;
+    if (!((fp && (num(S, 'a_p60') > 0 || num(S, 'a_p55') > 0)) || S.on_eld)) {
+      // One parent aged 60+, with nothing else in the parents section (figures left behind while it was off do not count).
+      const one1 = {on_fp: true, a_p60: '1', a_p60l: '0', a_p60d: '0', a_p60ld: '', a_p55: '0', a_p55l: '0'};
+      const one = Math.max(0, r.gross - compute(S.year, Object.assign({}, S, one1)).gross),
+        all = Math.max(0, r.gross - compute(S.year, Object.assign({}, S, one1, {a_p60l: '1'})).gross);
+      if (one > 0) tip(l.elder(Y[S.year].p60, one, all, Y[S.year].eld));
     }
     const sv = [];
     // Separately taxed: TVC, VHIS and self-education stay with the person who pays them, so say who.
