@@ -14,10 +14,13 @@ problems = []
 def bad(msg):
     problems.append(msg); print('  PROBLEM:', msg)
 
-async def new_page(b, vw=1280, scheme='light', *, height=900, load=True):
+async def new_page(b, vw=1280, scheme='light', *, height=900, load=True, open_steps=True):
     ctx = await b.new_context(viewport={'width': vw, 'height': height}, color_scheme=scheme, accept_downloads=True)
     pg = await ctx.new_page()
     await pg.add_init_script("window.__printed=0;window.print=()=>{window.__printed++}")
+    if open_steps:
+        # Phones start with steps 2 and 3 folded; a user taps them open before using them.
+        await pg.add_init_script("document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>document.querySelectorAll('details.card').forEach(d=>d.open=true),0))")
     await pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
     await pg.route('**/fonts.gstatic.com/**', lambda r: r.abort())
     errs = []
@@ -102,6 +105,16 @@ async def page_text_checks(pg, lg, tag):
         if simp: bad(f'{tag}: Simplified in Cantonese: {simp}')
     empty = await pg.evaluate("[...document.querySelectorAll('[data-t]')].filter(e=>e.offsetParent&&!e.textContent.trim()).map(e=>e.dataset.t)")
     if empty: bad(f'{tag}: empty labels {empty}')
+
+async def folded_steps(b):
+    for vw, want in ((390, False), (1280, True)):
+        ctx, pg, errs = await new_page(b, vw, load=False, open_steps=False)
+        if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
+        else: await pg.goto(URL)
+        await pg.wait_for_timeout(200)
+        got = await pg.evaluate("[document.getElementById('c2').open, document.getElementById('c3').open]")
+        if got != [want, want]: bad(f'steps 2/3 open state at {vw}px: {got}, expected {want}')
+        await ctx.close()
 
 async def layout_matrix(b):
     print('== Layout: 3 languages x light/dark x 4 widths, everything open')
@@ -488,6 +501,7 @@ async def main():
     async with async_playwright() as p:
         options = {'executable_path': os.environ['CHROMIUM_PATH']} if os.environ.get('CHROMIUM_PATH') else {}
         b = await p.chromium.launch(**options)
+        await folded_steps(b)
         if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b)
         else: print('(layout matrix skipped)')
         await controls(b); await edge_inputs(b)

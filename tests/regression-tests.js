@@ -299,7 +299,8 @@ check('Forecast independently includes optional other income','Provisional scena
   const edu = doc.querySelector('.tg[data-on="edu"]');
   edu.click(); put('d_edu_s', '100000'); edu.click();
   // Use up the TVC room and tick rent so the self-education tip is among those shown.
-  doc.querySelector('.tg[data-on="tvc"]').click(); put('d_tvc', '60000');
+  // Both spouses' TVC room used up, so the tips stay with you (they follow whichever spouse saves more).
+  doc.querySelector('.tg[data-on="tvc"]').click(); put('d_tvc', '60000'); put('d_tvc_s', '60000');
   doc.querySelector('.tg[data-on="rent"]').click();
   const saving = +(($('rAdv').textContent.match(/each 10,000 saves about ([\d,]+)/) || [])[1] || '0').replace(/,/g, '');
   check('Self-education tip ignores an unticked spouse amount', 'At most 17% of 10,000',
@@ -711,6 +712,45 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   doc.querySelector('#langSeg [data-v="en"]').click();
   check('English copy describes the annual form', 'UI copy', {monthly: /month by month/i.test(doc.body.textContent)}, {monthly: false});
   doc.querySelector('#langSeg [data-v="yue"]').click();
+  $('reset').click();
+}
+// Round-3 UX
+{
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  const blur=id=>fire($(id),'blur');
+  $('reset').click();
+  $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
+  // Sums in the income field: 35000*13 = 455,000 → 2026/27: 455,000 − 18,000 − 145,000 = 292,000 → 31,640.
+  put('inc_y','35000*13');blur('inc_y');
+  check('Income field takes a simple sum', 'UI; hand computation', {value: $('inc_y').value, tax: $('rBig').textContent.replace(/[^\d]/g, '')}, {value: '455,000', tax: '31640'});
+  put('inc_y','30000*12+50000');blur('inc_y');
+  check('Income field: salary × 12 + bonus', 'UI', {value: $('inc_y').value}, {value: '410,000'});
+  put('inc_y','35000*');
+  const typing = $('inc_y').getAttribute('aria-invalid');
+  blur('inc_y');
+  check('Unfinished sum: quiet while typing, flagged on leaving', 'UI', {typing, left: $('inc_y').getAttribute('aria-invalid')}, {typing: 'false', left: 'true'});
+  $('reset').click();
+  // 2026/27 offers the way to the next tax bill.
+  $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
+  $('goFinal').click();
+  check('2026/27: button switches to the 2025/26 tax bill', 'UI', {year: $('yearSelect').value, bill: /2026\/27/.test($('rCash').textContent) && /2025\/26/.test($('rCash').textContent)}, {year: '2025/26', bill: true});
+  // Historical year: legend names the compared years; empty tips block hidden.
+  $('yearSelect').value='2022/23';fire($('yearSelect'),'change');
+  check('Reference legend names the compared years', 'UI', {legend: /2025\/26/.test($('rtLeg').textContent) && /2022\/23/.test($('rtLeg').textContent)}, {legend: true});
+  check('Empty tips block is hidden', 'UI', {hidden: $('rAdv').innerHTML === '' ? $('rAdv').closest('.adv').hidden : true}, {hidden: true});
+  // Separate assessment: tips follow the spouse who saves more.
+  $('reset').click();
+  $('yearSelect').value='2025/26';fire($('yearSelect'),'change');
+  doc.querySelector('#langSeg [data-v="en"]').click();
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  put('inc_y','400000');put('inc_y_s','900000');
+  doc.querySelector('.tg[data-on="tvc"]').click(); put('d_tvc','60000');
+  check('Tips follow the spouse who saves more', 'UI', {tvcTip: /TVC/.test($('rAdv').textContent)}, {tvcTip: true});
+  doc.querySelector('#langSeg [data-v="yue"]').click();
+  // Something to check: the mobile bar says so.
+  $('reset').click();
+  put('inc_y','abc');
+  check('Mobile bar flags items to check', 'UI', {warn: $('mbar').classList.contains('warn')}, {warn: true});
   $('reset').click();
 }
 // Large household: independent enumeration, no calls to production tax or allocation helpers.

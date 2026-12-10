@@ -2,6 +2,9 @@
 
 ## 未發佈 / Unreleased
 
+- 使用體驗：入息欄可以打算式（例如 35000*13、30000*12+50000），未打完唔會即時報錯；示例數字一撳就全選；年中婚姻變動移到入息同強積金之後；2026/27 頁可以一按跳去估 2027 年 1 月稅單；手機底部欄有項目要核對時轉色提示，撳一下去到提示；冇建議時唔再顯示空嘅「簡單建議」；分開評稅色條註明只顯示你嗰份；省稅建議跟住慳得多嗰位；手機上第 2、3 步預設摺埋；App 內置瀏覽器下載提示；歷史年度參考表註明比較邊兩年。
+- Usability: the income field takes simple sums (35000*13, 30000*12+50000), quiet while unfinished; the sample figure is selected on first tap; mid-year marital changes sit after income and MPF; 2026/27 offers a one-tap switch to the January 2027 bill estimate; the phone bar turns red and links to the message when something needs checking; empty tips are hidden; the separate-assessment bar says whose share it shows; tips follow the spouse who saves more; steps 2 and 3 start folded on phones; a download hint in in-app browsers; the reference-table legend names the compared years.
+
 - 審閱修正（外部 AI 審閱逐項核實）：只有一方選用租金額外扣除時，未選用一方最多只扣基本上限，額外 10,000 只歸選用一方（稅務局 eg_adrd 例子；IR1121）；夫婦合計上限維持 110,000。合併評稅捐款上限較低時明細仍然對數。年中結婚、離婚或分居唔再帶入下一年暫繳稅估算。
 - 介面：單身加受保人唔再露出已婚選項；單身時舊租約「兩位」設定唔再鎖死；歷史年度唔再顯示 2026/27 暫繳稅說明及附註；已核實金額遇情況改變，可喺結果欄一按確認；年中結婚兼租樓或供樓會自動打開要填嘅欄；單身冇院費時唔再要求拆分傷殘父母；傷殘受養人合併一行；清除會收起自住比例；英文說明更新為全年入息。
 - Review fixes (each claim from an external AI review verified first): with one rent additional election, the non-electing spouse is held to the basic ceiling and the extra 10,000 goes to the electing spouse (IRD eg_adrd; IR1121); the couple's ceiling stays 110,000. The joint schedule adds up when the joint donation cap is lower. A mid-year marriage, divorce or separation no longer carries into next year's provisional tax.
