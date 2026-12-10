@@ -880,22 +880,22 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
   put('inc_y','400000');
   const adv=()=>$('rAdv').textContent;
-  check('Elderly tip: saving and all four conditions','UI',{one:/少交 8,810 元/.test(adv()),all:/全年同住約 15,590/.test(adv()),hk:/通常喺香港住/.test(adv()),six:/6 個月/.test(adv()),money:/12,000/.test(adv()),age:/55–59 歲金額減半/.test(adv()),once:/只可以由一個人申索/.test(adv()),care:/上限 110,000/.test(adv())},{one:true,all:true,hk:true,six:true,money:true,age:true,once:true,care:true});
+  check('Elderly tip: saving and its conditions, in plain words','UI',{one:/少交 8,810 元稅/.test(adv()),all:/成年同住約 15,590/.test(adv()),hk:/平時住喺香港（長住內地或者外國就唔計）/.test(adv()),six:/連續住滿 6 個月，而佢冇俾足租/.test(adv()),money:/最少 12,000 元家用（平均每月 1,000）/.test(adv()),age:/55–59 歲都可以報，但只有一半/.test(adv()),once:/每位長者只可以一個人報/.test(adv()),care:/最多扣 110,000/.test(adv())},{one:true,all:true,hk:true,six:true,money:true,age:true,once:true,care:true});
   const tax=y=>{let n=Math.max(0,y),p=0;for(const q of [.02,.06,.10,.14]){const k=Math.min(n,50000);n-=k;p+=k*q;}return p+n*.17;};
   check('…saving is the allowance at the marginal rate','independent',{one:tax(400000-18000-145000)-tax(400000-18000-145000-55000),all:tax(237000)-tax(237000-110000)},{one:8810,all:15590});
   const yr=$('yearSelect');yr.value='2025/26';fire(yr,'change');
-  check('Elderly tip uses the year shown (2025/26: 50,000, care cap 100,000)','UI',{amt:/免稅額 50,000/.test(adv()),cap:/上限 100,000/.test(adv())},{amt:true,cap:true});
+  check('Elderly tip uses the year shown (2025/26: 50,000, care cap 100,000)','UI',{amt:/減 <b>50,000|減 50,000/.test(adv()),cap:/最多扣 100,000/.test(adv())},{amt:true,cap:true});
   yr.value='2026/27';fire(yr,'change');
   const st0=w.hkTax.compute('2026/27',st({incMode:'y',inc_y:400000,on_fp:true,a_p60:1}));
   check('Engine: one parent 60+ in 2026/27 (no MPF in the test base)','engine',{tax:st0.tax},{tax:tax(400000-145000-55000)});
   doc.querySelector('.tg[data-on="fp"]').click();
-  check('Opening the parents section alone keeps the tip','UI',{shown:/供養父母免稅額/.test(adv())},{shown:true});
+  check('Opening the parents section alone keeps the tip','UI',{shown:/祖父母要你養/.test(adv())},{shown:true});
   doc.querySelector('.step[data-k="a_p60"] button:last-of-type').click();
-  check('No elderly tip once a parent is entered','UI',{shown:/供養父母免稅額/.test(adv()),a_p60:doc.querySelector('.step[data-k="a_p60"]').textContent.includes('1')},{shown:false,a_p60:true});
+  check('No elderly tip once a parent is entered','UI',{shown:/祖父母要你養/.test(adv()),a_p60:doc.querySelector('.step[data-k="a_p60"]').textContent.includes('1')},{shown:false,a_p60:true});
   doc.querySelector('.tg[data-on="fp"]').click();
-  check('Turning the section off again brings the tip back','UI',{shown:/供養父母免稅額/.test(adv())},{shown:true});
+  check('Turning the section off again brings the tip back','UI',{shown:/祖父母要你養/.test(adv())},{shown:true});
   doc.querySelector('.tg[data-on="eld"]').click();
-  check('No elderly tip once care-home fees are being claimed','UI',{shown:/供養父母免稅額/.test(adv())},{shown:false});
+  check('No elderly tip once care-home fees are being claimed','UI',{shown:/祖父母要你養/.test(adv())},{shown:false});
   doc.querySelector('.tg[data-on="eld"]').click();
   doc.querySelector('#langSeg [data-v="en"]').click();
   check('Elderly tip in English','UI',{en:/Disability Allowance counts as 60\+/.test(adv())&&/HK\$12,000/.test(adv())},{en:true});
@@ -904,7 +904,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   doc.querySelector('#langSeg [data-v="yue"]').click();
   $('reset').click();
   put('inc_y','100000');
-  check('No elderly tip when no tax is payable','UI',{shown:/供養父母免稅額/.test(adv())},{shown:false});
+  check('No elderly tip when no tax is payable','UI',{shown:/祖父母要你養/.test(adv())},{shown:false});
   $('reset').click();
 }
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});

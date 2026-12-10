@@ -2,6 +2,9 @@
 
 ## 未發佈 / Unreleased
 
+- 文案：供養父母建議同 ⓘ 說明改用白話，分「點先計得」同「要留意」，例如「冇俾足租」、「平均每月 1,000」、「長住內地或者外國就唔計」。
+- Wording: the dependent parent tip and help text now use plain words, split into "Who counts?" and "Good to know".
+
 - 新增：未填任何長輩資料時，「簡單建議」會提示供養父母／祖父母免稅額，按所選年度列出金額同估計少交幾多稅，並寫明四個條件（通常喺香港住；同住最少 6 個月或俾最少 12,000 生活費；55–59 歲減半、合資格攞傷殘津貼按 60 歲計；同一位長者只可以一個人申索，同安老院院費二揀一）。
 - Added: while nothing is entered for parents or grandparents, the tips show the dependent parent allowance for the selected year, the estimated saving, and its four conditions (ordinarily resident in Hong Kong; lived with you 6 months or received HK$12,000; half for ages 55–59 and 60+ treatment for Disability Allowance eligibility; one claimant per parent, and not together with care-home fees).
 
