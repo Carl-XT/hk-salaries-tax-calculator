@@ -467,7 +467,14 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('Report displays raw tax cents and adopted whole-dollar tax','Report model',{raw:rows.some(o=>o.a==='55,780.85'),rounded:rows.some(o=>o.a==='55,780'),tax:rows.some(o=>o.a==='52,780')},{raw:true,rounded:true,tax:true});
   doc.querySelector('.tg[data-on="fp"]').click();
   for(const k of ['a_p60','a_p60','a_p60l','a_p60d']) doc.querySelector('.step[data-k="'+k+'"] [data-d="1"]').click();
-  check('Ambiguous parent identity blocks exports','UI',{blocked:$('pdf').disabled,shown:!$('disabledParentSplit').hidden},{blocked:true,shown:true});
+  // One claimant, no care-home fees: where the disabled parent lives gives the same total
+  // (2×p60 + dd for the co-resident or p60 + dd for the other), so the export is not held up.
+  const single=$('pdf').disabled, singleTax=w.hkTax.compute('2025/26',{incMode:'y',inc_y:'584005',mpfMan:true,d_mpf:'18000',a_p60:2,a_p60l:1,a_p60d:1});
+  const asLive=w.hkTax.compute('2025/26',{incMode:'y',inc_y:'584005',mpfMan:true,d_mpf:'18000',a_p60:2,a_p60l:1,a_p60d:1,a_p60ld:1}).tax,
+    asAway=w.hkTax.compute('2025/26',{incMode:'y',inc_y:'584005',mpfMan:true,d_mpf:'18000',a_p60:2,a_p60l:1,a_p60d:1,a_p60ld:0}).tax;
+  check('Single claimant: unspecified disabled-parent split does not block export','UI; allowance totals identical',{blocked:single,shown:!$('disabledParentSplit').hidden,same:asLive===asAway,tax:singleTax.tax===asLive},{blocked:false,shown:true,same:true,tax:true});
+  doc.querySelector('#mSeg [data-v="married"]').click();put('inc_y_s','390000');
+  check('Ambiguous parent identity blocks exports (married: the split moves allowances between spouses)','UI',{blocked:$('pdf').disabled,shown:!$('disabledParentSplit').hidden},{blocked:true,shown:true});
   $('a_p60ld').value='0';fire($('a_p60ld'),'change');
   check('Explicit parent disability split enables export','UI',{blocked:$('pdf').disabled},{blocked:false});
   $('reset').click();
@@ -584,6 +591,100 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('Residence share accepts decimals', 'UI; hand computation 390,000 − 18,000 − 15,000 − 145,000 = 212,000 → 18,040', {tax: $('rBig').textContent.replace(/[^\d]/g, '')}, {tax: '18040'});
   $('reset').click();
   check('Reset clears the residence share', 'UI', {value: $('h_res').value}, {value: ''});
+}
+// ---------- Review fixes (Dec 2026) ----------
+// A1: one spouse elects the rent additional ceiling. The couple's ceiling is 110,000 (IRD eg_adrd), and the
+// extra 10,000 belongs to the electing spouse only (IR1121 note), so the other spouse is held to 100,000.
+{
+  const r = compute('2025/26', st({mar: 'married', inc_b: '200000', inc_b_s: '1000000', on_rent: true, d_rent: '120000', h_rwho: 'a', d_kidlive: true, kidElection: 'self', a_kid: 1}));
+  const you = (r.D || []).filter(d => d.k === 'rent').reduce((t, d) => t + d.a, 0), sp = (r.spD || []).filter(d => d.k === 'rent').reduce((t, d) => t + d.a, 0);
+  check('Non-electing spouse limited to the basic rent ceiling', 'IRD eg_adrd; IR1121 note on the spouse’s share', {way: r.way, you, sp}, {way: 'sep', you: 10000, sp: 100000});
+}
+// A3: joint donation cap below the separate caps; the schedule must still add up.
+// 10,000 + 500,000 − outgoings 30,000 = 480,000; donations capped at 35% = 168,000 → 312,000.
+{
+  const r = compute('2025/26', st({mar: 'married', inc_b: '10000', inc_b_s: '500000', on_exp: true, d_exp: '30000', on_don: true, d_don_s: '200000'}));
+  const sum = a => (a || []).reduce((t, d) => t + d.a, 0);
+  check('Joint schedule balances when the joint donation cap is lower', 'DIPN 37; hand computation', {way: r.way, net: r.inc + r.si - sum(r.D) - sum(r.spD), don: [...(r.D || []), ...(r.spD || [])].filter(d => d.k === 'don').reduce((t, d) => t + d.a, 0)}, {way: 'joint', net: 312000, don: 168000});
+}
+// A4: a mid-year marital change does not carry into next year's provisional tax.
+{
+  const div = st({inc_b: '600000', marChange: 'divorce', partialMpa: true});
+  const b = w.hkTax.billCalc(compute('2025/26', div), div);
+  const single = compute('2026/27', st({inc_b: '600000'})).gross;
+  const wed = st({mar: 'married', inc_b: '600000', inc_b_s: '0', partMarriage: true});
+  const bw = w.hkTax.billCalc(compute('2025/26', wed), wed), married = compute('2026/27', st({mar: 'married', inc_b: '600000', inc_b_s: '0'})).gross;
+  check('Provisional tax after a mid-year divorce uses single status', 'IRO s.63B; status at year end', {prov: b.prov, nonZero: single > 0}, {prov: single, nonZero: true});
+  check('Provisional tax after a mid-year marriage uses married status for the full year', 'IRO s.63B; status at year end', {prov: bw.prov, nonZero: married > 0}, {prov: married, nonZero: true});
+}
+// C1: one claimant without care-home fees: the disabled parent's household does not change the total.
+{
+  const base = {inc_b: '584005', a_p60: 2, a_p60l: 1, a_p60d: 1};
+  check('Single claimant: disabled-parent split is not required', 'Allowance totals identical', {ambiguous: !!compute('2025/26', st(base)).parentAmbiguous, taxed: compute('2025/26', st(base)).tax > 0, same: compute('2025/26', st({...base, a_p60ld: 1})).tax === compute('2025/26', st({...base, a_p60ld: 0})).tax}, {ambiguous: false, taxed: true, same: true});
+}
+// C5: one disabled-dependant line for the earning spouse.
+{
+  const r = compute('2025/26', st({mar: 'married', inc_b: '800000', inc_b_s: '0', a_dis_s: true, a_kid: 1, a_kidd: 1}));
+  const dd = (r.A || []).filter(a => a.k === 'dd');
+  check('Disabled dependants shown on one line', 'Report model', {lines: dd.length, n: dd[0] && dd[0].n, a: dd[0] && dd[0].a}, {lines: 1, n: 2, a: 150000});
+}
+// UI: B1, B2, B3, B4, C2, C3, C4
+{
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  const shown = e => { for (let n = e; n; n = n.parentElement) if (n.hidden || n.classList.contains('hide')) return false; return true; };
+  $('reset').click();
+  doc.querySelector('.tg[data-on="vhis"]').click();
+  doc.querySelector('#vhAdd').click();
+  check('Single: adding an insured person keeps married-only fields hidden', 'UI', {visible: [...doc.querySelectorAll('#c3 .mOnly')].filter(shown).length}, {visible: 0});
+  $('reset').click();
+  // B2: segmented lease set to "both of you" while married, then back to single
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  doc.querySelector('.tg[data-on="rent"]').click();
+  $('leaseMode').value='segments';fire($('leaseMode'),'change');
+  w.hkTax._S && 0;
+  const seg = {mar: 'single', on_rent: true, leaseMode: 'segments', leases: [{n: '12', rent: '120000', others: 0, who: 'b'}]};
+  check('Single: a lease row last set to "both" while married is not an error', 'UI state', {invalid: !!compute('2025/26', st(seg)).home.rent.needsConfirmation, rent: dsum(compute('2025/26', st(seg)), 'rent')}, {invalid: false, rent: 100000});
+  $('reset').click();
+  // B3: historical year shows no 2026/27 provisional-tax text or note
+  $('yearSelect').value='2022/23';fire($('yearSelect'),'change');
+  const sh = w.hkSheet.sheet();
+  check('Historical year: no 2026/27 provisional text or note', 'UI', {cashHidden: $('rCash').hidden, note: (sh.notes || []).some(n => /2026\/27/.test(n))}, {cashHidden: true, note: false});
+  $('yearSelect').value='2025/26';fire($('yearSelect'),'change');
+  check('Final year keeps the provisional-tax note', 'UI', {note: (w.hkSheet.sheet().notes || []).some(n => /2026\/27/.test(n))}, {note: true});
+  $('reset').click();
+  // B4: verified HLI with only the spouse's figure; then a stale context; then one-click confirmation
+  doc.querySelector('#mSeg [data-v="married"]').click();put('inc_y_s','300000');
+  doc.querySelector('.tg[data-on="hli"]').click();
+  $('hliDirect').checked=true;fire($('hliDirect'),'change');
+  put('hliActual_s','80000');
+  check('Verified interest: own field blank, spouse filled is accepted', 'UI', {blocked: $('pdf').disabled}, {blocked: false});
+  doc.querySelector('.tg[data-on="kids"]') && 0;
+  $('d_kidlive').checked=true;fire($('d_kidlive'),'change');
+  const staleShown = !$('actualReconfirm').hidden, staleBlocked = $('pdf').disabled;
+  $('actualReconfirm').click();
+  check('Changed situation: verified figure confirmed in one click', 'UI', {staleShown, staleBlocked, after: $('pdf').disabled, hidden: $('actualReconfirm').hidden}, {staleShown: true, staleBlocked: true, after: false, hidden: true});
+  $('reset').click();
+  // B4: mid-year marriage with rent opens the panel that takes the verified figure
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  $('partMarriage').checked=true;fire($('partMarriage'),'change');
+  doc.querySelector('.tg[data-on="rent"]').click();put('d_rent','60000');
+  check('Mid-year marriage with rent opens the verified-rent panel', 'UI', {open: $('leaseMore').open, blocked: $('pdf').disabled}, {open: true, blocked: true});
+  $('reset').click();
+  // C2, C3
+  $('resMore').open=true;$('reset').click();
+  check('Reset folds the residence-share panel', 'UI', {open: $('resMore').open}, {open: false});
+  doc.querySelector('.tg[data-on="fp"]') && 0;
+  const kidStep = doc.querySelector('.step[data-k="a_kid"] [data-d="1"]'); kidStep && kidStep.click();
+  $('a_sp') && ($('a_sp').checked = true, fire($('a_sp'), 'change'));
+  const before = $('st2').textContent;
+  $('marChange').value='divorce';fire($('marChange'),'change');
+  check('Hidden single-parent tick not counted during a marital change', 'UI', {before: /2/.test(before), after: /1/.test($('st2').textContent)}, {before: true, after: true});
+  $('reset').click();
+  // C4
+  doc.querySelector('#langSeg [data-v="en"]').click();
+  check('English copy describes the annual form', 'UI copy', {monthly: /month by month/i.test(doc.body.textContent)}, {monthly: false});
+  doc.querySelector('#langSeg [data-v="yue"]').click();
+  $('reset').click();
 }
 // Large household: independent enumeration, no calls to production tax or allocation helpers.
 {

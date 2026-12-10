@@ -109,6 +109,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 特殊及跨境入息 | 可輸入已確定的應評稅金額，但不會自動判斷股份期權、RSU、股份獎勵的納稅時點及估值，或離職補償、遣散費、長期服務金的免稅部分；亦不支援受僱來源判斷、按日數分攤、海外入息豁免及雙重課稅寬免。 |
 | 個人入息課稅 | 不支援薪俸稅、物業稅及利得稅的綜合評稅；本項目聚焦薪俸稅。 |
 | 薪俸稅虧損及折舊 | 合併評稅時，一方用不完的工作開支會抵扣另一半的入息（《稅務條例》第 12(3) 條）；但尚未支援折舊免稅額、上年度結轉虧損，以及計算可結轉至下年的虧損。個人進修開支只可扣至本人入息，不會轉移。 |
+| 同年租樓又供樓 | 租金及居所貸款利息各自按上限計算；兩者在同一年度的額外扣除會否合併封頂，稅務局指引未有說明，本工具未作合併限制，請以評稅為準。 |
 
 ### 需要核對的估算及申索
 
@@ -238,6 +239,7 @@ The calculator compares assessment methods and eligible claim allocations under 
 | Special and cross-border income | Enter taxable amounts already determined. The calculator does not determine taxable timing or valuation of share options, RSUs or awards; exempt portions of termination, severance or long-service payments; employment source, time apportionment, offshore exemptions or double-tax relief. |
 | Personal assessment | Combined assessment of salaries tax, property tax and profits tax is outside the current salaries-tax scope. |
 | Salaries tax losses and depreciation | Under joint assessment, one spouse's unabsorbed outgoings and expenses are set off against the other spouse's income (IRO s.12(3)). Depreciation allowances, losses brought forward and the loss to carry forward are not yet supported. Self-education is deductible only up to the payer's own income and is not transferred. |
+| Renting and then buying in the same year | Rent and home loan interest are each capped on their own. IRD guidance does not say whether their additional ceilings share one limit in the same year, so no combined cap is applied; the assessment is final. |
 
 #### Estimates and eligibility to check
 

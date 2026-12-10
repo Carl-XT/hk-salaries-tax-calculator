@@ -424,6 +424,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="lab"><span id="rLab"></span><span class="smp hide" id="rSample"></span></div>
     <div class="big" id="rBig">HK$ 0</div>
     <div class="sub" id="rSub"></div>
+    <button type="button" class="btn" id="actualReconfirm" hidden></button>
     <div class="stats">
       <div><span data-t="st_eff">實際稅率</span><span class="num" id="rEff">0%</span></div>
       <div><span data-t="st_mon">月均稅款</span><span class="num" id="rMon">0</span></div>
@@ -841,7 +842,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       extraH: 'Most people can skip the next two; fill them in only if they apply.',
       otherLabel: 'Share option gains, director fees, etc.',
       otherHint: 'Annual total; leave blank if none',
-      t_other: '<ul><li>Enter the annual total already determined to be subject to salaries tax but excluded from both rental value and MPF relevant income, e.g. realised share option gains or independent non-executive director fees not attributable to the housing-providing employer or its associated corporation.</li><li>Enter ordinary commissions, allowances, employment-related director remuneration and share awards included in rental value under the relevant job; adjust MPF and the income in the housing question manually if needed. Do not enter amounts twice.</li><li>This field does not calculate option gains, determine exemptions or apportion offshore income.</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">IRD guidance ↗</a>',
+      t_other: '<ul><li>Enter the annual total already determined to be subject to salaries tax but excluded from both rental value and MPF relevant income, e.g. realised share option gains or independent non-executive director fees not attributable to the housing-providing employer or its associated corporation.</li><li>Enter ordinary commissions, allowances, employment-related director remuneration and share awards included in rental value in your annual total income; adjust MPF and the income in the housing question manually if needed. Do not enter amounts twice.</li><li>This field does not calculate option gains, determine exemptions or apportion offshore income.</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">IRD guidance ↗</a>',
       t_b: "<ul><li>Taxable income includes salary, bonus, commission, allowances, leave pay and expenses your employer pays for you.</li><li>If your employer provides housing, a rental value (usually 10% of that job's income after expenses) is added. Use the “Housing or rent paid by your employer” question below.</li><li>Severance and long service payments within the statutory amounts, and your employer's MPF contributions, are generally not taxable.</li></ul>",
       l_mpf: 'MPF mandatory contributions',
       t_mpf:
@@ -881,7 +882,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         A(GOVEN + 'salaries/allowances/allowances/allowances.htm#dpa', 'Official guide'),
       colYou: 'You',
       colSp: 'Spouse',
-      h_mpf: 'Estimated month by month from your pay; check your payslips and type over it if different',
+      h_mpf: 'Estimated as 12 equal months of your annual income; check your payslips and type over it if different',
       t_p60:
         '<ul><li>The parent or grandparent ordinarily resides in Hong Kong and is 60+, 55–59, or eligible for the Government Disability Allowance.</li><li>They lived with you for at least 6 continuous months without paying full cost, or you or your spouse gave them at least 12,000 for their maintenance.</li><li>Living with you all year without paying full cost earns an additional allowance.</li><li>Only one person can claim for the same parent, and not if elderly residential care expenses are claimed for them.</li></ul>' +
         A(GOVEN + 'salaries/allowances/allowances/allowances.htm#dpa', 'Official guide'),
@@ -1041,7 +1042,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       nh2: 'How it works and its limits',
       n1: 'Tax is the lower of progressive rates on net chargeable income (after deductions and allowances) or the standard rate on net income (after deductions only).',
       n2: "For married couples where both earn, separate and joint assessment are both computed and the lower is shown. Under separate taxation, child and dependant allowances, each elderly person's care fees, rent and VHIS are split the way that saves the most tax; under joint assessment the couple's net incomes are combined first, then deductions are taken.",
-      n3: 'MPF is worked out month by month, assuming the bonus is paid in one month. Edit it if your payslip differs.',
+      n3: 'MPF is estimated as 12 equal months of your annual income; edit it to your actual qualifying contributions.',
       n4: 'Any 2026/27 tax reduction will only be known in the February 2027 Budget, so it is taken as nil. Provisional tax instalments assume the usual 75% / 25% split; your bill is final.',
       n5: 'Known limitations: personal assessment, cross-border time apportionment of employment income, foreign income exemptions and double taxation relief are not covered. Use actual employee contributions for new-employment contribution holidays; global optimality is not guaranteed for complex married-couple allocations.',
       nh3: 'Official sources',
@@ -1775,7 +1776,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     }
     // No double occupancy; combinations requiring different additional elections during a marital change
     // or employer housing need the independently confirmed actual deduction instead.
-    if(duration>12.000001||housingMonths(st)>0||partial&&st.d_kidlive||!mar&&!partial&&rows.some(row=>row.who==='s'||row.who==='b'))invalid=true;
+    if(duration>12.000001||housingMonths(st)>0||partial&&st.d_kidlive)invalid=true;
     return {hh:Math.min(total,cap),segmented:true,needsConfirmation:invalid,hasEmployerHousing:false,availableMonths:12,eligibleMonths:duration,estimatedMonths:duration,estimatedRent:total};
   }
   function actualRentContext(st,R){return JSON.stringify([st.mar,st.marChange||'none',!!st.partMarriage,!!st.d_kidlive,st.kidElection||'both',R?.adc!==false,R?.rentEnabled!==false,housingMonths(st)]);}
@@ -1784,12 +1785,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       election = st.kidElection || 'both',
       electA = R?.adc !== false && !!st.d_kidlive && (!mar || election !== 'spouse'),
       electS = R?.adc !== false && !!st.d_kidlive && mar && election !== 'self',
+      // Rent: each spouse holds half of the couple's one additional $20,000 and only an electing spouse may use it
+      // (IRD eg_adrd: one election gives 110,000; IR1121 note on using the spouse's share). A non-electing spouse
+      // is therefore held to the basic ceiling when the deduction is split between the two.
       cap = C.home + C.homeKid * (mar ? (Number(electA) + Number(electS))/2 : Number(electA)),
+      ownCap = C.home + (electA ? C.homeKid : 0), spCap = C.home + (electS ? C.homeKid : 0),
       k = w => (w === 'b' ? 2 : 1);
     let rent = null,
       hli = null;
-    if (st.on_rent && st.leaseMode==='segments') rent=segmentedRent(st,R,cap);
-    else if(st.on_rent && st.leaseMode==='actual') {const n=num(st,'rentActual'),fixed=mar&&(!!st.rentFixed||!!st.partMarriage),own=num(st,'rentActualSelf'),part=mar&&!!st.partMarriage,ownCap=C.home+(electA?C.homeKid:0),spCap=C.home+(electS?C.homeKid:0),totalCap=part?ownCap+spCap:cap;rent={hh:Math.min(n,totalCap),fixedSelf:fixed?Math.min(own,n,totalCap):null,manualActual:true,needsConfirmation:st.rentActual==null||st.rentActual===''||n>totalCap||fixed&&(st.rentActualSelf==null||st.rentActualSelf===''||own>n||part&&(own>ownCap||n-own>spCap))||(st.rentActualContext!=null&&st.rentActualContext!==actualRentContext(st,R)),hasEmployerHousing:false,availableMonths:12,eligibleMonths:12,estimatedMonths:12,estimatedRent:n};}
+    if (st.on_rent && st.leaseMode==='segments') {rent=segmentedRent(st,R,cap);rent.limY=segmentedRent(st,R,ownCap).hh;rent.limS=segmentedRent(st,R,spCap).hh;}
+    else if(st.on_rent && st.leaseMode==='actual') {const n=num(st,'rentActual'),fixed=mar&&(!!st.rentFixed||!!st.partMarriage),own=num(st,'rentActualSelf'),part=mar&&!!st.partMarriage,totalCap=part?ownCap+spCap:cap,stale=st.rentActualContext!=null&&st.rentActualContext!==actualRentContext(st,R);rent={hh:Math.min(n,totalCap),fixedSelf:fixed?Math.min(own,n,totalCap):null,limY:Math.min(n,ownCap),limS:Math.min(n,spCap),manualActual:true,stale,needsConfirmation:st.rentActual==null||st.rentActual===''||n>totalCap||fixed&&(st.rentActualSelf==null||st.rentActualSelf===''||own>n||own>ownCap||n-own>spCap)||stale,hasEmployerHousing:false,availableMonths:12,eligibleMonths:12,estimatedMonths:12,estimatedRent:n};}
     else if (st.on_rent) {
       const T = num(st, 'd_rent'), totalKnown = st.d_rent != null && st.d_rent !== '',
         w = mar ? st.h_rwho || 'a' : 'a',
@@ -1803,14 +1808,15 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         estimatedRent = rentedMonths ? T * eligibleMonths / rentedMonths : 0,
         eligibleRent = eligibleMonths <= 0 ? 0 : hasValue('rentEligible') ? Math.min(num(st, 'rentEligible'), totalKnown ? T : Infinity) : estimatedRent,
         ceiling = cap * rentedMonths / 12; // IRO s.26Y: contractual period; s.26ZA excludes ineligible rent.
-      rent = { hh: Math.min(eligibleRent, ceiling) * sh, hasEmployerHousing: excludedMonths > 0,
+      rent = { hh: Math.min(eligibleRent, ceiling) * sh, limY: Math.min(eligibleRent, ownCap * rentedMonths / 12) * sh, limS: Math.min(eligibleRent, spCap * rentedMonths / 12) * sh, hasEmployerHousing: excludedMonths > 0,
         needsConfirmation: excludedMonths>0 && hasValue('rentEligible') && st.rentConfirmedContext!=null && st.rentConfirmedContext!==rentContext(st),
         availableMonths, eligibleMonths, estimatedMonths, estimatedRent };
     }
     if(st.on_hli&&st.hliDirect){
-      const a=num(st,'hliActual'),b=mar?num(st,'hliActual_s'):0,part=mar&&st.partMarriage,limit=part?2*C.home+C.homeKid*(Number(electA)+Number(electS)):C.home+(electA||electS?C.homeKid:0),
-        invalid=st.hliActual==null||st.hliActual===''||a+b>limit||part&&(a>C.home+(electA?C.homeKid:0)||b>C.home+(electS?C.homeKid:0))||(st.hliActualContext!=null&&st.hliActualContext!==actualRentContext(st,R));
-      hli={hh:Math.min(a+b,limit),you:Math.min(a,limit),sp:Math.min(b,Math.max(0,limit-a)),manualActual:true,needsConfirmation:!!invalid};
+      const blank=v=>v==null||v==='',a=num(st,'hliActual'),b=mar?num(st,'hliActual_s'):0,part=mar&&st.partMarriage,limit=part?2*C.home+C.homeKid*(Number(electA)+Number(electS)):C.home+(electA||electS?C.homeKid:0),
+        stale=st.hliActualContext!=null&&st.hliActualContext!==actualRentContext(st,R),
+        invalid=blank(st.hliActual)&&(!mar||blank(st.hliActual_s))||a+b>limit||a>ownCap||b>spCap||stale;
+      hli={hh:Math.min(a+b,limit),you:Math.min(a,ownCap,limit),sp:Math.min(b,spCap,Math.max(0,limit-a)),manualActual:true,stale,needsConfirmation:!!invalid};
     } else if (st.on_hli) {
       // Partly let or not wholly a residence: only the residential part of the interest counts, and the
       // ceiling is then applied unchanged (s.26E(2)(a)(i)(B); DIPN 35 para 14; IRD home loan interest scenario 3).
@@ -1893,7 +1899,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const total=Math.max(0,cn(st,'a_p60')), live=Math.min(total,cn(st,'a_p60l')), disabled=Math.min(total,cn(st,'a_p60d'));
     const lo=Math.max(0,disabled-(total-live)), hi=Math.min(live,disabled);
     const raw=st.a_p60ld, selected=raw!==''&&raw!=null&&Number.isInteger(+raw)&&+raw>=lo&&+raw<=hi;
-    return {lo,hi,live:selected?+raw:hi,away:disabled-(selected?+raw:hi),ambiguous:lo!==hi&&!selected};
+    const care=!!st.on_eld&&Array.isArray(st.el)&&st.el.some(r=>num(r,'a')+num(r,'s')>0);
+    const irrelevant=st.mar!=='married'&&!care;
+    return {lo,hi,live:selected?+raw:hi,away:disabled-(selected?+raw:hi),ambiguous:lo!==hi&&!selected&&!irrelevant};
   }
   function compute(yr, st) {
     st=familyOn(mig(st));
@@ -2004,10 +2012,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const x=mar&&me0.inc<=0&&si>0?'_s':'', earning=x?sp0:me0;
       const ars=Math.min(C.ars,num(st,'d_ars')+(mar?num(st,'d_ars_s'):0))*(st.on_ars?1:0), don=Math.min(C.donPct*earning.base,me0.donC+(mar?sp0.donC:0));
       const qdap=st.on_tvc?Math.min(Math.max(0,C.tvc-Math.min(num(st,'d_tvc'+x),C.tvc)),num(st,'d_qdap')+(mar?num(st,'d_qdap_s'):0)):0;
-      const fixedRent=H?.rent?.fixedSelf, ownRent=fixedRent==null?rentAmt:(x?rentAmt-fixedRent:fixedRent);
+      const fixedRent=H?.rent?.fixedSelf, ownRent=fixedRent==null?Math.min(rentAmt,(x?H?.rent?.limS:H?.rent?.limY)??rentAmt):(x?rentAmt-fixedRent:fixedRent);
       const me = side(st, x, R, { qdap, rent: ownRent, hli: H?.hli?.manualActual?(x?hliS:hliY):hliY+hliS, vhis: vs, vhisC: vc, eld: Etot, ars,don });
       const partialMpa=!mar&&!!st.marChange&&st.marChange!=='none'&&!!st.partialMpa;
-      const A = [{ k: mar||partialMpa ? 'married' : 'basic', a: mar||partialMpa ? R.married : R.basic }, ...F, ...(x?DIS.map(o=>({...o,k:'dd'})):DIS),...(x?DIS_S:DIS_S.map(o=>({...o,k:'dd'}))),...(partialMpa&&st.partialSpouseDd?[{k:'dd',a:C.dis}]:[])];
+      const mergeDd = rows => { const out = []; let dd = null; for (const o of rows) { if (o.k !== 'dd') { out.push(o); continue; } if (!dd) { dd = { k: 'dd', n: 0, a: 0 }; out.push(dd); } dd.n += o.n ?? Math.round(o.a / C.dis); dd.a += o.a; } return out; };
+      const A = mergeDd([{ k: mar||partialMpa ? 'married' : 'basic', a: mar||partialMpa ? R.married : R.basic }, ...F, ...(x?DIS.map(o=>({...o,k:'dd'})):DIS),...(x?DIS_S:DIS_S.map(o=>({...o,k:'dd'}))),...(partialMpa&&st.partialSpouseDd?[{k:'dd',a:C.dis}]:[])]);
       if (!mar && (!st.marChange||st.marChange==='none') && !partialMpa && st.a_sp && kids > 0) A.push({ k: 'single', a: R.single });
       const p = person(me.NI, sum(A), R.red, R);
       return fin(me, { way: mar||partialMpa ? 'mpa' : 'single', A, p, tax: p.net, gross: p.gross, rd: p.rd, mpfA:me0.mpfA,mpfA_s:sp0.mpfA, household:mar, spouseOnly:!!x });
@@ -2023,7 +2032,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       donPool=Math.min(me0.donC+sp0.donC,dy+ds),
       qY=C.tvc-(st.on_tvc?Math.min(C.tvc,num(st,'d_tvc')):0),qS=C.tvc-(st.on_tvc?Math.min(C.tvc,num(st,'d_tvc_s')):0),
       qPool=st.on_tvc?Math.min(qY+qS,num(st,'d_qdap')+num(st,'d_qdap_s')):0,P=rentAmt+Pv+arsPool+donPool+qPool;
-    const pools=[{k:'vhis',v:Pv,lo:Math.max(0,Pv-capV),hi:Math.min(Pv,capV)},{k:'don',v:donPool,lo:Math.max(0,donPool-ds),hi:Math.min(donPool,dy)},{k:'ars',v:arsPool,lo:0,hi:arsPool},{k:'rent',v:rentAmt,lo:H?.rent?.fixedSelf??0,hi:H?.rent?.fixedSelf??rentAmt},{k:'qdap',v:qPool,lo:Math.max(0,qPool-qS),hi:Math.min(qPool,qY)}];
+    const pools=[{k:'vhis',v:Pv,lo:Math.max(0,Pv-capV),hi:Math.min(Pv,capV)},{k:'don',v:donPool,lo:Math.max(0,donPool-ds),hi:Math.min(donPool,dy)},{k:'ars',v:arsPool,lo:0,hi:arsPool},{k:'rent',v:rentAmt,lo:H?.rent?.fixedSelf??Math.max(0,rentAmt-(H?.rent?.limS??rentAmt)),hi:H?.rent?.fixedSelf??Math.min(rentAmt,H?.rent?.limY??rentAmt)},{k:'qdap',v:qPool,lo:Math.max(0,qPool-qS),hi:Math.min(qPool,qY)}];
     const lo=pools.reduce((t,p)=>t+p.lo,0), hi=pools.reduce((t,p)=>t+p.hi,0);
     // Family allowances: all child allowances go to one spouse en bloc; each parent, sibling or disabled dependant
     // can be claimed by either spouse (one claimant per person).
@@ -2173,10 +2182,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         if (dRow) { dRow.a += dExtra; dRow.c = Math.max(dRow.c, dRow.a); }
         else jSpD.push({ k: 'don', c: dExtra, a: dExtra });
         o.spD = jSpD;
+      } else if (dExtra < 0) {
+        let cut = -dExtra;
+        const trim = rows => rows.map(d => { if (d.k !== 'don' || cut <= 0) return d; const u = Math.min(cut, d.a); cut -= u; return Object.assign({}, d, { a: d.a - u }); });
+        o.spD = trim(sp.DD); o.D = trim(me.DD);
       }
       const lift = (rows, t) => rows.map(d => t[d.k] ? Object.assign({}, d, { a: d.a + t[d.k], c: Math.max(d.c, d.a + t[d.k]) }) : d);
       o.spD = lift(o.spD, tSp);
-      if (tSum(tMe)) o.D = lift(me.DD, tMe);
+      if (tSum(tMe)) o.D = lift(o.D || me.DD, tMe);
       o.setOff = tSum(tMe) + tSum(tSp);
       o.sNI = sp.inc - sum(o.spD);
       o.sm = sum(o.spD);
@@ -2226,11 +2239,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const i2 = i1 === null ? null : Math.max(0, tot - i1);
       return {bal, prov, tot, household, unknown, i1, i2, refund: Math.max(0, -tot)};
     }
-    const prior=compute(PROV,st);
+    // A mid-year marriage, divorce or separation belongs to this year only: next year starts in the status at year end.
+    const nextBase = s => s && Object.assign({}, s, { partMarriage: false, marChange: 'none', partialMpa: false, partialSpouseDd: false, rentActualContext: null, hliActualContext: null });
+    const prior=compute(PROV,nextBase(st));
     const out = {...estimate(prior),invalid:!!(prior.careOmitted||prior.careAmbiguous||prior.careLimit||prior.home?.rent?.needsConfirmation||prior.home?.hli?.needsConfirmation)};
     const next = forecastState(st);
     if (next) {
-      const assessed = compute(PROV, next);
+      const assessed = compute(PROV, nextBase(next));
       out.forecast = {...estimate(assessed), invalid: !!(assessed.careOmitted || assessed.careAmbiguous || assessed.careLimit || assessed.home?.rent?.needsConfirmation||assessed.home?.hli?.needsConfirmation)};
     }
     return out;
@@ -2378,7 +2393,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if(exactRent) $('rSub').textContent += ' '+rentEstimateNote();
     $('rentReconfirm').hidden=!rent?.needsConfirmation||!!rent?.segmented||!!rent?.manualActual||!!(S.mar==='married'&&S.partMarriage);
     $('rentReconfirm').textContent=({yue:'住所期間或租約已改，請核對合資格租金，再按此確認',hans:'住所期间或租约已变更，请核对合资格租金，再点击确认',en:'Housing or tenancy changed. Check eligible rent, then click to confirm'})[S.lang];
-    if(rent?.needsConfirmation) $('rSub').textContent+=' '+(S.mar==='married'&&S.partMarriage?officialWords().yearNote:rent.segmented||rent.manualActual?advancedWords().invalid:$('rentReconfirm').textContent);
+    if(rent?.needsConfirmation&&!rent.stale) $('rSub').textContent+=' '+(S.mar==='married'&&S.partMarriage?officialWords().yearNote:rent.segmented||rent.manualActual?advancedWords().invalid:$('rentReconfirm').textContent);
+    // A verified figure entered before the household situation changed: say why, and let it be confirmed in one click.
+    const staleActual=!!(rent?.stale||r.home?.hli?.stale);
+    const sw=({yue:['婚姻、子女或者額外扣除選擇改咗，請核對已核實金額。','數字仍然正確'],hans:['婚姻、子女或额外扣除选择已变更，请核对已核实金额。','数字仍然正确'],en:['Marital status, children or the additional-deduction election changed. Check the verified amount.','Figures still correct']})[S.lang];
+    $('actualReconfirm').hidden=!staleActual; $('actualReconfirm').textContent=sw[1];
+    if(staleActual) $('rSub').textContent+=' '+sw[0];
+    // A mid-year marriage needs a verified rent or interest figure: open the panel that takes it.
+    if(S.mar==='married'&&S.partMarriage){if(rent&&!rent.manualActual)$('leaseMore').open=true;if(r.home?.hli&&!r.home.hli.manualActual)$('hliDirectMore').open=true;}
     if(S.mar!=='married'&&S.on_vhis&&(S.vh||[]).some(v=>v.jointOwner==='s'&&num(v,'jointTotal')>0)) $('rSub').textContent+=' '+({yue:'只屬另一半嘅聯名醫保保費已排除。',hans:'仅属于配偶的联名医保保费已排除。',en:'Spouse-only joint VHIS premiums are excluded.'})[S.lang];
     if(r.careLimit) $('rSub').textContent += ' '+l.careLimit;
     if(r.approx&&!bad.length) $('rSub').textContent += ' '+hx().approx;
@@ -2438,9 +2460,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         billRow(balanceLabel(b, l), Math.abs(b.tot), 'tot')];
       if (b.i1 !== null && b.tot > 0) rows.push(billRow(l.i1, b.i1, 'key'), billRow(l.i2, b.i2));
       $('rCash').innerHTML = '<h3>' + l.cashT + '</h3><table class="sched">' + rows.join('') + '</table>' + (b.unknown ? '<p class="sub">' + l.paidU + '</p>' : '');
-    } else
+    } else if (S.year === PROV)
       $('rCash').innerHTML =
         '<h3>' + l.c27T + '</h3><p style="margin:0;font-size:14px;color:#c4cde4">' + l.c27 + '</p>';
+    else $('rCash').innerHTML = '';
+    $('rCash').hidden = !$('rCash').innerHTML;
     if(r._bill) {
       $('rCash').insertAdjacentHTML('beforeend','<p class="sub">'+(r._bill.household || r._bill.forecast?.household ? l.separateBills + ' ' : '')+hx().prov+'</p>');
       const q=r._bill.forecast,t=ft();
@@ -2469,7 +2493,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('newHint').textContent = l.newH(S.year);
     $('yrRange').textContent = l.yr(S.year);
     $('a_sp').closest('.row').classList.toggle('hide', !cn(S, 'a_kid')||!!(S.marChange&&S.marChange!=='none'));
-    const cnt = ks => ks.filter(k => S['on_' + famOf(k)] !== false && (k!=='a_dis_s'||S.mar==='married') && (k!=='a_sp'||(S.mar==='single'&&cn(S,'a_kid')>0)) && (CHKS.includes(k) ? S[k] : num(S, k) > 0)).length;
+    const cnt = ks => ks.filter(k => S['on_' + famOf(k)] !== false && (k!=='a_dis_s'||S.mar==='married') && (k!=='a_sp'||(S.mar==='single'&&cn(S,'a_kid')>0&&(!S.marChange||S.marChange==='none'))) && (CHKS.includes(k) ? S[k] : num(S, k) > 0)).length;
     [
       ['st2', cnt(SEC2)],
       ['st3', ONS.filter(k => S['on_' + k]).length]
@@ -2690,7 +2714,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   $('partMarriage').addEventListener('change',e=>{S.partMarriage=e.target.checked;advancedSync();run();});
   $('rentFixed').addEventListener('change',e=>{S.rentFixed=e.target.checked;advancedSync();run();});
   $('hliDirect').addEventListener('change',e=>{S.hliDirect=e.target.checked;advancedSync();run();});
-  for(const id of ['rentActualSelf','hliActual','hliActual_s'])$(id).addEventListener('input',e=>{if(flag(e.target)){run();return;}S[id]=norm(e.target.value).replace(/[^0-9.]/g,'');if(id.startsWith('hli'))S.hliActualContext=actualRentContext(S,Y[S.year]);run();});
+  for(const id of ['rentActualSelf','hliActual','hliActual_s'])$(id).addEventListener('input',e=>{if(flag(e.target)){run();return;}S[id]=norm(e.target.value).replace(/[^0-9.]/g,'');if(id.startsWith('hli'))S.hliActualContext=actualRentContext(S,Y[S.year]);else S.rentActualContext=actualRentContext(S,Y[S.year]);run();});
   $('rentActual').addEventListener('input',e=>{if(flag(e.target)){run();return;}S.rentActual=norm(e.target.value).replace(/[^0-9.]/g,'');S.rentActualContext=actualRentContext(S,Y[S.year]);run();});
   function run() {
     render();
@@ -2823,11 +2847,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       if (!b) return;
       S[key].splice(+b.dataset.del, 1);
       listRender(key);
+      sync();
       run();
     });
     $(cfg.add).addEventListener('click', () => {
       S[key].push({ a: '', s: '' });
       listRender(key);
+      sync();
       run();
     });
   }
@@ -2939,6 +2965,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     });
   }
   $('rentReconfirm').addEventListener('click',()=>{S.rentConfirmedContext=rentContext(S);run();});
+  $('actualReconfirm').addEventListener('click',()=>{const c=actualRentContext(S,Y[S.year]);if(S.rentActualContext!=null)S.rentActualContext=c;if(S.hliActualContext!=null)S.hliActualContext=c;run();});
   $('a_p60ld').addEventListener('change',e=>{S.a_p60ld=e.target.value;run();});
   for (const k of CHKS)
     $(k).addEventListener('change', e => {
@@ -3056,7 +3083,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     S = Object.assign(clone(DEF), { lang: lg, theme: S.theme });
     purgeLegacyData();
     $('printArea').replaceChildren();
-    for (const id of ['forecastMore','otherMore','housingMore','shareMore','rMore','leaseMore','marChangeMore','partMarriageMore','hliDirectMore']) $(id).open = false;
+    for (const id of ['forecastMore','otherMore','housingMore','shareMore','rMore','leaseMore','marChangeMore','partMarriageMore','hliDirectMore','resMore']) $(id).open = false;
     vhRender();
     sync();
     run();
@@ -3293,7 +3320,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       kpi,
       detT: P.detT,
       notesT: P.notesT,
-      notes: [...P.notes,...(!incomeEntered(S)?[l.smp]:[]),...(r.home?.rent?.hasEmployerHousing?[rentEstimateNote()]:[]),...(S.mar==='single'&&S.marChange&&S.marChange!=='none'?[$('marChangeHint').textContent]:[]),...(r.home?.rent?.segmented?[advancedWords().hint]:[]),...(r.home?.rent?.manualActual?[advancedWords().actualLabel]:[]),...(r.home?.hli?.manualActual?[officialWords().hliTitle]:[]),...(r.careAdjusted?[(CARE_NOTES[S.lang]||CARE_NOTES.yue).adjust]:[]),...(r.careLimit?[l.careLimit]:[]),...(r.approx?[hx().approx]:[]),...(S.year===FINAL?[hx().prov,...(forecastState(S)?[ft().note]:[])]:[])]
+      notes: [...P.notes.filter((n,i)=>i!==P.notes.length-1||S.year===FINAL||S.year===PROV),...(!incomeEntered(S)?[l.smp]:[]),...(r.home?.rent?.hasEmployerHousing?[rentEstimateNote()]:[]),...(S.mar==='single'&&S.marChange&&S.marChange!=='none'?[$('marChangeHint').textContent]:[]),...(r.home?.rent?.segmented?[advancedWords().hint]:[]),...(r.home?.rent?.manualActual?[advancedWords().actualLabel]:[]),...(r.home?.hli?.manualActual?[officialWords().hliTitle]:[]),...(r.careAdjusted?[(CARE_NOTES[S.lang]||CARE_NOTES.yue).adjust]:[]),...(r.careLimit?[l.careLimit]:[]),...(r.approx?[hx().approx]:[]),...(S.year===FINAL?[hx().prov,...(forecastState(S)?[ft().note]:[])]:[])]
     };
     const ir=(lab,inc,rv,other)=>[[lab,inc-(rv||0)-(other||0)],...(other?[[(T[S.lang]&&T[S.lang].otherTitle||Y0.otherTitle).replace(/（選填）|（选填）| \(optional\)/g,''),other]]:[]),...(rv?[[hx().rvLabel,rv]]:[])];
     if (r.way === 'sep') {
@@ -3685,7 +3712,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 
 /* Header: the year picker matches the language and theme groups beside it. */
 #yearSelect{appearance:none;-webkit-appearance:none;width:auto;min-width:112px;height:44px;padding:0 36px 0 14px;border:1px solid #ffffff33;border-radius:11px;
-  background:#ffffff14 var(--chev-w) no-repeat right 14px center/12px 8px;color:#fff;font:600 14px/1.2 "Red Hat Text","Noto Sans TC","Noto Sans SC",system-ui,sans-serif;color-scheme:dark;cursor:pointer;font-variant-numeric:tabular-nums}
+  background:#ffffff14 var(--chev-w) no-repeat right 14px center/12px 8px;color:#fff;font:600 14px/1.2 "Noto Sans TC","Noto Sans SC",system-ui,sans-serif;color-scheme:dark;cursor:pointer;font-variant-numeric:tabular-nums}
 #yearSelect option{color:#0e1530;background:#fff}
 @media(hover:hover){#yearSelect:hover{background-color:#ffffff26}}
 

@@ -2,6 +2,11 @@
 
 ## 未發佈 / Unreleased
 
+- 審閱修正（外部 AI 審閱逐項核實）：只有一方選用租金額外扣除時，未選用一方最多只扣基本上限，額外 10,000 只歸選用一方（稅務局 eg_adrd 例子；IR1121）；夫婦合計上限維持 110,000。合併評稅捐款上限較低時明細仍然對數。年中結婚、離婚或分居唔再帶入下一年暫繳稅估算。
+- 介面：單身加受保人唔再露出已婚選項；單身時舊租約「兩位」設定唔再鎖死；歷史年度唔再顯示 2026/27 暫繳稅說明及附註；已核實金額遇情況改變，可喺結果欄一按確認；年中結婚兼租樓或供樓會自動打開要填嘅欄；單身冇院費時唔再要求拆分傷殘父母；傷殘受養人合併一行；清除會收起自住比例；英文說明更新為全年入息。
+- Review fixes (each claim from an external AI review verified first): with one rent additional election, the non-electing spouse is held to the basic ceiling and the extra 10,000 goes to the electing spouse (IRD eg_adrd; IR1121); the couple's ceiling stays 110,000. The joint schedule adds up when the joint donation cap is lower. A mid-year marriage, divorce or separation no longer carries into next year's provisional tax.
+- UI: adding an insured person no longer shows married-only fields to a single person; a lease row last set to "both" no longer locks the form after switching to single; historical years no longer show the 2026/27 provisional-tax text and note; a verified figure made stale by a change can be confirmed in one click; a mid-year marriage with rent or home loan opens the field it needs; a single claimant without care-home fees is not asked to split a disabled parent; disabled dependants show on one line; reset folds the residence-share panel; English copy describes the annual form.
+
 - 修正合併評稅：一方入息不足以扣除嘅工作開支（第 12(1)(a) 條），超出部分改為抵扣另一半嘅應評稅入息（第 12(3) 條；DIPN 18 第 18 段），之前會被截斷。個人進修開支照舊只扣至本人入息。合併評稅嘅捐款 35% 上限改按夫婦合計入息減合計開支計算。獨立引擎及凍結基準同步更新（只有一組案例改變）。
 - Fixed joint assessment: outgoings (s.12(1)(a)) one spouse's income cannot absorb are now set off against the other spouse's net assessable income (s.12(3); DIPN 18 para 18) instead of being cut off. Self-education still stops at the payer's own income. The joint donation cap now uses the couple's combined income less combined outgoings. Independent engine and frozen baseline updated (one case changed).
 - 新增「部分出租，或者唔係全部自住？」：居所貸款利息先按自住比例攤分，再套用上限（DIPN 35 第 14 段；稅務局居所貸款利息情況 3）。比例須大於 0% 及不超過 100%。
