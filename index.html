@@ -2922,15 +2922,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const PEND = new Set();
   // Invalid drafts are kept across re-rendering by field identity, so switching language or status never
   // swaps an uncorrected entry for the last valid figure.
-  function draftKey(e) {
-    if (e.id) return '#' + CSS.escape(e.id);
-    const parts = ['i', 'w', 'lease', 'field', 'hbid', 'hbf', 'j', 'f'].filter(k => e.dataset[k] != null).map(k => '[data-' + k + '="' + CSS.escape(e.dataset[k]) + '"]');
-    return parts.length ? 'input' + parts.join('') : null;
-  }
+  const DRAFT_KEYS = ['i', 'w', 'lease', 'field', 'hbid', 'hbf', 'j', 'f'];
+  const draftKey = e => e.id ? '#' + e.id : JSON.stringify(DRAFT_KEYS.map(k => e.dataset[k] ?? null));
   function keepDrafts(fn) {
-    const saved = [...BAD].filter(e => e.isConnected).map(e => [draftKey(e), e.value]).filter(([k]) => k);
+    const anon = draftKey(document.createElement('input'));
+    const saved = new Map([...BAD].filter(e => e.isConnected).map(e => [draftKey(e), e.value]).filter(([k]) => k !== anon));
     const out = fn();
-    for (const [k, v] of saved) { const e = document.querySelector(k); if (e && !BAD.has(e) && !e.closest('[hidden], .hide, .modeOff')) { e.value = v; flag(e); } }
+    if (saved.size) for (const e of document.querySelectorAll('input')) {
+      const k = draftKey(e);
+      if (saved.has(k) && !BAD.has(e) && !e.closest('[hidden], .hide, .modeOff')) { e.value = saved.get(k); flag(e); }
+    }
     return out;
   }
   let errorSequence = 0;
