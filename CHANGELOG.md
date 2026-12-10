@@ -2,6 +2,8 @@
 
 ## 未發佈 / Unreleased
 
+- 修正：單身但今年婚姻狀況有變時，建議區唔再成個消失；改為說明點解唔估算下一年度嘅建議，並保留按今年計嘅供養父母建議。
+- Fixed: with a marital change this year the tips panel no longer disappears; it explains why next-year tips are not estimated and keeps this year's dependent parent tip.
 - 安全：CSP 改為只准頁面本身嗰段指令碼執行（SHA-256 雜湊，唔再用 `'unsafe-inline'`），被注入嘅指令碼同 `onerror` 之類嘅內嵌處理程式唔會執行；CI 會檢查雜湊。新增 `Permissions-Policy`、`Cross-Origin-Opener-Policy` 同 `Cross-Origin-Resource-Policy` 標頭；發佈檢查改為每日亦會核對線上版同 main 逐字節一致及所有標頭。測試依賴改用 lockfile 及雜湊鎖定，GitHub Actions 固定到 commit SHA，Dependabot 只處理安全漏洞更新（常規版本升級已關閉）。README 加入離線檔 SHA-256 核對方法。
 - Security: the CSP allows only the page's own script (SHA-256 hash instead of 'unsafe-inline'), so injected scripts and inline handlers do not run; CI checks the hash. Added Permissions-Policy, Cross-Origin-Opener-Policy and Cross-Origin-Resource-Policy headers; the deployment check also runs daily. Test dependencies are locked (lockfile, hash-pinned requirements), GitHub Actions are pinned to commit SHAs, and Dependabot handles security updates only (routine version bumps are off). README explains how to check the offline file's SHA-256.
 
