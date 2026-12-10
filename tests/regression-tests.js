@@ -1089,6 +1089,7 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
   const t1=ho(false,'650000','580000');
   check('Holdover: 650k to 580k qualifies (417,000 vs 500,000, 17% lower)','IRD FAQ hpt.htm',{tip:/417,000/.test(t1)&&/500,000/.test(t1)&&/17%/.test(t1),link:/hpt\.htm/.test($('rAdv').innerHTML)},{tip:true,link:true});
   check('Holdover: IRD married example (no-income spouse, 650k to 620k) qualifies','IRD FAQ hpt.htm',{tip:/312,000/.test(ho(true,'650000','620000'))},{tip:true});
+  check('Holdover: 200k to 205k meets the 90% test but forecast tax (995) exceeds provisional tax (900), so no hint','IRD FAQ hpt.htm',{tip:!!ho(false,'200000','205000')},{tip:false});
   $('reset').click();$('yearSelect').value='2025/26';fire($('yearSelect'),'change');put('inc_y','650000');
   check('Holdover: no hint without a forecast','UI',{tip:/緩繳暫繳稅/.test($('rAdv').textContent)},{tip:false});
   $('reset').click();
@@ -1114,6 +1115,15 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
   check('VHIS: own 8,000 entered, tip keeps the couple context','UI',{shown:!!tip,couple:/兩個人合計/.test(tip),room:/餘下 8,000/.test(tip)},{shown:true,couple:true,room:true});
   $('reset').click();
 }
+// Share of the home used as your residence: a percentage message, not the general number message.
+{
+  $('reset').click();
+  doc.querySelector('.tg[data-on="hli"]').click();
+  for(const v of ['0','120']){$('h_res').value=v;fire($('h_res'),'input');
+    check('Residence share '+v+'%: percentage message','UI',{msg:$('h_res').closest('.money').querySelector('.field-error')?.textContent},{msg:'請填大過 0、最多 100 嘅百分比，例如 50。'});}
+  $('reset').click();
+}
+check('Links in the dark result panel are styled for it','CSS',{rule:/\.panel a\{color:#fff/.test(html)},{rule:true});
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;

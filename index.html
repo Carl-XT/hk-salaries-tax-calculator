@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HaNSSFXNJtiJd8rD+0Ki2bo6Qx42RIrrnbXmUBWRV8U='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Eav4NhGNvxJQdVA0sBw/eP02bzaYLbmvw/ztZOz0WWI='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -81,7 +81,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .notice .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;padding-block:10px;font-size:13px;color:var(--mute)}
 .notice b{color:var(--ink);font-weight:600}
 #offlineNote{padding-top:0;color:var(--ink)}
-#rAdv .advMore{margin-top:4px}#rAdv .advMore summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#rAdv .advMore{margin-top:4px}
+.panel a{color:#fff;text-underline-offset:3px}@media(hover:hover){.panel a:hover{color:#ff7aa8}}#rAdv .advMore summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .foot{border-top:1px solid var(--line);padding-block:22px 90px;font-size:13px;color:var(--mute)}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:8px 24px}
 .foot [data-t="ftD"]{flex-basis:100%;line-height:1.7}
@@ -2274,6 +2275,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   }
   function forecastState(st) {return st.nextInputs && typeof st.nextInputs==='object' && !Array.isArray(st.nextInputs) ? st.nextInputs : null;}
   // Next tax bill: retain the prior-year-based estimate, and report an optional revised scenario separately.
+  // A mid-year marriage, divorce or separation belongs to this year only: next year starts in the status at year end.
+  const nextBase = s => s && Object.assign({}, s, { partMarriage: false, marChange: 'none', partialMpa: false, partialSpouseDd: false, rentActualContext: null, hliActualContext: null });
   function billCalc(r, st) {
     st = st || S;
     const unknown = st.c_paidK === 'u', paid = st.c_paidK === 'y' || st.c_paidK == null ? num(st, 'c_paid') : 0;
@@ -2286,8 +2289,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const i2 = i1 === null ? null : Math.max(0, tot - i1);
       return {bal, prov, tot, household, unknown, i1, i2, refund: Math.max(0, -tot)};
     }
-    // A mid-year marriage, divorce or separation belongs to this year only: next year starts in the status at year end.
-    const nextBase = s => s && Object.assign({}, s, { partMarriage: false, marChange: 'none', partialMpa: false, partialSpouseDd: false, rentActualContext: null, hliActualContext: null });
     const prior=compute(PROV,nextBase(st));
     // Housing figures carried into the derived estimate are clamped to next year's ceilings; any error in
     // this year's own housing entries already blocks export through the current-year result.
@@ -2365,11 +2366,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     // use the same assessment method and neither is joint or at the standard rate, where the comparison differs.
     // Same condition as the cash-flow panel: a forecast with unconfirmed entries is not used (saving one is already blocked).
     if (S.year === FINAL && r._bill && r._bill.prov > 0 && forecastState(S) && !r._bill.forecast?.invalid) {
-      const nx = compute(PROV, forecastState(S)), H = (EXTRA[S.lang] || EXTRA.yue);
-      const same = r.way === nx.way && r.way !== 'joint';
-      const pairs = !same ? [] : r.way === 'sep' ? [[r.p, nx.p, H.hoYou], [r.pp, nx.pp, H.hoSp]] : [[r.p, nx.p, '']];
-      for (const [a, b, who] of pairs) {
-        if (!a || !b || a.useStd || b.useStd || !(a.nci > 0) || !(b.nci < 0.9 * a.nci)) continue;
+      // The IRD test compares with 2025/26 (its own example uses 2025/26 allowances), but there is only something to
+      // hold over when the forecast tax is also below the provisional tax charged (2025/26 income, 2026/27 allowances).
+      const nx = compute(PROV, forecastState(S)), prior = compute(PROV, nextBase(S)), H = (EXTRA[S.lang] || EXTRA.yue);
+      const same = r.way === nx.way && prior.way === nx.way && r.way !== 'joint';
+      const pairs = !same ? [] : r.way === 'sep' ? [[r.p, nx.p, prior.p, H.hoYou], [r.pp, nx.pp, prior.pp, H.hoSp]] : [[r.p, nx.p, prior.p, '']];
+      for (const [a, b, pv, who] of pairs) {
+        if (!a || !b || !pv || a.useStd || b.useStd || !(a.nci > 0) || !(b.nci < 0.9 * a.nci) || !(b.gross < pv.gross)) continue;
         tip(who + H.holdover(b.nci, a.nci, Math.round((1 - b.nci / a.nci) * 100)));
       }
     }
@@ -3065,6 +3068,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         errorFields.set(el, note);
       }
       const msg = el.id.startsWith('h_share') && !$('shareError').hidden ? $('shareError').textContent :
+        el.id === 'h_res' ? ({yue: '請填大過 0、最多 100 嘅百分比，例如 50。', hans: '请输入大于 0、最多 100 的百分比，例如 50。', en: 'Enter a percentage above 0 and up to 100, for example 50.'})[S.lang] :
         EXPR.includes(el.id) && isExpr(el.value) && calcRaw(el.value) > 1e12 ? L().numberLimit :
         EXPR.includes(el.id) && isExpr(el.value) && !/^\s*-[\d.,\s]*$/.test(norm(el.value)) ? ({yue: '算式未打完或者結果係負數，例如 35000*13。', hans: '算式未完成或结果为负数，例如 35000*13。', en: 'Finish the sum; the result must not be negative, e.g. 35000*13.'})[S.lang] :
         Number(norm(el.value).replace(/[^\d.]/g,'')) > 1e12 ? L().numberLimit : L().numberError;
