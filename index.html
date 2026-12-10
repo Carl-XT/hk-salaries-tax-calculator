@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7778W1d9VoS54anFn91PPOtMYm85SM1C9pIXCrgv9Fc='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HaNSSFXNJtiJd8rD+0Ki2bo6Qx42RIrrnbXmUBWRV8U='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -241,7 +241,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="row t2"><div class="lb"><span data-t="l_live">其中：全年同住</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_live">全個課稅年度連續同住，冇俾足住宿費。</small></div><div class="step" data-k="a_p55l"></div>
       <div class="tip" hidden data-h="t_live"><ul><li>「全年同住」即係成個課稅年度（4 月 1 日至翌年 3 月 31 日）連續同你住喺同一個居所，而佢冇俾足租金或者費用。</li><li>淨係同住咗一段時間（例如 6 個月），或者只係俾家用，都只可以攞基本嗰份，唔可以攞額外嗰份。</li><li>呢份係喺基本供養免稅額之上再加，所以人數唔可以多過上面嗰行。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm#dpa" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
       </div></div>
-    <div class="it"><button type="button" class="tg" data-on="fo" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_fo">兄弟姊妹或者傷殘</span><small data-t="ih_fo">供養兄弟姊妹，或者你／另一半合資格攞傷殘津貼</small></button>
+    <div class="it"><button type="button" class="tg" data-on="fo" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_fo">我有供養兄弟姊妹，或者合資格攞傷殘津貼</span><small data-t="ih_fo">傷殘津貼：你或者另一半合資格都計</small></button>
       <div class="body" id="b_fo" hidden>
     <div class="row"><div class="lb"><span data-t="l_sib">供養兄弟姊妹</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></div><div class="step" data-k="a_sib"></div>
       <div class="tip" hidden data-h="t_sib"><ul><li>你或者另一半供養嘅未婚兄弟姊妹（包括另一半嘅兄弟姊妹），年內任何時間：未滿 18 歲；18 至未滿 25 歲讀緊全日制；或者 18 歲或以上因為身體或者精神傷殘唔能夠做嘢。</li><li>每位 37,500。同一位兄弟姊妹只可以由一個人申索。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
@@ -647,8 +647,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       ih_fk: '18 岁以下，或 18–24 岁全日制在读',
       i_fp: '我有供养父母或祖父母',
       ih_fp: '须通常在香港居住；60 岁或以上，或 55–59 岁',
-      i_fo: '兄弟姐妹或伤残',
-      ih_fo: '供养兄弟姐妹，或你／配偶合资格领取伤残津贴',
+      i_fo: '我有供养兄弟姐妹，或合资格领取伤残津贴',
+      ih_fo: '伤残津贴：你或配偶合资格均可',
       s2h: "基本免税额已计入，只勾选适用项目。",
       l_kid: '子女人数',
       h_kid: '18 岁以下，或 18–24 岁全日制在读',
@@ -875,8 +875,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       ih_fk: 'Under 18, or 18–24 in full-time education',
       i_fp: 'I support parents or grandparents',
       ih_fp: 'Ordinarily resident in Hong Kong; 60 or over, or 55–59',
-      i_fo: 'Siblings or disability',
-      ih_fo: 'Dependent brothers or sisters, or you or your spouse eligible for the Disability Allowance',
+      i_fo: 'I support siblings, or am eligible for Disability Allowance',
+      ih_fo: 'Disability Allowance: you or your spouse',
       s2h: "Basic allowance included. Tick what applies.",
       l_kid: 'Children',
       h_kid: 'Under 18, or 18–24 in full-time education',
