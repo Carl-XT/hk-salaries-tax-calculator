@@ -61,6 +61,8 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 不想連網也可以：[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接用瀏覽器打開，不用安裝程式。舊的離線檔案不會自動更新，有新版本請重新下載。
 
+> **手機使用提示：** 建議 iPhone／iPad 及 Android 使用者直接以 Safari 或 Chrome 開啟[線上版](https://hksalarytax.pages.dev/?lang=yue)。手機的檔案預覽或內置瀏覽器未必能完整執行本機 HTML 的 JavaScript，可能無法計算或匯出；離線版建議在電腦上以現代瀏覽器開啟。線上版的稅務資料同樣只在瀏覽器內計算，不會主動上傳或由計算器保存。
+
 **我不想知道你賺多少錢。** 計算器不會上傳或保存你填入的稅務數字；重新整理或關閉後重新開啟，會回到示例數字。
 
 ## 私隱聲明及安全分析
@@ -289,6 +291,8 @@ The test suite checks published IRD examples and independently recalculates test
 ### How to use
 
 [Open the calculator](https://hksalarytax.pages.dev/?lang=en), select the year of assessment, enter your total income for the year (1 April to 31 March), and tick the allowances and deductions that apply. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Device fonts are used; the calculator does not load third-party resources. The offline download and online calculator use the same HTML. After changes reach main, a [deployment check](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) compares the public page, download and repository content. Previously downloaded copies do not update automatically; download a fresh copy when needed.
+
+> **Mobile note:** On iPhone/iPad and Android, we recommend opening the [online calculator](https://hksalarytax.pages.dev/?lang=en) directly in Safari or Chrome. Mobile file previews and in-app browsers may not fully execute JavaScript in local HTML files, which can prevent calculations or exports from working. For offline use, a modern desktop browser is recommended. Tax entries in the online version are likewise processed locally, without being actively uploaded or saved by the calculator.
 
 ### Privacy and security
 
