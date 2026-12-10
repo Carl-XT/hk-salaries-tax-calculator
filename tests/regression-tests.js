@@ -1064,6 +1064,18 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
  const crypto=require('crypto'),body=/<script>([\s\S]*?)<\/script>/.exec(html)[1],want="'sha256-"+crypto.createHash('sha256').update(body,'utf8').digest('base64')+"'";
  check('CSP: only the page\'s own script may run (hash, no unsafe-inline)','HTML',{hash:csp.includes('script-src '+want),inline:/script-src[^;]*unsafe-inline/.test(csp)},{hash:true,inline:false});}
 check('CSP: images from data: only (downloads use links, not images)','HTML',{img:/img-src data:;/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content),blob:/blob:/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content)},{img:true,blob:false});
+// A marital change this year: next-year tips are withheld, but the panel says why and keeps this year's elderly tip.
+{
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  $('reset').click();
+  $('yearSelect').value='2025/26';fire($('yearSelect'),'change');
+  put('inc_y','900000');
+  $('marChange').value='marry';fire($('marChange'),'change');
+  $('partialMpa').checked=true;fire($('partialMpa'),'change');
+  const adv=$('rAdv').textContent;
+  check('Marital change: tips panel explains instead of disappearing','UI',{shown:!$('rAdv').closest('.adv').hidden,why:/婚姻狀況有變/.test(adv),elder:/祖父母要你養/.test(adv),tvc:/TVC 60,000/.test(adv)},{shown:true,why:true,elder:true,tvc:false});
+  $('reset').click();
+}
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;
