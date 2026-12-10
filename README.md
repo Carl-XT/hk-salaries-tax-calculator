@@ -6,9 +6,11 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 **直接使用： [粵語](https://hksalarytax.pages.dev/?lang=yue) · [簡體中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
 
-**[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [English README](#english)
+**[下載 HTML 離線版](https://hksalarytax.pages.dev/download)** · **[私隱聲明及安全分析](#私隱聲明及安全分析)** · [Privacy & Security](#privacy-and-security) · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [English README](#english)
 
 免費 · 開源 · 無廣告 · 毋須註冊 · 手機及電腦均可使用
+
+> **私隱優先 · Privacy first** — 稅務數字只在你的瀏覽器內運算，不主動上傳、不保存填寫資料。可下載離線版，斷網使用。 [了解私隱設計](#私隱聲明及安全分析) · [Privacy & Security](#privacy-and-security)
 
 ## 為甚麼做這個工具？
 
@@ -51,7 +53,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 </details>
 
-## 使用方式與私隱
+## 使用方式
 
 1. [打開計算器](https://hksalarytax.pages.dev/?lang=yue)，選擇課稅年度。
 2. 填寫全年總入息（4 月 1 日至翌年 3 月 31 日，未扣強積金），再填適用的免稅額和扣除。
@@ -61,16 +63,99 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 **我不想知道你賺多少錢。** 計算器不會上傳或保存你填入的稅務數字；重新整理或關閉後重新開啟，會回到示例數字。
 
-<details>
-<summary>私隱、離線版與網站託管的技術細節</summary>
+## 私隱聲明及安全分析
 
-[打開計算器](https://hksalarytax.pages.dev/?lang=yue)，選擇課稅年度，填寫全年總入息（4 月 1 日至翌年 3 月 31 日），再剔適用的免稅額和扣除項目，即可查看結果。也可以[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接在現代瀏覽器中離線使用（下載的檔案為 `HK-Salaries-Tax-Calculator.html`）；使用裝置字型，毋須連接任何第三方服務。離線版與網頁版共用同一份 HTML；合併至 main 後，由[發佈檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)核對線上頁面、下載檔案及 main 的內容是否一致。已下載至自己裝置的舊檔案不會自動更新，請重新下載。
+> **你的收入、家庭及稅務資料，只需要你自己知道。**  
+> 本項目的設計原則是：能在使用者裝置完成的事，就不把資料傳送至伺服器。
 
-**不保存填寫資料。** 表格只在目前頁面的記憶體內處理；計算器不會把稅務資料寫入 `localStorage`、`sessionStorage`、Cookie 或資料庫。重新整理、關閉頁面後重新開啟，均由示例數字開始；舊版在同一網站留下的計算器儲存資料會在開啟新版時移除。語言及主題選擇也不會保存。瀏覽器或作業系統的快取、記憶體交換、擴充套件及工作階段恢復並非本工具可完全控制；自行下載的 PDF／CSV 或複製的資料須自行刪除。 
+薪俸稅計算涉及的並不只是薪金，還可能反映婚姻狀況、家庭關係、財務負擔、受養人的傷殘狀況及醫療開支。因此，私隱不是附加功能，而是本項目的核心設計要求。
 
-線上版本的 Cloudflare Pages 及 GitHub Pages 等託管服務仍可能處理一般網站存取資訊（例如 IP 位址）；計算器本身不載入第三方資源。
+### 1. 我們對使用者的私隱承諾
 
-</details>
+| 設計原則 | 對你的實際意義 |
+| --- | --- |
+| **本機計算** | 輸入、試算、夫妻評稅比較及節稅分析均由你的瀏覽器執行。 |
+| **不設帳戶** | 毋須註冊、登入或驗證身份。 |
+| **不主動上傳稅務資料** | 不設接收計算資料的 API 或資料庫。 |
+| **不保存填寫資料** | 不以瀏覽器持久儲存保留你的計算紀錄。 |
+| **不設廣告或追蹤程式** | 計算器不植入廣告、行為分析或遙測程式。 |
+| **不將填寫資料商業化** | 不出售、交換或使用計算器填寫資料作廣告定向或 AI 訓練。 |
+| **提供離線版本** | 下載後可在不連網的情況下計算及匯出。 |
+| **開源及可核查** | 任何人均可查閱原始碼、私隱相關測試及修改紀錄。 |
+
+本工具採用純前端、本機運算及資料最少化（data minimisation）的設計。你毋須註冊或登入，亦毋須提供姓名、身份證號碼、稅務編號、電郵地址或上傳稅單。你填寫的入息、強積金、婚姻及受養人資料、扣除、暫繳稅與計算結果，只用於目前頁面的計算及顯示。項目不設接收稅務資料的後端或資料庫，不會主動上傳這些資料，亦不會收集、出售或用作廣告及 AI 訓練。計算器原始碼不含廣告、分析追蹤或遙測程式。
+
+資料存在目前頁面的 JavaScript 記憶體及表格中，不會由計算器寫入瀏覽器永久儲存。按重設會清除目前的填寫資料並回到預設示例；正常重新整理或關閉後重新開啟亦由示例開始。語言及主題偏好不會寫入儲存空間（網址的 `lang` 參數只用於語言選擇）。新版啟動時會嘗試清理同一來源內屬於本計算器的舊版儲存鍵，不會清除其他網站或無關的資料。
+
+### 2. 資料種類及用途
+
+| 資料 | 處理方式 |
+| --- | --- |
+| 收入、花紅、強積金、住所福利 | 在目前頁面計算應評稅入息。 |
+| 婚姻、子女、父母及其他受養人情況 | 在目前頁面計算免稅額及比較合資格評稅方案。 |
+| 租金、供樓利息、醫保及其他扣除 | 在目前頁面核算支援的扣除額。 |
+| 暫繳稅、預測收入及計算結果 | 在目前頁面估算稅單；按你的選擇匯出。 |
+| 姓名、身份證號碼、稅務編號、住址及聯絡資料 | 計算器不要求提供；請勿將這些資料放入任何支援請求。 |
+| 網絡及訪問資料 | 線上託管服務可能處理一般訪問資訊，與表格內的稅務資料分開。 |
+
+### 3. 資料流向及生命週期
+
+```text
+你的裝置（瀏覽器）
+  ├─ 填寫資料 → 目前頁面的記憶體
+  ├─ 本機 JavaScript 計算 → 即時顯示結果
+  ├─ 自行選擇匯出 → 本機 PDF / CSV / 剪貼簿
+  └─ 重設 / 重新整理 / 正常關閉後重開 → 預設示例
+
+線上託管服務
+  └─ 提供 HTML 及處理一般網站訪問請求
+     不設接收稅務表格或計算結果的後端
+```
+
+計算器沒有跨工作階段的稅務紀錄、帳戶歷史或雲端同步功能，因此亦沒有可供維護者查閱或代為恢復的計算紀錄。若需要保存結果，請自行匯出並妥善保管。
+
+### 4. 私隱及安全控制檢視
+
+以下是 2026 年 12 月 10 日對當時 main 分支的原始碼檢視，並非第三方安全審計。
+
+| 控制項目 | 原始碼所見及限制 |
+| --- | --- |
+| 本機運算及資料傳輸 | [index.html](index.html) 內含計算引擎、介面及匯出功能；未發現傳送填寫資料的 API、網絡請求、第三方指令碼或遠端字型。 |
+| 瀏覽器儲存 | 不寫入 `localStorage`、`sessionStorage`、IndexedDB 或 Cookie；存取前兩者只用於嘗試刪除符合本項目命名規則的舊版鍵。 |
+| 工作階段 | 表格關閉自動完成（autocomplete）；偵測到瀏覽器從返回／前進快取（BFCache）恢復頁面時會重新載入。這些措施不等於可保證抹除裝置記憶體。 |
+| 網絡及內容限制 | HTML 內的 Content Security Policy（CSP）使用 `default-src 'none'`、`connect-src 'none'`、`form-action 'none'` 等限制資源載入、網絡連線和表單提交；只容許所需的內嵌指令碼、樣式及本機圖片資料。允許內嵌指令碼意味 CSP 並非完整的 XSS 防護。 |
+| 託管防護 | Cloudflare Pages 的 [_headers](_headers) 設定另包含禁止嵌入頁面（`frame-ancestors 'none'`、`X-Frame-Options: DENY`）、禁止 MIME 類型嗅探及不傳送來源網址（`Referrer-Policy: no-referrer`）；HTML 亦設有 no-referrer。此為儲存庫設定，實際部署回應須另行核對。 |
+| 匯出及剪貼簿 | PDF、CSV 由瀏覽器本機生成，下載使用 Blob URL；複製功能按使用者操作寫入裝置剪貼簿，不會向項目伺服器提交計算結果。 |
+| 可核查測試 | [tests/ui_scan.py](tests/ui_scan.py) 的 `privacy_session` 測試涵蓋清理舊鍵、保留無關鍵、偵測 Storage 寫入、檢查請求來源及重新整理／關閉重開。該測試的請求檢查容許同源請求，並非全面的資料外傳測試。可查閱 [CI 紀錄](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml)。 |
+
+### 5. 仍然存在的私隱風險
+
+- **網站託管：** 線上版本由 Cloudflare Pages 託管；若經 GitHub Pages 或 GitHub 下載，相關服務亦可能按其政策處理 IP 位址、瀏覽器資訊、請求網址及一般存取紀錄。這些並不等同於填寫的稅務資料。本項目無法保證託管商不記錄任何訪問資訊，亦未獨立審核其實際日誌、分析設定或保存期限。參考 [Cloudflare 私隱政策](https://www.cloudflare.com/privacypolicy/)及 [GitHub 私隱聲明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)。
+- **裝置及瀏覽器：** 瀏覽器快取、工作階段恢復、自動填寫、擴充套件、內置瀏覽器、作業系統記憶體交換、截圖、剪貼簿同步及惡意程式不受本工具完全控制；關閉頁面不代表安全抹除所有裝置層面的資料。
+- **主動匯出及聯絡：** PDF／CSV、列印及複製內容可能保留在裝置或同步至雲端。點擊官方資料、GitHub 或電郵連結會離開本工具的私隱範圍；請勿在公開 Issues、電郵或截圖中提供真實稅務或身份資料，改用匿名示例。這些由你主動傳送的資料不屬於計算器的本機處理流程。
+- **供應鏈及部署：** 開源使程式碼可以被查閱，但不能排除瀏覽器漏洞、惡意修改或託管帳戶遭入侵。現有檢視與測試不是滲透測試、全面安全審計或私隱合規認證；本次文檔檢視並未重新執行瀏覽器測試或驗證線上 HTTP 回應。
+
+### 6. 離線使用：進一步減少網絡接觸
+
+[下載 HTML 離線版](https://hksalarytax.pages.dev/download)後，斷開網絡再以可信的現代瀏覽器開啟，不需安裝程式、伺服器或第三方資源。離線版與網頁版共用 HTML；[發佈檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)設計用來比較 main、線上頁面與下載內容。舊離線檔案不會自動更新，請按需要重新下載。下載檔案本身仍需網絡存取（離線使用時才不需）；匯出檔案及裝置層面的私隱風險仍然存在。
+
+### 7. 如何自行驗證？
+
+不必單靠維護者的承諾。你可以在電腦瀏覽器打開開發者工具（DevTools），用虛構數字進行以下檢查：
+
+1. 在 Network 面板開啟記錄，待頁面載入後修改薪金、免稅額及其他欄位，並檢查是否有攜帶輸入資料的網絡請求；不要點擊外部連結。
+2. 在 Application／Storage 面板檢查 Local Storage、Session Storage、IndexedDB 及 Cookie；留意託管平台或瀏覽器本身的資料與計算器寫入的資料不同。
+3. 重新整理、重設或關閉後重新開啟，確認不會恢復先前填寫的測試數字。
+4. 下載離線版，斷開網絡後測試計算及匯出。使用虛構資料驗證，以免在開發者工具或截圖中留下敏感內容。
+
+亦可直接查閱 [HTML 原始碼](index.html)、[安全回應標頭設定](_headers)、[私隱測試](tests/ui_scan.py)及 [提交紀錄](https://github.com/Carl-XT/hk-salaries-tax-calculator/commits/main/)。
+
+### 8. 私隱維護及漏洞回報
+
+維護原則：日後新增功能或第三方依賴時，應重新評估資料流向、儲存、網絡連線及匯出風險；如私隱行為有實質改變，應同步更新本聲明及相關測試。上述原則屬項目維護方向，並非獨立合規認證。
+
+如發現疑似資料外傳或私隱漏洞，請以[電郵](mailto:carl.xutao@outlook.com)聯絡維護者，並提供不含真實個人資料的重現步驟。請勿公開敏感漏洞細節或其他人的資料。
+
 
 ## 與稅務局官方計算器有甚麼不同？
 
@@ -152,7 +237,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 Estimate your salaries tax and see how much to set aside for your next bill. Covers 2020/21 through 2026/27, with provisional tax planning for the current assessment cycle.
 
-**[Open calculator in English](https://hksalarytax.pages.dev/?lang=en)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)**
+**[Open calculator in English](https://hksalarytax.pages.dev/?lang=en)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** · **[Privacy & Security](#privacy-and-security)**
 
 ![Example bill in HK dollars. Final tax of 21,160 less 10,000 already paid, plus provisional tax of 21,950, gives an estimated bill of 33,110.](docs/images/next-tax-bill.svg)
 
@@ -200,11 +285,99 @@ The test suite checks published IRD examples and independently recalculates test
 
 [Open the calculator](https://hksalarytax.pages.dev/?lang=en), select the year of assessment, enter your total income for the year (1 April to 31 March), and tick the allowances and deductions that apply. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Device fonts are used; the calculator does not load third-party resources. The offline download and online calculator use the same HTML. After changes reach main, a [deployment check](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) compares the public page, download and repository content. Previously downloaded copies do not update automatically; download a fresh copy when needed.
 
-### Privacy
+### Privacy and security
 
-**No form data is saved.** The calculator keeps your entries only in the current page's memory and does not write tax data to `localStorage`, `sessionStorage`, cookies or a database. Reloading or reopening starts with sample figures. Legacy calculator storage on the same origin is removed when the new version opens. Language and theme preferences are not persisted either. Browser or OS caches, memory swapping, extensions and session restoration are outside the calculator's full control; downloaded PDFs/CSVs and clipboard copies must be managed separately. 
+> **Your income, family circumstances and tax details are yours.**  
+> If a calculation can be performed on your device, the project should not send that data to a server.
 
-Hosting providers such as Cloudflare Pages and GitHub Pages may still process standard access data (e.g. IP addresses). The calculator itself loads no third-party resources.
+Tax inputs can reveal more than salary: household relationships, disability-related circumstances, housing costs and medical expenses. Privacy is a core design requirement rather than an optional feature.
+
+#### 1. Privacy commitments
+
+| Design principle | What it means for you |
+| --- | --- |
+| **Local computation** | Calculations, assessment comparisons and tax-planning estimates run in your browser. |
+| **No account** | No registration, login or identity verification. |
+| **No active upload of tax entries** | No API or database collecting calculator entries. |
+| **No persistent calculator history** | The app does not persist your entries across sessions. |
+| **No advertising or tracking scripts** | No embedded advertising, behavioural analytics or telemetry in the calculator. |
+| **No monetisation of tax entries** | No sale, exchange, ad targeting or AI training using calculator entries. |
+| **Offline option** | Calculate and export without a network connection after downloading. |
+| **Open and inspectable** | Source code, privacy-related tests and change history are public. |
+
+**Your tax figures stay in your browser.** This calculator is designed for client-side computation and data minimisation. No account, name, HKID number, tax reference number, email address or tax bill upload is required. Income, MPF, marital and dependant information, deductions, provisional tax and results are used only to calculate and display your estimate in the current page. There is no backend or database collecting tax entries. The calculator does not actively upload, collect, sell or use them for advertising or AI training. Its source contains no advertising, analytics tracking or telemetry code.
+
+Entries are held in the current page's JavaScript memory and form fields. Reset returns the form to its sample defaults, as does a normal reload or reopening. Language and theme preferences are not written to storage (the `lang` URL parameter selects only a language). On startup, the calculator attempts to remove its own legacy storage keys on the same origin, leaving unrelated keys alone.
+
+#### 2. Data categories and purposes
+
+| Data | Processing |
+| --- | --- |
+| Income, bonuses, MPF and housing benefits | Calculate assessable income in the current page. |
+| Marital and dependant circumstances | Calculate allowances and compare supported eligible assessment options locally. |
+| Rent, mortgage interest, medical insurance and other deductions | Calculate supported deductions locally. |
+| Provisional tax, projected income and results | Estimate tax bills locally; export only on your instruction. |
+| Name, HKID, tax reference, address and contact details | Not required by the calculator; do not include them in support requests. |
+| Network and access information | Online hosting providers may process ordinary access information, separate from form entries. |
+
+#### 3. Data flow and lifecycle
+
+```text
+Your device (browser)
+  ├─ Input → current page memory
+  ├─ Local JavaScript calculation → live results
+  ├─ Optional export → local PDF / CSV / clipboard
+  └─ Reset / reload / normal close and reopen → sample defaults
+
+Online hosting service
+  └─ Serves HTML and handles ordinary website requests
+     No backend receiving tax forms or calculation results
+```
+
+The calculator has no cross-session tax history, account history or cloud synchronisation. The maintainer has no calculator history to retrieve or restore on your behalf. If you need a record, export it and store it securely yourself.
+
+#### 4. Technical privacy review
+
+Source-code review of the main branch on 10 December 2026; not an independent security audit.
+
+| Control | Observed implementation and limitations |
+| --- | --- |
+| Local processing and transmission | [index.html](index.html) contains the engine, UI and export code. No API or network request transmitting form entries, external scripts or remote fonts was identified. |
+| Browser storage | No writes to `localStorage`, `sessionStorage`, IndexedDB or cookies were identified; access to the first two is for attempted removal of matching legacy calculator keys. |
+| Session handling | Form autocomplete is disabled; a detected back/forward cache (BFCache) restore triggers a reload. This does not guarantee secure erasure from device memory. |
+| Content and network restrictions | The HTML Content Security Policy (CSP) uses `default-src 'none'`, `connect-src 'none'`, `form-action 'none'` and other resource restrictions, allowing the inline scripts, styles and local image data required by the app. Allowing inline scripts means this is not comprehensive XSS protection. |
+| Hosting safeguards | Cloudflare Pages [_headers](_headers) configures frame blocking (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), MIME-sniffing protection and `Referrer-Policy: no-referrer`; the HTML also specifies no-referrer. These are repository settings; actual deployed response headers require separate verification. |
+| Exports and clipboard | PDF and CSV are generated locally and downloaded via Blob URLs. Copying writes to the device clipboard on user action; calculation results are not submitted to a project server. |
+| Inspectable tests | The `privacy_session` test in [tests/ui_scan.py](tests/ui_scan.py) covers legacy-key removal, preservation of unrelated keys, Storage writes, request origins, reload and close/reopen. Its network assertion permits same-origin requests and is not a comprehensive exfiltration test. See [CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml). |
+
+#### 5. Residual risks and boundaries
+
+- **Hosting:** Cloudflare Pages, and GitHub Pages or GitHub when used to access or download the project, may process IP addresses, browser information, request URLs and other ordinary access logs under their policies. These are distinct from tax entries. The project cannot guarantee zero access logging; provider logs, analytics settings and retention have not been independently audited. See [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/) and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- **Browser and device:** Caches, session restoration, autofill, extensions, in-app browsers, OS memory swapping, screenshots, clipboard synchronisation and malware are outside the calculator's full control. Closing a page is not a guarantee of secure erasure.
+- **User-initiated disclosures:** Downloads, prints and copied data may remain on the device or be synchronised to cloud services. External government, GitHub and email links are subject to their respective privacy practices. Do not submit real tax or identity information in public issues, emails or screenshots; use anonymised examples instead.
+- **Supply chain and deployment:** Open source makes inspection possible but does not eliminate browser vulnerabilities, malicious changes or compromised hosting accounts. This review is not a penetration test, comprehensive security audit or privacy compliance certification. Browser tests and live HTTP response headers were not reverified for this documentation review.
+
+#### 6. Offline use
+
+For maximum separation from network access, [download the offline HTML](https://hksalarytax.pages.dev/download), disconnect from the internet and open it in a trusted modern browser. No installation, server or third-party resources are needed. The initial download still requires a network connection; exported files and device-level risks remain. Offline copies do not update automatically.
+
+#### 7. Verify it yourself
+
+Use fictional figures and your browser's developer tools (DevTools):
+
+1. Open the Network panel, allow the page to finish loading, then change salary, allowances and deductions. Inspect whether any requests carry your inputs; avoid following external links during the test.
+2. Inspect Local Storage, Session Storage, IndexedDB and cookies in the Application/Storage panel. Distinguish hosting or browser data from calculator-created data.
+3. Reset, reload or close and reopen the page and verify that the previous test entries are not restored.
+4. Download the offline HTML, disconnect from the internet and test calculation and export. Use fictional figures to avoid exposing sensitive information in developer tools or screenshots.
+
+Inspect the [HTML source](index.html), [security header configuration](_headers), [privacy tests](tests/ui_scan.py) and [commit history](https://github.com/Carl-XT/hk-salaries-tax-calculator/commits/main/).
+
+#### 8. Privacy maintenance and vulnerability reporting
+
+As a maintenance principle, new features and third-party dependencies should be reviewed for data flows, storage, network activity and export risks. Material changes in privacy behaviour should be accompanied by updates to this statement and relevant tests. This is a project maintenance direction, not independent compliance certification.
+
+To report a suspected privacy vulnerability, [email the maintainer](mailto:carl.xutao@outlook.com) with anonymised reproduction steps. Please do not publish sensitive vulnerability details or anyone's personal data.
+
 
 ### Interface comparison
 
