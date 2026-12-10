@@ -1,6 +1,6 @@
 # 更新紀錄 / Changelog
 
-## 未發佈 / Unreleased
+## v0.9.0-beta · 2026-12-10
 
 - 修正：醫保建議只有喺兩個人嘅保費都計入時先寫「兩個人合計」。
 - 安全：CSP 嘅 `img-src` 收緊為只准 `data:`（`blob:` 只用於下載連結，唔受 img-src 管）；部署驗證會逐項核對線上回應標頭同 `_headers` 一致。
@@ -20,8 +20,6 @@
 
 - 介面：租金卡唔再要揀「租金計算方式」。第一層直接填租金、月數、其他租客人數（已婚再問租約由邊個簽）；年中搬屋撳「＋ 再加一份租約」，原本填嘅會變成租約 1，刪返得一份就還原；已確認嘅可扣金額收入「特殊情況」。措辭改用白話（例如「今年喺呢份租約住咗幾多個月」）。計算方法冇改：600 個隨機案例確認「一份租約」同「租約列表得一份」結果完全相同。
 - UI: the rent card no longer asks for a calculation method. Rent, months and other tenants are on the first level (and who signed, for couples); "+ Add another tenancy" turns the entry into tenancy 1 and adds tenancy 2, and removing back to one restores it; a confirmed deductible amount sits under special cases. Plainer wording. Calculations unchanged: 600 random cases confirm one tenancy gives the same result either way.
-
-## v0.9.0-beta · 2026-12-10
 
 - 三語介面文案重新整理：用日常問題引導填寫，保留正式稅務名詞；供養家人及錯誤提示更清楚，並保留原有資格及計算方式。
 - Reworked the Cantonese, Simplified Chinese and English UI copy with clearer questions, family allowances and actionable error messages. Tax rules and calculation methods are unchanged.
