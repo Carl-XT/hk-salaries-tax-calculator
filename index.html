@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EOAIscc7DXLi4KnmDrWuop66Cqce1uCGfv9mg0Tapzk='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iUnO6lLD2nv0pcrnQavbsplBiCB7FAtoMiW2z28c9V4='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -1214,10 +1214,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           '有讀同工作有關嘅課程或者考專業試？學費同考試費扣得，上限 100,000；每 10,000 大約少交 <b>' +
           f(s) +
           '</b> 元稅款。',
-        elder: (a, s1, s2, cap) =>
-          '家裡有 60 歲或以上嘅父母或者祖父母要你養（另一半嘅都計）？每位可以喺入息度減 <b>' + f(a) + '</b>，成年同你住再減多 <b>' + f(a) + '</b>。養一位大約少交 <b>' + f(s1) + '</b> 元稅（成年同住約 <b>' + f(s2) + '</b>）。' +
+        elder: (a, s1, s2, cap, half) =>
+          '家裡有 55 歲或以上嘅父母或者祖父母要你養（另一半嘅都計）？60 歲或以上每位可以喺入息度減 <b>' + f(a) + '</b>，55–59 歲減一半（<b>' + f(half) + '</b>）；成年同你住，再減多一份。養一位 60 歲或以上嘅大約少交 <b>' + f(s1) + '</b> 元稅（成年同住約 <b>' + f(s2) + '</b>）。' +
           '<details class="advMore"><summary>點先計得？</summary>• 佢平時住喺香港（長住內地或者外國就唔計）。<br>• 再加以下其中一樣：佢同你或另一半連續住滿 6 個月，而佢冇俾足租；或者你哋一年內俾咗佢最少 12,000 元家用（平均每月 1,000）。' +
-          '<br><b>要留意：</b><br>• 55–59 歲都可以報，但只有一半；未夠 60 歲但合資格攞傷殘津貼，就當 60 歲計。<br>• 每位長者只可以一個人報，兄弟姊妹之間要講好邊個報。<br>• 佢住老人院而院費係你俾，可以改報院費（每位最多扣 ' + f(cap) + '），但兩樣只可以揀一樣。</details>',
+          '<br><b>要留意：</b><br>• 未夠 60 歲但合資格攞傷殘津貼，就當 60 歲計。<br>• 每位長者只可以一個人報，兄弟姊妹之間要講好邊個報。<br>• 佢住老人院而院費係你俾，可以改報院費（每位最多扣 ' + f(cap) + '），但兩樣只可以揀一樣。</details>',
         joint: x => '記得同另一半喺報稅表一齊揀「合併評稅」，可以少交 <b>' + f(x) + '</b> 元稅款。',
         sep: x => '分開評稅比合併評稅少交 <b>' + f(x) + '</b> 元稅款，唔使揀合併評稅。',
         bill: (t, a) => a > 0
@@ -1349,10 +1349,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           '有读与工作相关的课程或考专业资格试？学费和考试费可以扣，上限 100,000；每 10,000 约少交 <b>' +
           f(s) +
           '</b> 元税款。',
-        elder: (a, s1, s2, cap) =>
-          '家里有 60 岁或以上的父母或祖父母要你供养（配偶的也算）？每位可以从入息中减 <b>' + f(a) + '</b>，全年和你同住再减 <b>' + f(a) + '</b>。供养一位约少交 <b>' + f(s1) + '</b> 元税（全年同住约 <b>' + f(s2) + '</b>）。' +
+        elder: (a, s1, s2, cap, half) =>
+          '家里有 55 岁或以上的父母或祖父母要你供养（配偶的也算）？60 岁或以上每位可以从入息中减 <b>' + f(a) + '</b>，55–59 岁减一半（<b>' + f(half) + '</b>）；全年和你同住，再减一份。供养一位 60 岁或以上的约少交 <b>' + f(s1) + '</b> 元税（全年同住约 <b>' + f(s2) + '</b>）。' +
           '<details class="advMore"><summary>怎样才算？</summary>• 老人平时住在香港（长期住在内地或外国不算）。<br>• 再满足以下其中一项：和你或配偶连续同住满 6 个月，而他没有交足房租；或者你们一年内给了他最少 12,000 元生活费（平均每月 1,000）。' +
-          '<br><b>要留意：</b><br>• 55–59 岁也可以报，但只有一半；未满 60 岁但合资格领取伤残津贴，按 60 岁计。<br>• 每位老人只能由一个人报，兄弟姐妹之间要先商量好谁报。<br>• 老人住养老院而院费由你付，可以改报院费（每位最多扣 ' + f(cap) + '），但两样只能选一样。</details>',
+          '<br><b>要留意：</b><br>• 未满 60 岁但合资格领取伤残津贴，按 60 岁计。<br>• 每位老人只能由一个人报，兄弟姐妹之间要先商量好谁报。<br>• 老人住养老院而院费由你付，可以改报院费（每位最多扣 ' + f(cap) + '），但两样只能选一样。</details>',
         joint: x => '记得和配偶在报税表上一起选择"合并评税"，可少交 <b>' + f(x) + '</b> 元税款。',
         sep: x => '分开评税比合并评税少交 <b>' + f(x) + '</b> 元税款，不用选择合并评税。',
         bill: (t, a) => a > 0
@@ -1486,10 +1486,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           'Taking a work-related course or a professional exam? Fees and exam fees are deductible up to 100,000; each 10,000 saves about <b>' +
           f(s) +
           '</b> in tax.',
-        elder: (a, s1, s2, cap) =>
-          'Do you support a parent or grandparent aged 60 or over (yours or your spouse\'s)? Each one takes <b>' + f(a) + '</b> off your taxable income, and another <b>' + f(a) + '</b> if they lived with you all year. One parent saves about <b>' + f(s1) + '</b> in tax (about <b>' + f(s2) + '</b> if living with you all year).' +
+        elder: (a, s1, s2, cap, half) =>
+          'Do you support a parent or grandparent aged 55 or over (yours or your spouse\'s)? Each one aged 60 or over takes <b>' + f(a) + '</b> off your taxable income, and half that (<b>' + f(half) + '</b>) at 55–59; living with you all year adds the same again. One parent aged 60 or over saves about <b>' + f(s1) + '</b> in tax (about <b>' + f(s2) + '</b> if living with you all year).' +
           '<details class="advMore"><summary>Who counts?</summary>• They normally live in Hong Kong (not if they live mainly on the Mainland or abroad).<br>• And one of these: they lived with you or your spouse for 6 months in a row without paying you full rent, or you gave them at least HK$12,000 during the year (about HK$1,000 a month).' +
-          '<br><b>Good to know:</b><br>• Ages 55–59 count for half. Under 60 but eligible for Disability Allowance counts as 60+.<br>• Only one person can claim for each parent, so agree with your siblings who claims.<br>• If they live in a care home and you pay the fees, you can claim the fees instead (up to ' + f(cap) + ' each), but not both.</details>',
+          '<br><b>Good to know:</b><br>• Under 60 but eligible for Disability Allowance counts as 60+.<br>• Only one person can claim for each parent, so agree with your siblings who claims.<br>• If they live in a care home and you pay the fees, you can claim the fees instead (up to ' + f(cap) + ' each), but not both.</details>',
         joint: x =>
           'Elect joint assessment together with your spouse on your returns to save <b>' + f(x) + '</b> in tax.',
         sep: x =>
@@ -1519,9 +1519,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const hx = () => HX[S.lang] || HX.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{hbTitle:HX[lg].title,hbIntro:HX[lg].intro,hbRent:HX[lg].rent,hbLink:HX[lg].link,spDis:HX[lg].dis});
   const EXTRA = {
-    yue:{marTips:'今年婚姻狀況有變，下一年度嘅身份會唔同，所以唔會用今年嘅資料估算 TVC、醫保、租金、進修等下一年度嘅慳稅建議。想睇嘅話，將上面年度轉做 2026/27，再按嗰年嘅婚姻狀況填。',exprHint:'可以打算式，例如 35000*13 或 30000*12+50000',hliOtherT:'其他情況：有其他聯名業主、業權唔平均、部分出租、已知道可扣金額',rentOtherT:'特殊情況：已經知道可以扣幾多',resTitle:'部分出租，或者唔係全部自住？',resLabel:'用作自己居所嘅比例',resHint:'只有自住部分嘅利息可以扣；留空當 100%。例如一半出租就填 50',tvcOnly:'可扣稅自願性供款（TVC）',qdapOnly:'合資格延期年金保費',qdapHint:'夫婦可以協議分配；先扣各自 TVC',shareTitle:'各業主嘅業權比例唔一樣？',shareA:'你嘅業權比例',shareS:'另一半嘅業權比例',shareHint:'留空按業主數目平均分配（無其他業主時，自動計餘額）',shareError:'請核對業權比例：每位業主須大於 0%，有其他業主時須留有餘額；冇其他業主時總和須等於 100%。',vhis:'受保人須持香港身份證；未滿 11 歲而冇身份證嘅受保人，出生或被領養時須有一位親生或養父母持香港身份證。子女及兄弟姊妹須未滿 18 歲、18 至未滿 25 歲全日制讀書，或年滿 18 歲但因傷殘無法工作；父母及祖父母須滿 55 歲或合資格攞傷殘津貼。',ann:'每人上限 60,000，先扣自己嘅 TVC，再分配夫婦合資格年金保費。TVC 唔可以轉俾另一半。舊版合計金額保留喺 TVC 欄，請按實際金額拆開。',hli:'分權共有可喺「各業主嘅業權比例唔一樣？」填實際比例；只應申索自己符合資格嘅貸款利息。',stdOne:'部分家庭成員按標準稅率計；免稅額只對按累進稅率計嘅部分有作用。',care:'已比較標記為重複嘅長者院費同供養免稅額；按家庭稅額選較低方案。'},
-    hans:{marTips:'今年婚姻状况有变，下一年度的身份会不同，所以不会用今年的资料估算 TVC、医保、租金、进修等下一年度的节税建议。想看的话，把上方年度切换为 2026/27，再按该年的婚姻状况填写。',exprHint:'可以输入算式，例如 35000*13 或 30000*12+50000',hliOtherT:'其他情况：有其他联名业主、业权不均等、部分出租、已知可扣金额',rentOtherT:'特殊情况：已知道可扣多少',resTitle:'部分出租，或不是全部自住？',resLabel:'用作自己居所的比例',resHint:'只有自住部分的利息可以扣除；留空按 100%。例如一半出租就填 50',tvcOnly:'可扣税自愿性供款（TVC）',qdapOnly:'合资格延期年金保费',qdapHint:'夫妻可协议分配；先扣各自 TVC',shareTitle:'各业主的业权比例不一样？',shareA:'你的业权比例',shareS:'配偶的业权比例',shareHint:'留空按业主人数平均分配（无其他业主时自动计算余额）',shareError:'请核对业权比例：每位业主须大于 0%，有其他业主时须留有余额；无其他业主时合计须等于 100%。',vhis:'受保人须持香港身份证；未满 11 岁且没有身份证的受保人，出生或被领养时须有一位亲生或养父母持香港身份证。子女及兄弟姐妹须未满 18 岁、18 至未满 25 岁全日制就读，或年满 18 岁但因残疾无法工作；父母及祖父母须年满 55 岁或符合伤残津贴资格。',ann:'每人上限 60,000，先扣自己的 TVC，再分配夫妻合资格年金保费。TVC 不可转给配偶。旧版合计金额保留在 TVC 栏，请按实际金额拆分。',hli:'分权共有可在「各业主的业权比例不一样？」填写实际比例；只应申索自己符合资格的贷款利息。',stdOne:'部分家庭成员按标准税率计算；免税额只对按累进税率计算的部分有效。',care:'已比较标记为重复的长者院费及供养免税额，按家庭税额选择较低方案。'},
-    en:{marTips:'Your marital status changed this year, so next year your status will differ; tips on TVC, VHIS, rent and courses for next year are not estimated from this year\'s entries. To see them, switch the year above to 2026/27 and enter that year\'s marital status.',exprHint:'Sums work too, e.g. 35000*13 or 30000*12+50000',hliOtherT:'Other cases: other co-owners, unequal shares, part let, known deductible amount',rentOtherT:'Special cases: deductible amount already known',resTitle:'Part of the home let, or not all used as your home?',resLabel:'Share used as your own residence',resHint:'Only interest on the part you live in is deductible; blank means 100%. Half let out: enter 50',tvcOnly:'Tax-deductible voluntary contributions (TVC)',qdapOnly:'Qualifying deferred annuity premiums',qdapHint:'Spouses may allocate premiums; own TVC takes priority',shareTitle:'Owners hold unequal shares?',shareA:'Your ownership share',shareS:'Spouse’s ownership share',shareHint:'Blank = equal shares (remaining share if no other owners)',shareError:'Check ownership shares: each owner must have a positive share; leave a remainder for other owners, or total 100% if there are none.',vhis:'The insured must hold an HKID; for a child under 11 without one, a natural or adoptive parent must have held an HKID at birth or adoption. Children and siblings must be under 18, aged 18–24 in full-time education, or aged 18+ and unable to work due to disability; parents and grandparents must be 55 or older or eligible for Disability Allowance.',ann:'The individual cap is 60,000: deduct own TVC first, then allocate qualifying annuity premiums between spouses. TVC is not transferable. Old combined figures remain in the TVC field; split them according to actual payments.',hli:'For tenants in common, enter actual shares under “Owners hold unequal shares?”. Claim only interest for which you qualify.',stdOne:'Some household members use standard rates; allowances only affect those taxed at progressive rates.',care:'Marked overlapping elderly expenses and parent allowances were compared to select the lower household tax.'}
+    yue:{hoYou:'你：',hoSp:'另一半：',holdover:(n,p,d)=>'你預計 2026/27 嘅應課稅入息實額約 <b>'+f(n)+'</b>，比 2025/26 嘅 <b>'+f(p)+'</b> 低 <b>'+d+'%</b>（即低過九成），可能符合申請<b>緩繳暫繳稅</b>。要書面申請並附上入息估算，期限係暫繳稅到期日前 28 日，或者稅單發出後 14 日，以較遲者為準；稅務局建議知道頭 7 個月實際入息（一般 11 至 12 月）先申請。批唔批以稅務局決定為準。'+A('https://www.ird.gov.hk/chi/faq/hpt.htm','稅務局說明'),marTipsNow:'今年婚姻狀況有變，計算機唔會估算 TVC、醫保、租金、進修呢類扣除可以慳幾多稅；呢啲扣除照樣可以申索，有嘅話喺上面照填就會計入。',marTips:'今年婚姻狀況有變，下一年度嘅身份會唔同，所以唔會用今年嘅資料估算 TVC、醫保、租金、進修等下一年度嘅慳稅建議。想睇嘅話，將上面年度轉做 2026/27，再按嗰年嘅婚姻狀況填。',exprHint:'可以打算式，例如 35000*13 或 30000*12+50000',hliOtherT:'其他情況：有其他聯名業主、業權唔平均、部分出租、已知道可扣金額',rentOtherT:'特殊情況：已經知道可以扣幾多',resTitle:'部分出租，或者唔係全部自住？',resLabel:'用作自己居所嘅比例',resHint:'只有自住部分嘅利息可以扣；留空當 100%。例如一半出租就填 50',tvcOnly:'可扣稅自願性供款（TVC）',qdapOnly:'合資格延期年金保費',qdapHint:'夫婦可以協議分配；先扣各自 TVC',shareTitle:'各業主嘅業權比例唔一樣？',shareA:'你嘅業權比例',shareS:'另一半嘅業權比例',shareHint:'留空按業主數目平均分配（無其他業主時，自動計餘額）',shareError:'請核對業權比例：每位業主須大於 0%，有其他業主時須留有餘額；冇其他業主時總和須等於 100%。',vhis:'受保人須持香港身份證；未滿 11 歲而冇身份證嘅受保人，出生或被領養時須有一位親生或養父母持香港身份證。子女及兄弟姊妹須未滿 18 歲、18 至未滿 25 歲全日制讀書，或年滿 18 歲但因傷殘無法工作；父母及祖父母須滿 55 歲或合資格攞傷殘津貼。',ann:'每人上限 60,000，先扣自己嘅 TVC，再分配夫婦合資格年金保費。TVC 唔可以轉俾另一半。舊版合計金額保留喺 TVC 欄，請按實際金額拆開。',hli:'分權共有可喺「各業主嘅業權比例唔一樣？」填實際比例；只應申索自己符合資格嘅貸款利息。',stdOne:'部分家庭成員按標準稅率計；免稅額只對按累進稅率計嘅部分有作用。',care:'已比較標記為重複嘅長者院費同供養免稅額；按家庭稅額選較低方案。'},
+    hans:{hoYou:'你：',hoSp:'配偶：',holdover:(n,p,d)=>'你预计 2026/27 的应课税入息实额约 <b>'+f(n)+'</b>，比 2025/26 的 <b>'+f(p)+'</b> 低 <b>'+d+'%</b>（即低于九成），可能符合申请<b>缓缴暂缴税</b>。须书面申请并附上入息估算，期限是暂缴税到期日前 28 日，或税单发出后 14 日，以较迟者为准；税务局建议知道头 7 个月实际收入（一般 11 至 12 月）后才申请。是否批准以税务局决定为准。'+A('https://www.ird.gov.hk/chs/faq/hpt.htm','税务局说明'),marTipsNow:'今年婚姻状况有变，计算器不会估算 TVC、医保、租金、进修这类扣除可以省多少税；这些扣除照样可以申索，有的话在上面照填就会计入。',marTips:'今年婚姻状况有变，下一年度的身份会不同，所以不会用今年的资料估算 TVC、医保、租金、进修等下一年度的节税建议。想看的话，把上方年度切换为 2026/27，再按该年的婚姻状况填写。',exprHint:'可以输入算式，例如 35000*13 或 30000*12+50000',hliOtherT:'其他情况：有其他联名业主、业权不均等、部分出租、已知可扣金额',rentOtherT:'特殊情况：已知道可扣多少',resTitle:'部分出租，或不是全部自住？',resLabel:'用作自己居所的比例',resHint:'只有自住部分的利息可以扣除；留空按 100%。例如一半出租就填 50',tvcOnly:'可扣税自愿性供款（TVC）',qdapOnly:'合资格延期年金保费',qdapHint:'夫妻可协议分配；先扣各自 TVC',shareTitle:'各业主的业权比例不一样？',shareA:'你的业权比例',shareS:'配偶的业权比例',shareHint:'留空按业主人数平均分配（无其他业主时自动计算余额）',shareError:'请核对业权比例：每位业主须大于 0%，有其他业主时须留有余额；无其他业主时合计须等于 100%。',vhis:'受保人须持香港身份证；未满 11 岁且没有身份证的受保人，出生或被领养时须有一位亲生或养父母持香港身份证。子女及兄弟姐妹须未满 18 岁、18 至未满 25 岁全日制就读，或年满 18 岁但因残疾无法工作；父母及祖父母须年满 55 岁或符合伤残津贴资格。',ann:'每人上限 60,000，先扣自己的 TVC，再分配夫妻合资格年金保费。TVC 不可转给配偶。旧版合计金额保留在 TVC 栏，请按实际金额拆分。',hli:'分权共有可在「各业主的业权比例不一样？」填写实际比例；只应申索自己符合资格的贷款利息。',stdOne:'部分家庭成员按标准税率计算；免税额只对按累进税率计算的部分有效。',care:'已比较标记为重复的长者院费及供养免税额，按家庭税额选择较低方案。'},
+    en:{hoYou:'You: ',hoSp:'Your spouse: ',holdover:(n,p,d)=>'Your 2026/27 forecast puts net chargeable income at about <b>'+f(n)+'</b>, <b>'+d+'%</b> below 2025/26 (<b>'+f(p)+'</b>), i.e. under 90%, so you may be able to <b>hold over provisional tax</b>. Apply in writing with an income estimate, by 28 days before the provisional tax is due or 14 days after the notice is issued, whichever is later; the IRD suggests applying once the first 7 months\' income is known (usually November or December). The IRD decides. '+A('https://www.ird.gov.hk/eng/faq/hpt.htm','IRD guide'),marTipsNow:'Your marital status changed this year, so the calculator does not estimate savings from TVC, VHIS, rent or courses; you can still claim them, and anything you enter above is counted.',marTips:'Your marital status changed this year, so next year your status will differ; tips on TVC, VHIS, rent and courses for next year are not estimated from this year\'s entries. To see them, switch the year above to 2026/27 and enter that year\'s marital status.',exprHint:'Sums work too, e.g. 35000*13 or 30000*12+50000',hliOtherT:'Other cases: other co-owners, unequal shares, part let, known deductible amount',rentOtherT:'Special cases: deductible amount already known',resTitle:'Part of the home let, or not all used as your home?',resLabel:'Share used as your own residence',resHint:'Only interest on the part you live in is deductible; blank means 100%. Half let out: enter 50',tvcOnly:'Tax-deductible voluntary contributions (TVC)',qdapOnly:'Qualifying deferred annuity premiums',qdapHint:'Spouses may allocate premiums; own TVC takes priority',shareTitle:'Owners hold unequal shares?',shareA:'Your ownership share',shareS:'Spouse’s ownership share',shareHint:'Blank = equal shares (remaining share if no other owners)',shareError:'Check ownership shares: each owner must have a positive share; leave a remainder for other owners, or total 100% if there are none.',vhis:'The insured must hold an HKID; for a child under 11 without one, a natural or adoptive parent must have held an HKID at birth or adoption. Children and siblings must be under 18, aged 18–24 in full-time education, or aged 18+ and unable to work due to disability; parents and grandparents must be 55 or older or eligible for Disability Allowance.',ann:'The individual cap is 60,000: deduct own TVC first, then allocate qualifying annuity premiums between spouses. TVC is not transferable. Old combined figures remain in the TVC field; split them according to actual payments.',hli:'For tenants in common, enter actual shares under “Owners hold unequal shares?”. Claim only interest for which you qualify.',stdOne:'Some household members use standard rates; allowances only affect those taxed at progressive rates.',care:'Marked overlapping elderly expenses and parent allowances were compared to select the lower household tax.'}
   };
   for(const lg of ['hans','en']) Object.assign(T[lg],EXTRA[lg]);
   for(const lg of ['yue','hans','en']) {D[lg].de.tvc=EXTRA[lg].tvcOnly;D[lg].de.qdap=EXTRA[lg].qdapOnly;}
@@ -2337,12 +2337,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         // Compare tax actually payable: in 2025/26 the one-off reduction can already take it to 0.
         const one = Math.max(0, r.tax - compute(S.year, Object.assign({}, S, one1)).tax),
           all = Math.max(0, r.tax - compute(S.year, Object.assign({}, S, one1, {a_p60l: '1'})).tax);
-        if (one > 0) tip(l.elder(Y[S.year].p60, one, all, Y[S.year].eld));
+        if (one > 0) tip(l.elder(Y[S.year].p60, one, all, Y[S.year].eld, Y[S.year].p55));
       }
     }
     // A marital change this year: the other tips model next year from this year's entries, but next year's status
     // is different (married, or single again), so they would mislead. Say so instead of showing nothing.
-    if(S.mar==='single'&&S.marChange&&S.marChange!=='none'){elderTip();tip((EXTRA[S.lang]||EXTRA.yue).marTips,1);return out;}
+    if(S.mar==='single'&&S.marChange&&S.marChange!=='none'){elderTip();tip((EXTRA[S.lang]||EXTRA.yue)[S.year===PROV?'marTipsNow':'marTips'],1);return out;}
     const st27 = Object.assign({}, S), base = compute(PROV, st27);
     let x = S.mar === 'married' && side(st27, '', Y[PROV], {}).inc <= 0 && side(st27, '_s', Y[PROV], {}).inc > 0 ? '_s' : '';
     if (!x && base.way === 'sep' && base.p.gross === 0 && base.pp && base.pp.gross > 0) x = '_s';
@@ -2360,6 +2360,18 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     // Only show savings from specific eligible deduction scenarios, not a generic HK$1,000 example.
     if (r.way === 'joint') tip(l.joint(r.sep - r.jnt));
     else if (r.way === 'sep' && r.jnt > r.sep) tip(l.sep(r.jnt - r.sep));
+    // Provisional tax holdover (IRD FAQ on holdover, 90% test): when the user's own 2026/27 forecast puts net
+    // chargeable income below 90% of 2025/26, say they may apply. Compared per taxpayer, only when both years
+    // use the same assessment method and neither is joint or at the standard rate, where the comparison differs.
+    if (S.year === FINAL && r._bill && r._bill.prov > 0 && forecastState(S)) {
+      const nx = compute(PROV, forecastState(S)), H = (EXTRA[S.lang] || EXTRA.yue);
+      const same = r.way === nx.way && r.way !== 'joint';
+      const pairs = !same ? [] : r.way === 'sep' ? [[r.p, nx.p, H.hoYou], [r.pp, nx.pp, H.hoSp]] : [[r.p, nx.p, '']];
+      for (const [a, b, who] of pairs) {
+        if (!a || !b || a.useStd || b.useStd || !(a.nci > 0) || !(b.nci < 0.9 * a.nci)) continue;
+        tip(who + H.holdover(b.nci, a.nci, Math.round((1 - b.nci / a.nci) * 100)));
+      }
+    }
     if (S.year === FINAL && r._bill && !r._bill.household && !r._bill.unknown) {
       if (r._bill.tot > 0) tip(l.bill(r._bill.tot, r._bill.i1));
       else if (r._bill.refund > 0) tip(l.refund(r._bill.refund));
@@ -2383,7 +2395,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       let best = null;
       for (const sides of S.mar === 'married' ? [['a'], ['s'], ['a', 's']] : [['a']]) {
         const full = compute(PROV, Object.assign({}, st27, fill(sides))), vR = Math.round(vClaimed(full) - vNow), s = Math.max(0, base.gross - full.gross);
-        if (vR > 0 && s > 0 && (!best || s > best.s || (s === best.s && vR < best.vR))) best = { s, vR, both: sides.length === 2 };
+        if (vR > 0 && s > 0 && (!best || s > best.s || (s === best.s && vR < best.vR))) best = { s, vR, both: S.mar === 'married' && vClaimed(full) > C.vhis * vRows.length };
       }
       if (best) sv.push({ s: best.s, h: (S.mar === 'married' ? '' : who) + l.vhis(best.vR, best.s, best.both) });
     }
