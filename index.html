@@ -1064,6 +1064,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   };
 
   const f = n => (Math.round(n) || 0).toLocaleString('en-US');
+  // Inputs show exactly the figure that is used: a typed 0.49 stays 0.49 (results are rounded by f).
+  const fIn = n => (+n || 0).toLocaleString('en-US', { maximumFractionDigits: 10 });
   const D = {
     yue: {
       lab: (y, c) => y + ' 要交嘅薪俸稅' + (c ? '（夫婦加埋）' : ''),
@@ -2400,10 +2402,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     updateFieldErrors();
     const careNote=CARE_NOTES[S.lang]||CARE_NOTES.yue;
     const bad = [...BAD].filter(e => !e.closest('.modeOff'));
-    document.body.classList.toggle('stale', bad.length > 0 || !!r.careOmitted || !!r.careAmbiguous || !!r.careLimit || !!r.home?.rent?.needsConfirmation||!!r.home?.hli?.needsConfirmation || !!r._bill?.invalid || !!r._bill?.forecast?.invalid);
+    const pend = [...PEND].filter(e => e.isConnected && !BAD.has(e));
+    document.body.classList.toggle('stale', bad.length > 0 || pend.length > 0 || !!r.careOmitted || !!r.careAmbiguous || !!r.careLimit || !!r.home?.rent?.needsConfirmation||!!r.home?.hli?.needsConfirmation || !!r._bill?.invalid || !!r._bill?.forecast?.invalid);
     if (bad.length) $('rSub').textContent = bad.every(e => e.id.startsWith('h_share')) ? $('shareError').textContent : l.badIn;
     for (const e of bad) for (let d = e.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
-    for(const id of ['pdf','csv','copy']) $(id).disabled=bad.length>0||!!r.careOmitted||!!r.careAmbiguous||!!r.careLimit||!!r.home?.rent?.needsConfirmation||!!r.home?.hli?.needsConfirmation||!!r._bill?.invalid || !!r._bill?.forecast?.invalid;
+    if (pend.length && !bad.length) $('rSub').textContent = ({yue: '算式未打完，打完先會更新結果。', hans: '算式未完成，完成后才会更新结果。', en: 'Finish the sum to update the result.'})[S.lang];
+    for(const id of ['pdf','csv','copy']) $(id).disabled=bad.length>0||pend.length>0||!!r.careOmitted||!!r.careAmbiguous||!!r.careLimit||!!r.home?.rent?.needsConfirmation||!!r.home?.hli?.needsConfirmation||!!r._bill?.invalid || !!r._bill?.forecast?.invalid;
     if(r._bill?.invalid || r._bill?.forecast?.invalid) $('rSub').textContent += ' '+ft().invalid;
     if(r.careOmitted) $('rSub').textContent+=' '+careNote.omit;
     else if(r.careAdjusted) $('rSub').textContent+=' '+careNote.adjust;
@@ -2507,7 +2511,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       chip.textContent = man ? '↺ ' + l.chipMan : '✓ ' + l.chipAuto;
       chip.disabled = !man;
       $('mpfBox' + x).classList.toggle('auto', !man);
-      if (!man && document.activeElement !== $('d_mpf' + x)) $('d_mpf' + x).value = f(a);
+      if (!man && document.activeElement !== $('d_mpf' + x)) $('d_mpf' + x).value = fIn(a);
     }
 
     $('hliHint').textContent = r.home && r.home.hli ? l.homeH(r.home.hli.hh) : '';
@@ -2635,7 +2639,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
             ? ''
             : (RAW.includes(k)||k.startsWith('h_share'))
               ? x
-              : f(parseFloat(String(x).replace(/[^\d.]/g, '')) || 0);
+              : fIn(parseFloat(String(x).replace(/[^\d.]/g, '')) || 0);
       }
     }
     for (const k of STEPS) { $(k).textContent = cn(S, k); document.querySelector('.step[data-k="'+k+'"] [data-d="1"]').disabled = cn(S,k) >= (k==='a_kid'?9:12); }
@@ -2724,17 +2728,17 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     // Keep live field nodes on ordinary sync to avoid losing focus or invalid drafts.
     const signature=JSON.stringify([S.lang,mar,partial,S.leases||[]]);
     const list=$('leaseList');
-    if(list.dataset.sig!==signature){
+    if(list.dataset.sig!==signature) keepDrafts(()=>{
       list.innerHTML=(S.leases||[]).map((row,i)=>'<div class="row" style="display:block;border-bottom:1px solid var(--line);padding-block:8px">'+input(i,'n',l.months,row.n,'decimal')+input(i,'rent',l.rent,row.rent,'decimal')+input(i,'others',l.other,row.others??0,'numeric')+(mar||partial?'<label>'+l.who+'<select autocomplete="off" class="overlap-select" data-lease="'+i+'" data-field="who">'+['a','s','b'].map(v=>'<option value="'+v+'" '+((row.who||'a')===v?'selected':'')+'>'+l[v]+'</option>').join('')+'</select></label>':'')+(partial?input(i,'claim',l.claim,row.claim,'decimal'):'')+'<button class="chip" type="button" data-lease-del="'+i+'">'+l.del+'</button></div>').join('');
       list.dataset.sig=signature;
-    }
+    });
   }
   $('marChange').addEventListener('change',e=>{S.marChange=e.target.value;S.partialMpa=false;S.partialSpouseDd=false;sync();run();});
   $('partialMpa').addEventListener('change',e=>{S.partialMpa=e.target.checked;advancedSync();run();});
   $('partialSpouseDd').addEventListener('change',e=>{S.partialSpouseDd=e.target.checked;run();});
   $('leaseMode').addEventListener('change',e=>{S.leaseMode=e.target.value;if(S.leaseMode==='segments'&&!S.leases?.length)S.leases=[{n:'',rent:'',others:'0'}];advancedSync();run();});
   $('leaseAdd').addEventListener('click',()=>{(S.leases=S.leases||[]).push({n:'',rent:'',others:'0'});advancedSync();run();});
-  $('leaseList').addEventListener('click',e=>{const b=e.target.closest('[data-lease-del]');if(!b)return;S.leases.splice(+b.dataset.leaseDel,1);advancedSync();run();});
+  $('leaseList').addEventListener('click',e=>{const b=e.target.closest('[data-lease-del]');if(!b)return;for(const x of [...BAD])if($('leaseList').contains(x))BAD.delete(x);S.leases.splice(+b.dataset.leaseDel,1);advancedSync();run();});
   $('leaseList').addEventListener('input',e=>{const el=e.target;if(el.dataset.lease==null)return;if(el.tagName==='INPUT'&&flag(el)){run();return;}S.leases[+el.dataset.lease][el.dataset.field]=el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^0-9.]/g,'');$('leaseList').dataset.sig=JSON.stringify([S.lang,S.mar==='married',S.mar==='single'&&S.marChange&&S.marChange!=='none',S.leases]);run();});
   $('partMarriage').addEventListener('change',e=>{S.partMarriage=e.target.checked;advancedSync();run();});
   $('rentFixed').addEventListener('change',e=>{S.rentFixed=e.target.checked;advancedSync();run();});
@@ -2794,13 +2798,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     document.querySelectorAll('#' + LISTS[key].box + ' input[data-i]').forEach(el => {
       if (document.activeElement === el || el.getAttribute('aria-invalid') === 'true') return;
       const v = ((S[key] || [])[+el.dataset.i] || {})[el.dataset.w];
-      el.value = v ? f(parseFloat(v) || 0) : '';
+      el.value = v ? fIn(parseFloat(v) || 0) : '';
     });
   }
   function vhRender() {
-    listRender('vh');
-    listRender('el');
-    housingRender();
+    keepDrafts(() => { listRender('vh'); listRender('el'); housingRender(); });
   }
   const tx = k => (T[S.lang] || {})[k] || Y0[k];
   function housingRender(){
@@ -2810,7 +2812,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       hans:{title:'公司提供住所或报销租金',desc:'现金住房津贴已计入工资，不用在这里填',known:'已知道的租值（选填）',knownHint:'例如评税通知书已列明全年租值；填了就不再估算，填 0 表示没有租值',months:'公司提供住所的月数',income:'住所期间的收入',incomeHint:'留空则按全年收入 × 月数 ÷ 12；不含公司报销的租金',exp:'住所期间的工作开支',expHint:'留空则按全年工作开支 × 月数 ÷ 12',own:'你自己付的租金',ownHint:'住所期间总额，已扣除公司报销；没有就留空',rv:'应课差饷租值',rvHint:'差饷单上住所期间的金额；与 10% 比较取较低者，不清楚可留空',none:'没有',explain:'说明：'},
       en:{title:'Housing provided or rent refunded by employer',desc:'Cash housing allowances are already part of salary; do not enter them here',known:'Rental value already known (optional)',knownHint:'For example, shown on your assessment. When filled, no estimate is made; 0 means no rental value',months:'Months housing was provided',income:'Income during the housing period',incomeHint:'Blank: annual income × months ÷ 12; excludes refunded rent',exp:'Work expenses during the housing period',expHint:'Blank: annual work expenses × months ÷ 12',own:'Rent you paid yourself',ownHint:'Total for the housing period, after any refund; leave blank if none',rv:'Rateable value',rvHint:'From the rates demand, for the housing period; the lower of this and 10% is used. Leave blank if unknown',none:'None',explain:'Explain: '}
     }[S.lang]||{};
-    const input=(id,k,label,help,v,money=true)=>'<div class="row"><label for="hb-'+id+'-'+k+'"><span>'+label+'</span>'+(help?'<small>'+help+'</small>':'')+'</label><div class="money">'+(money?'<span>HK$</span>':'')+'<input autocomplete="off" id="hb-'+id+'-'+k+'" inputmode="'+(money?'decimal':'numeric')+'" data-hbid="'+id+'" data-hbf="'+k+'" value="'+(v==null||v===''?'':money?f(num({v},'v')):num({v},'v'))+'"></div></div>';
+    const input=(id,k,label,help,v,money=true)=>'<div class="row"><label for="hb-'+id+'-'+k+'"><span>'+label+'</span>'+(help?'<small>'+help+'</small>':'')+'</label><div class="money">'+(money?'<span>HK$</span>':'')+'<input autocomplete="off" id="hb-'+id+'-'+k+'" inputmode="'+(money?'decimal':'numeric')+'" data-hbid="'+id+'" data-hbf="'+k+'" value="'+(v==null||v===''?'':money?fIn(num({v},'v')):num({v},'v'))+'"></div></div>';
     const startText={yue:['公司由幾月開始提供','唔肯定（當冇重疊）','只係夫婦兩個都有公司住所時，用嚟扣除重疊月份'],hans:['公司从几月开始提供','不确定（按不重叠）','只在夫妻双方都有公司住所时，用来扣除重叠月份'],en:['Month the housing started','Not sure (no overlap)','Only needed when both spouses have employer housing, to remove overlapping months']}[S.lang]||[];
     const startField=(id,b)=>'<div class="row"><label for="hb-'+id+'-start"><span>'+startText[0]+'</span><small>'+startText[2]+'</small></label><div class="hb-select"><select autocomplete="off" id="hb-'+id+'-start" data-hbid="'+id+'" data-hbf="start"><option value="">'+startText[1]+'</option>'+Array.from({length:12},(_,i)=>'<option value="'+i+'" '+(String(b.start??'')===String(i)?'selected':'')+'>'+new Intl.DateTimeFormat(S.lang==='en'?'en-HK':'zh-HK',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,(i+3)%12,1)))+'</option>').join('')+'</select></div></div>';
     const html=[]; for(const x of ['',...(S.mar==='married'?['_s']:[])]) for(let i=0;i<1;i++){
@@ -2844,7 +2846,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       if(k==='months')el.value=String(housingDuration(j));
     }
   }
-  $('housingJobs').addEventListener('focusout',e=>{const el=e.target,k=el.dataset.hbf;if(!k||el.tagName!=='INPUT'||el.getAttribute('aria-invalid')==='true')return;const v=(S.hb[el.dataset.hbid]||{})[k];if(k==='months')housingSync(true);else el.value=v==null||v===''?'':f(+v||0);markFields();});
+  $('housingJobs').addEventListener('focusout',e=>{const el=e.target,k=el.dataset.hbf;if(!k||el.tagName!=='INPUT'||el.getAttribute('aria-invalid')==='true')return;const v=(S.hb[el.dataset.hbid]||{})[k];if(k==='months')housingSync(true);else el.value=v==null||v===''?'':fIn(+v||0);markFields();});
   function vhSync() {
     listSync('vh');
     listSync('el');
@@ -2870,14 +2872,18 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     box.addEventListener('click', e => {
       const b = e.target.closest('[data-del]');
       if (!b) return;
-      S[key].splice(+b.dataset.del, 1);
+      // The deleted row's drafts go; drafts in later rows move up with their rows.
+      const d = +b.dataset.del, moved = [];
+      for (const e of [...BAD]) if (box.contains(e)) { BAD.delete(e); if (+e.dataset.i > d) moved.push([+e.dataset.i - 1, e.dataset.w, e.value]); }
+      S[key].splice(d, 1);
       listRender(key);
+      for (const [i, w, v] of moved) { const e = box.querySelector('input[data-i="' + i + '"][data-w="' + w + '"]'); if (e) { e.value = v; flag(e); } }
       sync();
       run();
     });
     $(cfg.add).addEventListener('click', () => {
       S[key].push({ a: '', s: '' });
-      listRender(key);
+      keepDrafts(() => listRender(key));
       sync();
       run();
     });
@@ -2893,22 +2899,40 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       .replace(/\uFF08/g, '(').replace(/\uFF09/g, ')').replace(/[\uFF58\uFF38]/g, 'x');
   // A number may have commas, spaces, a leading $ or HK$, and one decimal point. Anything else (minus sign, 1e6, 1.2.3)
   // is flagged in red, kept as typed, and the tax is not recalculated until it is fixed.
-  const okNum = v => /^\s*(?:hk\$|\$)?\s*(?:\d[\d,\s]*)?(?:\.\d*)?\s*$/i.test(norm(v));
+  // A blank, or one number: optional HK$ or $, then digits with no separators or with commas every three digits,
+  // then optional decimals. "1 2", "1,,2" and a lone "$" are rejected rather than read as 12 or 0.
+  const okNum = v => { const t = norm(v).trim(); return t === '' || /^(?:hk\$|\$)?\s*(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)$/i.test(t); };
   // Income fields accept a simple sum such as 35000*13 or 30000*12+50000. Parsed by hand: no eval.
   const EXPR = ['inc_y', 'inc_y_s'];
   const isExpr = v => /[+\-*/×÷()]|\d\s*x/i.test(norm(v));
   function calc(v) {
     const t = norm(v).replace(/hk\$|\$|,|\s/gi, '').replace(/[×xX]/g, '*').replace(/÷/g, '/');
-    if (!/^[\d.+\-*/()]+$/.test(t)) return NaN;
-    let i = 0;
+    // Bounded: at most 200 characters and 20 levels of brackets, so a pasted string cannot exhaust the stack.
+    if (t.length > 200 || !/^[\d.+\-*/()]+$/.test(t)) return NaN;
+    let i = 0, depth = 0;
     const num = () => { const m = /^\d+(?:\.\d+)?|^\.\d+/.exec(t.slice(i)); if (!m) return NaN; i += m[0].length; return +m[0]; };
-    const atom = () => { if (t[i] === '(') { i++; const x = sum(); if (t[i] !== ')') return NaN; i++; return x; } return num(); };
+    const atom = () => { if (t[i] === '(') { if (++depth > 20) return NaN; i++; const x = sum(); if (t[i] !== ')') return NaN; i++; depth--; return x; } return num(); };
     const prod = () => { let x = atom(); while (t[i] === '*' || t[i] === '/') { const o = t[i++], y = atom(); x = o === '*' ? x * y : x / y; } return x; };
     const sum = () => { let x = prod(); while (t[i] === '+' || t[i] === '-') { const o = t[i++], y = prod(); x = o === '+' ? x + y : x - y; } return x; };
     const r = sum();
     return i === t.length && Number.isFinite(r) && r >= 0 && r <= 1e12 ? Math.round(r * 100) / 100 : NaN;
   }
   const BAD = new Set();
+  // Sums still being typed: not an error yet, but the shown result is not for this input.
+  const PEND = new Set();
+  // Invalid drafts are kept across re-rendering by field identity, so switching language or status never
+  // swaps an uncorrected entry for the last valid figure.
+  function draftKey(e) {
+    if (e.id) return '#' + CSS.escape(e.id);
+    const parts = ['i', 'w', 'lease', 'field', 'hbid', 'hbf', 'j', 'f'].filter(k => e.dataset[k] != null).map(k => '[data-' + k + '="' + CSS.escape(e.dataset[k]) + '"]');
+    return parts.length ? 'input' + parts.join('') : null;
+  }
+  function keepDrafts(fn) {
+    const saved = [...BAD].filter(e => e.isConnected).map(e => [draftKey(e), e.value]).filter(([k]) => k);
+    const out = fn();
+    for (const [k, v] of saved) { const e = document.querySelector(k); if (e && !BAD.has(e) && !e.closest('[hidden], .hide, .modeOff')) { e.value = v; flag(e); } }
+    return out;
+  }
   let errorSequence = 0;
   const errorFields = new Map();
   function updateFieldErrors() {
@@ -2954,7 +2978,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const key=el.closest('#vhList')?'vh':'el';v=(S[key][+el.dataset.i]||{})[el.dataset.w];
     }else if(el.dataset.lease!=null){v=(S.leases[+el.dataset.lease]||{})[el.dataset.field];raw=true;
     }else{v=S[el.id];raw=RAW.includes(el.id)||el.id.startsWith('h_share');}
-    el.value=v==null||v===''?'':raw?String(v):f(+v||0);
+    el.value=v==null||v===''?'':raw?String(v):fIn(+v||0);
   }
   const flag = el => {
     const parsed=Number(norm(el.value).replace(/[^\d.]/g,''));
@@ -2974,12 +2998,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         const r = calc(el.value), t = norm(el.value),
           unfinished = /[+\-*/×÷x(]\s*$/i.test(t) || (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length;
         if (!Number.isFinite(r) && !unfinished) { flag(el); render(); return; }
-        const wasBad = BAD.has(el);
         { const m = el.closest('.money'); if (m) m.classList.remove('bad'); el.setAttribute('aria-invalid', 'false'); BAD.delete(el); }
-        if (Number.isFinite(r)) { S[k] = String(r); (S.touched = S.touched || {})[k] = 1; run(); }
-        else if (wasBad) render();
+        if (Number.isFinite(r)) { PEND.delete(el); S[k] = String(r); (S.touched = S.touched || {})[k] = 1; run(); }
+        else { PEND.add(el); render(); }
         return;
       }
+      PEND.delete(el);
       if (flag(el)) {
         render();
         return;
@@ -2998,6 +3022,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       run();
     });
     el.addEventListener('blur', () => {
+      PEND.delete(el);
       if (EXPR.includes(k) && isExpr(el.value) && !Number.isFinite(calc(el.value))) flag(el);
       sync();
       render();
@@ -3145,6 +3170,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   });
   $('reset').addEventListener('click', () => {
     const lg = S.lang;
+    PEND.clear();
     [...BAD].forEach(el => {
       el.value = '';
       flag(el);

@@ -2,6 +2,9 @@
 
 ## 未發佈 / Unreleased
 
+- 修正（輸入狀態）：未改正嘅錯誤輸入喺切換語言、婚姻狀況或者加減列表行之後唔會再被舊數字取代；未打完嘅算式會凍結結果同停用匯出；「1 2」、「1,,2」、「$」等格式唔再被靜默當成 12 或 0；輸入框顯示嘅金額就係計算用嘅金額（0.49 唔再顯示成 0）；算式限 200 字元、20 層括號，唔會再爆 stack。
+- Fixed (input state): uncorrected entries now survive language, marital-status and list re-renders instead of reverting to the last valid figure; an unfinished sum holds the result and blocks export; malformed numbers such as "1 2", "1,,2" and "$" are rejected instead of read as 12 or 0; input fields show the exact amount used (0.49 no longer shows as 0); sums are limited to 200 characters and 20 bracket levels, so deep nesting no longer overflows the stack.
+
 - 修正：有 `hidden` 屬性嘅欄位喺真實瀏覽器仍然顯示（`.row{display:grid}` 蓋過咗），影響婚姻變動剔選框、傷殘父母拆分問題、租金確認掣同已核實租金行；UI 掃描加咗檢查。
 - 層次：租樓同供樓卡片第一層只留金額、業主／租客、同仔女住；其餘收入「其他情況」。公司住所欄位重新排序、改用白話，開始月份只問夫婦；住所期間工作開支留空就按全年開支按月攤分（之前當 0，會高估租值）。婚姻變動改用白話，說明只喺揀咗變動先出。
 - 算式：支援全形符號；打到「35000x」唔會閃紅；算式錯誤用專屬提示；手機數字鍵盤唔顯示算式提示。分開評稅嘅建議標明「你」定「另一半」，並用冇上限嘅扣除比較邊位稅階較高。
