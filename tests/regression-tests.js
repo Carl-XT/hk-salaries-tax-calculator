@@ -796,7 +796,10 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   const note = $('inc_y').closest('.money').querySelector('.field-error');
   check('A negative sum gets the sum message, not the size limit', 'UI', {flagged: $('inc_y').getAttribute('aria-invalid'), msg: !!note && /35000\*13/.test(note.textContent)}, {flagged: 'true', msg: true});
   put('inc_y','35000+(');
-  check('Retyping a sum clears the old error', 'UI', {stale: doc.body.classList.contains('stale')}, {stale: false});
+  // The red error clears; the unfinished sum holds the result (dimmed, no export) until it is finished.
+  check('Retyping a sum clears the old error', 'UI', {invalid: $('inc_y').getAttribute('aria-invalid'), red: $('inc_y').closest('.money').classList.contains('bad'), held: doc.body.classList.contains('stale'), pdf: $('pdf').disabled}, {invalid: 'false', red: false, held: true, pdf: true});
+  put('inc_y','35000+(1000)');
+  check('Finishing the sum releases the result', 'UI', {held: doc.body.classList.contains('stale'), pdf: $('pdf').disabled}, {held: false, pdf: false});
   $('reset').click();
   // Separately taxed: tips say whose they are
   $('yearSelect').value='2025/26';fire($('yearSelect'),'change');
@@ -827,6 +830,47 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   select.value='2022/23';fire(select,'change');
   for(const lg of ['yue','hans','en'])doc.querySelector('#langSeg [data-v="'+lg+'"]').click();
   check('Language switches preserve historical year and selector options','UI',{selected:select.value,year:w.hkSheet.sheet().year,count:select.options.length},{selected:'2022/23',year:'2022/23',count:7});
+  $('reset').click();
+}
+// Input-state review (GPT): drafts survive re-rendering, strict numbers, exact input display, bounded sums.
+{
+  const put=(el,v)=>{el.value=v;fire(el,'input');};
+  const lang=v=>doc.querySelector('#langSeg [data-v="'+v+'"]').click();
+  $('reset').click();
+  $('yearSelect').value='2025/26';fire($('yearSelect'),'change');
+  doc.querySelector('.tg[data-on="vhis"]').click();
+  const vh=()=>doc.querySelector('#vhList input[data-i="0"][data-w="a"]');
+  put(vh(),'5000');put(vh(),'abc');
+  lang('hans');
+  check('A bad list entry survives a language switch','UI',{value:vh().value,invalid:vh().getAttribute('aria-invalid'),pdf:$('pdf').disabled},{value:'abc',invalid:'true',pdf:true});
+  lang('yue');
+  doc.querySelector('#mSeg [data-v="married"]').click();doc.querySelector('#mSeg [data-v="single"]').click();
+  check('…and a marital switch','UI',{value:vh().value,pdf:$('pdf').disabled},{value:'abc',pdf:true});
+  $('vhAdd').click();
+  check('Adding a row keeps the draft','UI',{value:vh().value},{value:'abc'});
+  doc.querySelector('#vhList [data-del="0"]').click();
+  check('Deleting the row drops its error','UI',{pdf:$('pdf').disabled,bad:!!doc.querySelector('#vhList [aria-invalid="true"]'),moved:vh().value},{pdf:false,bad:false,moved:''});
+  $('reset').click();
+  const inc=$('inc_b')||$('inc_y');
+  for(const [v,ok] of [['1 2',false],['1,,2',false],['$',false],['12,34',false],['HK$',false],['1,234',true],['HK$ 1,234.5',true],['$1234',true],['.5',true],['',true],['12345',true]]){
+    put(inc,v);
+    check('Number format '+JSON.stringify(v),'UI',{invalid:inc.getAttribute('aria-invalid')},{invalid:String(!ok)});
+  }
+  $('reset').click();
+  put($('inc_y'),'240000');
+  doc.querySelector('.tg[data-on="edu"]').click();
+  put($('d_edu'),'0.49');fire($('d_edu'),'blur');lang('en');lang('yue');
+  let differs=false;for(let y=240000;y<240100&&!differs;y++)differs=compute('2026/27',st({incMode:'y',inc_y:y,on_edu:true,d_edu:'0.49'})).tax!==compute('2026/27',st({incMode:'y',inc_y:y,on_edu:true,d_edu:'0'})).tax;
+  check('A cents amount is shown as entered','UI',{shown:$('d_edu').value},{shown:'0.49'});
+  check('…because it is the amount used','engine',{differs},{differs:true});
+  $('reset').click();
+  const deep='('.repeat(5000)+'1'+')'.repeat(5000);
+  put($('inc_y'),deep);fire($('inc_y'),'blur');
+  check('Deeply nested sum is rejected without a crash','UI',{invalid:$('inc_y').getAttribute('aria-invalid'),errors:pageErrors.length},{invalid:'true',errors:0});
+  put($('inc_y'),'('.repeat(20)+'1000'+')'.repeat(20));fire($('inc_y'),'blur');
+  check('20 levels of brackets still work','UI',{value:$('inc_y').value},{value:'1,000'});
+  put($('inc_y'),'1+'.repeat(150)+'1');fire($('inc_y'),'blur');
+  check('Sums over 200 characters are rejected','UI',{invalid:$('inc_y').getAttribute('aria-invalid')},{invalid:'true'});
   $('reset').click();
 }
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
