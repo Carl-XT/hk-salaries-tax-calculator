@@ -1,16 +1,21 @@
-# Weekly update proposals for test and CI dependencies. Each arrives as a pull request that must
-# pass the full test suite; nothing here ships in index.html.
+# Security updates only. Routine version bumps are switched off (open-pull-requests-limit: 0), so the
+# test and CI toolchain stays fixed until we choose to upgrade it; Dependabot still opens a pull request
+# when a dependency has a known vulnerability (repository setting: Dependabot security updates).
+# Nothing here ships in index.html.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
   - package-ecosystem: npm
     directory: /tests
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
   - package-ecosystem: pip
     directory: /tests
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
