@@ -2,6 +2,9 @@
 
 ## 未發佈 / Unreleased
 
+- 修正：刪除後面嘅列表行或者租約時，前面未改正嘅輸入唔會再被清走；已確認嘅可扣金額保留千分位；醫保建議只計真正慳到稅嘅保費（例如一方唔使交稅時唔再報 16,000），已婚時寫明係兩個人合計。
+- Fixed: removing a later row or tenancy keeps earlier rows' uncorrected entries; confirmed amounts keep their separators; the VHIS tip quotes only premium that actually saves tax and says when the room is the couple's together.
+
 - 修正：改緊已格式化嘅數字（例如 39,000 退格變 39,00）唔會再閃紅；離開欄位後統一顯示標準格式（包括列表、租約同已確認金額），用嘅數字一定睇得到。
 - 修正：供樓「其他聯名業主人數」嘅提示唔再顯示租約文案。
 - 修正：供養父母建議按實際要交嘅稅（扣除 2025/26 寬減後）計少交幾多；條件摺埋喺「點先計得？」。

@@ -1204,8 +1204,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           '</b>，2026/27 大約少交 <b>' +
           f(s) +
           '</b> 元稅款。不過啲錢要鎖到 65 歲。',
-        vhis: (r, s) =>
-          '本身想買醫保嘅話，可以揀 VHIS 認可產品。按實際繳付嘅合資格保費扣稅，每位受保人每年最多扣 8,000 元；如果用盡餘下 <b>' + f(r) + '</b> 元扣除額，最多約少交 <b>' + f(s) + '</b> 元稅款。',
+        vhis: (r, s, both) =>
+          '本身想買醫保嘅話，可以揀 VHIS 認可產品。按實際繳付嘅合資格保費扣稅，每位受保人每年最多扣 8,000 元' + (both ? '（你同另一半各自計，即每位受保人最多合共 16,000 元）' : '') + '；如果用盡餘下 <b>' + f(r) + '</b> 元扣除額' + (both ? '（兩個人合計）' : '') + '，最多約少交 <b>' + f(s) + '</b> 元稅款。',
         rent: s =>
           '如果你租樓（有打釐印租約、你同另一半都冇香港住宅），記得報實際合資格租金，最多扣 100,000 元；如果用盡上限，最多約少交 <b>' +
           f(s) +
@@ -1339,8 +1339,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           '</b>，2026/27 约少交 <b>' +
           f(s) +
           '</b> 元税款。但这笔钱要锁定到 65 岁。',
-        vhis: (r, s) =>
-          '本来打算买医保的话，可以选择 VHIS 认可产品。按实际缴付的合资格保费扣税，每位受保人每年最多扣 8,000 元；若用尽剩余 <b>' + f(r) + '</b> 元扣除额度，最多约少交 <b>' + f(s) + '</b> 元税款。',
+        vhis: (r, s, both) =>
+          '本来打算买医保的话，可以选择 VHIS 认可产品。按实际缴付的合资格保费扣税，每位受保人每年最多扣 8,000 元' + (both ? '（你和配偶各自计算，即每位受保人合共最多 16,000 元）' : '') + '；若用尽剩余 <b>' + f(r) + '</b> 元扣除额度' + (both ? '（两人合计）' : '') + '，最多约少交 <b>' + f(s) + '</b> 元税款。',
         rent: s =>
           '如果你租房（租约已加盖印花，你和配偶都没有香港住宅），记得申报实际合资格租金，最多扣 100,000 元；若用尽上限，最多约少交 <b>' +
           f(s) +
@@ -1476,8 +1476,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           '</b> into TVC before 31 March to save about <b>' +
           f(s) +
           '</b> in tax for 2026/27. The money is locked until 65.',
-        vhis: (r, s) =>
-          'If you plan to buy health cover anyway, consider a VHIS certified plan. Deduct qualifying premiums actually paid, up to HK$8,000 per insured person per year. If you use the remaining HK$<b>' + f(r) + '</b> deduction capacity, estimated tax savings could be up to HK$<b>' + f(s) + '</b>.',
+        vhis: (r, s, both) =>
+          'If you plan to buy health cover anyway, consider a VHIS certified plan. Deduct qualifying premiums actually paid, up to HK$8,000 per insured person per year' + (both ? ' for each of you (up to HK$16,000 per insured person for the two of you)' : '') + '. If you use the remaining HK$<b>' + f(r) + '</b> deduction capacity' + (both ? ' (the two of you together)' : '') + ', estimated tax savings could be up to HK$<b>' + f(s) + '</b>.',
         rent: s =>
           'If you rent (stamped tenancy, and neither you nor your spouse owns HK residential property), claim the eligible rent actually paid, up to HK$100,000. If the full cap applies, estimated tax savings could be up to HK$<b>' +
           f(s) +
@@ -2370,11 +2370,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     }
     const vRows = S.on_vhis && Array.isArray(S.vh) && S.vh.length ? S.vh : [{ a: '', s: '' }],
       vClaimed = res => [...(res.D || []), ...(res.spD || [])].filter(d => d.k === 'vhis').reduce((t, d) => t + d.a, 0),
-      vFull = { on_vhis: true, vh: vRows.map(r => ({ ...r, a: String(Math.max(C.vhis, num(r, 'a'))), ...(S.mar === 'married' ? { s: String(Math.max(C.vhis, num(r, 's'))) } : {}) })) },
+      fill = sides => ({ on_vhis: true, vh: vRows.map(r => ({ ...r, ...Object.fromEntries(sides.map(w => [w, String(Math.max(C.vhis, num(r, w)))])) })) }),
       vNow = S.on_vhis ? vClaimed(base) : 0;
     if (!vRows.some(r=>num(r,'jointTotal')>0)) {
-      const full = compute(PROV, Object.assign({}, st27, vFull)), vR = Math.round(vClaimed(full) - vNow), s = Math.max(0, base.gross - full.gross);
-      if (vR > 0 && s > 0) sv.push({ s, h: (S.mar === 'married' ? '' : who) + l.vhis(vR, s) });
+      // A spouse who pays no tax gains nothing from more premiums, so the room quoted is only what actually saves tax.
+      let best = null;
+      for (const sides of S.mar === 'married' ? [['a'], ['s'], ['a', 's']] : [['a']]) {
+        const full = compute(PROV, Object.assign({}, st27, fill(sides))), vR = Math.round(vClaimed(full) - vNow), s = Math.max(0, base.gross - full.gross);
+        if (vR > 0 && s > 0 && (!best || s > best.s || (s === best.s && vR < best.vR))) best = { s, vR };
+      }
+      if (best) sv.push({ s: best.s, h: (S.mar === 'married' ? '' : who) + l.vhis(best.vR, best.s, S.mar === 'married') });
     }
     if (!S.on_rent && !S.on_hli && housingMonths(S)===0) {
       const s = delta({ on_rent: true, d_rent: C.home, h_m: '12', h_ro: 0, h_rwho: x?'s':'a' });
@@ -2765,7 +2770,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('rentFixedLabel').textContent=o.rentFixed;$('rentActualSelfLabel').textContent=o.rentSelf;$('rentFixedHint').textContent=o.rentHint;$('rentFixedRow').hidden=!(mar&&S.leaseMode==='actual');$('rentFixedAmountRow').hidden=!(mar&&S.leaseMode==='actual'&&(S.rentFixed||S.partMarriage));$('rentFixedHint').hidden=$('rentFixedRow').hidden;$('rentFixed').checked=!!(S.rentFixed||mar&&S.partMarriage);$('rentFixed').disabled=!!(mar&&S.partMarriage);
     $('partMarriageLabel').textContent=({yue:'年內結婚：已確認兩位全年入息及合併評稅資格',hans:'年内结婚：已确认双方全年收入及合并评税资格',en:'Married during the year: confirm full-year incomes and joint-assessment eligibility'})[S.lang];$('partMarriage').checked=!!S.partMarriage;
     $('hliDirectTitle').textContent=o.hliTitle;$('hliDirectLabel').textContent=o.hliMode;$('hliActualLabel').textContent=o.hliSelf;$('hliActualSpouseLabel').textContent=o.hliSp;$('hliDirectHint').textContent=o.hliHint;$('hliDirect').checked=!!S.hliDirect;$('hliDirectFields').hidden=!S.hliDirect;
-    for(const id of ['rentActualSelf','hliActual','hliActual_s']){const e=$(id);if(document.activeElement!==e&&!BAD.has(e))e.value=S[id]??'';}
+    for(const id of ['rentActualSelf','hliActual','hliActual_s']){const e=$(id);if(document.activeElement!==e&&!BAD.has(e))e.value=S[id]==null||S[id]===''?'':fIn(S[id]);}
     $('partMarriageTitle').textContent=({yue:'今年先結婚？',hans:'今年才结婚？',en:'Married during this tax year?'})[S.lang];$('marJointHint').textContent=o.yearNote;
     document.querySelector('label[for="a_dis_s"] span').textContent=o.spFact;
     $('marJointHint').hidden=!mar||!S.partMarriage;
@@ -2784,7 +2789,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('leaseHint').textContent=l.hint+(partial?' '+l.partialHint:'');$('leaseAdd').textContent=seg?l.add:l.addFirst;$('rentActualLabel').textContent=l.actualLabel;
     $('rentManualLabel').textContent=l.manual;$('rentManualHint').textContent=l.manualHint;$('rentManual').checked=actual;
     $('leaseFields').hidden=!seg;$('leaseAddRow').hidden=actual;$('rentActualRow').hidden=!actual;
-    if(document.activeElement!==$('rentActual')&&!BAD.has($('rentActual'))) $('rentActual').value=S.rentActual??'';
+    if(document.activeElement!==$('rentActual')&&!BAD.has($('rentActual'))) $('rentActual').value=S.rentActual==null||S.rentActual===''?'':fIn(S.rentActual);
     const input=(i,k,lab,v,mode)=>'<label style="display:block;margin:5px 0">'+lab+'<span class="money"><input autocomplete="off" inputmode="'+mode+'" data-lease="'+i+'" data-field="'+k+'" value="'+(v==null||v===''?'':k==='rent'?fIn(String(v).replace(/[^0-9.]/g,'')):String(v).replace(/[^0-9.]/g,''))+'"></span></label>';
     // Keep live field nodes on ordinary sync to avoid losing focus or invalid drafts.
     const signature=JSON.stringify([S.lang,mar,partial,S.leases||[]]);
@@ -2810,7 +2815,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   });
   $('leaseList').addEventListener('click',e=>{const b=e.target.closest('[data-lease-del]');if(!b)return;
     const d=+b.dataset.leaseDel,moved=[];
-    for(const x of [...BAD])if($('leaseList').contains(x)){BAD.delete(x);if(+x.dataset.lease>d)moved.push([+x.dataset.lease-1,x.dataset.field,x.value]);}
+    for(const x of [...BAD])if($('leaseList').contains(x)){BAD.delete(x);const i=+x.dataset.lease;if(i!==d)moved.push([i>d?i-1:i,x.dataset.field,x.value]);}
     S.leases.splice(d,1);
     // Back to one tenancy: it returns to the fields above (a marital-change year keeps the list for its claim share).
     const fold=S.leases.length<=1&&!partialYear();
@@ -2954,7 +2959,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       if (!b) return;
       // The deleted row's drafts go; drafts in later rows move up with their rows.
       const d = +b.dataset.del, moved = [];
-      for (const e of [...BAD]) if (box.contains(e)) { BAD.delete(e); if (+e.dataset.i > d) moved.push([+e.dataset.i - 1, e.dataset.w, e.value]); }
+      for (const e of [...BAD]) if (box.contains(e)) { BAD.delete(e); const i = +e.dataset.i; if (i !== d) moved.push([i > d ? i - 1 : i, e.dataset.w, e.value]); }
       S[key].splice(d, 1);
       listRender(key);
       for (const [i, w, v] of moved) { const e = box.querySelector('input[data-i="' + i + '"][data-w="' + w + '"]'); if (e) { e.value = v; flag(e); } }
