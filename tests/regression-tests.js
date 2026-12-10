@@ -846,6 +846,11 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   lang('yue');
   doc.querySelector('#mSeg [data-v="married"]').click();doc.querySelector('#mSeg [data-v="single"]').click();
   check('…and a marital switch','UI',{value:vh().value,pdf:$('pdf').disabled},{value:'abc',pdf:true});
+  doc.querySelector('.tg[data-on="eld"]').click();
+  const el0=()=>doc.querySelector('#elList input[data-i="0"][data-w="a"]');
+  put(el0(),'30000');lang('hans');lang('yue');
+  check('A draft in one list never lands in another list with the same row and field','UI',{vh:vh().value,el:el0().value,elBad:el0().getAttribute('aria-invalid')==='true'},{vh:'abc',el:'30,000',elBad:false});
+  doc.querySelector('.tg[data-on="eld"]').click();
   $('vhAdd').click();
   check('Adding a row keeps the draft','UI',{value:vh().value},{value:'abc'});
   doc.querySelector('#vhList [data-del="0"]').click();
@@ -906,6 +911,24 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   put('inc_y','100000');
   check('No elderly tip when no tax is payable','UI',{shown:/祖父母要你養/.test(adv())},{shown:false});
   $('reset').click();
+}
+// Data date: shown on the page and in exports; copies outside the live site say they do not update.
+{
+  $('reset').click();
+  const asOf=$('asOf').textContent, m=/(\d{4}) 年 (\d{1,2}) 月 (\d{1,2}) 日/.exec(asOf);
+  check('Data date shown at the top','UI',{shown:!!m},{shown:true});
+  const when=m?new Date(+m[1],+m[2]-1,+m[3]):null;
+  check('Data date is a real date, not in the future','UI',{ok:!!when&&when<=new Date()&&when.getDate()===+m[3]},{ok:true});
+  check('Data date is the last export note','UI',{last:w.hkSheet.sheet().notes.at(-1)},{last:asOf});
+  check('Test copy says it does not update','UI',{hidden:$('offlineNote').hidden,text:/唔會自動更新/.test($('offlineNote').textContent)&&/hksalarytax\.pages\.dev/.test($('offlineNote').textContent)},{hidden:false,text:true});
+  doc.querySelector('#langSeg [data-v="en"]').click();
+  check('Data date and offline note in English','UI',{date:/^Tax rates and allowances checked up to \d{1,2} [A-Z][a-z]+ \d{4}$/.test($('asOf').textContent),off:/does not update itself/.test($('offlineNote').textContent)},{date:true,off:true});
+  doc.querySelector('#langSeg [data-v="hans"]').click();
+  check('Data date in Simplified Chinese','UI',{date:/^税率及免税额资料更新至/.test($('asOf').textContent)},{date:true});
+  doc.querySelector('#langSeg [data-v="yue"]').click();
+  const live=new JSDOM(html,{url:'https://hksalarytax.pages.dev/?lang=yue',runScripts:'dangerously',pretendToBeVisual:true});
+  check('Live site has no offline note','UI',{hidden:live.window.document.getElementById('offlineNote').hidden,date:live.window.document.getElementById('asOf').textContent},{hidden:true,date:asOf});
+  live.window.close();
 }
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);

@@ -2,6 +2,10 @@
 
 ## 未發佈 / Unreleased
 
+- 新增：頁面頂部同 PDF／CSV 附註顯示「稅率及免稅額資料更新至 2026 年 12 月 10 日」；唔喺 hksalarytax.pages.dev 打開嘅版本（例如下載咗嘅離線版）會提示佢唔會自動更新，要返官網再下載。
+- 修正：醫保同長者院費兩個列表嘅錯誤輸入，切換語言後可能互相覆蓋（兩個列表用同一組行號同欄位名）。
+- Added: the top of the page and the PDF/CSV notes show the date the tax rates and allowances were last checked; copies opened outside hksalarytax.pages.dev (such as the offline download) say they do not update and where to get a new copy.
+- Fixed: an uncorrected entry in the VHIS list could be copied into the care-home list (same row and field names) after a language switch.
 - 文案：供養父母建議同 ⓘ 說明改用白話，分「點先計得」同「要留意」，例如「冇俾足租」、「平均每月 1,000」、「長住內地或者外國就唔計」。
 - Wording: the dependent parent tip and help text now use plain words, split into "Who counts?" and "Good to know".
 

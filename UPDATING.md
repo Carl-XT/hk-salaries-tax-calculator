@@ -19,6 +19,7 @@
 
 1. 從最新 `main` 建立分支。先確定問題及預期結果，再修改；將樣式整理、純重構及稅務規則變更分開。CSS 須保留 cascade 及 media queries 的作用。
 2. 稅務規則以《稅務條例》及稅務局指引為準，核對生效年度及資格，不提前計入未立法措施。
+   每次重新核對稅率及免稅額（包括確認沒有變更）後，把 `index.html` 的 `DATA_AS_OF` 改為核對當日。這個日期會顯示在頁面頂部及 PDF／CSV 附註；離線版不會自動更新，用戶只能靠這個日期判斷資料是否過時。
 3. 保留 `window.hkTax` 的 `compute`、`Y`、`C`、`billCalc` 接口及結果格式；畫面、PDF、CSV、複製及列印共用報表資料。
 4. 純重構須比較修改前後完整計算結果，不只比較最終稅額。確認合法申索、扣除明細、分配、暫繳稅及匯出一致。
 5. README 的繁體中文書面語及英文同步更新；網頁粵語、簡體中文、英文各自維持一致。文件及程式註釋不使用特定 AI 工具或模型名稱。
@@ -85,6 +86,6 @@ python3 tests/ui_scan.py
 2. 維持 `main` 的 PR 及必須通過 `Tax calculator checks` 的保護規則，不繞過 CI。單靠 workflow 不會阻止直接推送部署；管理設定須由有權限的人核實。
 3. Cloudflare Pages 的 `/download` 以 200 rewrite 指向同一份 HTML，下載檔名為 `HK-Salaries-Tax-Calculator.html`。不另建 HTML 副本。
 4. 每次合併後查看 [發布一致性檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)。普通公開網址 `/`、`/download` 與本次 `main` 的 `index.html` 必須逐位元組一致（記錄 SHA-256），同時核對 HTTP 狀態、內容類型、附件標頭及檔名。超時或不一致須檢查部署與快取，未通過不可宣稱新版已上線。
-5. 已下載至使用者裝置的舊檔案不會自動更新。
+5. 已下載至使用者裝置的舊檔案不會自動更新。不在 `hksalarytax.pages.dev` 開啟的版本會在頁面頂部提示這一點，並顯示 `DATA_AS_OF`。
 
 如另行使用 GitHub Pages 作靜態鏡像，以 `main` 根目錄部署並保留 `.nojekyll`；正式下載仍以 Cloudflare Pages 的標頭及路徑為準。
