@@ -147,6 +147,15 @@ async def layout_matrix(b):
                 if any(n < 20 for n in tips): bad(f'{tag}: a ? tip is empty')
                 hidden_tips = await pg.evaluate("[...document.querySelectorAll('.q')].filter(q=>q.offsetParent&&q.getAttribute('aria-expanded')!=='true').length")
                 if hidden_tips: bad(f'{tag}: {hidden_tips} ? buttons did not open')
+                # A long translated heading must not push the status/chevron below the heading.
+                step_headers = await pg.evaluate("""() => [...document.querySelectorAll('.card>summary,.card>.chead')].flatMap(h => {
+                    const title=h.querySelector('.sh'), status=h.querySelector('.st');
+                    if(!title || !status || !h.offsetParent || !status.getClientRects().length) return [];
+                    const a=title.getBoundingClientRect(), b=status.getBoundingClientRect(), c=h.getBoundingClientRect();
+                    return (a.right>b.left+1 || Math.abs((a.top+a.bottom-b.top-b.bottom)/2)>2 || b.right>c.right+1)
+                        ? [h.closest('.card').id] : [];
+                })""")
+                if step_headers: bad(f'{tag}: step title/status wrap or overlap: {step_headers}')
                 # Keep the toolbar stable when switching between languages at the same width.
                 # Measure relative to the header, not the viewport: opening tips
                 # scrolls the page and clicking the toolbar scrolls it back.

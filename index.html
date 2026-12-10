@@ -110,6 +110,13 @@ summary .st{font-size:13px;color:var(--mute);display:flex;align-items:center;gap
 summary .st::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
 details[open] summary .st::after{transform:rotate(-135deg) translate(-2px,-1px)}
 summary .st.on{color:var(--mag);font-weight:600}
+/* Keep step titles and status controls side by side; long translations wrap within their own column. */
+.card>.chead,.card>summary{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.card>.chead>.sh,.card>summary>.sh{flex:1 1 0;min-width:0}
+.card>.chead h2,.card>summary h2{min-width:0;overflow-wrap:anywhere}
+.card>.chead>.st,.card>summary>.st{flex:0 1 auto;min-width:0;max-width:46%;text-align:right;overflow-wrap:anywhere}
+.card>summary>.st::after{flex:none}
+
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,200px);gap:6px 14px;align-items:center;padding:9px 0;border-top:1px solid var(--line2)}
 .hint+.row{border-top:0}
 .row>label,.row>.lb{font-weight:400}
