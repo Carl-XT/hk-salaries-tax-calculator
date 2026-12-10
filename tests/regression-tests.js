@@ -472,7 +472,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   const single=$('pdf').disabled, singleTax=w.hkTax.compute('2025/26',{incMode:'y',inc_y:'584005',mpfMan:true,d_mpf:'18000',a_p60:2,a_p60l:1,a_p60d:1});
   const asLive=w.hkTax.compute('2025/26',{incMode:'y',inc_y:'584005',mpfMan:true,d_mpf:'18000',a_p60:2,a_p60l:1,a_p60d:1,a_p60ld:1}).tax,
     asAway=w.hkTax.compute('2025/26',{incMode:'y',inc_y:'584005',mpfMan:true,d_mpf:'18000',a_p60:2,a_p60l:1,a_p60d:1,a_p60ld:0}).tax;
-  check('Single claimant: unspecified disabled-parent split does not block export','UI; allowance totals identical',{blocked:single,shown:!$('disabledParentSplit').hidden,same:asLive===asAway,tax:singleTax.tax===asLive},{blocked:false,shown:true,same:true,tax:true});
+  check('Single claimant: unspecified disabled-parent split does not block export','UI; allowance totals identical',{blocked:single,shown:!$('disabledParentSplit').hidden,same:asLive===asAway,tax:singleTax.tax===asLive},{blocked:false,shown:false,same:true,tax:true});
   doc.querySelector('#mSeg [data-v="married"]').click();put('inc_y_s','390000');
   check('Ambiguous parent identity blocks exports (married: the split moves allowances between spouses)','UI',{blocked:$('pdf').disabled,shown:!$('disabledParentSplit').hidden},{blocked:true,shown:true});
   $('a_p60ld').value='0';fire($('a_p60ld'),'change');
@@ -627,6 +627,33 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   const r = compute('2025/26', st({mar: 'married', inc_b: '800000', inc_b_s: '0', a_dis_s: true, a_kid: 1, a_kidd: 1}));
   const dd = (r.A || []).filter(a => a.k === 'dd');
   check('Disabled dependants shown on one line', 'Report model', {lines: dd.length, n: dd[0] && dd[0].n, a: dd[0] && dd[0].a}, {lines: 1, n: 2, a: 150000});
+}
+// Follow-up review (PR #30 regressions)
+{
+  // A lawful mid-year-marriage verified rent above one ceiling must not lock this year through next year's estimate.
+  const wed = st({mar: 'married', inc_b: '600000', inc_b_s: '400000', partMarriage: true, on_rent: true, leaseMode: 'actual', rentActual: '150000', rentActualSelf: '75000'});
+  const r = compute('2025/26', wed), b = billCalc(r, wed);
+  check('Mid-year marriage verified rent: next-year estimate does not lock this year', 'Regression from PR #30', {current: !!r.home.rent.needsConfirmation, bill: !!b.invalid, prov: b.prov > 0}, {current: false, bill: false, prov: true});
+  // A next-year scenario the user entered is used as entered.
+  const next = st({inc_b: '600000', marChange: 'divorce', partialMpa: true});
+  const cur = st({inc_b: '600000', nextInputs: next});
+  check('Custom next-year scenario is not rewritten', 'Regression from PR #30', {forecast: billCalc(compute('2025/26', cur), cur).forecast.prov}, {forecast: compute('2026/27', next).gross});
+  // A former spouse's care-fee column does not count for a single claimant.
+  const sp = compute('2025/26', st({inc_b: '584005', a_p60: 2, a_p60l: 1, a_p60d: 1, on_eld: true, el: [{a: '', s: '50000'}]}));
+  check('Single claimant: spouse care-fee column ignored for the parent split', 'IRO s.26D', {ambiguous: !!sp.parentAmbiguous}, {ambiguous: false});
+}
+{
+  // Verified interest over the ceiling after unticking the child: report the error, not "still correct".
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  $('reset').click();
+  doc.querySelector('.tg[data-on="hli"]').click();
+  $('d_kidlive').checked=true;fire($('d_kidlive'),'change');
+  $('hliDirect').checked=true;fire($('hliDirect'),'change');
+  put('hliActual','120000');
+  const ok120 = $('pdf').disabled;
+  $('d_kidlive').checked=false;fire($('d_kidlive'),'change');
+  check('Verified interest now over the ceiling: no "still correct" button', 'UI', {before: ok120, blocked: $('pdf').disabled, button: !$('actualReconfirm').hidden}, {before: false, blocked: true, button: false});
+  $('reset').click();
 }
 // UI: B1, B2, B3, B4, C2, C3, C4
 {
