@@ -886,7 +886,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
   put('inc_y','400000');
   const adv=()=>$('rAdv').textContent;
-  check('Elderly tip: saving and its conditions, in plain words','UI',{one:/少交 8,810 元稅/.test(adv()),all:/成年同住約 15,590/.test(adv()),hk:/平時住喺香港（長住內地或者外國就唔計）/.test(adv()),six:/連續住滿 6 個月，而佢冇俾足租/.test(adv()),money:/最少 12,000 元家用（平均每月 1,000）/.test(adv()),age:/55–59 歲都可以報，但只有一半/.test(adv()),once:/每位長者只可以一個人報/.test(adv()),care:/最多扣 110,000/.test(adv())},{one:true,all:true,hk:true,six:true,money:true,age:true,once:true,care:true});
+  check('Elderly tip: saving and its conditions, in plain words','UI',{one:/少交 8,810 元稅/.test(adv()),all:/成年同住約 15,590/.test(adv()),hk:/平時住喺香港（長住內地或者外國就唔計）/.test(adv()),six:/連續住滿 6 個月，而佢冇俾足租/.test(adv()),money:/最少 12,000 元家用（平均每月 1,000）/.test(adv()),age:/55 歲或以上/.test(adv())&&/55–59 歲減一半（27,500）/.test(adv()),once:/每位長者只可以一個人報/.test(adv()),care:/最多扣 110,000/.test(adv())},{one:true,all:true,hk:true,six:true,money:true,age:true,once:true,care:true});
   const tax=y=>{let n=Math.max(0,y),p=0;for(const q of [.02,.06,.10,.14]){const k=Math.min(n,50000);n-=k;p+=k*q;}return p+n*.17;};
   check('…saving is the allowance at the marginal rate','independent',{one:tax(400000-18000-145000)-tax(400000-18000-145000-55000),all:tax(237000)-tax(237000-110000)},{one:8810,all:15590});
   const yr=$('yearSelect');yr.value='2025/26';fire(yr,'change');
@@ -1074,6 +1074,44 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
   $('partialMpa').checked=true;fire($('partialMpa'),'change');
   const adv=$('rAdv').textContent;
   check('Marital change: tips panel explains instead of disappearing','UI',{shown:!$('rAdv').closest('.adv').hidden,why:/婚姻狀況有變/.test(adv),elder:/祖父母要你養/.test(adv),tvc:/TVC 60,000/.test(adv)},{shown:true,why:true,elder:true,tvc:false});
+  $('reset').click();
+}
+// Provisional tax holdover hint (IRD FAQ hpt.htm, 90% test on net chargeable income), from the user's own forecast.
+{
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  const ho=(married,now,nxt)=>{
+    $('reset').click();$('yearSelect').value='2025/26';fire($('yearSelect'),'change');
+    if(married){doc.querySelector('#mSeg [data-v="married"]').click();put('inc_y_s','0');}
+    put('inc_y',now);$('forecastEdit').click();put('inc_y',nxt);$('forecastBack').click();
+    return [...$('rAdv').querySelectorAll('li')].map(li=>li.textContent).find(t=>/緩繳暫繳稅/.test(t))||'';
+  };
+  check('Holdover: IRD single example (650k to 620k) does not qualify','IRD FAQ hpt.htm',{tip:!!ho(false,'650000','620000')},{tip:false});
+  const t1=ho(false,'650000','580000');
+  check('Holdover: 650k to 580k qualifies (417,000 vs 500,000, 17% lower)','IRD FAQ hpt.htm',{tip:/417,000/.test(t1)&&/500,000/.test(t1)&&/17%/.test(t1),link:/hpt\.htm/.test($('rAdv').innerHTML)},{tip:true,link:true});
+  check('Holdover: IRD married example (no-income spouse, 650k to 620k) qualifies','IRD FAQ hpt.htm',{tip:/312,000/.test(ho(true,'650000','620000'))},{tip:true});
+  $('reset').click();$('yearSelect').value='2025/26';fire($('yearSelect'),'change');put('inc_y','650000');
+  check('Holdover: no hint without a forecast','UI',{tip:/緩繳暫繳稅/.test($('rAdv').textContent)},{tip:false});
+  $('reset').click();
+}
+// Marital change while viewing 2026/27: no advice to switch to the year already shown.
+{
+  $('reset').click();
+  $('marChange').value='marry';fire($('marChange'),'change');
+  const t=$('rAdv').textContent;
+  check('Marital change in 2026/27: note does not ask to switch to 2026/27','UI',{switch:/轉做 2026\/27/.test(t),note:/照樣可以申索/.test(t)},{switch:false,note:true});
+  $('reset').click();
+}
+// VHIS: own 8,000 already entered, the spouse's room is what is left, so the tip keeps the couple context.
+{
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  $('reset').click();
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  put('inc_y','1500000');put('inc_y_s','1200000');
+  doc.querySelector('.tg[data-on="tvc"]').click();put('d_tvc','60000');put('d_tvc_s','60000');doc.querySelector('.tg[data-on="hli"]').click();
+  doc.querySelector('.tg[data-on="vhis"]').click();
+  const a=doc.querySelector('#vhList input[data-i="0"][data-w="a"]');a.value='8000';fire(a,'input');
+  const tip=[...$('rAdv').querySelectorAll('li')].map(li=>li.textContent).find(t=>/VHIS/.test(t))||'';
+  check('VHIS: own 8,000 entered, tip keeps the couple context','UI',{shown:!!tip,couple:/兩個人合計/.test(tip),room:/餘下 8,000/.test(tip)},{shown:true,couple:true,room:true});
   $('reset').click();
 }
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
