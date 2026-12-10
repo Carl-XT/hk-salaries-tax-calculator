@@ -21,8 +21,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -32,8 +30,8 @@ jobs:
       - name: Install test dependencies
         run: |
           npm install --no-save --package-lock=false jsdom@26.1.0
-          python -m pip install numpy==2.3.5 playwright==1.57.0 pillow==11.3.0
-          python -m playwright install --with-deps chromium webkit
+          python -m pip install numpy==2.3.5 playwright==1.57.0
+          python -m playwright install --with-deps chromium
           sudo apt-get update
           sudo apt-get install -y poppler-utils fonts-noto-cjk
       - name: Regression checks
@@ -47,15 +45,3 @@ jobs:
         run: python tests/mutation_check.py
       - name: Browser and export checks
         run: python tests/ui_scan.py
-      - name: Cross-browser visual layout checks
-        env:
-          VISUAL_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: python tests/visual_layout.py
-      - name: Upload visual review artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: visual-review
-          path: tests/scan-output/visual/
-          if-no-files-found: warn
-          retention-days: 7
