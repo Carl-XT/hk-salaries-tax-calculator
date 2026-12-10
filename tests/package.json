@@ -1,0 +1,8 @@
+{
+  "name": "hk-salaries-tax-calculator-tests",
+  "private": true,
+  "description": "Test-only dependencies; nothing here ships in index.html.",
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}
