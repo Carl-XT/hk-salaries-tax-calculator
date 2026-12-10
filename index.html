@@ -191,9 +191,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="row marital"><div class="lb"><span data-t="l_mar">婚姻狀況</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></div><div class="seg" role="group" id="mSeg" style="justify-self:end"><button data-v="single" aria-pressed="true" data-t="single">單身</button><button data-v="married" aria-pressed="false" data-t="married">已婚</button></div>
       <div class="tip" hidden data-h="t_mar"><ul><li>另一半冇要交薪俸稅嘅入息：直接申索已婚人士免稅額，唔使揀合併評稅。</li><li>兩個都有收入：預設分開評稅。如果其中一個收入低過自己嘅免稅額，合併評稅通常會慳啲。呢度兩種都會計，顯示較低嗰個。</li><li>合併評稅要兩個人都同意，每年揀一次。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/salariestax/jointassessment.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-    <div class="row two"><label for="inc_y"><span data-t="l_y">全年收入（未扣強積金）</span> <small id="incomeSample" data-t="s1h">呢個係示例數字，可以直接改。</small><small data-t="h_y">人工、花紅、雙糧、加班費、佣金同津貼都要計。</small><small id="exprHint" data-t="exprHint">可以打算式，例如 35000*13 或 30000*12+50000</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_y" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_y_s" inputmode="numeric"></div></div>
+    <div class="row two"><label for="inc_y"><span data-t="l_y">全年收入（未扣強積金）</span> <small id="incomeSample" data-t="s1h">示例金額，可直接改。</small><small data-t="h_y">包括人工、花紅、雙糧、加班費、佣金及津貼。</small><small id="exprHint" data-t="exprHint">可以打算式，例如 35000*13 或 30000*12+50000</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="inc_y" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="inc_y_s" inputmode="numeric"></div></div>
 
-    <div class="row two"><label for="d_mpf"><span data-t="l_mpf">強積金強制性供款</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_mpf">暫時當你 12 個月人工一樣嚟估算。同糧單唔同，就直接填實際合資格供款。</small></label><div class="cell"><div class="money auto" id="mpfBox"><span>HK$</span><input autocomplete="off" id="d_mpf" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip"></button></div><div class="cell c2"><div class="money auto" id="mpfBox_s"><span>HK$</span><input autocomplete="off" id="d_mpf_s" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip_s"></button></div>
+    <div class="row two"><label for="d_mpf"><span data-t="l_mpf">強積金強制性供款</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_mpf">按 12 個月平均收入估算；可按糧單填實際合資格供款。</small></label><div class="cell"><div class="money auto" id="mpfBox"><span>HK$</span><input autocomplete="off" id="d_mpf" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip"></button></div><div class="cell c2"><div class="money auto" id="mpfBox_s"><span>HK$</span><input autocomplete="off" id="d_mpf_s" inputmode="numeric"></div><button type="button" class="chip" id="mpfChip_s"></button></div>
       <div class="tip" hidden data-h="t_mpf"><ul><li>按每月人工 5% 計，每月最多 1,500，全年最多 18,000；月入低過 7,100 唔使供。</li><li>出花紅嗰個月按人工加花紅計，但同樣每月最多 1,500。</li><li>自願性供款（VC）唔扣得稅，要供入 TVC 戶口先得。老闆供嗰份同你個稅無關。</li><li>新入職頭 30 日（同其後唔完整嘅糧期）唔使供；自動計當每個月都有供，同糧單唔同就直接改。</li></ul><a href="https://www.ird.gov.hk/eng/pdf/pam40e.pdf" target="_blank" rel="noopener">稅務局扣除指南 ↗</a></div></div>
     <div class="hint" data-t="extraH">大部分人唔使理下面幾項，有相關情況先填。</div>
     <details class="more mOnly" id="partMarriageMore"><summary id="partMarriageTitle"></summary><p id="marJointHint" class="hint" style="grid-column:1/-1" hidden></p><div class="row mOnly" id="partMarriageRow" style="grid-column:1/-1"><label for="partMarriage" id="partMarriageLabel"></label><div class="chk"><input type="checkbox" autocomplete="off" id="partMarriage"></div></div></details>
@@ -206,15 +206,15 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   </section>
 
   <details class="card" id="c2" open>
-    <summary><div class="sh"><span class="sn" id="sn2">2</span><h2 data-t="s2">你有冇供養屋企人？</h2></div><span class="st" id="st2"></span></summary>
-    <p class="hint" data-t="s2h">基本免稅額已經幫你計咗，下面有適用嘅情況先剔。</p>
+    <summary><div class="sh"><span class="sn" id="sn2">2</span><h2 data-t="s2">供養家人（免稅額）</h2></div><span class="st" id="st2"></span></summary>
+    <p class="hint" data-t="s2h">基本免稅額已計入，有適用情況先剔。</p>
     <div class="it"><button type="button" class="tg" data-on="fk" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_fk">我有供養仔女</span><small data-t="ih_fk">18 歲以下，或者 18–24 歲全日制讀緊書</small></button>
       <div class="body" id="b_fk" hidden>
     <div class="row"><div class="lb"><span data-t="l_kid">仔女人數</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_kid">18 歲以下，或者 18–24 歲全日制讀緊書</small></div><div class="step" data-k="a_kid"></div>
       <div class="tip" hidden data-h="t_kid"><ul><li>未婚仔女，年內任何時間：未滿 18 歲；18 至未滿 25 歲讀緊全日制；或者因為傷殘唔能夠做嘢。</li><li>夫婦兩個都有要課稅嘅入息，所有子女免稅額要由其中一個申索。最多 9 個。</li><li>2026 年施政報告建議：2026 年 9 月 16 日或之後出世嘅第二名及其後子女，免稅額增至 160,000。仲未立法，呢度未計。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row t2"><div class="lb"><span data-t="l_new">其中：新生 BB</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small id="newHint"></small></div><div class="step" data-k="a_new"></div>
       <div class="tip" hidden data-h="t_new"><ul><li>2025/26：出世嗰年多一份子女免稅額。</li><li>2026/27 起：2025 年 4 月 1 日或之後出世嘅 BB，出世後頭兩個課稅年度都多一份。</li><li>暫繳稅單冇計 BB 嘅話，可以申請緩繳。</li></ul><a href="https://www.ird.gov.hk/eng/faq/budget2026_27.htm" target="_blank" rel="noopener">稅務局 FAQ ↗</a></div></div>
-    <div class="row t2"><div class="lb"><span data-t="l_ddsub">當中有幾多人符合傷殘津貼資格？</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ddsub">符合政府傷殘津貼資格，每人可多計 HK$75,000 免稅額。</small></div><div class="step" data-k="a_kidd"></div>
+    <div class="row t2"><div class="lb"><span data-t="l_ddsub">其中：符合傷殘津貼資格</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ddsub">每位另加 HK$75,000 免稅額。</small></div><div class="step" data-k="a_kidd"></div>
       <div class="tip" hidden data-h="t_dd"><ul><li>喺對應嘅受養人下面填：佢合資格根據政府傷殘津貼計劃領取津貼，每位另加 75,000。</li><li>呢份免稅額跟住嗰位受養人：邊個申索佢嘅子女、兄弟姊妹或者供養父母免稅額（或者佢嘅長者院費），就由邊個申索。</li><li>院舍長者喺「長者住宿照顧開支」逐位剔；另一半合資格就剔「另一半係合資格傷殘人士」。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row sOnly"><label for="a_sp"><span data-t="l_spar">單親</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_spar">自己一個湊仔女</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="a_sp"></div>
       <div class="tip" hidden data-h="t_spar"><ul><li>年內獨力或者主力照顧仔女嘅日常起居；淨係俾贍養費唔計。</li><li>一般適用於未婚、喪偶、離婚或者分居人士，同時要符合子女免稅額條件。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
@@ -224,20 +224,20 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="row grp"><div class="lb"><span data-t="g_par">供養父母或者祖父母</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_par">你或者另一半嘅父母、祖父母；佢要通常喺香港住</small></div><div></div>
       <div class="tip" hidden data-h="t_p60"><ul><li>父母或者祖父母（另一半嘅都計）平時住喺香港；長住內地或者外國就唔計。</li><li>再加以下其中一樣：同你或另一半連續住滿 6 個月，而佢冇俾足租；或者你哋一年內俾咗佢最少 12,000 元家用（平均每月 1,000）。</li><li>成年同你住又冇俾足租，可以再減多一份。</li><li>未夠 60 歲但合資格攞傷殘津貼，填呢欄；55–59 歲填下面嗰欄，金額只有一半。</li><li>每位長者只可以一個人報，兄弟姊妹要講好；報咗佢嘅老人院院費，就唔可以再報呢項。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm#dpa" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row t1"><div class="lb"><span data-t="l_p60">60 歲或以上，或未滿 60 歲而合資格攞傷殘津貼</span><small data-t="h_p60">供養父母／祖父母；同一人唔好再填入 55–59 歲組別</small></div><div class="step" data-k="a_p60"></div></div>
-    <div class="row t2"><div class="lb"><span data-t="l_live">當中有幾多人全年同你住？</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_live">成個課稅年度都連續同你住，而且冇俾足住宿費。</small></div><div class="step" data-k="a_p60l"></div>
+    <div class="row t2"><div class="lb"><span data-t="l_live">其中：全年同住</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_live">全個課稅年度連續同住，冇俾足住宿費。</small></div><div class="step" data-k="a_p60l"></div>
       <div class="tip" hidden data-h="t_live"><ul><li>「全年同住」即係成個課稅年度（4 月 1 日至翌年 3 月 31 日）連續同你住喺同一個居所，而佢冇俾足租金或者費用。</li><li>淨係同住咗一段時間（例如 6 個月），或者只係俾家用，都只可以攞基本嗰份，唔可以攞額外嗰份。</li><li>呢份係喺基本供養免稅額之上再加，所以人數唔可以多過上面嗰行。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm#dpa" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
-    <div class="row t2"><div class="lb"><span data-t="l_ddsub">當中有幾多人符合傷殘津貼資格？</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ddsub">符合政府傷殘津貼資格，每人可多計 HK$75,000 免稅額。</small></div><div class="step" data-k="a_p60d"></div>
+    <div class="row t2"><div class="lb"><span data-t="l_ddsub">其中：符合傷殘津貼資格</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ddsub">每位另加 HK$75,000 免稅額。</small></div><div class="step" data-k="a_p60d"></div>
       <div class="tip" hidden data-h="t_dd"><ul><li>喺對應嘅受養人下面填：佢合資格根據政府傷殘津貼計劃領取津貼，每位另加 75,000。</li><li>呢份免稅額跟住嗰位受養人：邊個申索佢嘅子女、兄弟姊妹或者供養父母免稅額（或者佢嘅長者院費），就由邊個申索。</li><li>院舍長者喺「長者住宿照顧開支」逐位剔；另一半合資格就剔「另一半係合資格傷殘人士」。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row t2" id="disabledParentSplit" hidden><label for="a_p60ld"><span id="disabledParentSplitLabel"></span><small id="disabledParentSplitHint"></small></label><select id="a_p60ld" class="overlap-select" autocomplete="off"></select></div>
     <div class="row t1"><div class="lb"><span data-t="l_p55">55–59 歲</span></div><div class="step" data-k="a_p55"></div></div>
-    <div class="row t2"><div class="lb"><span data-t="l_live">當中有幾多人全年同你住？</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_live">成個課稅年度都連續同你住，而且冇俾足住宿費。</small></div><div class="step" data-k="a_p55l"></div>
+    <div class="row t2"><div class="lb"><span data-t="l_live">其中：全年同住</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_live">全個課稅年度連續同住，冇俾足住宿費。</small></div><div class="step" data-k="a_p55l"></div>
       <div class="tip" hidden data-h="t_live"><ul><li>「全年同住」即係成個課稅年度（4 月 1 日至翌年 3 月 31 日）連續同你住喺同一個居所，而佢冇俾足租金或者費用。</li><li>淨係同住咗一段時間（例如 6 個月），或者只係俾家用，都只可以攞基本嗰份，唔可以攞額外嗰份。</li><li>呢份係喺基本供養免稅額之上再加，所以人數唔可以多過上面嗰行。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm#dpa" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
       </div></div>
     <div class="it"><button type="button" class="tg" data-on="fo" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_fo">兄弟姊妹或者傷殘</span><small data-t="ih_fo">供養兄弟姊妹，或者你／另一半合資格攞傷殘津貼</small></button>
       <div class="body" id="b_fo" hidden>
     <div class="row"><div class="lb"><span data-t="l_sib">供養兄弟姊妹</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></div><div class="step" data-k="a_sib"></div>
       <div class="tip" hidden data-h="t_sib"><ul><li>你或者另一半供養嘅未婚兄弟姊妹（包括另一半嘅兄弟姊妹），年內任何時間：未滿 18 歲；18 至未滿 25 歲讀緊全日制；或者 18 歲或以上因為身體或者精神傷殘唔能夠做嘢。</li><li>每位 37,500。同一位兄弟姊妹只可以由一個人申索。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
-    <div class="row t2"><div class="lb"><span data-t="l_ddsub">當中有幾多人符合傷殘津貼資格？</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ddsub">符合政府傷殘津貼資格，每人可多計 HK$75,000 免稅額。</small></div><div class="step" data-k="a_sibd"></div>
+    <div class="row t2"><div class="lb"><span data-t="l_ddsub">其中：符合傷殘津貼資格</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ddsub">每位另加 HK$75,000 免稅額。</small></div><div class="step" data-k="a_sibd"></div>
       <div class="tip" hidden data-h="t_dd"><ul><li>喺對應嘅受養人下面填：佢合資格根據政府傷殘津貼計劃領取津貼，每位另加 75,000。</li><li>呢份免稅額跟住嗰位受養人：邊個申索佢嘅子女、兄弟姊妹或者供養父母免稅額（或者佢嘅長者院費），就由邊個申索。</li><li>院舍長者喺「長者住宿照顧開支」逐位剔；另一半合資格就剔「另一半係合資格傷殘人士」。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <div class="row"><label for="a_dis"><span data-t="l_dis">我符合政府傷殘津貼資格</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button></label><div class="chk"><input autocomplete="off" type="checkbox" id="a_dis"></div>
       <div class="tip" hidden data-h="t_dis"><ul><li>你本人合資格根據政府傷殘津貼計劃領取津貼，就可以申索 75,000。</li><li>只係有傷殘、但唔合資格攞傷殘津貼，就唔可以申索。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
@@ -246,8 +246,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   </details>
 
   <details class="card" id="c3" open>
-    <summary><div class="sh"><span class="sn" id="sn3">3</span><h2 data-t="s3">你有冇以下可以扣稅嘅開支？</h2></div><span class="st" id="st3"></span></summary>
-    <p class="hint" data-t="s3h">有就剔，再填實際俾咗幾多；扣除上限會自動計。</p>
+    <summary><div class="sh"><span class="sn" id="sn3">3</span><h2 data-t="s3">可扣稅開支</h2></div><span class="st" id="st3"></span></summary>
+    <p class="hint" data-t="s3h">剔選適用項目，填實付金額；上限自動計。</p>
     <div class="it"><button type="button" class="tg" data-on="vhis" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_vhis">我有買自願醫保</span><small data-t="ih_vhis">保單寫明「自願醫保計劃認可產品」</small></button>
      <div class="body" id="b_vhis" hidden>
       <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
@@ -306,19 +306,19 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="it"><button type="button" class="tg" data-on="don" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_don">我有捐錢</span><small data-t="ih_don">俾有收據嘅認可慈善機構，全年最少 100</small></button>
      <div class="body" id="b_don" hidden>
       <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-      <div class="row two"><label for="d_don"><span data-t="l_amt">課稅年度內一共俾咗幾多？</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_don">上限係入息嘅 35%</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_don" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_don_s" inputmode="numeric"></div>
+      <div class="row two"><label for="d_don"><span data-t="l_amt">本課稅年度實付金額</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_don">上限係入息嘅 35%</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_don" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_don_s" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_don"><ul><li>只限獲豁免繳稅嘅慈善機構（《稅務條例》第 88 條），全年你同另一半（如適用）加埋最少 100。</li><li>上限係入息扣除工作支出之後嘅 35%。</li></ul><a href="https://www.ird.gov.hk/eng/pdf/s88list_emb.pdf" target="_blank" rel="noopener">第 88 條機構名單 ↗</a></div></div>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="edu" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_edu">我有讀書或者考專業試</span><small data-t="ih_edu">例如大學、副學士、VTC、持續進修課程，或者專業資格試；要同工作有關</small></button>
      <div class="body" id="b_edu" hidden>
       <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-      <div class="row two"><label for="d_edu"><span data-t="l_amt">課稅年度內一共俾咗幾多？</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_edu">上限 100,000</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_edu" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_edu_s" inputmode="numeric"></div>
+      <div class="row two"><label for="d_edu"><span data-t="l_amt">本課稅年度實付金額</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_edu">上限 100,000</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_edu" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_edu_s" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_edu"><ul><li>為咗取得或者維持現職或將來工作所需資格而讀嘅「訂明課程」：學費、考試費，同埋向課程主辦機構買嘅必需教材。</li><li>大學、大專、VTC、持續進修學院、專業團體等認可機構嘅課程都計；專業團體舉辦嘅資格試考試費，冇讀課程都可以扣。專業持續進修（CPD）課程都得。</li><li>同工作無關嘅興趣班（例如煮飯、樂器）唔計。</li><li>自修、自己買參考書唔計；公司已經報銷嘅部分唔扣得。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/salaries/allowances/deductions/selfeducation.htm" target="_blank" rel="noopener">官方說明 ↗</a><a href="https://www.ird.gov.hk/eng/faq/see.htm" target="_blank" rel="noopener">稅務局 FAQ ↗</a></div></div>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="exp" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_exp">份工要我自己出錢嘅開支</span><small data-t="ih_exp">例如公司要求嘅專業團體年費；交通、食飯唔計</small></button>
      <div class="body" id="b_exp" hidden>
       <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-      <div class="row two"><label for="d_exp"><span data-t="l_amt">課稅年度內一共俾咗幾多？</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_exp">完全、純粹及必須為份工而俾</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_exp" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_exp_s" inputmode="numeric"></div>
+      <div class="row two"><label for="d_exp"><span data-t="l_amt">本課稅年度實付金額</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_exp">完全、純粹及必須為份工而俾</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_exp" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_exp_s" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_exp"><ul><li>法例要求「完全、純粹及必須」為賺呢份入息而俾，門檻好嚴，被拒好常見。</li><li>工作必須嘅專業團體年費一般扣得；返工交通、食晏、一般衫褲鞋襪唔扣得。讀書嘅錢請填「個人進修」。</li></ul><a href="https://www.ird.gov.hk/eng/pdf/pam40e.pdf" target="_blank" rel="noopener">稅務局扣除指南 ↗</a></div></div>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="eld" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_eld">屋企長者住安老院，院費我俾</span><small data-t="ih_eld">父母或者祖父母，60 歲或以上</small></button>
@@ -332,16 +332,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="it"><button type="button" class="tg" data-on="ars" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_ars">我做緊輔助生育，例如 IVF</span><small data-t="ih_ars">俾持牌機構嘅費用</small></button>
      <div class="body" id="b_ars" hidden>
       <div class="row two colh mOnly"><span></span><span data-t="colYou">你</span><span class="c2" data-t="colSp">另一半</span></div>
-      <div class="row two"><label for="d_ars"><span data-t="l_amt">課稅年度內一共俾咗幾多？</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ars">夫婦合共上限 100,000</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_ars" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_ars_s" inputmode="numeric"></div>
+      <div class="row two"><label for="d_ars"><span data-t="l_amt">本課稅年度實付金額</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_ars">夫婦合共上限 100,000</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_ars" inputmode="numeric"></div><div class="money c2"><span>HK$</span><input autocomplete="off" id="d_ars_s" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_ars"><ul><li>你同／或另一半因為醫療原因，喺持牌中心接受輔助生育服務而俾嘅費用。</li><li>每年上限 100,000；夫婦合共都係 100,000，可以自己分配。喺俾錢嗰個課稅年度申索。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ars.htm" target="_blank" rel="noopener">稅務局說明 ↗</a></div></div>
      </div></div>
   </details>
 
   <section class="card" id="cashCard">
-    <div class="chead"><div class="sh"><span class="sn" id="sn4">4</span><h2 data-t="s4">下一張稅單要交幾多？</h2></div><span class="st" id="st4"></span></div>
+    <div class="chead"><div class="sh"><span class="sn" id="sn4">4</span><h2 data-t="s4">下一張稅單</h2></div><span class="st" id="st4"></span></div>
     <p class="hint" data-t="s4h">2025/26 嘅最終稅同 2026/27 嘅暫繳稅會喺同一張稅單出現。大部分人第一期喺 2027 年 1 月交、第二期喺 4 月交，實際日期以你張稅單為準。</p>
     <div class="row"><div class="lb"><span data-t="q_paid">之前有冇交過 2025/26 暫繳稅？</span></div><div class="seg" role="group" id="paidSeg" style="justify-self:end"><button data-v="u" aria-pressed="true" data-t="pU">唔清楚</button><button data-v="n" aria-pressed="false" data-t="pN">冇</button><button data-v="y" aria-pressed="false" data-t="pY">有</button></div></div>
-    <div class="row t2" id="paidRow"><label for="c_paid"><span data-t="l_paid">之前已交嘅暫繳稅（已婚填兩人合計）</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_paid">可以睇返上一張稅單。</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="c_paid" inputmode="numeric"></div>
+    <div class="row t2" id="paidRow"><label for="c_paid"><span data-t="l_paid">已繳暫繳稅（夫婦合計）</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_paid">睇返上一張稅單。</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="c_paid" inputmode="numeric"></div>
       <div class="tip" hidden data-h="t_paid"><ul><li>暫繳稅一般用上一年度嘅入息預先估本年度嘅稅，年度完結後多退少補。</li><li>多咗免稅額或者扣除、入息預計明顯減少、或者冇再打工，可以書面申請緩繳。限期係繳款日前 28 日，或者通知書發出後 14 日內，以較遲者為準。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/taxfiling/object/provisional.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <details class="more" id="forecastMore"><summary data-t="forecastTitle">預計下年收入或者扣除會明顯唔同？</summary>
       <p class="hint" data-t="forecastHint">預設沿用本年度資料；可以另外試算下年度預計稅款。正式暫繳稅仍以稅單為準。</p>
@@ -443,7 +443,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="cmp hide" id="rCmp"></div>
     <div class="cash" id="rCash"></div>
     <details class="det" id="det"><summary data-t="detS">睇計算明細</summary><table class="sched" id="rTab"></table></details>
-    <div class="adv"><h3 data-t="advT">仲有冇方法慳稅？</h3><p class="note" id="rPast"></p><ul id="rAdv"></ul></div>
+    <div class="adv"><h3 data-t="advT">慳稅建議</h3><p class="note" id="rPast"></p><ul id="rAdv"></ul></div>
   </div>
 </aside>
 </main>
@@ -612,10 +612,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       ftD: '隐私保护：你填写的收入、家庭及税务资料仅在自己的浏览器内计算，不会上传或由计算器保存。无需登录，无广告或追踪程序；刷新或关闭后重新打开，将恢复示例数字。PDF、CSV 和剪贴板资料由你自行保管。在线托管服务仍可能处理 IP 地址等常规访问资料；如希望减少网络接触，可下载离线版，断网使用。',
       sub: '填几个数字，马上知道要交多少税，以及怎样可以少交一点税。',
       s1: '你的收入',
-      s1h: "这是示例金额，可直接修改。",
+      s1h: "示例金额，可直接修改。",
       job1: '第 1 份工',
       l_y: "全年收入（未扣强积金）",
-      h_y: "工资、奖金、双薪、加班费、佣金和津贴都要算进去。",
+      h_y: "包括工资、奖金、双薪、加班费、佣金及津贴。",
       otherTitle: '其他应评税收入（选填）',
       otherAsk: '有股份期权收益或董事袍金？',
       extraH: '大部分人不用管下面几项，有相关情况才填。',
@@ -633,14 +633,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       t_mar:
         '<ul><li>配偶没有需要缴薪俸税的入息：直接申请已婚人士免税额，不用选合并评税。</li><li>两人都有收入：默认分开评税。如果其中一方收入低于自己的免税额，合并评税通常更省。本页两种都会计算，显示较低的一个。</li><li>合并评税需要双方同意，每年选一次。</li></ul>' +
         A(GOV + 'salaries/salariestax/jointassessment.htm', '官方说明'),
-      s2: "你有供养家人吗？",
+      s2: "供养家人（免税额）",
       i_fk: '我有供养子女',
       ih_fk: '18 岁以下，或 18–24 岁全日制在读',
       i_fp: '我有供养父母或祖父母',
       ih_fp: '须通常在香港居住；60 岁或以上，或 55–59 岁',
       i_fo: '兄弟姐妹或伤残',
       ih_fo: '供养兄弟姐妹，或你／配偶合资格领取伤残津贴',
-      s2h: "基本免税额已经自动计入，只勾选适合你的情况。",
+      s2h: "基本免税额已计入，只勾选适用项目。",
       l_kid: '子女人数',
       h_kid: '18 岁以下，或 18–24 岁全日制在读',
       t_kid:
@@ -654,14 +654,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       h_par: '你或配偶的父母、祖父母；须通常在香港居住',
       l_p60: '60 岁或以上，或未满 60 岁且符合伤残津贴资格',
       h_p60: '供养父母／祖父母；同一人不要再填入 55–59 岁组别',
-      l_live: "其中有几人全年与你同住？",
-      h_live: "整个课税年度都连续与你同住，且没有支付全部住宿费用。",
+      l_live: "其中：全年同住",
+      h_live: "整个课税年度连续同住，未支付全部住宿费用。",
       t_live:
         '<ul><li>"全年同住"指整个课税年度（4 月 1 日至次年 3 月 31 日）连续与你住在同一居所，而对方没有付足租金或费用。</li><li>只同住了一段时间（例如 6 个月），或只是给生活费，只能获得基本那一份，不能获得额外那一份。</li><li>这一份是在基本供养免税额之上再加，所以人数不能多于上一行。</li></ul>' +
         A(GOV + 'salaries/allowances/allowances/allowances.htm#dpa', '官方说明'),
       colYou: '你',
       colSp: '配偶',
-      h_mpf: "暂按12个月工资相同估算。如与工资单不同，请直接填写实际符合扣除资格的供款。",
+      h_mpf: "按12个月平均收入估算；可按工资单填写实际合资格供款。",
       t_p60:
         '<ul><li>父母或祖父母（配偶的也算）平时住在香港；长期住在内地或外国不算。</li><li>再满足以下其中一项：和你或配偶连续同住满 6 个月，而他没有交足房租；或者你们一年内给了他最少 12,000 元生活费（平均每月 1,000）。</li><li>全年和你同住又没有交足房租，可以再减一份。</li><li>未满 60 岁但合资格领取伤残津贴，填这一栏；55–59 岁填下面一栏，金额只有一半。</li><li>每位老人只能由一个人报，兄弟姐妹要先商量好；报了他的养老院院费，就不能再报这项。</li></ul>' +
         A(GOV + 'salaries/allowances/allowances/allowances.htm#dpa', '官方说明'),
@@ -679,17 +679,17 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       t_ars:
         '<ul><li>你和／或配偶因医疗原因，在持牌中心接受辅助生育服务所付的费用。</li><li>每年上限 100,000；夫妇合计同样为 100,000，可自行分配。在付款的课税年度申请。</li></ul>' +
         A('https://www.ird.gov.hk/eng/tax/ars.htm', '税务局说明'),
-      l_ddsub: "其中有几人符合伤残津贴资格？",
-      h_ddsub: "符合政府伤残津贴资格，每人可增加 HK$75,000 免税额。",
+      l_ddsub: "其中：符合伤残津贴资格",
+      h_ddsub: "每人另加 HK$75,000 免税额。",
       l_dis: "我符合政府伤残津贴资格",
       l_spar: '单亲',
       h_spar: '独力照顾子女',
       t_spar:
         '<ul><li>年内独力或主力照顾子女的日常起居；只付赡养费不算。</li><li>一般适用于未婚、丧偶、离婚或分居人士，同时要符合子女免税额条件。</li></ul>' +
         A(GOV + 'salaries/allowances/allowances/allowances.htm', '官方说明'),
-      s3: "你有以下可以扣税的支出吗？",
-      s3h: "有就勾选，再填写实际支付金额；扣除上限会自动计算。",
-      l_amt: "本课税年度一共付了多少？",
+      s3: "可扣税支出",
+      s3h: "勾选适用项目，填写实付金额；自动计算上限。",
+      l_amt: "本课税年度实付金额",
       i_rent: '我租房住',
       ih_rent: '有书面租约并已加盖印花；租住期间你和配偶都没有香港住宅物业',
       i_hli: '我在供自住房的房贷',
@@ -776,21 +776,21 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       t_don:
         '<ul><li>只限获豁免缴税的慈善机构（《税务条例》第 88 条），全年本人及配偶（如适用）合计最少 100。</li><li>上限是入息扣除工作支出后的 35%。</li></ul>' +
         A('https://www.ird.gov.hk/eng/pdf/s88list_emb.pdf', '第 88 条机构名单'),
-      s4: "下一张税单要交多少？",
+      s4: "下一张税单",
       s4h: '2025/26 的最终税和 2026/27 的暂缴税会出现在同一张税单上。大部分人第一期在 2027 年 1 月缴付、第二期在 4 月，实际日期以你的税单为准。',
       q_paid: '之前有没有缴过 2025/26 暂缴税？',
       pU: '不清楚',
       pN: '没有',
       pY: '有',
-      l_paid: "之前已缴的暂缴税（已婚填两人合计）",
-      h_paid: "可以查看上一张税单。",
+      l_paid: "已缴暂缴税（夫妻合计）",
+      h_paid: "可查看上一张税单。",
       t_paid:
         '<ul><li>暂缴税一般按上一年度的入息预先估算本年度税款，年度结束后多退少补。</li><li>新增免税额或扣除、入息预计明显减少、或不再受雇，可以书面申请缓缴。期限是缴款日前 28 天，或通知书发出后 14 天内，以较迟者为准。</li></ul>' +
         A(GOV + 'taxfiling/object/provisional.htm', '官方说明'),
       st_eff: '实际税率',
       st_mon: '月均税款',
       st_way: '计法',
-      advT: "还有哪些方法可以少交税？",
+      advT: "节税建议",
       detS: '查看计算明细',
       copy: '复制计算明细',
       reset: '清除所有输入',
@@ -840,9 +840,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       ftD: 'Privacy: Your income, family and tax details are processed entirely in your browser, without uploading or saving them in the calculator. No login, ads or tracking scripts. Reloading or reopening returns to sample figures. You are responsible for any PDF, CSV or clipboard copies. Online hosting providers may still process ordinary access data such as IP addresses. For less network exposure, download the offline version and use it without an internet connection.',
       sub: 'Enter a few numbers to see how much salaries tax you will pay, and how to pay less.',
       s1: 'Your income',
-      s1h: "Example amount — replace it with your own.",
+      s1h: "Example amount; edit as needed.",
       job1: 'Job 1',
-      l_y: "Total annual income (before MPF)",
+      l_y: "Annual income (before MPF)",
       h_y: "Include salary, bonuses, 13th-month pay, overtime, commission and allowances.",
       otherTitle: 'Other assessable income (optional)',
       otherAsk: "Share option gains or director's fees?",
@@ -861,14 +861,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       t_mar:
         "<ul><li>Spouse has no income chargeable to salaries tax: you claim the married person's allowance without electing joint assessment.</li><li>Both earn: you are taxed separately by default. If one spouse earns less than their own allowances, joint assessment usually saves tax. Both are computed here and the lower is shown.</li><li>Joint assessment needs both spouses to agree, and is elected each year.</li></ul>" +
         A(GOVEN + 'salaries/salariestax/jointassessment.htm', 'Official guide'),
-      s2: "Do you support any family members?",
+      s2: "Family allowances",
       i_fk: 'I support children',
       ih_fk: 'Under 18, or 18–24 in full-time education',
       i_fp: 'I support parents or grandparents',
       ih_fp: 'Ordinarily resident in Hong Kong; 60 or over, or 55–59',
       i_fo: 'Siblings or disability',
       ih_fo: 'Dependent brothers or sisters, or you or your spouse eligible for the Disability Allowance',
-      s2h: "Your basic allowance is already included. Only tick the options that apply to you.",
+      s2h: "Basic allowance included. Tick what applies.",
       l_kid: 'Children',
       h_kid: 'Under 18, or 18–24 in full-time education',
       t_kid:
@@ -882,14 +882,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       h_par: "Your or your spouse's parents or grandparents, ordinarily resident in Hong Kong",
       l_p60: 'Aged 60 or over, or under 60 and eligible for Disability Allowance',
       h_p60: 'Parents / grandparents; do not count the same person again in the 55–59 group',
-      l_live: "How many lived with you all year?",
-      h_live: "They lived with you continuously throughout the tax year without paying the full cost of their accommodation.",
+      l_live: "Of whom: lived with you all year",
+      h_live: "Continuous co-residence throughout the tax year, without paying full accommodation costs.",
       t_live:
         '<ul><li>"All year" means continuously for the whole year of assessment (1 April to 31 March), in your home, without paying full rent or cost.</li><li>Living with you for part of the year (say 6 months), or only receiving money from you, earns just the basic allowance, not the additional one.</li><li>This is added on top of the basic dependent allowance, so it cannot exceed the line above.</li></ul>' +
         A(GOVEN + 'salaries/allowances/allowances/allowances.htm#dpa', 'Official guide'),
       colYou: 'You',
       colSp: 'Spouse',
-      h_mpf: "Estimated assuming equal pay over 12 months. If your payslips differ, enter your actual eligible contributions.",
+      h_mpf: "Estimated using 12 equal months; adjust to actual eligible contributions.",
       t_p60:
         '<ul><li>The parent or grandparent (yours or your spouse\'s) normally lives in Hong Kong; not if they live mainly on the Mainland or abroad.</li><li>And one of these: they lived with you or your spouse for 6 months in a row without paying you full rent, or you gave them at least HK$12,000 during the year (about HK$1,000 a month).</li><li>Living with you all year without paying full rent gives one more allowance.</li><li>Under 60 but eligible for Disability Allowance: count them here. Ages 55–59 go in the row below, at half the amount.</li><li>Only one person can claim for each parent, so agree with your siblings; not if you claim their care-home fees.</li></ul>' +
         A(GOVEN + 'salaries/allowances/allowances/allowances.htm#dpa', 'Official guide'),
@@ -907,17 +907,17 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       t_ars:
         '<ul><li>Fees you and/or your spouse paid for assisted reproductive services received for medical reasons at a licensed centre.</li><li>Capped at 100,000 a year; a married couple shares one 100,000 cap and can split it. Claim it in the year you paid.</li></ul>' +
         A('https://www.ird.gov.hk/eng/tax/ars.htm', 'IRD guide'),
-      l_ddsub: "How many qualify for the Disability Allowance?",
-      h_ddsub: "Each eligible person adds an allowance of HK$75,000.",
+      l_ddsub: "Of whom: eligible for Disability Allowance",
+      h_ddsub: "Extra HK$75,000 allowance per person.",
       l_dis: "I qualify for the Disability Allowance",
       l_spar: 'Single parent',
       h_spar: 'Sole or main carer of your children',
       t_spar:
         '<ul><li>You had sole or predominant care of your child during the year. Paying maintenance alone does not qualify.</li><li>Usually for people who are unmarried, widowed, divorced or separated, and who also qualify for child allowance.</li></ul>' +
         A(GOVEN + 'salaries/allowances/allowances/allowances.htm', 'Official guide'),
-      s3: "Which expenses could you deduct?",
-      s3h: "Tick what applies and enter the amounts you paid. Deduction limits are applied automatically.",
-      l_amt: "How much did you pay in this tax year?",
+      s3: "Deductible expenses",
+      s3h: "Tick what applies and enter amounts paid. Limits apply automatically.",
+      l_amt: "Amount paid in the tax year",
       i_rent: 'I rent my home',
       ih_rent:
         'Written, stamped tenancy; neither you nor your spouse owned HK residential property while renting',
@@ -1007,21 +1007,21 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       t_don:
         '<ul><li>Only to tax-exempt charities under section 88 of the Inland Revenue Ordinance, at least 100 in total for the year, including eligible donations by your spouse if applicable.</li><li>Capped at 35% of income after allowable employment expenses and depreciation (not self-education or MPF).</li></ul>' +
         A('https://www.ird.gov.hk/eng/pdf/s88list_emb.pdf', 'Section 88 charity list'),
-      s4: "How much will your next tax bill be?",
+      s4: "Next tax bill",
       s4h: 'Your 2025/26 final tax and 2026/27 provisional tax appear on the same notice. Most people pay the 1st instalment in January 2027 and the 2nd in April; the due dates on your notice apply.',
       q_paid: 'Did you pay 2025/26 provisional tax?',
       pU: 'Not sure',
       pN: 'No',
       pY: 'Yes',
-      l_paid: "Provisional tax already paid (combined for couples)",
-      h_paid: "Check your previous tax notice.",
+      l_paid: "Provisional tax paid (combined for couples)",
+      h_paid: "See your previous tax notice.",
       t_paid:
         "<ul><li>Provisional tax estimates this year's tax from last year's income; any difference is settled after the year ends.</li><li>If you gain an allowance or deduction, expect clearly lower income, or stop working, you can apply in writing to hold it over: by 28 days before the due date or within 14 days of the notice, whichever is later.</li></ul>" +
         A(GOVEN + 'taxfiling/object/provisional.htm', 'Official guide'),
       st_eff: 'Effective rate',
       st_mon: 'Monthly average',
       st_way: 'Method',
-      advT: "Could you save more tax?",
+      advT: "Tax-saving tips",
       detS: 'Show full computation',
       copy: 'Copy computation',
       reset: 'Clear all inputs',
