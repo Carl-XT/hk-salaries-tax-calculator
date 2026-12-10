@@ -858,7 +858,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('Deleting the row drops its error','UI',{pdf:$('pdf').disabled,bad:!!doc.querySelector('#vhList [aria-invalid="true"]'),moved:vh().value},{pdf:false,bad:false,moved:''});
   $('reset').click();
   const inc=$('inc_b')||$('inc_y');
-  for(const [v,ok] of [['1 2',false],['1,,2',false],['$',false],['12,34',false],['HK$',false],['1,234',true],['HK$ 1,234.5',true],['$1234',true],['.5',true],['',true],['12345',true]]){
+  for(const [v,ok] of [['1 2',false],['1,,2',false],['$',false],['12,34',true],['39,00',true],['100,',true],['HK$',false],['1,234',true],['HK$ 1,234.5',true],['$1234',true],['.5',true],['',true],['12345',true]]){
     put(inc,v);
     check('Number format '+JSON.stringify(v),'UI',{invalid:inc.getAttribute('aria-invalid')},{invalid:String(!ok)});
   }
@@ -971,6 +971,53 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
     if(a.tax!==b.tax||Math.abs((a.home?.rent?.hh||0)-(b.home?.rent?.hh||0))>1e-6||!!b.home?.rent?.needsConfirmation){diffs++;if(!example)example=JSON.stringify({mar,who,h_ro,h_m,d_rent,yr,a:a.tax,b:b.tax});}
   }
   check('600 random single tenancies: fields above = one-row tenancy list','Equivalence (UI change only)',{checked,diffs,example},{checked:600,diffs:0,example:''});
+}
+// Gemini round 5
+{
+  const put=(el,v)=>{el.value=v;fire(el,'input');};
+  $('reset').click();
+  $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
+  doc.querySelector('.tg[data-on="edu"]').click();
+  put($('d_edu'),'39,00');
+  check('Editing a formatted figure ("39,00") is not flagged while typing','UI',{invalid:$('d_edu').getAttribute('aria-invalid'),pdf:$('pdf').disabled},{invalid:'false',pdf:false});
+  fire($('d_edu'),'blur');fire($('d_edu'),'focusout');
+  check('…and leaving the field shows the figure used','UI',{shown:$('d_edu').value},{shown:'3,900'});
+  doc.querySelector('.tg[data-on="vhis"]').click();
+  const vh0=doc.querySelector('#vhList input[data-i="0"][data-w="a"]');put(vh0,'1234,5');fire(vh0,'focusout');
+  check('List figures are tidied on leaving too','UI',{shown:vh0.value},{shown:'12,345'});
+  $('reset').click();
+  check('Home-loan co-owner hint is its own text','UI',{ho:doc.querySelector('[data-t="h_hoOth"]')?.textContent,ro:doc.querySelector('[data-t="h_oth"]').textContent.includes('租約')},{ho:'唔計你同另一半；冇就 0',ro:true});
+  for(const lg of ['hans','en']){doc.querySelector('#langSeg [data-v="'+lg+'"]').click();check('Co-owner hint ('+lg+') mentions no tenancy','UI',{rent:/租约|agreement/.test(doc.querySelector('[data-t="h_hoOth"]').textContent)},{rent:false});}
+  doc.querySelector('#langSeg [data-v="yue"]').click();
+  $('yearSelect').value='2025/26';fire($('yearSelect'),'change');
+  put($('inc_y'),'220000');
+  check('2025/26: no elderly saving promised when the reduction already takes tax to 0','UI',{tax:$('rBig').textContent.replace(/\s/g,''),tip:/祖父母要你養/.test($('rAdv').textContent)},{tax:'HK$0',tip:false});
+  put($('inc_y'),'240000');
+  const payable=+$('rBig').textContent.replace(/[^\d]/g,''),m=/成年同住約 ([\d,]+)/.exec($('rAdv').textContent);
+  check('2025/26: elderly saving never exceeds the tax payable','UI',{payable,within:!!m&&+m[1].replace(/,/g,'')<=payable},{payable:760,within:true});
+  check('Elderly conditions fold under "點先計得？"','UI',{folded:!!$('rAdv').querySelector('details.advMore')&&!$('rAdv').querySelector('details.advMore').open},{folded:true});
+  $('reset').click();
+  put($('inc_y'),'10000000000000*2');fire($('inc_y'),'blur');
+  check('A sum over one trillion says so','UI',{msg:$('inc_y').closest('.money').querySelector('.field-error')?.textContent},{msg:'請填一萬億或以下嘅數字。'});
+  $('reset').click();
+}
+// Separate assessment, VHIS: one household pool, so the tip names no one and the room left is the couple's.
+{
+  const vc=r=>[...(r.D||[]),...(r.spD||[])].filter(d=>d.k==='vhis').reduce((t,d)=>t+d.a,0);
+  const s0=st({mar:'married',incMode:'y',inc_y:900000,inc_y_s:150000,on_vhis:true,vh:[{a:'0',s:'10000'}]});
+  const now=compute('2026/27',s0),full=compute('2026/27',{...s0,vh:[{a:'8000',s:'10000'}]});
+  check('VHIS pool: wife paid 10,000, room left is 6,000 for the couple','engine',{now:vc(now),room:vc(full)-vc(now)},{now:10000,room:6000});
+  $('reset').click();
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  put('inc_y','900000');put('inc_y_s','150000');
+  doc.querySelector('.tg[data-on="vhis"]').click();
+  const sp=doc.querySelector('#vhList input[data-i="0"][data-w="s"]');sp.value='10000';fire(sp,'input');
+  // TVC already full and a home loan ticked, so the VHIS tip is among the top two.
+  doc.querySelector('.tg[data-on="tvc"]').click();put('d_tvc','60000');put('d_tvc_s','60000');doc.querySelector('.tg[data-on="hli"]').click();
+  const tip=[...$('rAdv').querySelectorAll('li')].map(li=>li.textContent).find(t=>/VHIS/.test(t))||'';
+  check('VHIS tip: room left 6,000, no "you" label','UI',{room:/餘下 6,000/.test(tip),named:/^(你|另一半)：/.test(tip)},{room:true,named:false});
+  $('reset').click();
 }
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
