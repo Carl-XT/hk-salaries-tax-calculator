@@ -116,6 +116,18 @@ async def folded_steps(b):
         if got != [want, want]: bad(f'steps 2/3 open state at {vw}px: {got}, expected {want}')
         await ctx.close()
 
+async def hidden_respected(b):
+    # An element with the hidden attribute must not be displayed (a layout rule such as .row{display:grid} must not win).
+    for vw in (390, 1280):
+        ctx, pg, errs = await new_page(b, vw)
+        for setup in ("", "document.querySelector('#mSeg [data-v=married]').click()",
+                      "document.querySelectorAll('.tg[aria-pressed=false]').forEach(b=>b.click());document.querySelectorAll('details').forEach(d=>d.open=true)"):
+            if setup: await pg.evaluate("()=>{" + setup + "}")
+            await pg.wait_for_timeout(150)
+            shown = await pg.evaluate("[...document.querySelectorAll('[hidden]')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.id||e.className).slice(0,8)")
+            if shown: bad(f'hidden but displayed at {vw}px: {shown}')
+        await ctx.close()
+
 async def layout_matrix(b):
     print('== Layout: 3 languages x light/dark x 4 widths, everything open')
     for lg in ['yue', 'hans', 'en']:
@@ -502,6 +514,7 @@ async def main():
         options = {'executable_path': os.environ['CHROMIUM_PATH']} if os.environ.get('CHROMIUM_PATH') else {}
         b = await p.chromium.launch(**options)
         await folded_steps(b)
+        await hidden_respected(b)
         if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b)
         else: print('(layout matrix skipped)')
         await controls(b); await edge_inputs(b)

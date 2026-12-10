@@ -2,6 +2,16 @@
 
 ## 未發佈 / Unreleased
 
+- 修正（輸入狀態）：未改正嘅錯誤輸入喺切換語言、婚姻狀況或者加減列表行之後唔會再被舊數字取代；未打完嘅算式會凍結結果同停用匯出；「1 2」、「1,,2」、「$」等格式唔再被靜默當成 12 或 0；輸入框顯示嘅金額就係計算用嘅金額（0.49 唔再顯示成 0）；算式限 200 字元、20 層括號，唔會再爆 stack。
+- Fixed (input state): uncorrected entries now survive language, marital-status and list re-renders instead of reverting to the last valid figure; an unfinished sum holds the result and blocks export; malformed numbers such as "1 2", "1,,2" and "$" are rejected instead of read as 12 or 0; input fields show the exact amount used (0.49 no longer shows as 0); sums are limited to 200 characters and 20 bracket levels, so deep nesting no longer overflows the stack.
+
+- 修正：有 `hidden` 屬性嘅欄位喺真實瀏覽器仍然顯示（`.row{display:grid}` 蓋過咗），影響婚姻變動剔選框、傷殘父母拆分問題、租金確認掣同已核實租金行；UI 掃描加咗檢查。
+- 層次：租樓同供樓卡片第一層只留金額、業主／租客、同仔女住；其餘收入「其他情況」。公司住所欄位重新排序、改用白話，開始月份只問夫婦；住所期間工作開支留空就按全年開支按月攤分（之前當 0，會高估租值）。婚姻變動改用白話，說明只喺揀咗變動先出。
+- 算式：支援全形符號；打到「35000x」唔會閃紅；算式錯誤用專屬提示；手機數字鍵盤唔顯示算式提示。分開評稅嘅建議標明「你」定「另一半」，並用冇上限嘅扣除比較邊位稅階較高。
+- Fixed: elements with the hidden attribute were still shown in real browsers (.row{display:grid} won), affecting the marital-change ticks, the disabled-parent split, the rent confirm button and the verified-rent row; ui_scan now checks this.
+- Structure: rent and home-loan cards show amount, owner/tenant and the child question first, with the rest under one "Other cases" group. Employer-housing fields reordered and reworded; start month asked only of couples; blank period work expenses are the annual figure pro rata (previously 0, overstating rental value). Marital-change wording simplified; its note appears only after a change.
+- Sums: full-width symbols, no red flash on "35000x", a dedicated message; the sums hint is hidden on phone number pads. Separate-assessment tips name the person and compare marginal rates with an uncapped deduction.
+
 - 使用體驗：入息欄可以打算式（例如 35000*13、30000*12+50000），未打完唔會即時報錯；示例數字一撳就全選；年中婚姻變動移到入息同強積金之後；2026/27 頁可以一按跳去估 2027 年 1 月稅單；手機底部欄有項目要核對時轉色提示，撳一下去到提示；冇建議時唔再顯示空嘅「簡單建議」；分開評稅色條註明只顯示你嗰份；省稅建議跟住慳得多嗰位；手機上第 2、3 步預設摺埋；App 內置瀏覽器下載提示；歷史年度參考表註明比較邊兩年。
 - Usability: the income field takes simple sums (35000*13, 30000*12+50000), quiet while unfinished; the sample figure is selected on first tap; mid-year marital changes sit after income and MPF; 2026/27 offers a one-tap switch to the January 2027 bill estimate; the phone bar turns red and links to the message when something needs checking; empty tips are hidden; the separate-assessment bar says whose share it shows; tips follow the spouse who saves more; steps 2 and 3 start folded on phones; a download hint in in-app browsers; the reference-table legend names the compared years.
 
