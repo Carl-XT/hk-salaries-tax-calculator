@@ -8,6 +8,8 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 **[下載 HTML 離線版](https://hksalarytax.pages.dev/download)**（建議電腦使用；手機開啟本機 HTML 可能無法正常計算，建議使用線上版。）
 
+**離線版同樣不保存任何填寫資料：** 重新整理頁面，或關閉後重新開啟 HTML 檔案，所有先前填寫的資料及計算結果均會清空，並回到預設示例。自行匯出的 PDF／CSV 不受影響。
+
 **[私隱聲明及安全分析](#私隱聲明及安全分析)** · [Privacy & Security](#privacy-and-security) · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [English README](#english)
 
 免費 · 開源 · 無廣告 · 毋須註冊 · 手機及電腦均可使用
@@ -249,6 +251,8 @@ Estimate your salaries tax and see how much to set aside for your next bill. Cov
 **[Open calculator in English](https://hksalarytax.pages.dev/?lang=en)** · **[Privacy & Security](#privacy-and-security)**
 
 **[Download offline HTML](https://hksalarytax.pages.dev/download)** (Desktop recommended; local HTML may not work properly on mobile. Use the online version on mobile.)
+
+**The offline version also retains no entered data:** Refreshing the page or closing and reopening the HTML file clears all previous entries and calculation results and restores the sample defaults. Manually exported PDF/CSV files are unaffected.
 
 ![Example bill in HK dollars. Final tax of 21,160 less 10,000 already paid, plus provisional tax of 21,950, gives an estimated bill of 33,110.](docs/images/next-tax-bill.svg)
 
