@@ -1794,7 +1794,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     let rent = null,
       hli = null;
     if (st.on_rent && st.leaseMode==='segments') {rent=segmentedRent(st,R,cap);rent.limY=segmentedRent(st,R,ownCap).hh;rent.limS=segmentedRent(st,R,spCap).hh;}
-    else if(st.on_rent && st.leaseMode==='actual') {const n=num(st,'rentActual'),fixed=mar&&(!!st.rentFixed||!!st.partMarriage),own=num(st,'rentActualSelf'),part=mar&&!!st.partMarriage,totalCap=part?ownCap+spCap:cap,stale=st.rentActualContext!=null&&st.rentActualContext!==actualRentContext(st,R);rent={hh:Math.min(n,totalCap),fixedSelf:fixed?Math.min(own,n,totalCap):null,limY:Math.min(n,ownCap),limS:Math.min(n,spCap),manualActual:true,stale,needsConfirmation:st.rentActual==null||st.rentActual===''||n>totalCap||fixed&&(st.rentActualSelf==null||st.rentActualSelf===''||own>n||own>ownCap||n-own>spCap)||stale,hasEmployerHousing:false,availableMonths:12,eligibleMonths:12,estimatedMonths:12,estimatedRent:n};}
+    else if(st.on_rent && st.leaseMode==='actual') {const n=num(st,'rentActual'),fixed=mar&&(!!st.rentFixed||!!st.partMarriage),own=num(st,'rentActualSelf'),part=mar&&!!st.partMarriage,totalCap=part?ownCap+spCap:cap,ctx=st.rentActualContext!=null&&st.rentActualContext!==actualRentContext(st,R),bad=st.rentActual==null||st.rentActual===''||n>totalCap||fixed&&(st.rentActualSelf==null||st.rentActualSelf===''||own>n||own>ownCap||n-own>spCap),stale=ctx&&!bad;rent={hh:Math.min(n,totalCap),fixedSelf:fixed?Math.min(own,n,totalCap):null,limY:Math.min(n,ownCap),limS:Math.min(n,spCap),manualActual:true,stale,needsConfirmation:bad||ctx,hasEmployerHousing:false,availableMonths:12,eligibleMonths:12,estimatedMonths:12,estimatedRent:n};}
     else if (st.on_rent) {
       const T = num(st, 'd_rent'), totalKnown = st.d_rent != null && st.d_rent !== '',
         w = mar ? st.h_rwho || 'a' : 'a',
@@ -1814,8 +1814,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     }
     if(st.on_hli&&st.hliDirect){
       const blank=v=>v==null||v==='',a=num(st,'hliActual'),b=mar?num(st,'hliActual_s'):0,part=mar&&st.partMarriage,limit=part?2*C.home+C.homeKid*(Number(electA)+Number(electS)):C.home+(electA||electS?C.homeKid:0),
-        stale=st.hliActualContext!=null&&st.hliActualContext!==actualRentContext(st,R),
-        invalid=blank(st.hliActual)&&(!mar||blank(st.hliActual_s))||a+b>limit||a>ownCap||b>spCap||stale;
+        ctx=st.hliActualContext!=null&&st.hliActualContext!==actualRentContext(st,R),
+        bad=blank(st.hliActual)&&(!mar||blank(st.hliActual_s))||a+b>limit||a>ownCap||b>spCap,
+        stale=ctx&&!bad, invalid=bad||ctx;
       hli={hh:Math.min(a+b,limit),you:Math.min(a,ownCap,limit),sp:Math.min(b,spCap,Math.max(0,limit-a)),manualActual:true,stale,needsConfirmation:!!invalid};
     } else if (st.on_hli) {
       // Partly let or not wholly a residence: only the residential part of the interest counts, and the
@@ -1899,9 +1900,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const total=Math.max(0,cn(st,'a_p60')), live=Math.min(total,cn(st,'a_p60l')), disabled=Math.min(total,cn(st,'a_p60d'));
     const lo=Math.max(0,disabled-(total-live)), hi=Math.min(live,disabled);
     const raw=st.a_p60ld, selected=raw!==''&&raw!=null&&Number.isInteger(+raw)&&+raw>=lo&&+raw<=hi;
-    const care=!!st.on_eld&&Array.isArray(st.el)&&st.el.some(r=>num(r,'a')+num(r,'s')>0);
-    const irrelevant=st.mar!=='married'&&!care;
-    return {lo,hi,live:selected?+raw:hi,away:disabled-(selected?+raw:hi),ambiguous:lo!==hi&&!selected&&!irrelevant};
+    const mar=st.mar==='married', care=!!st.on_eld&&Array.isArray(st.el)&&st.el.some(r=>num(r,'a')+(mar?num(r,'s'):0)>0);
+    const irrelevant=!mar&&!care;
+    return {lo,hi,live:selected?+raw:hi,away:disabled-(selected?+raw:hi),ambiguous:lo!==hi&&!selected&&!irrelevant,irrelevant};
   }
   function compute(yr, st) {
     st=familyOn(mig(st));
@@ -2242,10 +2243,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     // A mid-year marriage, divorce or separation belongs to this year only: next year starts in the status at year end.
     const nextBase = s => s && Object.assign({}, s, { partMarriage: false, marChange: 'none', partialMpa: false, partialSpouseDd: false, rentActualContext: null, hliActualContext: null });
     const prior=compute(PROV,nextBase(st));
-    const out = {...estimate(prior),invalid:!!(prior.careOmitted||prior.careAmbiguous||prior.careLimit||prior.home?.rent?.needsConfirmation||prior.home?.hli?.needsConfirmation)};
+    // Housing figures carried into the derived estimate are clamped to next year's ceilings; any error in
+    // this year's own housing entries already blocks export through the current-year result.
+    const out = {...estimate(prior),invalid:!!(prior.careOmitted||prior.careAmbiguous||prior.careLimit)};
     const next = forecastState(st);
     if (next) {
-      const assessed = compute(PROV, nextBase(next));
+      const assessed = compute(PROV, next);
       out.forecast = {...estimate(assessed), invalid: !!(assessed.careOmitted || assessed.careAmbiguous || assessed.careLimit || assessed.home?.rent?.needsConfirmation||assessed.home?.hli?.needsConfirmation)};
     }
     return out;
@@ -2488,7 +2491,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 
     $('hliHint').textContent = r.home && r.home.hli ? l.homeH(r.home.hli.hh) : '';
     $('hliDirectResult').textContent=r.home?.hli?.manualActual?l.homeH(r.home.hli.hh):'';
-    if(r.home?.hli?.needsConfirmation)$('rSub').textContent+=' '+officialWords().invalid;
+    if(r.home?.hli?.needsConfirmation&&!r.home.hli.stale)$('rSub').textContent+=' '+officialWords().invalid;
     $('eldHint').textContent = l.cap(Y[S.year].eld);
     $('newHint').textContent = l.newH(S.year);
     $('yrRange').textContent = l.yr(S.year);
@@ -2623,7 +2626,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const split=parentSplit(S), splitRow=$('disabledParentSplit'), splitInput=$('a_p60ld');
     const words=({yue:['傷殘長者之中全年同住嘅人數','必須按實際情況選擇，唔可以由計算機估。','請選擇'],hans:['伤残长者中全年同住的人数','必须按实际情况选择，不能由计算器猜测。','请选择'],en:['Disabled parents who lived with you all year','Select the actual number; the calculator cannot assume their identity.','Please select']})[S.lang];
     $('disabledParentSplitLabel').textContent=words[0];$('disabledParentSplitHint').textContent=words[1];
-    splitRow.hidden=split.lo===split.hi;
+    splitRow.hidden=split.lo===split.hi||split.irrelevant;
     splitInput.innerHTML='<option value="">'+words[2]+'</option>'+Array.from({length:split.hi-split.lo+1},(_,i)=>split.lo+i).map(n=>'<option value="'+n+'">'+n+'</option>').join('');
     splitInput.value=S.a_p60ld??'';
     document.body.classList.toggle('mar', S.mar === 'married');
