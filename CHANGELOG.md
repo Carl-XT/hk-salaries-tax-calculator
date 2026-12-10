@@ -2,6 +2,12 @@
 
 ## 未發佈 / Unreleased
 
+- 修正：改緊已格式化嘅數字（例如 39,000 退格變 39,00）唔會再閃紅；離開欄位後統一顯示標準格式（包括列表、租約同已確認金額），用嘅數字一定睇得到。
+- 修正：供樓「其他聯名業主人數」嘅提示唔再顯示租約文案。
+- 修正：供養父母建議按實際要交嘅稅（扣除 2025/26 寬減後）計少交幾多；條件摺埋喺「點先計得？」。
+- 修正：自願醫保建議按夫婦合計剩餘額度計，唔再標「你／另一半」；分開評稅邊位攞建議改為直接比較兩位嘅邊際稅率；算式超過一萬億會講明；切換婚姻狀況同刪除租約時保留未改正嘅輸入。
+- Fixed: editing a formatted figure (39,000 → 39,00) is no longer flagged while typing; every valid figure is shown in standard form on leaving the field. The home-loan co-owner hint no longer shows tenancy text. The dependent parent saving uses tax actually payable (after the 2025/26 reduction), with its conditions folded. VHIS tips use the couple's remaining room and name no one; the spouse for tips is chosen by marginal rate; sums over one trillion say so; drafts survive marital switches and tenancy deletion.
+
 - 介面：租金卡唔再要揀「租金計算方式」。第一層直接填租金、月數、其他租客人數（已婚再問租約由邊個簽）；年中搬屋撳「＋ 再加一份租約」，原本填嘅會變成租約 1，刪返得一份就還原；已確認嘅可扣金額收入「特殊情況」。措辭改用白話（例如「今年喺呢份租約住咗幾多個月」）。計算方法冇改：600 個隨機案例確認「一份租約」同「租約列表得一份」結果完全相同。
 - UI: the rent card no longer asks for a calculation method. Rent, months and other tenants are on the first level (and who signed, for couples); "+ Add another tenancy" turns the entry into tenancy 1 and adds tenancy 2, and removing back to one restores it; a confirmed deductible amount sits under special cases. Plainer wording. Calculations unchanged: 600 random cases confirm one tenancy gives the same result either way.
 

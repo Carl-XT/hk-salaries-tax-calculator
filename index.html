@@ -81,6 +81,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .notice .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;padding-block:10px;font-size:13px;color:var(--mute)}
 .notice b{color:var(--ink);font-weight:600}
 #offlineNote{padding-top:0;color:var(--ink)}
+#rAdv .advMore{margin-top:4px}#rAdv .advMore summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .foot{border-top:1px solid var(--line);padding-block:22px 90px;font-size:13px;color:var(--mute)}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:8px 24px}
 .foot [data-t="ftD"]{flex-basis:100%;line-height:1.7}
@@ -270,7 +271,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <div class="row mOnly"><div class="lb"><span data-t="l_hwho">業主</span></div><div class="seg" role="group" id="hWhoSeg" style="justify-self:end"><button data-v="a" aria-pressed="true" data-t="w_a">你</button><button data-v="s" aria-pressed="false" data-t="w_s">另一半</button><button data-v="b" aria-pressed="false" data-t="w_b">兩個都係</button></div></div>
       <div class="row kidH"><label for="d_kidlive2"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月（或獲稅務局接納較短期間）；合資格上限最多加 20,000</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="d_kidlive2"></div></div><div class="row mOnly kidElectionRow" hidden><label for="kidElectionHli" class="kidElectionLabel"></label><select class="overlap-select" id="kidElectionHli" autocomplete="off"><option value="both"></option><option value="self"></option><option value="spouse"></option></select></div>
       <details class="more" id="hliOther"><summary data-t="hliOtherT">其他情況：有其他聯名業主、業權唔平均、部分出租、已知道可扣金額</summary>
-      <div class="row"><div class="lb"><span data-t="l_ho">其他聯名業主人數</span><small data-t="h_oth">唔計你同另一半；冇就 0</small></div><div class="step" data-k="h_ho"></div></div>
+      <div class="row"><div class="lb"><span data-t="l_ho">其他聯名業主人數</span><small data-t="h_hoOth">唔計你同另一半；冇就 0</small></div><div class="step" data-k="h_ho"></div></div>
       <details class="more" id="shareMore"><summary data-t="shareTitle">各業主嘅業權比例唔一樣？</summary>
        <div class="row" id="shareA"><label for="h_share"><span data-t="shareA">你嘅業權比例</span><small data-t="shareHint">留空按業主數目平均分配（無其他業主時，自動計餘額）</small></label><div class="money"><input autocomplete="off" id="h_share" inputmode="decimal"><span>%</span></div></div>
        <div class="row" id="shareS"><label for="h_share_s"><span data-t="shareS">另一半嘅業權比例</span><small data-t="shareHint">留空按業主數目平均分配（無其他業主時，自動計餘額）</small></label><div class="money"><input autocomplete="off" id="h_share_s" inputmode="decimal"><span>%</span></div></div>
@@ -731,6 +732,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       w_s: '配偶',
       w_b: '两人都是',
       h_oth: '只计租约上签了名的人，不计你和配偶；没有就 0',
+      h_hoOth: '不计你和配偶；没有就 0',
       l_vhis: '自愿医保 VHIS 保费',
       h_vhis: '每位受保人上限 8,000',
       t_vhis:
@@ -960,6 +962,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       w_s: 'Spouse',
       w_b: 'Both',
       h_oth: 'Only people named on the agreement, not you or your spouse; 0 if none',
+      h_hoOth: 'Not counting you or your spouse; 0 if none',
       l_vhis: 'VHIS premiums',
       h_vhis: 'Cap 8,000 per insured person',
       t_vhis:
@@ -1213,8 +1216,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           '</b> 元稅款。',
         elder: (a, s1, s2, cap) =>
           '家裡有 60 歲或以上嘅父母或者祖父母要你養（另一半嘅都計）？每位可以喺入息度減 <b>' + f(a) + '</b>，成年同你住再減多 <b>' + f(a) + '</b>。養一位大約少交 <b>' + f(s1) + '</b> 元稅（成年同住約 <b>' + f(s2) + '</b>）。' +
-          '<br><b>點先計得？</b><br>• 佢平時住喺香港（長住內地或者外國就唔計）。<br>• 再加以下其中一樣：佢同你或另一半連續住滿 6 個月，而佢冇俾足租；或者你哋一年內俾咗佢最少 12,000 元家用（平均每月 1,000）。' +
-          '<br><b>要留意：</b><br>• 55–59 歲都可以報，但只有一半；未夠 60 歲但合資格攞傷殘津貼，就當 60 歲計。<br>• 每位長者只可以一個人報，兄弟姊妹之間要講好邊個報。<br>• 佢住老人院而院費係你俾，可以改報院費（每位最多扣 ' + f(cap) + '），但兩樣只可以揀一樣。',
+          '<details class="advMore"><summary>點先計得？</summary>• 佢平時住喺香港（長住內地或者外國就唔計）。<br>• 再加以下其中一樣：佢同你或另一半連續住滿 6 個月，而佢冇俾足租；或者你哋一年內俾咗佢最少 12,000 元家用（平均每月 1,000）。' +
+          '<br><b>要留意：</b><br>• 55–59 歲都可以報，但只有一半；未夠 60 歲但合資格攞傷殘津貼，就當 60 歲計。<br>• 每位長者只可以一個人報，兄弟姊妹之間要講好邊個報。<br>• 佢住老人院而院費係你俾，可以改報院費（每位最多扣 ' + f(cap) + '），但兩樣只可以揀一樣。</details>',
         joint: x => '記得同另一半喺報稅表一齊揀「合併評稅」，可以少交 <b>' + f(x) + '</b> 元稅款。',
         sep: x => '分開評稅比合併評稅少交 <b>' + f(x) + '</b> 元稅款，唔使揀合併評稅。',
         bill: (t, a) => a > 0
@@ -1348,8 +1351,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           '</b> 元税款。',
         elder: (a, s1, s2, cap) =>
           '家里有 60 岁或以上的父母或祖父母要你供养（配偶的也算）？每位可以从入息中减 <b>' + f(a) + '</b>，全年和你同住再减 <b>' + f(a) + '</b>。供养一位约少交 <b>' + f(s1) + '</b> 元税（全年同住约 <b>' + f(s2) + '</b>）。' +
-          '<br><b>怎样才算？</b><br>• 老人平时住在香港（长期住在内地或外国不算）。<br>• 再满足以下其中一项：和你或配偶连续同住满 6 个月，而他没有交足房租；或者你们一年内给了他最少 12,000 元生活费（平均每月 1,000）。' +
-          '<br><b>要留意：</b><br>• 55–59 岁也可以报，但只有一半；未满 60 岁但合资格领取伤残津贴，按 60 岁计。<br>• 每位老人只能由一个人报，兄弟姐妹之间要先商量好谁报。<br>• 老人住养老院而院费由你付，可以改报院费（每位最多扣 ' + f(cap) + '），但两样只能选一样。',
+          '<details class="advMore"><summary>怎样才算？</summary>• 老人平时住在香港（长期住在内地或外国不算）。<br>• 再满足以下其中一项：和你或配偶连续同住满 6 个月，而他没有交足房租；或者你们一年内给了他最少 12,000 元生活费（平均每月 1,000）。' +
+          '<br><b>要留意：</b><br>• 55–59 岁也可以报，但只有一半；未满 60 岁但合资格领取伤残津贴，按 60 岁计。<br>• 每位老人只能由一个人报，兄弟姐妹之间要先商量好谁报。<br>• 老人住养老院而院费由你付，可以改报院费（每位最多扣 ' + f(cap) + '），但两样只能选一样。</details>',
         joint: x => '记得和配偶在报税表上一起选择"合并评税"，可少交 <b>' + f(x) + '</b> 元税款。',
         sep: x => '分开评税比合并评税少交 <b>' + f(x) + '</b> 元税款，不用选择合并评税。',
         bill: (t, a) => a > 0
@@ -1485,8 +1488,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           '</b> in tax.',
         elder: (a, s1, s2, cap) =>
           'Do you support a parent or grandparent aged 60 or over (yours or your spouse\'s)? Each one takes <b>' + f(a) + '</b> off your taxable income, and another <b>' + f(a) + '</b> if they lived with you all year. One parent saves about <b>' + f(s1) + '</b> in tax (about <b>' + f(s2) + '</b> if living with you all year).' +
-          '<br><b>Who counts?</b><br>• They normally live in Hong Kong (not if they live mainly on the Mainland or abroad).<br>• And one of these: they lived with you or your spouse for 6 months in a row without paying you full rent, or you gave them at least HK$12,000 during the year (about HK$1,000 a month).' +
-          '<br><b>Good to know:</b><br>• Ages 55–59 count for half. Under 60 but eligible for Disability Allowance counts as 60+.<br>• Only one person can claim for each parent, so agree with your siblings who claims.<br>• If they live in a care home and you pay the fees, you can claim the fees instead (up to ' + f(cap) + ' each), but not both.',
+          '<details class="advMore"><summary>Who counts?</summary>• They normally live in Hong Kong (not if they live mainly on the Mainland or abroad).<br>• And one of these: they lived with you or your spouse for 6 months in a row without paying you full rent, or you gave them at least HK$12,000 during the year (about HK$1,000 a month).' +
+          '<br><b>Good to know:</b><br>• Ages 55–59 count for half. Under 60 but eligible for Disability Allowance counts as 60+.<br>• Only one person can claim for each parent, so agree with your siblings who claims.<br>• If they live in a care home and you pay the fees, you can claim the fees instead (up to ' + f(cap) + ' each), but not both.</details>',
         joint: x =>
           'Elect joint assessment together with your spouse on your returns to save <b>' + f(x) + '</b> in tax.',
         sep: x =>
@@ -2307,6 +2310,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   };
   const rentEstimateNote = () => ({yue:'僱主住所月份及租金分攤係估算；請按實際租約合約期、合資格租金及日數核對（不足一個月按比例計）。',hans:'雇主住所月份及租金分摊为估算；请按实际租约合同期、合资格租金及日数核对（不足一个月按比例计算）。',en:'Employer-housing months and rent apportionment are estimates. Check the actual contractual period, eligible rent and days (prorate incomplete months).'})[S.lang];
   const careAmbiguity = () => ({yue:'請喺院舍記錄選明每位重複長者係咪傷殘，並核對第 2 步人數；未確認前結果只供預覽，唔可以匯出。',hans:'请在院舍记录选择每位重叠长者是否伤残，并核对第 2 步人数；确认前结果仅供预览，不可导出。',en:'Specify disability status for each overlapping care-home resident and check the Step 2 counts. The result is a preview and cannot be exported until resolved.'})[S.lang] || '';
+  // The rate on the next dollar of net chargeable income (standard rate when that applies).
+  function marginal(p) {
+    if (!p || p.gross <= 0) return 0;
+    if (p.useStd) return p.NI > RULES.stdCut && Y[PROV].standardTier !== false ? RULES.std2 : RULES.std;
+    const top = [...p.b].reverse().find(o => o.a > 0);
+    return top ? top.t : 0;
+  }
   function advice(r) {
     const l = L().a,
       out = [];
@@ -2323,12 +2333,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if (!x && base.way === 'sep' && base.p.gross === 0 && base.pp && base.pp.gross > 0) x = '_s';
     // Both taxed separately: give the tips to whichever spouse saves more from the same extra deduction.
     if (!x && base.way === 'sep' && base.p.gross > 0 && base.pp && base.pp.gross > 0) {
-      // Compare marginal rates with work expenses, which have no cap, so a spouse whose TVC is full still counts.
-      const off = S.on_exp ? {} : {d_exp: '0', d_exp_s: '0'};
-      const gain = sfx => Math.max(0, base.gross - compute(PROV, Object.assign({}, st27, off, {on_exp: true, ['d_exp' + sfx]: String((S.on_exp ? num(S, 'd_exp' + sfx) : 0) + 10000)})).gross);
-      if (gain('_s') > gain('')) x = '_s';
+      if (marginal(base.pp) > marginal(base.p)) x = '_s';
     }
-    const dk = k => 'd_' + k + x, vw = x ? 's' : 'a';
+    const dk = k => 'd_' + k + x;
     const delta = ov => Math.max(0, base.gross - compute(PROV, Object.assign({}, st27, ov)).gross);
     // Ticking a box in a what-if must not revive figures left behind while it was unticked.
     const unused = (box, keys) => (S['on_' + box] ? {} : Object.fromEntries(keys.map(k => [k, '0'])));
@@ -2347,8 +2354,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if (!((fp && (num(S, 'a_p60') > 0 || num(S, 'a_p55') > 0)) || S.on_eld)) {
       // One parent aged 60+, with nothing else in the parents section (figures left behind while it was off do not count).
       const one1 = {on_fp: true, a_p60: '1', a_p60l: '0', a_p60d: '0', a_p60ld: '', a_p55: '0', a_p55l: '0'};
-      const one = Math.max(0, r.gross - compute(S.year, Object.assign({}, S, one1)).gross),
-        all = Math.max(0, r.gross - compute(S.year, Object.assign({}, S, one1, {a_p60l: '1'})).gross);
+      // Compare tax actually payable: in 2025/26 the one-off reduction can already take it to 0.
+      const one = Math.max(0, r.tax - compute(S.year, Object.assign({}, S, one1)).tax),
+        all = Math.max(0, r.tax - compute(S.year, Object.assign({}, S, one1, {a_p60l: '1'})).tax);
       if (one > 0) tip(l.elder(Y[S.year].p60, one, all, Y[S.year].eld));
     }
     const sv = [];
@@ -2361,10 +2369,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       if (s > 0) sv.push({ s, h: who + l.tvc(tvcR, s) });
     }
     const vRows = S.on_vhis && Array.isArray(S.vh) && S.vh.length ? S.vh : [{ a: '', s: '' }],
-      vR = vRows.reduce((t, r) => t + C.vhis - Math.min(num(r, vw), C.vhis), 0);
-    if (vR > 0 && !vRows.some(r=>num(r,'jointTotal')>0)) {
-      const s = delta({ on_vhis: true, vh: vRows.map(r => ({ ...r, [vw]: String(Math.max(C.vhis,num(r,vw))) })) });
-      if (s > 0) sv.push({ s, h: who + l.vhis(vR, s) });
+      vClaimed = res => [...(res.D || []), ...(res.spD || [])].filter(d => d.k === 'vhis').reduce((t, d) => t + d.a, 0),
+      vFull = { on_vhis: true, vh: vRows.map(r => ({ ...r, a: String(Math.max(C.vhis, num(r, 'a'))), ...(S.mar === 'married' ? { s: String(Math.max(C.vhis, num(r, 's'))) } : {}) })) },
+      vNow = S.on_vhis ? vClaimed(base) : 0;
+    if (!vRows.some(r=>num(r,'jointTotal')>0)) {
+      const full = compute(PROV, Object.assign({}, st27, vFull)), vR = Math.round(vClaimed(full) - vNow), s = Math.max(0, base.gross - full.gross);
+      if (vR > 0 && s > 0) sv.push({ s, h: (S.mar === 'married' ? '' : who) + l.vhis(vR, s) });
     }
     if (!S.on_rent && !S.on_hli && housingMonths(S)===0) {
       const s = delta({ on_rent: true, d_rent: C.home, h_m: '12', h_ro: 0, h_rwho: x?'s':'a' });
@@ -2798,10 +2808,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     S.leases.push({n:'',rent:'',others:'0',who});
     sync();run();
   });
-  $('leaseList').addEventListener('click',e=>{const b=e.target.closest('[data-lease-del]');if(!b)return;for(const x of [...BAD])if($('leaseList').contains(x))BAD.delete(x);S.leases.splice(+b.dataset.leaseDel,1);
+  $('leaseList').addEventListener('click',e=>{const b=e.target.closest('[data-lease-del]');if(!b)return;
+    const d=+b.dataset.leaseDel,moved=[];
+    for(const x of [...BAD])if($('leaseList').contains(x)){BAD.delete(x);if(+x.dataset.lease>d)moved.push([+x.dataset.lease-1,x.dataset.field,x.value]);}
+    S.leases.splice(d,1);
     // Back to one tenancy: it returns to the fields above (a marital-change year keeps the list for its claim share).
-    if(S.leases.length<=1&&!partialYear()){const r=S.leases[0]||{};S.d_rent=r.rent??'';S.h_m=r.n==null||r.n===''?'12':String(r.n);S.h_ro=+r.others||0;if(S.mar==='married')S.h_rwho=r.who||'a';S.leases=[];S.leaseMode='simple';}
-    sync();run();});
+    const fold=S.leases.length<=1&&!partialYear();
+    if(fold){const r=S.leases[0]||{};S.d_rent=r.rent??'';S.h_m=r.n==null||r.n===''?'12':String(r.n);S.h_ro=+r.others||0;if(S.mar==='married')S.h_rwho=r.who||'a';S.leases=[];S.leaseMode='simple';}
+    sync();
+    for(const [i,k,v] of moved){const x=fold?{rent:$('d_rent'),n:$('h_m')}[k]:document.querySelector('#leaseList input[data-lease="'+i+'"][data-field="'+k+'"]');if(x&&x.tagName==='INPUT'){x.value=v;flag(x);}}
+    run();});
   $('rentManual').addEventListener('change',e=>{S.leaseMode=e.target.checked?'actual':(S.leases?.length>1||(partialYear()&&S.leases?.length)?'segments':'simple');sync();run();});
   $('leaseList').addEventListener('input',e=>{const el=e.target;if(el.dataset.lease==null)return;if(el.tagName==='INPUT'&&flag(el)){run();return;}S.leases[+el.dataset.lease][el.dataset.field]=el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^0-9.]/g,'');$('leaseList').dataset.sig=JSON.stringify([S.lang,S.mar==='married',S.mar==='single'&&S.marChange&&S.marChange!=='none',S.leases]);run();});
   $('partMarriage').addEventListener('change',e=>{S.partMarriage=e.target.checked;advancedSync();run();});
@@ -2963,13 +2979,15 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       .replace(/\uFF08/g, '(').replace(/\uFF09/g, ')').replace(/[\uFF58\uFF38]/g, 'x');
   // A number may have commas, spaces, a leading $ or HK$, and one decimal point. Anything else (minus sign, 1e6, 1.2.3)
   // is flagged in red, kept as typed, and the tax is not recalculated until it is fixed.
-  // A blank, or one number: optional HK$ or $, then digits with no separators or with commas every three digits,
-  // then optional decimals. "1 2", "1,,2" and a lone "$" are rejected rather than read as 12 or 0.
-  const okNum = v => { const t = norm(v).trim(); return t === '' || /^(?:hk\$|\$)?\s*(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)$/i.test(t); };
+  // A blank, or one number: optional HK$ or $, then digits that may contain single commas (so "39,00" while
+  // editing 39,000 is not an error), then optional decimals. "1 2", "1,,2" and a lone "$" are rejected rather than
+  // read as 12 or 0. Leaving the field rewrites it in standard form (fIn), so the figure used is always shown.
+  const okNum = v => { const t = norm(v).trim(); return t === '' || (/^(?:hk\$|\$)?\s*(?:\d[\d,]*(?:\.\d*)?|\.\d+)$/i.test(t) && !/,,|,\./.test(t)); };
   // Income fields accept a simple sum such as 35000*13 or 30000*12+50000. Parsed by hand: no eval.
   const EXPR = ['inc_y', 'inc_y_s'];
   const isExpr = v => /[+\-*/×÷()]|\d\s*x/i.test(norm(v));
-  function calc(v) {
+  function calc(v) { const r = calcRaw(v); return r <= 1e12 ? r : NaN; }
+  function calcRaw(v) {
     const t = norm(v).replace(/hk\$|\$|,|\s/gi, '').replace(/[×xX]/g, '*').replace(/÷/g, '/');
     // Bounded: at most 200 characters and 20 levels of brackets, so a pasted string cannot exhaust the stack.
     if (t.length > 200 || !/^[\d.+\-*/()]+$/.test(t)) return NaN;
@@ -2979,7 +2997,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const prod = () => { let x = atom(); while (t[i] === '*' || t[i] === '/') { const o = t[i++], y = atom(); x = o === '*' ? x * y : x / y; } return x; };
     const sum = () => { let x = prod(); while (t[i] === '+' || t[i] === '-') { const o = t[i++], y = prod(); x = o === '+' ? x + y : x - y; } return x; };
     const r = sum();
-    return i === t.length && Number.isFinite(r) && r >= 0 && r <= 1e12 ? Math.round(r * 100) / 100 : NaN;
+    return i === t.length && Number.isFinite(r) && r >= 0 ? Math.round(r * 100) / 100 : NaN;
   }
   const BAD = new Set();
   // Sums still being typed: not an error yet, but the shown result is not for this input.
@@ -3023,6 +3041,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         errorFields.set(el, note);
       }
       const msg = el.id.startsWith('h_share') && !$('shareError').hidden ? $('shareError').textContent :
+        EXPR.includes(el.id) && isExpr(el.value) && calcRaw(el.value) > 1e12 ? L().numberLimit :
         EXPR.includes(el.id) && isExpr(el.value) && !/^\s*-[\d.,\s]*$/.test(norm(el.value)) ? ({yue: '算式未打完或者結果係負數，例如 35000*13。', hans: '算式未完成或结果为负数，例如 35000*13。', en: 'Finish the sum; the result must not be negative, e.g. 35000*13.'})[S.lang] :
         Number(norm(el.value).replace(/[^\d.]/g,'')) > 1e12 ? L().numberLimit : L().numberError;
       if (note.textContent !== msg) note.textContent = msg;
@@ -3095,6 +3114,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       render();
     });
   }
+  // Any valid figure is shown in standard form once the field is left (lists, tenancies, confirmed amounts too).
+  document.addEventListener('focusout', e => {
+    const el = e.target;
+    if (el.tagName !== 'INPUT' || el.type === 'checkbox' || !el.closest('.money') || BAD.has(el) || el.value.trim() === '' || isExpr(el.value) || !okNum(el.value)) return;
+    const v = Number(norm(el.value).replace(/[^\d.]/g, ''));
+    if (Number.isFinite(v)) el.value = fIn(v);
+  });
   // Phone number pads have no operator keys, so the sums hint is for keyboards only.
   if (window.matchMedia?.('(pointer: coarse)')?.matches) $('exprHint').hidden = true;
   // Sample income: the first tap selects it so typing replaces it.
@@ -3187,7 +3213,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     }
     S.year=y;sync();run();
   });
-  segBind('mSeg', 'mar', housingRender);
+  segBind('mSeg', 'mar', () => keepDrafts(housingRender));
   segBind('rWhoSeg', 'h_rwho');
   segBind('hWhoSeg', 'h_hwho');
   for(const id of ['kidElectionRent','kidElectionHli']) $(id).addEventListener('change', e=>{S.kidElection=e.target.value;sync();run();});
