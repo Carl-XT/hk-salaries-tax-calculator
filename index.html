@@ -80,12 +80,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .notice{background:var(--panel);border-bottom:1px solid var(--line)}
 .notice .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;padding-block:10px;font-size:13px;color:var(--mute)}
 .notice b{color:var(--ink);font-weight:600}
+#offlineNote{padding-top:0;color:var(--ink)}
 .foot{border-top:1px solid var(--line);padding-block:22px 90px;font-size:13px;color:var(--mute)}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:8px 24px}
 .foot [data-t="ftD"]{flex-basis:100%;line-height:1.7}
 .foot a{color:var(--ink)}
 </style>
-<div class="notice"><div class="wrap"><span><b data-t="pvH">數字唔會上傳</b><span data-t="pvT">：只喺目前頁面計算，唔會保存。重新整理或關閉後資料會清除。</span></span><span data-t="pvD">結果只供參考，以稅務局評稅為準。</span></div></div>
+<div class="notice"><div class="wrap"><span><b data-t="pvH">數字唔會上傳</b><span data-t="pvT">：只喺目前頁面計算，唔會保存。重新整理或關閉後資料會清除。</span></span><span data-t="pvD">結果只供參考，以稅務局評稅為準。</span><span id="asOf"></span></div><div class="wrap" id="offlineNote" hidden></div></div>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-block:clamp(20px,3vw,36px) 48px;align-items:start}
@@ -1067,6 +1068,20 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const f = n => (Math.round(n) || 0).toLocaleString('en-US');
   // Inputs show exactly the figure that is used: a typed 0.49 stays 0.49 (results are rounded by f).
   const fIn = n => (+n || 0).toLocaleString('en-US', { maximumFractionDigits: 10 });
+  // The date the tax rates and allowances were last checked against IRD. Update it whenever they are re-checked
+  // (see UPDATING.md). A downloaded offline copy never updates itself, so the date is shown on the page and in exports.
+  const DATA_AS_OF = '2026-12-10';
+  const asOfText = lg => {
+    const [y, m, d] = DATA_AS_OF.split('-').map(Number);
+    const en = d + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][m - 1] + ' ' + y;
+    return ({ yue: '稅率及免稅額資料更新至 ' + y + ' 年 ' + m + ' 月 ' + d + ' 日', hans: '税率及免税额资料更新至 ' + y + ' 年 ' + m + ' 月 ' + d + ' 日', en: 'Tax rates and allowances checked up to ' + en })[lg] || '';
+  };
+  const ONLINE_HOST = 'hksalarytax.pages.dev';
+  const offlineText = lg => ({
+    yue: '你用緊嘅係下載咗嘅離線版，唔會自動更新。如果之後有新嘅財政預算案或者稅例修改，請上 ' + ONLINE_HOST + ' 再下載一次。',
+    hans: '你正在使用下载的离线版，不会自动更新。如果之后有新的财政预算案或税例修订，请到 ' + ONLINE_HOST + ' 重新下载。',
+    en: 'This is a downloaded offline copy and does not update itself. After a new Budget or a change in tax law, download it again from ' + ONLINE_HOST + '.'
+  })[lg] || '';
   const D = {
     yue: {
       lab: (y, c) => y + ' 要交嘅薪俸稅' + (c ? '（夫婦加埋）' : ''),
@@ -2607,6 +2622,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   function applyLang() {
     const lg = S.lang,
       dict = T[lg];
+    $('asOf').textContent = asOfText(lg);
+    // Anywhere but the live site (a saved file, or a copy hosted elsewhere) is treated as a copy that will not update.
+    $('offlineNote').hidden = location.hostname === ONLINE_HOST;
+    $('offlineNote').textContent = offlineText(lg);
     document.documentElement.lang = lg === 'hans' ? 'zh-Hans' : lg === 'en' ? 'en' : 'zh-HK';
     document.title = (dict && dict.title) || Y0.title;
     $('repoLink').textContent = lg === 'en' ? 'Source on GitHub' : lg === 'hans' ? 'GitHub 源代码' : 'GitHub 原始碼';
@@ -2947,10 +2966,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   // Invalid drafts are kept across re-rendering by field identity, so switching language or status never
   // swaps an uncorrected entry for the last valid figure.
   const DRAFT_KEYS = ['i', 'w', 'lease', 'field', 'hbid', 'hbf', 'j', 'f'];
-  const draftKey = e => e.id ? '#' + e.id : JSON.stringify(DRAFT_KEYS.map(k => e.dataset[k] ?? null));
+  // Rows in different lists share data-i/data-w, so the list's own id is part of the key.
+  const draftKey = e => e.id ? '#' + e.id : JSON.stringify([e.parentElement?.closest('[id]')?.id ?? null, ...DRAFT_KEYS.map(k => e.dataset[k] ?? null)]);
   function keepDrafts(fn) {
-    const anon = draftKey(document.createElement('input'));
-    const saved = new Map([...BAD].filter(e => e.isConnected).map(e => [draftKey(e), e.value]).filter(([k]) => k !== anon));
+    const anon = JSON.stringify(DRAFT_KEYS.map(() => null));
+    const isAnon = k => k.endsWith(anon.slice(1));
+    const saved = new Map([...BAD].filter(e => e.isConnected).map(e => [draftKey(e), e.value]).filter(([k]) => !isAnon(k)));
     const out = fn();
     if (saved.size) for (const e of document.querySelectorAll('input')) {
       const k = draftKey(e);
@@ -3446,7 +3467,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       kpi,
       detT: P.detT,
       notesT: P.notesT,
-      notes: [...P.notes.filter((n,i)=>i!==P.notes.length-1||S.year===FINAL||S.year===PROV),...(!incomeEntered(S)?[l.smp]:[]),...(r.home?.rent?.hasEmployerHousing?[rentEstimateNote()]:[]),...(S.mar==='single'&&S.marChange&&S.marChange!=='none'?[$('marChangeHint').textContent]:[]),...(r.home?.rent?.segmented?[advancedWords().hint]:[]),...(r.home?.rent?.manualActual?[advancedWords().actualLabel]:[]),...(r.home?.hli?.manualActual?[officialWords().hliTitle]:[]),...(r.careAdjusted?[(CARE_NOTES[S.lang]||CARE_NOTES.yue).adjust]:[]),...(r.careLimit?[l.careLimit]:[]),...(r.approx?[hx().approx]:[]),...(S.year===FINAL?[hx().prov,...(forecastState(S)?[ft().note]:[])]:[])]
+      notes: [...P.notes.filter((n,i)=>i!==P.notes.length-1||S.year===FINAL||S.year===PROV),...(!incomeEntered(S)?[l.smp]:[]),...(r.home?.rent?.hasEmployerHousing?[rentEstimateNote()]:[]),...(S.mar==='single'&&S.marChange&&S.marChange!=='none'?[$('marChangeHint').textContent]:[]),...(r.home?.rent?.segmented?[advancedWords().hint]:[]),...(r.home?.rent?.manualActual?[advancedWords().actualLabel]:[]),...(r.home?.hli?.manualActual?[officialWords().hliTitle]:[]),...(r.careAdjusted?[(CARE_NOTES[S.lang]||CARE_NOTES.yue).adjust]:[]),...(r.careLimit?[l.careLimit]:[]),...(r.approx?[hx().approx]:[]),...(S.year===FINAL?[hx().prov,...(forecastState(S)?[ft().note]:[])]:[]),asOfText(S.lang)]
     };
     const ir=(lab,inc,rv,other)=>[[lab,inc-(rv||0)-(other||0)],...(other?[[(T[S.lang]&&T[S.lang].otherTitle||Y0.otherTitle).replace(/（選填）|（选填）| \(optional\)/g,''),other]]:[]),...(rv?[[hx().rvLabel,rv]]:[])];
     if (r.way === 'sep') {
