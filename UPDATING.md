@@ -19,6 +19,7 @@
 
 1. 從最新 `main` 建立分支。先確定問題及預期結果，再修改；將樣式整理、純重構及稅務規則變更分開。CSS 須保留 cascade 及 media queries 的作用。
 2. 稅務規則以《稅務條例》及稅務局指引為準，核對生效年度及資格，不提前計入未立法措施。
+   改動 `<script>` 內任何內容（包括簡體中文及英文文案）後，執行 `python3 tests/csp_hash.py --write` 更新 CSP 雜湊；未更新時 CI 會失敗並提示這條指令。在 GitHub 網頁直接改文案亦適用。
    每次重新核對稅率及免稅額（包括確認沒有變更）後，把 `index.html` 的 `DATA_AS_OF` 改為核對當日。這個日期會顯示在頁面頂部及 PDF／CSV 附註；離線版不會自動更新，用戶只能靠這個日期判斷資料是否過時。
 3. 保留 `window.hkTax` 的 `compute`、`Y`、`C`、`billCalc` 接口及結果格式；畫面、PDF、CSV、複製及列印共用報表資料。
 4. 純重構須比較修改前後完整計算結果，不只比較最終稅額。確認合法申索、扣除明細、分配、暫繳稅及匯出一致。
@@ -30,8 +31,9 @@
 於 repository 根目錄執行。版本與 CI 保持一致（Node 22、Python 3.12）：
 
 ```sh
-npm install --no-save --package-lock=false jsdom@26.1.0
-python3 -m pip install numpy==2.3.5 playwright==1.57.0
+npm ci --prefix tests
+python3 -m pip install --require-hashes -r tests/requirements.txt
+python3 tests/csp_hash.py
 python3 -m playwright install chromium
 node tests/regression-tests.js
 node tests/edge-cases.js

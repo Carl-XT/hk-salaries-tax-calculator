@@ -1,0 +1,16 @@
+# Weekly update proposals for test and CI dependencies. Each arrives as a pull request that must
+# pass the full test suite; nothing here ships in index.html.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /tests
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /tests
+    schedule:
+      interval: weekly

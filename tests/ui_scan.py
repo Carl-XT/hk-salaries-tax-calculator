@@ -3,6 +3,8 @@ import asyncio, re, subprocess, json, os, sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from playwright.async_api import async_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import csp_hash  # same folder: lets the instrumented test copy carry its own CSP hash
 
 # Usage: pip install playwright && playwright install chromium; python3 tests/ui_scan.py
 #        (needs pdfinfo from poppler-utils; CALC_URL=file:///... to test another file; SKIP_LAYOUT=1 for a quick run)
@@ -396,6 +398,8 @@ async def provisional_forecast(b):
         with TemporaryDirectory() as tmp:
             # State inspection is injected only into the test copy, never exposed by the deployed page.
             instrumented = html.replace("window.hkTax = { compute, Y, C, billCalc };", "window.hkTax = { compute, Y, C, billCalc }; window.__testState = () => JSON.parse(JSON.stringify(S));", 1)
+            # The CSP allows only the script with the published hash; the test copy carries its own hash.
+            instrumented = csp_hash.SOURCE.sub(f"script-src '{csp_hash.script_hash(instrumented)}'", instrumented)
             async def load():
                 await pg.set_content(instrumented, wait_until="domcontentloaded")
 

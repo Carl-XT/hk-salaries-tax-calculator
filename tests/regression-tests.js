@@ -1,8 +1,8 @@
 // Regression tests: runs the calculator's own engine against published worked answers.
-// Usage: npm install jsdom; node tests/regression-tests.js [path/to/index.html]  (default: ../index.html)
+// Usage: npm ci --prefix tests; node tests/regression-tests.js [path/to/index.html]  (default: ../index.html)
 // Exits with code 1 if any check fails.
 const fs=require('fs'),path=require('path');
-let JSDOM,VirtualConsole;try{({JSDOM,VirtualConsole}=require('jsdom'))}catch(e){console.error('jsdom is missing. Run: npm install jsdom');process.exit(2)}
+let JSDOM,VirtualConsole;try{({JSDOM,VirtualConsole}=require('jsdom'))}catch(e){console.error('jsdom is missing. Run: npm ci --prefix tests');process.exit(2)}
 const file=process.argv[2]||[path.join(__dirname,'..','index.html'),path.join(__dirname,'index.html')].find(f=>fs.existsSync(f));
 const html=fs.readFileSync(file,'utf8');
 // Any script error on the page fails the run.
@@ -1060,6 +1060,9 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('One earner: VHIS tip has no couple wording','UI',{shown:!!tip,couple:/兩個人合計|16,000/.test(tip)},{shown:true,couple:false});
   $('reset').click();
 }
+{const csp=doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+ const crypto=require('crypto'),body=/<script>([\s\S]*?)<\/script>/.exec(html)[1],want="'sha256-"+crypto.createHash('sha256').update(body,'utf8').digest('base64')+"'";
+ check('CSP: only the page\'s own script may run (hash, no unsafe-inline)','HTML',{hash:csp.includes('script-src '+want),inline:/script-src[^;]*unsafe-inline/.test(csp)},{hash:true,inline:false});}
 check('CSP: images from data: only (downloads use links, not images)','HTML',{img:/img-src data:;/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content),blob:/blob:/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content)},{img:true,blob:false});
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
