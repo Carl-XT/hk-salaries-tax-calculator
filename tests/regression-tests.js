@@ -1019,6 +1019,36 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('VHIS tip: room left 6,000, no "you" label','UI',{room:/餘下 6,000/.test(tip),named:/^(你|另一半)：/.test(tip)},{room:true,named:false});
   $('reset').click();
 }
+// Gemini round 6: earlier rows keep their drafts when a later row is removed; confirmed amounts keep separators;
+// the VHIS tip quotes only premiums that actually save tax.
+{
+  const put=(el,v)=>{el.value=v;fire(el,'input');};
+  $('reset').click();
+  doc.querySelector('.tg[data-on="vhis"]').click();$('vhAdd').click();
+  const r0=()=>doc.querySelector('#vhList input[data-i="0"][data-w="a"]');
+  put(r0(),'abc');doc.querySelector('#vhList [data-del="1"]').click();
+  check('Removing row 2 keeps row 1\'s uncorrected entry','UI',{value:r0().value,invalid:r0().getAttribute('aria-invalid'),pdf:$('pdf').disabled},{value:'abc',invalid:'true',pdf:true});
+  $('reset').click();
+  doc.querySelector('.tg[data-on="rent"]').click();put($('d_rent'),'60000');$('leaseAdd').click();$('leaseAdd').click();
+  const lv=(i,k)=>doc.querySelector('#leaseList input[data-lease="'+i+'"][data-field="'+k+'"]');
+  put(lv(0,'rent'),'abc');doc.querySelector('#leaseList [data-lease-del="2"]').click();
+  check('Removing tenancy 3 keeps tenancy 1\'s uncorrected entry','UI',{value:lv(0,'rent').value,invalid:lv(0,'rent').getAttribute('aria-invalid')},{value:'abc',invalid:'true'});
+  doc.querySelector('#leaseList [data-lease-del="1"]').click();
+  check('Folding back to one tenancy carries its uncorrected entry to the field above','UI',{value:$('d_rent').value,invalid:$('d_rent').getAttribute('aria-invalid'),list:$('leaseFields').hidden},{value:'abc',invalid:'true',list:true});
+  $('reset').click();
+  doc.querySelector('.tg[data-on="rent"]').click();$('rentManual').checked=true;fire($('rentManual'),'change');
+  put($('rentActual'),'100000');fire($('rentActual'),'focusout');
+  doc.querySelector('.tg[data-on="edu"]').click();
+  check('A confirmed amount keeps its separators after other changes','UI',{shown:$('rentActual').value},{shown:'100,000'});
+  $('reset').click();
+  // 2,800,000 at the standard rate, spouse 200,000: filling both sides claims 16,000 but saves no more than filling one.
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  put($('inc_y'),'2700000');put($('inc_y_s'),'200000');
+  doc.querySelector('.tg[data-on="tvc"]').click();put($('d_tvc'),'60000');put($('d_tvc_s'),'60000');doc.querySelector('.tg[data-on="hli"]').click();
+  const tip=[...$('rAdv').querySelectorAll('li')].map(li=>li.textContent).find(t=>/VHIS/.test(t))||'';
+  check('VHIS tip quotes only premium that saves tax: 8,000 and 1,200, not 16,000','UI',{way:compute('2026/27',st({mar:'married',incMode:'y',inc_y:2700000,inc_y_s:200000,on_tvc:true,d_tvc:60000,d_tvc_s:60000})).way,room:/餘下 8,000 元扣除額/.test(tip),save:/少交 1,200 元/.test(tip),couple:/兩個人合計/.test(tip)},{way:'sep',room:true,save:true,couple:true});
+  $('reset').click();
+}
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;
