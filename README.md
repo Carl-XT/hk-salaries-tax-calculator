@@ -14,7 +14,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 為甚麼做這個工具？
 
-大家好，我是 Carl，在香港一間 **Little Four** 會計師事務所做審計，目前仍在考 HKICPA，並非稅務專家。
+大家好，我是 Carl，在香港一間 **Little Four** 會計師事務所做審計，目前仍在考 HKICPA。
 
 一直覺得稅務局的薪俸稅計算器不太好用，介面也頗有千禧年互聯網的美感。原本只是想知道自己要交多少稅，結果還得先搞懂一堆免稅額、扣除項目和評稅方式。
 
