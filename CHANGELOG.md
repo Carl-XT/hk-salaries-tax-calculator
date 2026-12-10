@@ -2,6 +2,8 @@
 
 ## 未發佈 / Unreleased
 
+- 文案：「兄弟姊妹或者傷殘」改為「我有供養兄弟姊妹，或者合資格攞傷殘津貼」，同其他兩項一樣用「我」做主語。
+- Wording: "Siblings or disability" now reads "I support siblings, or am eligible for Disability Allowance", matching the other two items.
 - 新增：2025/26 填咗下一年度預估、而預計應課稅入息實額低過今年九成時，提示可能符合申請緩繳暫繳稅（按稅務局 FAQ 嘅 90% 測試，附申請期限同官方連結）。合併評稅、評稅方式改變或者按標準稅率計時唔提示。
 - 文案：供養父母建議第一句已包括 55–59 歲（減一半）；2026/27 有婚姻變動時唔再叫你轉去 2026/27；醫保建議喺另一半仍有額度時保留「兩個人合計」說明。
 - Added: in 2025/26 with a 2026/27 forecast entered, a hint that provisional tax may be held over when forecast net chargeable income is below 90% of this year's (IRD FAQ 90% test, with deadline and official link), using only a forecast without unconfirmed entries. Not shown for joint assessment, a change of method, or standard-rate cases.
