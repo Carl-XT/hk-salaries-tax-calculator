@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Eav4NhGNvxJQdVA0sBw/eP02bzaYLbmvw/ztZOz0WWI='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KYnqvBwe+Q9Gwmj0fsMiuLYHAausxH1RyK5vGN8zakY='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -88,7 +88,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .foot [data-t="ftD"]{flex-basis:100%;line-height:1.7}
 .foot a{color:var(--ink)}
 </style>
-<div class="notice"><div class="wrap"><span><b data-t="pvH">數字唔會上傳</b><span data-t="pvT">：只喺目前頁面計算，唔會保存。重新整理或關閉後資料會清除。</span></span><span data-t="pvD">結果只供參考，以稅務局評稅為準。</span><span id="asOf"></span></div><div class="wrap" id="offlineNote" hidden></div></div>
+<div class="notice"><div class="wrap"><span><b data-t="pvH">數字唔會上傳</b><span data-t="pvT">：只喺本機計算，唔會保存。重新整理或重新開啟即清空資料，回到預設。</span></span><span data-t="pvD">結果只供參考，以稅務局評稅為準。</span><span id="asOf"></span></div><div class="wrap" id="offlineNote" hidden></div></div>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-block:clamp(20px,3vw,36px) 48px;align-items:start}
@@ -617,7 +617,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     hans: {
       title: '香港薪俸税傻瓜式计算器',
       pvH: '数字不会上传',
-      pvT: '：只在当前页面计算，不保存资料。刷新或关闭页面后清除。',
+      pvT: '：仅在本机计算，不保存资料。刷新或重新打开即清空资料，恢复默认。',
       pvD: '结果仅供参考，以税务局评税为准。',
       ftD: '隐私保护：你填写的收入、家庭及税务资料仅在自己的浏览器内计算，不会上传或由计算器保存。无需登录，无广告或追踪程序；刷新或关闭后重新打开，将恢复示例数字。PDF、CSV 和剪贴板资料由你自行保管。在线托管服务仍可能处理 IP 地址等常规访问资料；如希望减少网络接触，可下载离线版，断网使用。',
       sub: '填几个数字，马上知道要交多少税，以及怎样可以少交一点税。',
@@ -845,7 +845,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     en: {
       title: 'Hong Kong Salaries Tax Calculator, Made Easy',
       pvH: 'Nothing is uploaded',
-      pvT: ': figures are calculated in this page only, never saved by the calculator. Reload or close to clear them.',
+      pvT: ': calculated on your device, never saved. Refresh or reopen to clear all entries and restore defaults.',
       pvD: 'Estimates only; the IRD assessment is final.',
       ftD: 'Privacy: Your income, family and tax details are processed entirely in your browser, without uploading or saving them in the calculator. No login, ads or tracking scripts. Reloading or reopening returns to sample figures. You are responsible for any PDF, CSV or clipboard copies. Online hosting providers may still process ordinary access data such as IP addresses. For less network exposure, download the offline version and use it without an internet connection.',
       sub: 'Enter a few numbers to see how much salaries tax you will pay, and how to pay less.',
@@ -1088,9 +1088,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   };
   const ONLINE_HOST = 'hksalarytax.pages.dev';
   const offlineText = lg => ({
-    yue: '你用緊嘅係下載咗嘅離線版，唔會自動更新。如果之後有新嘅財政預算案或者稅例修改，請上 ' + ONLINE_HOST + ' 再下載一次。',
-    hans: '你正在使用下载的离线版，不会自动更新。如果之后有新的财政预算案或税例修订，请到 ' + ONLINE_HOST + ' 重新下载。',
-    en: 'This is a downloaded offline copy and does not update itself. After a new Budget or a change in tax law, download it again from ' + ONLINE_HOST + '.'
+    yue: '離線版：重新整理即清空填寫資料，回到預設。唔會自動更新，新稅例請上 ' + ONLINE_HOST + ' 再下載一次。',
+    hans: '离线版：刷新即清空填写资料，恢复默认。不会自动更新，新税例请到 ' + ONLINE_HOST + ' 重新下载。',
+    en: 'Offline version: refresh to clear all entries and restore defaults. No automatic updates; get new tax rules from ' + ONLINE_HOST + '.'
   })[lg] || '';
   const D = {
     yue: {
