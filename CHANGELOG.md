@@ -2,6 +2,8 @@
 
 ## 未發佈 / Unreleased
 
+- 修正：緩繳提示除咗符合稅務局九成測試，仲要預計稅款低過暫繳稅先出（例如 20 萬加到 20.5 萬唔會再提示）；結果面板入面嘅連結喺淺色模式睇得清；「自住比例」填 0 或超過 100 時顯示百分比提示。
+- Fixed: the holdover hint also requires the forecast tax to be below the provisional tax (a 200k to 205k raise no longer triggers it); links in the result panel are readable in light mode; the residence-share field gives a percentage message for 0 or over 100.
 - 文案：「兄弟姊妹或者傷殘」改為「我有供養兄弟姊妹，或者合資格攞傷殘津貼」，同其他兩項一樣用「我」做主語。
 - Wording: "Siblings or disability" now reads "I support siblings, or am eligible for Disability Allowance", matching the other two items.
 - 新增：2025/26 填咗下一年度預估、而預計應課稅入息實額低過今年九成時，提示可能符合申請緩繳暫繳稅（按稅務局 FAQ 嘅 90% 測試，附申請期限同官方連結）。合併評稅、評稅方式改變或者按標準稅率計時唔提示。
