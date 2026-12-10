@@ -188,7 +188,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 | 情況 | 現有限制 |
 | --- | --- |
-| 複雜租約組合 | 已支援不重疊的租約分段。若同時有僱主住所、重疊租期或婚姻變動涉及額外扣除等，須先按法例核實實際可扣除額，再用「已核實可扣除租金」輸入。 |
+| 複雜租約組合 | 年中搬屋可用「＋ 再加一份租約」逐份輸入不重疊的租約。若同時有僱主住所、重疊租期或婚姻變動涉及額外扣除等，須先按法例核實實際可扣除額，再在「特殊情況」直接輸入已確認的可扣租金。 |
 | 婚姻變動的特殊申索 | 年中結婚、離婚、分居及喪偶的本人評稅已支援；符合資格的年內結婚夫婦亦可比較分開與合併評稅。離婚、分居及喪偶涉及前配偶的跨人申索及複雜聯合評稅，仍須另行核實，未提供完整自動最佳化。 |
 | 一次性入息追溯評稅 | 網頁支援 2020/21 至 2026/27 的單年度計算；尚未支援跨年度追溯評稅，合資格補發薪金、約滿酬金及離職／退休款項可參考[官方追溯評稅工具](https://www.ird.gov.hk/eng/ese/st_comp_2025_26/stc.htm)（一般最多 36 個月，須符合條件；部分僱主住所情況不適用）。 |
 | 特殊及跨境入息 | 可輸入已確定的應評稅金額，但不會自動判斷股份期權、RSU、股份獎勵的納稅時點及估值，或離職補償、遣散費、長期服務金的免稅部分；亦不支援受僱來源判斷、按日數分攤、海外入息豁免及雙重課稅寬免。 |
@@ -406,7 +406,7 @@ The calculator compares assessment methods and eligible claim allocations under 
 
 | Situation | Current limitation |
 | --- | --- |
-| Complex tenancy combinations | Sequential non-overlapping tenancies are supported. Where employer housing, overlapping leases or additional elections during a marital change complicate eligibility, independently verify the actual allowable deduction and use the verified rent input. |
+| Complex tenancy combinations | Moving during the year: add each non-overlapping tenancy with "+ Add another tenancy". Where employer housing, overlapping leases or additional elections during a marital change complicate eligibility, independently verify the actual allowable deduction and enter it under special cases. |
 | Special claims during marital transitions | Individual computation for marriage, divorce, separation and widowhood during the year is supported, as is comparison of separate and joint assessment for eligible newly married couples. Complex cross-spouse claims or joint assessment involving divorce, separation or widowhood still require separate verification and are not fully automated. |
 | Lump sum relating back | Single-year computations support 2020/21 through 2026/27. Cross-year relating-back computations are not yet supported. Consult the [official tool](https://www.ird.gov.hk/eng/ese/st_comp_2025_26/stc.htm) for qualifying back pay, gratuities and termination or retirement awards (normally up to 36 months, subject to eligibility; some employer-housing cases are excluded). |
 | Special and cross-border income | Enter taxable amounts already determined. The calculator does not determine taxable timing or valuation of share options, RSUs or awards; exempt portions of termination, severance or long-service payments; employment source, time apportionment, offshore exemptions or double-tax relief. |

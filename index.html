@@ -284,16 +284,17 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
        <small id="eligibleRentHint"></small>
       </div>
       <p class="note bothOnly" data-t="n_both">你兩樣都剔咗：租金只計未買樓之前嘅月份，請填買樓前合資格嘅租金同月數。</p>
-      <div class="row"><label for="d_rent"><span data-t="l_rentamt">成份租約課稅年度內嘅租金</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small id="rentHint"></small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_rent" inputmode="numeric"></div>
+      <div class="row"><label for="d_rent"><span data-t="l_rentamt">今年成份租約嘅租金</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small id="rentHint"></small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_rent" inputmode="numeric"></div>
         <div class="tip" hidden data-h="t_rent"><ul><li>填成份租約喺課稅年度內嘅租金，唔係你嗰份；上限會按租客人數同月數自動攤分。</li><li>要有書面兼打咗釐印嘅租約，單位係你嘅主要居所。上限 100,000 按租咗嘅月數同租客人數攤分；夫婦同住只計一份上限，可以協議點分，呢度會揀最慳稅嘅分法。</li><li>以下期間嘅租金唔扣得：你或者另一半持有香港住宅物業、住公屋、向屋企人或者自己控制嘅公司租、僱主提供或者資助住屋。</li><li>年中買樓搬入：租金只計買樓之前嘅月份，之後計供樓利息，兩樣可以同一年扣。</li><li>額外 20,000 只限同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女連續同住最少 6 個月（稅務局局長可以接納較短期間）；租金同供樓利息嘅額外扣除加埋，一世最多用 19 個課稅年度。</li></ul><a href="https://www.ird.gov.hk/eng/tax/budget/eg_domestic_rent.htm" target="_blank" rel="noopener">租金計算例子 ↗</a><a href="https://www.ird.gov.hk/eng/tax/eg_ahli.htm" target="_blank" rel="noopener">年中由租轉供例子 ↗</a><a href="https://www.ird.gov.hk/chi/faq/adc.htm" target="_blank" rel="noopener">額外扣除 ↗</a></div></div>
-      <div class="row mOnly"><div class="lb"><span data-t="l_rwho">租約上嘅租客</span></div><div class="seg" role="group" id="rWhoSeg" style="justify-self:end"><button data-v="a" aria-pressed="true" data-t="w_a">你</button><button data-v="s" aria-pressed="false" data-t="w_s">另一半</button><button data-v="b" aria-pressed="false" data-t="w_b">兩個都係</button></div></div>
+      <div class="row" id="rMore"><label for="h_m"><span data-t="l_hm">今年租咗幾多個月</span><small data-t="h_hm">唔填當 12 個月；上限按月數攤分</small></label><div class="money"><input autocomplete="off" id="h_m" inputmode="decimal" placeholder="12"></div></div>
+      <div class="row"><div class="lb"><span data-t="l_ro">租約上仲有幾多個其他租客？</span><small data-t="h_oth">只計租約上簽咗名嘅人，唔計你同另一半；冇就 0</small></div><div class="step" data-k="h_ro"></div></div>
+      <div class="row mOnly"><div class="lb"><span data-t="l_rwho">租約由邊個簽？</span></div><div class="seg" role="group" id="rWhoSeg" style="justify-self:end"><button data-v="a" aria-pressed="true" data-t="w_a">你</button><button data-v="s" aria-pressed="false" data-t="w_s">另一半</button><button data-v="b" aria-pressed="false" data-t="w_b">兩個都係</button></div></div>
+      <div id="leaseFields" hidden><p class="hint" id="leaseHint"></p><div id="leaseList"></div><p id="leaseResult" class="hint"></p></div>
+      <div class="row" id="leaseAddRow"><button type="button" class="chip" id="leaseAdd"></button></div>
       <div class="row"><label for="d_kidlive"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月（或獲稅務局接納較短期間）；合資格上限最多加 20,000</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="d_kidlive"></div></div><div class="row mOnly kidElectionRow" hidden><label for="kidElectionRent" class="kidElectionLabel"></label><select class="overlap-select" id="kidElectionRent" autocomplete="off"><option value="both"></option><option value="self"></option><option value="spouse"></option></select></div>
-      <details class="more" id="rentOther"><summary data-t="rentOtherT">其他情況：租唔夠 12 個月、有其他租客、年中搬屋、已知道可扣金額</summary>
-      <details class="more" id="rMore"><summary data-t="l_more">租咗唔夠 12 個月？</summary>
-       <div class="row"><label for="h_m"><span data-t="l_hm">課稅年度內租咗幾多個月</span><small data-t="h_hm">上限按月數攤分</small></label><div class="money"><input autocomplete="off" id="h_m" inputmode="decimal" placeholder="12"></div></div>
-      </details>
-      <div class="row"><div class="lb"><span data-t="l_ro">其他租客人數</span><small data-t="h_oth">唔計你同另一半；冇就 0</small></div><div class="step" data-k="h_ro"></div></div>
-      <details class="more" id="leaseMore"><summary id="leaseTitle"></summary><div class="row"><label for="leaseMode" id="leaseModeLabel"></label><select autocomplete="off" id="leaseMode" class="overlap-select"></select></div><p class="hint" id="leaseHint"></p><div id="leaseFields" hidden><div id="leaseList"></div><p id="leaseResult" class="hint"></p><button type="button" class="chip" id="leaseAdd"></button></div><div id="rentActualRow" class="row" hidden><label for="rentActual" id="rentActualLabel"></label><div class="money"><span>HK$</span><input autocomplete="off" id="rentActual" inputmode="numeric"></div></div><div class="row mOnly" id="rentFixedRow" hidden><label for="rentFixed" id="rentFixedLabel"></label><div class="chk"><input type="checkbox" autocomplete="off" id="rentFixed"></div></div><div class="row mOnly" id="rentFixedAmountRow" hidden><label for="rentActualSelf" id="rentActualSelfLabel"></label><div class="money"><span>HK$</span><input autocomplete="off" id="rentActualSelf" inputmode="numeric"></div></div><p class="hint" id="rentFixedHint" hidden></p></details>
+      <details class="more" id="rentOther"><summary data-t="rentOtherT">特殊情況：已經知道可以扣幾多</summary>
+       <div class="row"><label for="rentManual"><span id="rentManualLabel"></span><small id="rentManualHint"></small></label><div class="chk"><input type="checkbox" autocomplete="off" id="rentManual"></div></div>
+       <div id="rentActualRow" class="row" hidden><label for="rentActual" id="rentActualLabel"></label><div class="money"><span>HK$</span><input autocomplete="off" id="rentActual" inputmode="numeric"></div></div><div class="row mOnly" id="rentFixedRow" hidden><label for="rentFixed" id="rentFixedLabel"></label><div class="chk"><input type="checkbox" autocomplete="off" id="rentFixed"></div></div><div class="row mOnly" id="rentFixedAmountRow" hidden><label for="rentActualSelf" id="rentActualSelfLabel"></label><div class="money"><span>HK$</span><input autocomplete="off" id="rentActualSelf" inputmode="numeric"></div></div><p class="hint" id="rentFixedHint" hidden></p>
       </details>
      </div></div>
     <div class="it"><button type="button" class="tg" data-on="tvc" aria-pressed="false"><span class="bx"></span><span class="tt" data-t="i_tvc">我有供 TVC 或者買延期年金</span><small data-t="ih_tvc">強積金以外、寫明「可扣稅」嘅自願供款或者年金保單</small></button>
@@ -717,12 +718,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       l_vhper: '每位受保人的全年保费',
       h_vhper: '按实付合资格保费；每位受保人、每位申索人上限 8,000',
       vhAdd: '＋ 添加受保人',
-      l_hm: '课税年度内租了几个月',
-      h_hm: '上限按月数分摊',
+      l_hm: '本年度租了几个月',
+      h_hm: '不填当 12 个月；上限按月数分摊',
       w_a: '你',
       w_s: '配偶',
       w_b: '两人都是',
-      h_oth: '不计你和配偶；没有就 0',
+      h_oth: '只计租约上签了名的人，不计你和配偶；没有就 0',
       l_vhis: '自愿医保 VHIS 保费',
       h_vhis: '每位受保人上限 8,000',
       t_vhis:
@@ -733,12 +734,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       rentEligible: '合资格月份实付租金（整份租约）',
       monthsEligible: '合资格租住月数',
       rentPeriodNote: '排除你或配偶获雇主提供住所或报销租金的月份。留空时使用栏内的估算值。',
-      l_rentamt: '整份租约课税年度内的租金',
+      l_rentamt: '本年度整份租约的租金',
       l_hwho: '业主',
-      l_rwho: '租约上的租客',
+      l_rwho: '租约由谁签署？',
       l_ho: '其他联名业主人数',
-      l_ro: '其他租客人数',
-      l_more: '租住不足 12 个月？',
+      l_ro: '租约上还有几名其他租客？',
       n_both: '你两项都勾选了：租金只计买房之前的月份，请填写买房前合资格的租金及月数。',
       t_hli:
         '<ul><li>填整笔房贷的利息，不是你那一份；联名业主会自动分摊。</li><li>自住、向认可机构借的房贷。联名业主按业权分摊利息和上限（默认平均分，可填写实际业权）；一生最多 20 个课税年度。</li><li>上限不按月数分摊：年中才买房，仍用全年上限。</li><li>业主配偶没有应课税收入时，可提名你申请。</li><li>额外 20,000 只限与 2023 年 10 月 25 日或之后出生、未满 18 岁的子女连续同住最少 6 个月（税务局局长可接纳较短期间）；租金和房贷利息的额外扣除合计一生最多 19 个课税年度。</li></ul>' +
@@ -947,12 +947,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       l_vhper: 'Annual premium for each insured person',
       h_vhper: 'Actual qualifying premiums paid; cap HK$8,000 per insured person, per claimant',
       vhAdd: '+ Add insured person',
-      l_hm: 'Months rented in the tax year',
-      h_hm: 'The cap is pro-rated by months',
+      l_hm: 'Months rented this tax year',
+      h_hm: 'Blank means 12; the cap is pro-rated by months',
       w_a: 'You',
       w_s: 'Spouse',
       w_b: 'Both',
-      h_oth: 'Not counting you or your spouse; 0 if none',
+      h_oth: 'Only people named on the agreement, not you or your spouse; 0 if none',
       l_vhis: 'VHIS premiums',
       h_vhis: 'Cap 8,000 per insured person',
       t_vhis:
@@ -963,12 +963,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       rentEligible: 'Rent paid for eligible months (all tenants)',
       monthsEligible: 'Eligible months rented',
       rentPeriodNote: 'Exclude months when either spouse received employer housing or rent reimbursement. Blank fields use the estimates shown.',
-      l_rentamt: 'Rent for the whole tenancy in the tax year',
+      l_rentamt: 'Rent for the whole tenancy this tax year',
       l_hwho: 'Owner(s)',
-      l_rwho: 'Named tenant(s)',
+      l_rwho: 'Who signed the tenancy?',
       l_ho: 'Other joint owners',
-      l_ro: 'Other tenants',
-      l_more: 'Rented for less than 12 months?',
+      l_ro: 'Other tenants on the agreement?',
       n_both:
         'You ticked both: rent counts only for the months before you bought. Enter the eligible rent and months before purchase.',
       t_hli:
@@ -1510,9 +1509,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const hx = () => HX[S.lang] || HX.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{hbTitle:HX[lg].title,hbIntro:HX[lg].intro,hbRent:HX[lg].rent,hbLink:HX[lg].link,spDis:HX[lg].dis});
   const EXTRA = {
-    yue:{exprHint:'可以打算式，例如 35000*13 或 30000*12+50000',hliOtherT:'其他情況：有其他聯名業主、業權唔平均、部分出租、已知道可扣金額',rentOtherT:'其他情況：租唔夠 12 個月、有其他租客、年中搬屋、已知道可扣金額',resTitle:'部分出租，或者唔係全部自住？',resLabel:'用作自己居所嘅比例',resHint:'只有自住部分嘅利息可以扣；留空當 100%。例如一半出租就填 50',tvcOnly:'可扣稅自願性供款（TVC）',qdapOnly:'合資格延期年金保費',qdapHint:'夫婦可以協議分配；先扣各自 TVC',shareTitle:'各業主嘅業權比例唔一樣？',shareA:'你嘅業權比例',shareS:'另一半嘅業權比例',shareHint:'留空按業主數目平均分配（無其他業主時，自動計餘額）',shareError:'請核對業權比例：每位業主須大於 0%，有其他業主時須留有餘額；冇其他業主時總和須等於 100%。',vhis:'受保人須持香港身份證；未滿 11 歲而冇身份證嘅受保人，出生或被領養時須有一位親生或養父母持香港身份證。子女及兄弟姊妹須未滿 18 歲、18 至未滿 25 歲全日制讀書，或年滿 18 歲但因傷殘無法工作；父母及祖父母須滿 55 歲或合資格攞傷殘津貼。',ann:'每人上限 60,000，先扣自己嘅 TVC，再分配夫婦合資格年金保費。TVC 唔可以轉俾另一半。舊版合計金額保留喺 TVC 欄，請按實際金額拆開。',hli:'分權共有可喺「各業主嘅業權比例唔一樣？」填實際比例；只應申索自己符合資格嘅貸款利息。',stdOne:'部分家庭成員按標準稅率計；免稅額只對按累進稅率計嘅部分有作用。',care:'已比較標記為重複嘅長者院費同供養免稅額；按家庭稅額選較低方案。'},
-    hans:{exprHint:'可以输入算式，例如 35000*13 或 30000*12+50000',hliOtherT:'其他情况：有其他联名业主、业权不均等、部分出租、已知可扣金额',rentOtherT:'其他情况：租不满 12 个月、有其他租客、年中搬家、已知可扣金额',resTitle:'部分出租，或不是全部自住？',resLabel:'用作自己居所的比例',resHint:'只有自住部分的利息可以扣除；留空按 100%。例如一半出租就填 50',tvcOnly:'可扣税自愿性供款（TVC）',qdapOnly:'合资格延期年金保费',qdapHint:'夫妻可协议分配；先扣各自 TVC',shareTitle:'各业主的业权比例不一样？',shareA:'你的业权比例',shareS:'配偶的业权比例',shareHint:'留空按业主人数平均分配（无其他业主时自动计算余额）',shareError:'请核对业权比例：每位业主须大于 0%，有其他业主时须留有余额；无其他业主时合计须等于 100%。',vhis:'受保人须持香港身份证；未满 11 岁且没有身份证的受保人，出生或被领养时须有一位亲生或养父母持香港身份证。子女及兄弟姐妹须未满 18 岁、18 至未满 25 岁全日制就读，或年满 18 岁但因残疾无法工作；父母及祖父母须年满 55 岁或符合伤残津贴资格。',ann:'每人上限 60,000，先扣自己的 TVC，再分配夫妻合资格年金保费。TVC 不可转给配偶。旧版合计金额保留在 TVC 栏，请按实际金额拆分。',hli:'分权共有可在「各业主的业权比例不一样？」填写实际比例；只应申索自己符合资格的贷款利息。',stdOne:'部分家庭成员按标准税率计算；免税额只对按累进税率计算的部分有效。',care:'已比较标记为重复的长者院费及供养免税额，按家庭税额选择较低方案。'},
-    en:{exprHint:'Sums work too, e.g. 35000*13 or 30000*12+50000',hliOtherT:'Other cases: other co-owners, unequal shares, part let, known deductible amount',rentOtherT:'Other cases: under 12 months, other tenants, moved home, known deductible amount',resTitle:'Part of the home let, or not all used as your home?',resLabel:'Share used as your own residence',resHint:'Only interest on the part you live in is deductible; blank means 100%. Half let out: enter 50',tvcOnly:'Tax-deductible voluntary contributions (TVC)',qdapOnly:'Qualifying deferred annuity premiums',qdapHint:'Spouses may allocate premiums; own TVC takes priority',shareTitle:'Owners hold unequal shares?',shareA:'Your ownership share',shareS:'Spouse’s ownership share',shareHint:'Blank = equal shares (remaining share if no other owners)',shareError:'Check ownership shares: each owner must have a positive share; leave a remainder for other owners, or total 100% if there are none.',vhis:'The insured must hold an HKID; for a child under 11 without one, a natural or adoptive parent must have held an HKID at birth or adoption. Children and siblings must be under 18, aged 18–24 in full-time education, or aged 18+ and unable to work due to disability; parents and grandparents must be 55 or older or eligible for Disability Allowance.',ann:'The individual cap is 60,000: deduct own TVC first, then allocate qualifying annuity premiums between spouses. TVC is not transferable. Old combined figures remain in the TVC field; split them according to actual payments.',hli:'For tenants in common, enter actual shares under “Owners hold unequal shares?”. Claim only interest for which you qualify.',stdOne:'Some household members use standard rates; allowances only affect those taxed at progressive rates.',care:'Marked overlapping elderly expenses and parent allowances were compared to select the lower household tax.'}
+    yue:{exprHint:'可以打算式，例如 35000*13 或 30000*12+50000',hliOtherT:'其他情況：有其他聯名業主、業權唔平均、部分出租、已知道可扣金額',rentOtherT:'特殊情況：已經知道可以扣幾多',resTitle:'部分出租，或者唔係全部自住？',resLabel:'用作自己居所嘅比例',resHint:'只有自住部分嘅利息可以扣；留空當 100%。例如一半出租就填 50',tvcOnly:'可扣稅自願性供款（TVC）',qdapOnly:'合資格延期年金保費',qdapHint:'夫婦可以協議分配；先扣各自 TVC',shareTitle:'各業主嘅業權比例唔一樣？',shareA:'你嘅業權比例',shareS:'另一半嘅業權比例',shareHint:'留空按業主數目平均分配（無其他業主時，自動計餘額）',shareError:'請核對業權比例：每位業主須大於 0%，有其他業主時須留有餘額；冇其他業主時總和須等於 100%。',vhis:'受保人須持香港身份證；未滿 11 歲而冇身份證嘅受保人，出生或被領養時須有一位親生或養父母持香港身份證。子女及兄弟姊妹須未滿 18 歲、18 至未滿 25 歲全日制讀書，或年滿 18 歲但因傷殘無法工作；父母及祖父母須滿 55 歲或合資格攞傷殘津貼。',ann:'每人上限 60,000，先扣自己嘅 TVC，再分配夫婦合資格年金保費。TVC 唔可以轉俾另一半。舊版合計金額保留喺 TVC 欄，請按實際金額拆開。',hli:'分權共有可喺「各業主嘅業權比例唔一樣？」填實際比例；只應申索自己符合資格嘅貸款利息。',stdOne:'部分家庭成員按標準稅率計；免稅額只對按累進稅率計嘅部分有作用。',care:'已比較標記為重複嘅長者院費同供養免稅額；按家庭稅額選較低方案。'},
+    hans:{exprHint:'可以输入算式，例如 35000*13 或 30000*12+50000',hliOtherT:'其他情况：有其他联名业主、业权不均等、部分出租、已知可扣金额',rentOtherT:'特殊情况：已知道可扣多少',resTitle:'部分出租，或不是全部自住？',resLabel:'用作自己居所的比例',resHint:'只有自住部分的利息可以扣除；留空按 100%。例如一半出租就填 50',tvcOnly:'可扣税自愿性供款（TVC）',qdapOnly:'合资格延期年金保费',qdapHint:'夫妻可协议分配；先扣各自 TVC',shareTitle:'各业主的业权比例不一样？',shareA:'你的业权比例',shareS:'配偶的业权比例',shareHint:'留空按业主人数平均分配（无其他业主时自动计算余额）',shareError:'请核对业权比例：每位业主须大于 0%，有其他业主时须留有余额；无其他业主时合计须等于 100%。',vhis:'受保人须持香港身份证；未满 11 岁且没有身份证的受保人，出生或被领养时须有一位亲生或养父母持香港身份证。子女及兄弟姐妹须未满 18 岁、18 至未满 25 岁全日制就读，或年满 18 岁但因残疾无法工作；父母及祖父母须年满 55 岁或符合伤残津贴资格。',ann:'每人上限 60,000，先扣自己的 TVC，再分配夫妻合资格年金保费。TVC 不可转给配偶。旧版合计金额保留在 TVC 栏，请按实际金额拆分。',hli:'分权共有可在「各业主的业权比例不一样？」填写实际比例；只应申索自己符合资格的贷款利息。',stdOne:'部分家庭成员按标准税率计算；免税额只对按累进税率计算的部分有效。',care:'已比较标记为重复的长者院费及供养免税额，按家庭税额选择较低方案。'},
+    en:{exprHint:'Sums work too, e.g. 35000*13 or 30000*12+50000',hliOtherT:'Other cases: other co-owners, unequal shares, part let, known deductible amount',rentOtherT:'Special cases: deductible amount already known',resTitle:'Part of the home let, or not all used as your home?',resLabel:'Share used as your own residence',resHint:'Only interest on the part you live in is deductible; blank means 100%. Half let out: enter 50',tvcOnly:'Tax-deductible voluntary contributions (TVC)',qdapOnly:'Qualifying deferred annuity premiums',qdapHint:'Spouses may allocate premiums; own TVC takes priority',shareTitle:'Owners hold unequal shares?',shareA:'Your ownership share',shareS:'Spouse’s ownership share',shareHint:'Blank = equal shares (remaining share if no other owners)',shareError:'Check ownership shares: each owner must have a positive share; leave a remainder for other owners, or total 100% if there are none.',vhis:'The insured must hold an HKID; for a child under 11 without one, a natural or adoptive parent must have held an HKID at birth or adoption. Children and siblings must be under 18, aged 18–24 in full-time education, or aged 18+ and unable to work due to disability; parents and grandparents must be 55 or older or eligible for Disability Allowance.',ann:'The individual cap is 60,000: deduct own TVC first, then allocate qualifying annuity premiums between spouses. TVC is not transferable. Old combined figures remain in the TVC field; split them according to actual payments.',hli:'For tenants in common, enter actual shares under “Owners hold unequal shares?”. Claim only interest for which you qualify.',stdOne:'Some household members use standard rates; allowances only affect those taxed at progressive rates.',care:'Marked overlapping elderly expenses and parent allowances were compared to select the lower household tax.'}
   };
   for(const lg of ['hans','en']) Object.assign(T[lg],EXTRA[lg]);
   for(const lg of ['yue','hans','en']) {D[lg].de.tvc=EXTRA[lg].tvcOnly;D[lg].de.qdap=EXTRA[lg].qdapOnly;}
@@ -2419,7 +2418,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     }
     rentRow.classList.remove('hide');
     $('rMore').hidden = false;
-    if (exactRent && !rentRow.dataset.exact) openUp($('rMore'));
     rentRow.dataset.exact = exactRent ? '1' : '';
     const rentHint = rent ? l.homeH(rent.hh) : '';
     $('rentHint').textContent = exactRent ? '' : rentHint;
@@ -2460,7 +2458,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('actualReconfirm').hidden=!staleActual; $('actualReconfirm').textContent=sw[1];
     if(staleActual) $('rSub').textContent+=' '+sw[0];
     // A mid-year marriage needs a verified rent or interest figure: open the panel that takes it.
-    if(S.mar==='married'&&S.partMarriage){if(rent&&!rent.manualActual)openUp($('leaseMore'));if(r.home?.hli&&!r.home.hli.manualActual)openUp($('hliDirectMore'));}
+    if(S.mar==='married'&&S.partMarriage){if(rent&&!rent.manualActual)openUp($('rentManual'));if(r.home?.hli&&!r.home.hli.manualActual)openUp($('hliDirectMore'));}
     if(S.mar!=='married'&&S.on_vhis&&(S.vh||[]).some(v=>v.jointOwner==='s'&&num(v,'jointTotal')>0)) $('rSub').textContent+=' '+({yue:'只屬另一半嘅聯名醫保保費已排除。',hans:'仅属于配偶的联名医保保费已排除。',en:'Spouse-only joint VHIS premiums are excluded.'})[S.lang];
     if(r.careLimit) $('rSub').textContent += ' '+l.careLimit;
     if(r.approx&&!bad.length) $('rSub').textContent += ' '+hx().approx;
@@ -2738,9 +2736,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   }
   function advancedWords(){
     return ({
-      yue:{title:'年中搬屋／多份租約？',mode:'租金計算方式',simple:'單一租約（預設）',segments:'按租約分段',actual:'已核實可扣除租金',hint:'填不重疊期間、完整租約嘅合資格租金及其他租客。婚姻變動按婚前、同住及分居後分段，填本人合法申索比例。複雜僱主住所或額外扣除請用已核實金額。',months:'合約期月數',rent:'全份租約合資格租金',other:'其他租客',who:'租約上嘅租客',a:'本人',s:'另一半',b:'兩位',claim:'本人申索比例（%）',add:'新增期間',del:'移除',actualLabel:'已按法例核實嘅最終住宅租金扣除（本人／夫婦合計）',invalid:'請核對租約資料、申索比例及全年上限。期間不可重疊或超過12個月；有僱主住所或婚姻變動兼額外扣除請用已核實金額。',marTitle:'年中結婚、離婚、分居或喪偶？',marLabel:'今年婚姻狀況有冇變？',marOpts:['冇變','年中結婚（只計你自己）','年中離婚','年中分居','年中喪偶'],mpa:'今年仍然申索已婚人士免稅額',mpaHint:'一般要另一半全年冇須課稅入息。唔肯定就唔好剔，先問稅務局。',marHint:'只計你自己嘅稅，變動嗰年唔可以申索單親免稅額。想計埋另一半或者合併評稅，請喺上面揀「已婚」。喪偶等特殊情況請向稅務局核實。'},
-      hans:{title:'年中搬家／多份租约？',mode:'租金计算方式',simple:'单一租约（默认）',segments:'按租约分段',actual:'已核实可扣除租金',hint:'填写不重叠期间、整份租约的合资格租金及其他租客。婚姻变动按婚前、同住及分居后分段，填写本人合法申索比例。复杂雇主住所或额外扣除请使用已核实金额。',months:'合同期月数',rent:'整份租约合资格租金',other:'其他租客',who:'租约上的租客',a:'本人',s:'配偶',b:'双方',claim:'本人申索比例（%）',add:'新增期间',del:'移除',actualLabel:'已按法例核实的最终住宅租金扣除（本人／夫妻合计）',invalid:'请核对租约资料、申索比例及全年上限。期间不可重叠或超过12个月；有雇主住所或婚姻变动兼额外扣除请使用已核实金额。',marTitle:'年中结婚、离婚、分居或丧偶？',marLabel:'今年婚姻状况有没有变？',marOpts:['没有变','年中结婚（只计你自己）','年中离婚','年中分居','年中丧偶'],mpa:'今年仍申索已婚人士免税额',mpaHint:'一般要求配偶全年没有须课税收入。不确定就不要勾，先问税务局。',marHint:'只计算你自己的税，变动当年不能申索单亲免税额。想一并计算配偶或合并评税，请在上面选「已婚」。丧偶等特殊情况请向税务局核实。'},
-      en:{title:'Moved home / multiple tenancies?',mode:'Rent calculation method',simple:'Single tenancy (default)',segments:'Tenancy segments',actual:'Verified rent deduction',hint:'Enter non-overlapping periods, eligible rent for the whole tenancy and other tenants. For marital changes split pre-marriage, cohabiting and post-separation periods, and enter your lawful claim share. Use the verified amount for complex employer housing or additional elections.',months:'Contract months',rent:'Eligible rent for whole tenancy',other:'Other tenants',who:'Tenants on agreement',a:'Self',s:'Spouse',b:'Both',claim:'Your claim share (%)',add:'Add period',del:'Remove',actualLabel:'Verified final domestic rent deduction (individual / household total)',invalid:'Check tenancy periods, claim shares and annual ceiling. Periods must not overlap or exceed 12 months; use a verified amount for employer housing or additional elections with marital changes.',marTitle:'Married, divorced, separated or widowed during the year?',marLabel:'Did your marital status change this year?',marOpts:['No change','Married during the year (you only)','Divorced during the year','Separated during the year','Widowed during the year'],mpa:'I still claim the married person’s allowance this year',mpaHint:'Usually only if your spouse had no taxable income all year. If unsure, leave it unticked and ask the IRD.',marHint:'Only your own tax is worked out, with no single parent allowance in the year of the change. To include your spouse or joint assessment, choose “Married” above. Check special cases such as widowhood with the IRD.'}
+      yue:{addFirst:'＋ 年中搬屋？再加一份租約',add:'＋ 再加一份租約',lease:'租約 ',hint:'每份租約填今年嗰段時間：時間唔可以重疊，加埋唔可以超過 12 個月。上限按每份租約嘅月數攤分，再合計。',partialHint:'年中結婚、離婚或者分居：按婚前、同住、分居後分開填，每份填你可以申索嘅比例。',months:'今年喺呢份租約住咗幾多個月',rent:'呢段時間成份租約嘅租金',other:'租約上仲有幾多個其他租客',who:'租約由邊個簽',a:'你',s:'另一半',b:'兩個都係',claim:'你可以申索嘅比例（%）',del:'刪除呢份租約',manual:'直接填已確認嘅可扣租金',manualHint:'例如稅務局已經評過，或者有公司住所、年中結婚等計算機計唔到嘅情況。剔咗就唔再用上面嘅租金計。',actualLabel:'已確認嘅可扣租金（你一個人，或者兩夫婦合計）',invalid:'請核對租約：時間唔可以重疊或者超過 12 個月，比例要填 0–100。有公司住所，或者年中婚姻變動兼同仔女住，請喺「特殊情況」直接填已確認嘅可扣租金。',marTitle:'年中結婚、離婚、分居或喪偶？',marLabel:'今年婚姻狀況有冇變？',marOpts:['冇變','年中結婚（只計你自己）','年中離婚','年中分居','年中喪偶'],mpa:'今年仍然申索已婚人士免稅額',mpaHint:'一般要另一半全年冇須課稅入息。唔肯定就唔好剔，先問稅務局。',marHint:'只計你自己嘅稅，變動嗰年唔可以申索單親免稅額。想計埋另一半或者合併評稅，請喺上面揀「已婚」。喪偶等特殊情況請向稅務局核實。'},
+      hans:{addFirst:'＋ 年中搬家？再加一份租约',add:'＋ 再加一份租约',lease:'租约 ',hint:'每份租约填写本年度的那段时间：时间不可重叠，合计不可超过 12 个月。上限按每份租约的月数分摊，再合计。',partialHint:'年中结婚、离婚或分居：按婚前、同住、分居后分开填写，每份填写你可以申索的比例。',months:'本年度在这份租约住了几个月',rent:'这段时间整份租约的租金',other:'租约上还有几名其他租客',who:'租约由谁签署',a:'你',s:'配偶',b:'双方',claim:'你可以申索的比例（%）',del:'删除这份租约',manual:'直接填写已确认的可扣租金',manualHint:'例如税务局已经评定，或有公司宿舍、年中结婚等计算器算不了的情况。勾选后不再用上面的租金计算。',actualLabel:'已确认的可扣租金（你个人，或夫妻合计）',invalid:'请核对租约：时间不可重叠或超过 12 个月，比例须为 0–100。有公司宿舍，或年中婚姻变动兼与子女同住，请在「特殊情况」直接填写已确认的可扣租金。',marTitle:'年中结婚、离婚、分居或丧偶？',marLabel:'今年婚姻状况有没有变？',marOpts:['没有变','年中结婚（只计你自己）','年中离婚','年中分居','年中丧偶'],mpa:'今年仍申索已婚人士免税额',mpaHint:'一般要求配偶全年没有须课税收入。不确定就不要勾，先问税务局。',marHint:'只计算你自己的税，变动当年不能申索单亲免税额。想一并计算配偶或合并评税，请在上面选「已婚」。丧偶等特殊情况请向税务局核实。'},
+      en:{addFirst:'+ Moved this year? Add another tenancy',add:'+ Add another tenancy',lease:'Tenancy ',hint:'Enter each tenancy for its part of this tax year: periods must not overlap or add up to more than 12 months. The cap is pro-rated by each tenancy\'s months, then added up.',partialHint:'Married, divorced or separated during the year: enter the periods before, during and after separately, each with the share you can claim.',months:'Months in this tenancy this year',rent:'Rent for the whole tenancy in this period',other:'Other tenants on the agreement',who:'Who signed the tenancy',a:'You',s:'Spouse',b:'Both',claim:'Share you can claim (%)',del:'Remove this tenancy',manual:'Enter a confirmed deductible amount',manualHint:'For example, already assessed by the IRD, or employer housing or a mid-year marriage that the calculator cannot work out. When ticked, the rent above is not used.',actualLabel:'Confirmed deductible rent (you alone, or the couple together)',invalid:'Check the tenancies: periods must not overlap or exceed 12 months, and shares must be 0–100. With employer housing, or a marital change plus a child at home, tick \'Enter a confirmed deductible amount\' under special cases.',marTitle:'Married, divorced, separated or widowed during the year?',marLabel:'Did your marital status change this year?',marOpts:['No change','Married during the year (you only)','Divorced during the year','Separated during the year','Widowed during the year'],mpa:'I still claim the married person’s allowance this year',mpaHint:'Usually only if your spouse had no taxable income all year. If unsure, leave it unticked and ask the IRD.',marHint:'Only your own tax is worked out, with no single parent allowance in the year of the change. To include your spouse or joint assessment, choose “Married” above. Check special cases such as widowhood with the IRD.'}
     })[S.lang];
   }
   function officialWords(){return ({yue:{spdd:'另一半合資格申索傷殘受養人免稅額',rentFixed:'按已協議申索金額計算（選填）',rentSelf:'本人已核實申索額',rentHint:'另一半申索餘額；唔剔就繼續自動慳稅分配。',hliTitle:'已知道可扣除嘅供樓利息？',hliMode:'直接輸入已核實扣除額',hliSelf:'本人合資格扣除',hliSp:'另一半合資格扣除',hliHint:'只填已按業權、法定上限及提名核實嘅最終扣除額，唔係整筆利息。唔會重新分配俾另一半。',invalid:'請核對已核實供樓利息扣除額同資格；改動資料後須重新輸入確認。',spFact:'另一半合資格攞傷殘津貼（按評稅方式計個人或受養人免稅額）',married:'已婚（全年或年內結婚）',single:'單身／分居／離婚／喪偶',yearNote:'如年內結婚且合資格合併評稅，選已婚並填兩位全年入息；租金用已核實申索額分開婚前及婚後資格。'},hans:{spdd:'配偶合资格申索伤残受养人免税额',rentFixed:'按已协商申索金额计算（选填）',rentSelf:'本人已核实申索额',rentHint:'配偶申索余额；不勾选则继续自动节税分配。',hliTitle:'已知道可扣除的房贷利息？',hliMode:'直接输入已核实扣除额',hliSelf:'本人合资格扣除',hliSp:'配偶合资格扣除',hliHint:'只填已按业权、法定上限及提名核实的最终扣除额，不是整笔利息。不会重新分配给配偶。',invalid:'请核对已核实房贷利息扣除额及资格；修改资料后须重新输入确认。',spFact:'配偶符合伤残津贴资格（按评税方式计个人或受养人免税额）',married:'已婚（全年或年内结婚）',single:'单身／分居／离婚／丧偶',yearNote:'若年内结婚且符合合并评税资格，选已婚并填两人全年收入；租金用已核实申索额区分婚前及婚后资格。'},en:{spdd:'Spouse qualifies for disabled dependant allowance',rentFixed:'Use agreed claim amounts (optional)',rentSelf:'Your verified claim',rentHint:'The spouse claims the balance. Leave unchecked for automatic lawful optimisation.',hliTitle:'Know your allowable home loan interest?',hliMode:'Enter verified deduction directly',hliSelf:'Your qualifying deduction',hliSp:'Spouse’s qualifying deduction',hliHint:'Enter the final allowable deduction after ownership, statutory limits and nomination, not the whole loan interest. It will not be reassigned to your spouse.',invalid:'Check the verified home loan interest and eligibility; re-enter to confirm after relevant changes.',spFact:'Spouse qualifies for Disability Allowance (personal or dependant allowance according to assessment)',married:'Married (full or part year)',single:'Single / separated / divorced / widowed',yearNote:'If married during the year and eligible for joint assessment, select Married and enter both full-year incomes. Use verified rent claims to distinguish pre- and post-marriage eligibility.'}})[S.lang];}
@@ -2763,25 +2761,41 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('marChangeTitle').textContent=l.marTitle;$('marChangeLabel').textContent=l.marLabel;$('partialMpaLabel').replaceChildren(Object.assign(document.createElement('span'),{textContent:l.mpa}),Object.assign(document.createElement('small'),{textContent:l.mpaHint}));$('marChangeHint').textContent=l.marHint;$('marChangeHint').hidden=!partial;
     $('marChange').innerHTML=['none','marry','divorce','separate','widow'].map((v,i)=>'<option value="'+v+'">'+l.marOpts[i]+'</option>').join('');
     $('marChange').value=S.marChange||'none';$('partialMpa').checked=!!S.partialMpa;$('partialMpaRow').hidden=!partial;
-    $('leaseTitle').textContent=l.title;$('leaseModeLabel').textContent=l.mode;$('leaseHint').textContent=l.hint;$('leaseAdd').textContent=l.add;$('rentActualLabel').textContent=l.actualLabel;
-    $('leaseMode').innerHTML=['simple','segments','actual'].map(v=>'<option value="'+v+'">'+l[v]+'</option>').join('');
-    $('leaseMode').value=S.leaseMode||'simple';$('leaseFields').hidden=S.leaseMode!=='segments';$('rentActualRow').hidden=S.leaseMode!=='actual';
+    // One tenancy uses the fields above; "+ Add another tenancy" turns them into a list of tenancies, and removing
+    // down to one turns the list back. A confirmed amount (special cases) replaces both.
+    const seg=S.leaseMode==='segments',actual=S.leaseMode==='actual';
+    $('leaseHint').textContent=l.hint+(partial?' '+l.partialHint:'');$('leaseAdd').textContent=seg?l.add:l.addFirst;$('rentActualLabel').textContent=l.actualLabel;
+    $('rentManualLabel').textContent=l.manual;$('rentManualHint').textContent=l.manualHint;$('rentManual').checked=actual;
+    $('leaseFields').hidden=!seg;$('leaseAddRow').hidden=actual;$('rentActualRow').hidden=!actual;
     if(document.activeElement!==$('rentActual')&&!BAD.has($('rentActual'))) $('rentActual').value=S.rentActual??'';
-    const input=(i,k,lab,v,mode)=>'<label style="display:block;margin:5px 0">'+lab+'<span class="money"><input autocomplete="off" inputmode="'+mode+'" data-lease="'+i+'" data-field="'+k+'" value="'+(v==null?'':String(v).replace(/[^0-9.]/g,''))+'"></span></label>';
+    const input=(i,k,lab,v,mode)=>'<label style="display:block;margin:5px 0">'+lab+'<span class="money"><input autocomplete="off" inputmode="'+mode+'" data-lease="'+i+'" data-field="'+k+'" value="'+(v==null||v===''?'':k==='rent'?fIn(String(v).replace(/[^0-9.]/g,'')):String(v).replace(/[^0-9.]/g,''))+'"></span></label>';
     // Keep live field nodes on ordinary sync to avoid losing focus or invalid drafts.
     const signature=JSON.stringify([S.lang,mar,partial,S.leases||[]]);
     const list=$('leaseList');
     if(list.dataset.sig!==signature) keepDrafts(()=>{
-      list.innerHTML=(S.leases||[]).map((row,i)=>'<div class="row" style="display:block;border-bottom:1px solid var(--line);padding-block:8px">'+input(i,'n',l.months,row.n,'decimal')+input(i,'rent',l.rent,row.rent,'decimal')+input(i,'others',l.other,row.others??0,'numeric')+(mar||partial?'<label>'+l.who+'<select autocomplete="off" class="overlap-select" data-lease="'+i+'" data-field="who">'+['a','s','b'].map(v=>'<option value="'+v+'" '+((row.who||'a')===v?'selected':'')+'>'+l[v]+'</option>').join('')+'</select></label>':'')+(partial?input(i,'claim',l.claim,row.claim,'decimal'):'')+'<button class="chip" type="button" data-lease-del="'+i+'">'+l.del+'</button></div>').join('');
+      list.innerHTML=(S.leases||[]).map((row,i)=>'<div class="row" style="display:block;border-bottom:1px solid var(--line);padding-block:8px"><b>'+l.lease+(i+1)+'</b>'+input(i,'n',l.months,row.n,'decimal')+input(i,'rent',l.rent,row.rent,'decimal')+input(i,'others',l.other,row.others??0,'numeric')+(mar||partial?'<label>'+l.who+'<select autocomplete="off" class="overlap-select" data-lease="'+i+'" data-field="who">'+['a','s','b'].map(v=>'<option value="'+v+'" '+((row.who||'a')===v?'selected':'')+'>'+l[v]+'</option>').join('')+'</select></label>':'')+(partial?input(i,'claim',l.claim,row.claim,'decimal'):'')+'<button class="chip" type="button" data-lease-del="'+i+'">'+l.del+'</button></div>').join('');
       list.dataset.sig=signature;
     });
   }
   $('marChange').addEventListener('change',e=>{S.marChange=e.target.value;S.partialMpa=false;S.partialSpouseDd=false;sync();run();});
   $('partialMpa').addEventListener('change',e=>{S.partialMpa=e.target.checked;advancedSync();run();});
   $('partialSpouseDd').addEventListener('change',e=>{S.partialSpouseDd=e.target.checked;run();});
-  $('leaseMode').addEventListener('change',e=>{S.leaseMode=e.target.value;if(S.leaseMode==='segments'&&!S.leases?.length)S.leases=[{n:'',rent:'',others:'0'}];advancedSync();run();});
-  $('leaseAdd').addEventListener('click',()=>{(S.leases=S.leases||[]).push({n:'',rent:'',others:'0'});advancedSync();run();});
-  $('leaseList').addEventListener('click',e=>{const b=e.target.closest('[data-lease-del]');if(!b)return;for(const x of [...BAD])if($('leaseList').contains(x))BAD.delete(x);S.leases.splice(+b.dataset.leaseDel,1);advancedSync();run();});
+  const partialYear=()=>S.mar!=='married'&&S.marChange&&S.marChange!=='none';
+  $('leaseAdd').addEventListener('click',()=>{
+    const who=S.mar==='married'?(S.h_rwho||'a'):'a';
+    if(S.leaseMode!=='segments'){
+      // The tenancy already entered above becomes tenancy 1.
+      S.leases=[{n:S.h_m==null||S.h_m===''?'12':String(S.h_m),rent:S.d_rent??'',others:String(cn(S,'h_ro')||0),who}];
+      S.leaseMode='segments';
+    }
+    S.leases.push({n:'',rent:'',others:'0',who});
+    sync();run();
+  });
+  $('leaseList').addEventListener('click',e=>{const b=e.target.closest('[data-lease-del]');if(!b)return;for(const x of [...BAD])if($('leaseList').contains(x))BAD.delete(x);S.leases.splice(+b.dataset.leaseDel,1);
+    // Back to one tenancy: it returns to the fields above (a marital-change year keeps the list for its claim share).
+    if(S.leases.length<=1&&!partialYear()){const r=S.leases[0]||{};S.d_rent=r.rent??'';S.h_m=r.n==null||r.n===''?'12':String(r.n);S.h_ro=+r.others||0;if(S.mar==='married')S.h_rwho=r.who||'a';S.leases=[];S.leaseMode='simple';}
+    sync();run();});
+  $('rentManual').addEventListener('change',e=>{S.leaseMode=e.target.checked?'actual':(S.leases?.length>1||(partialYear()&&S.leases?.length)?'segments':'simple');sync();run();});
   $('leaseList').addEventListener('input',e=>{const el=e.target;if(el.dataset.lease==null)return;if(el.tagName==='INPUT'&&flag(el)){run();return;}S.leases[+el.dataset.lease][el.dataset.field]=el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^0-9.]/g,'');$('leaseList').dataset.sig=JSON.stringify([S.lang,S.mar==='married',S.mar==='single'&&S.marChange&&S.marChange!=='none',S.leases]);run();});
   $('partMarriage').addEventListener('change',e=>{S.partMarriage=e.target.checked;advancedSync();run();});
   $('rentFixed').addEventListener('change',e=>{S.rentFixed=e.target.checked;advancedSync();run();});
@@ -3179,7 +3193,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     b.addEventListener('click', () => {
       const k = b.dataset.on;
       S['on_' + k] = !S['on_' + k];
-      if ((k === 'hli' || k === 'rent') && S.on_hli && S.on_rent) openUp($('rMore'));
       sync();
       run();
     })
@@ -3224,7 +3237,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     S = Object.assign(clone(DEF), { lang: lg, theme: S.theme });
     purgeLegacyData();
     $('printArea').replaceChildren();
-    for (const id of ['forecastMore','otherMore','housingMore','shareMore','rMore','leaseMore','marChangeMore','partMarriageMore','hliDirectMore','resMore','hliOther','rentOther']) $(id).open = false;
+    for (const id of ['forecastMore','otherMore','housingMore','shareMore','marChangeMore','partMarriageMore','hliDirectMore','resMore','hliOther','rentOther']) $(id).open = false;
     vhRender();
     sync();
     run();
@@ -3252,8 +3265,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   if(S.h_res) openUp($('resMore'));
   if(S.hliDirect) openUp($('hliDirectMore'));
   if(cn(S,'h_ho')>0) $('hliOther').open=true;
-  if (months(S, 'h_m') < 12 || (S.on_rent && S.on_hli)) openUp($('rMore'));
-  if (cn(S, 'h_ro') > 0 || (S.leaseMode && S.leaseMode !== 'simple')) $('rentOther').open = true;
+  if (S.leaseMode === 'actual') $('rentOther').open = true;
   if (!Y[S.year]) S.year = DEF.year;
   if (!Array.isArray(S.vh) || !S.vh.length) S.vh = fresh();
   if (!Array.isArray(S.el) || !S.el.length) S.el = fresh();

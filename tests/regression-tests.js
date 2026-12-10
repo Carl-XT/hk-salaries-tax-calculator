@@ -215,7 +215,7 @@ check('Old saved form (home = rent) still works','Migration',
   {rent:dsum(compute('2025/26',st({inc_b:'500000',home:'rent',d_home:'80000'})),'rent'),hli:dsum(compute('2025/26',st({inc_b:'500000',home:'hli',d_home:'80000'})),'hli')},{rent:80000,hli:80000});
 {const tg=k=>doc.querySelector('.tg[data-on="'+k+'"]');tg('rent').click();tg('hli').click();
  check('Both housing boxes can be ticked; the rent box then explains the months',' UI',
-  {rent:tg('rent').getAttribute('aria-pressed'),hli:tg('hli').getAttribute('aria-pressed'),note:$('b_rent').querySelector('.bothOnly').classList.contains('hide')?'hidden':'shown',more:$('rMore').open?'open':'closed'},
+  {rent:tg('rent').getAttribute('aria-pressed'),hli:tg('hli').getAttribute('aria-pressed'),note:$('b_rent').querySelector('.bothOnly').classList.contains('hide')?'hidden':'shown',more:$('rMore').closest('[hidden],.hide,.modeOff')?'closed':'open'},
   {rent:'true',hli:'true',note:'shown',more:'open'});
  $('reset').click();}
 
@@ -525,16 +525,17 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('Historical selection hides not-yet-enacted deductions','UI',{year:w.hkSheet.sheet().year,rentHidden:doc.querySelector('.tg[data-on="rent"]').closest('.it').hidden},{year:'2021/22',rentHidden:true});
   select('yearSelect','2024/25');
   check('Historical selection restores applicable deductions','UI',{year:w.hkSheet.sheet().year,rentHidden:doc.querySelector('.tg[data-on="rent"]').closest('.it').hidden},{year:'2024/25',rentHidden:false});
-  doc.querySelector('.tg[data-on="rent"]').click();select('leaseMode','segments');
+  doc.querySelector('.tg[data-on="rent"]').click();put($('d_rent'),'21000');put($('h_m'),'3');$('leaseAdd').click();
   const v=(i,k)=>doc.querySelector('[data-lease="'+i+'"][data-field="'+k+'"]');
-  put(v(0,'n'),'3');put(v(0,'rent'),'21000');$('leaseAdd').click();put(v(1,'n'),'6');put(v(1,'rent'),'54000');
+  check('"+ Add another tenancy" makes the tenancy above tenancy 1','UI',{n:v(0,'n').value,rent:v(0,'rent').value,rows:doc.querySelectorAll('#leaseList [data-lease-del]').length,above:!!$('d_rent').closest('.modeOff')},{n:'3',rent:'21,000',rows:2,above:true});
+  put(v(1,'n'),'6');put(v(1,'rent'),'54000');
   check('Segmented rent reaches shared report','UI',{allowed:w.hkSheet.sheet().left.some(o=>o.a==='(71,000)'),blocked:$('pdf').disabled},{allowed:true,blocked:false});
   select('marChange','marry');
   check('Marital change requires individual rent shares','UI',{blocked:$('pdf').disabled,claim:!!v(0,'claim')},{blocked:true,claim:true});
   put(v(0,'claim'),'100');put(v(1,'claim'),'50');
   check('Explicit individual shares enable export','UI',{blocked:$('pdf').disabled},{blocked:false});
   $('reset').click();
-  check('Reset clears historical and advanced data','UI',{year:w.hkSheet.sheet().year,lease:$('leaseMode').value,mar:$('marChange').value},{year:'2026/27',lease:'simple',mar:'none'});
+  check('Reset clears historical and advanced data','UI',{year:w.hkSheet.sheet().year,lease:$('leaseFields').hidden&&!$('rentManual').checked?'simple':'other',mar:$('marChange').value},{year:'2026/27',lease:'simple',mar:'none'});
 }
 // Official form parity: verified housing claims preserve the actual claimant.
 {
@@ -668,7 +669,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   // B2: segmented lease set to "both of you" while married, then back to single
   doc.querySelector('#mSeg [data-v="married"]').click();
   doc.querySelector('.tg[data-on="rent"]').click();
-  $('leaseMode').value='segments';fire($('leaseMode'),'change');
+  $('leaseAdd').click();
   w.hkTax._S && 0;
   const seg = {mar: 'single', on_rent: true, leaseMode: 'segments', leases: [{n: '12', rent: '120000', others: 0, who: 'b'}]};
   check('Single: a lease row last set to "both" while married is not an error', 'UI state', {invalid: !!compute('2025/26', st(seg)).home.rent.needsConfirmation, rent: dsum(compute('2025/26', st(seg)), 'rent')}, {invalid: false, rent: 100000});
@@ -696,7 +697,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   doc.querySelector('#mSeg [data-v="married"]').click();
   $('partMarriage').checked=true;fire($('partMarriage'),'change');
   doc.querySelector('.tg[data-on="rent"]').click();put('d_rent','60000');
-  check('Mid-year marriage with rent opens the verified-rent panel', 'UI', {open: $('leaseMore').open, blocked: $('pdf').disabled}, {open: true, blocked: true});
+  check('Mid-year marriage with rent opens the verified-rent panel', 'UI', {open: $('rentOther').open, blocked: $('pdf').disabled}, {open: true, blocked: true});
   $('reset').click();
   // C2, C3
   $('resMore').open=true;$('reset').click();
@@ -784,7 +785,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   doc.querySelector('#mSeg [data-v="married"]').click();
   $('partMarriage').checked=true;fire($('partMarriage'),'change');
   doc.querySelector('.tg[data-on="rent"]').click();put('d_rent','60000');
-  check('Opening an inner panel opens its group', 'UI', {lease: $('leaseMore').open, group: $('rentOther').open}, {lease: true, group: true});
+  check('Opening an inner panel opens its group', 'UI', {group: $('rentOther').open}, {group: true});
   $('reset').click();
   // Sums: full-width characters, unfinished "x", messages
   $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
@@ -929,6 +930,47 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   const live=new JSDOM(html,{url:'https://hksalarytax.pages.dev/?lang=yue',runScripts:'dangerously',pretendToBeVisual:true});
   check('Live site has no offline note','UI',{hidden:live.window.document.getElementById('offlineNote').hidden,date:live.window.document.getElementById('asOf').textContent},{hidden:true,date:asOf});
   live.window.close();
+}
+// Rent: no calculation-method menu; one tenancy by default, more added as needed, a confirmed amount under special cases.
+{
+  const put=(el,v)=>{el.value=v;fire(el,'input');};
+  const v=(i,k)=>doc.querySelector('[data-lease="'+i+'"][data-field="'+k+'"]');
+  $('reset').click();
+  $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
+  doc.querySelector('.tg[data-on="rent"]').click();
+  check('Rent: no calculation-method menu; months and tenants on the first level','UI',{menu:!!$('leaseMode'),months:!$('rMore').closest('details.more'),tenants:!doc.querySelector('.step[data-k="h_ro"]').closest('details.more'),manual:$('rentManual').closest('details')?.id},{menu:false,months:true,tenants:true,manual:'rentOther'});
+  put($('d_rent'),'96000');put($('h_m'),'6');
+  const one=w.hkSheet.sheet().left.map(o=>o.a).join('|');
+  $('leaseAdd').click();put(v(1,'n'),'6');put(v(1,'rent'),'60000');
+  check('Two tenancies of 6 months: each capped at half, then added','UI',{allowed:w.hkSheet.sheet().left.some(o=>o.a==='(100,000)'),who:!!v(0,'who')},{allowed:true,who:false});
+  doc.querySelector('#leaseList [data-lease-del="1"]').click();
+  check('Removing back to one tenancy returns it to the fields above','UI',{list:$('leaseFields').hidden,rent:$('d_rent').value,months:$('h_m').value,same:w.hkSheet.sheet().left.map(o=>o.a).join('|')===one},{list:true,rent:'96,000',months:'6',same:true});
+  $('leaseAdd').click();put(v(1,'n'),'6');put(v(1,'rent'),'60000');
+  $('rentManual').checked=true;fire($('rentManual'),'change');
+  check('A confirmed amount replaces the tenancies','UI',{list:$('leaseFields').hidden,add:$('leaseAddRow').hidden,field:$('rentActualRow').hidden},{list:true,add:true,field:false});
+  $('rentManual').checked=false;fire($('rentManual'),'change');
+  check('Unticking brings the two tenancies back','UI',{rows:doc.querySelectorAll('#leaseList [data-lease-del]').length,list:$('leaseFields').hidden},{rows:2,list:false});
+  $('reset').click();
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  doc.querySelector('.tg[data-on="rent"]').click();
+  doc.querySelector('#rWhoSeg [data-v="b"]').click();
+  $('leaseAdd').click();
+  check('Married: each tenancy asks who signed, starting from the answer above','UI',{who:v(0,'who')?.value,who2:v(1,'who')?.value},{who:'b',who2:'b'});
+  $('reset').click();
+}
+// One tenancy in the fields above and the same tenancy as a one-row list give the same result, so "+ Add another
+// tenancy" and removing back to one never change the figures.
+{
+  let seed=20261210;const rnd=n=>{seed=(seed*1103515245+12345)%2147483648;return seed%n;};
+  let diffs=0,checked=0,example='';
+  for(let k=0;k<600;k++){
+    const mar=rnd(2)?'married':'single',who=['a','s','b'][rnd(3)],h_ro=rnd(4),h_m=1+rnd(12),d_rent=rnd(30)*6000,yr=rnd(2)?'2026/27':'2025/26';
+    const s0=st({mar,incMode:'y',inc_y:150000+rnd(40)*25000,inc_y_s:mar==='married'?rnd(30)*30000:0,on_rent:true,h_rwho:who,h_ro,h_m:String(h_m),d_rent:String(d_rent),d_kidlive:!!rnd(2),kidElection:['both','self','spouse'][rnd(3)]});
+    const a=compute(yr,s0),b=compute(yr,{...s0,leaseMode:'segments',leases:[{n:String(h_m),rent:String(d_rent),others:String(h_ro),who:mar==='married'?who:'a'}]});
+    checked++;
+    if(a.tax!==b.tax||Math.abs((a.home?.rent?.hh||0)-(b.home?.rent?.hh||0))>1e-6||!!b.home?.rent?.needsConfirmation){diffs++;if(!example)example=JSON.stringify({mar,who,h_ro,h_m,d_rent,yr,a:a.tax,b:b.tax});}
+  }
+  check('600 random single tenancies: fields above = one-row tenancy list','Equivalence (UI change only)',{checked,diffs,example},{checked:600,diffs:0,example:''});
 }
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
