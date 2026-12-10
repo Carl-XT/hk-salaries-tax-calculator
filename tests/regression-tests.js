@@ -1046,9 +1046,21 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   put($('inc_y'),'2700000');put($('inc_y_s'),'200000');
   doc.querySelector('.tg[data-on="tvc"]').click();put($('d_tvc'),'60000');put($('d_tvc_s'),'60000');doc.querySelector('.tg[data-on="hli"]').click();
   const tip=[...$('rAdv').querySelectorAll('li')].map(li=>li.textContent).find(t=>/VHIS/.test(t))||'';
-  check('VHIS tip quotes only premium that saves tax: 8,000 and 1,200, not 16,000','UI',{way:compute('2026/27',st({mar:'married',incMode:'y',inc_y:2700000,inc_y_s:200000,on_tvc:true,d_tvc:60000,d_tvc_s:60000})).way,room:/餘下 8,000 元扣除額/.test(tip),save:/少交 1,200 元/.test(tip),couple:/兩個人合計/.test(tip)},{way:'sep',room:true,save:true,couple:true});
+  check('VHIS tip quotes only premium that saves tax: 8,000 and 1,200, not 16,000','UI',{way:compute('2026/27',st({mar:'married',incMode:'y',inc_y:2700000,inc_y_s:200000,on_tvc:true,d_tvc:60000,d_tvc_s:60000})).way,room:/餘下 8,000 元扣除額/.test(tip),save:/少交 1,200 元/.test(tip),couple:/兩個人合計/.test(tip)},{way:'sep',room:true,save:true,couple:false});
   $('reset').click();
 }
+// Married, only one spouse earns: the VHIS tip quotes one person's room and says nothing about the two of you.
+{
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  $('reset').click();
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  put('inc_y','900000');put('inc_y_s','0');
+  doc.querySelector('.tg[data-on="tvc"]').click();put('d_tvc','60000');doc.querySelector('.tg[data-on="hli"]').click();
+  const tip=[...$('rAdv').querySelectorAll('li')].map(li=>li.textContent).find(t=>/VHIS/.test(t))||'';
+  check('One earner: VHIS tip has no couple wording','UI',{shown:!!tip,couple:/兩個人合計|16,000/.test(tip)},{shown:true,couple:false});
+  $('reset').click();
+}
+check('CSP: images from data: only (downloads use links, not images)','HTML',{img:/img-src data:;/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content),blob:/blob:/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content)},{img:true,blob:false});
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
 if(fail)process.exitCode=1;

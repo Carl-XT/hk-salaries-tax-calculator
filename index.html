@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -2377,9 +2377,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       let best = null;
       for (const sides of S.mar === 'married' ? [['a'], ['s'], ['a', 's']] : [['a']]) {
         const full = compute(PROV, Object.assign({}, st27, fill(sides))), vR = Math.round(vClaimed(full) - vNow), s = Math.max(0, base.gross - full.gross);
-        if (vR > 0 && s > 0 && (!best || s > best.s || (s === best.s && vR < best.vR))) best = { s, vR };
+        if (vR > 0 && s > 0 && (!best || s > best.s || (s === best.s && vR < best.vR))) best = { s, vR, both: sides.length === 2 };
       }
-      if (best) sv.push({ s: best.s, h: (S.mar === 'married' ? '' : who) + l.vhis(best.vR, best.s, S.mar === 'married') });
+      if (best) sv.push({ s: best.s, h: (S.mar === 'married' ? '' : who) + l.vhis(best.vR, best.s, best.both) });
     }
     if (!S.on_rent && !S.on_hli && housingMonths(S)===0) {
       const s = delta({ on_rent: true, d_rent: C.home, h_m: '12', h_ro: 0, h_rwho: x?'s':'a' });

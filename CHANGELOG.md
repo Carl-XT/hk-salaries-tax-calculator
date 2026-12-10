@@ -2,6 +2,13 @@
 
 ## 未發佈 / Unreleased
 
+- 修正：醫保建議只有喺兩個人嘅保費都計入時先寫「兩個人合計」。
+- 安全：CSP 嘅 `img-src` 收緊為只准 `data:`（`blob:` 只用於下載連結，唔受 img-src 管）；部署驗證會逐項核對線上回應標頭同 `_headers` 一致。
+- README：私隱聲明第 4–8 節收入摺疊區，第 1–3 節維持展開。
+- Fixed: the VHIS tip mentions "the two of you" only when both spouses' premiums are in the figure.
+- Security: CSP img-src narrowed to data: (blob: is only used for download links); the deployment check now compares the live response headers with _headers.
+- README: privacy sections 4–8 folded; sections 1–3 stay open.
+
 - 修正：刪除後面嘅列表行或者租約時，前面未改正嘅輸入唔會再被清走；已確認嘅可扣金額保留千分位；醫保建議只計真正慳到稅嘅保費（例如一方唔使交稅時唔再報 16,000），已婚時寫明係兩個人合計。
 - Fixed: removing a later row or tenancy keeps earlier rows' uncorrected entries; confirmed amounts keep their separators; the VHIS tip quotes only premium that actually saves tax and says when the room is the couple's together.
 

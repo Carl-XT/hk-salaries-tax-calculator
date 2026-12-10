@@ -114,6 +114,9 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 計算器沒有跨工作階段的稅務紀錄、帳戶歷史或雲端同步功能，因此亦沒有可供維護者查閱或代為恢復的計算紀錄。若需要保存結果，請自行匯出並妥善保管。
 
+<details>
+<summary>詳細檢視：技術控制、仍然存在的風險、離線使用、自行驗證及漏洞回報（第 4–8 節）</summary>
+
 ### 4. 私隱及安全控制檢視
 
 以下是 2026 年 12 月 10 日對當時 main 分支的原始碼檢視，並非第三方安全審計。
@@ -156,6 +159,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 如發現疑似資料外傳或私隱漏洞，請以[電郵](mailto:carl.xutao@outlook.com)聯絡維護者，並提供不含真實個人資料的重現步驟。請勿公開敏感漏洞細節或其他人的資料。
 
+</details>
 
 ## 與稅務局官方計算器有甚麼不同？
 
@@ -336,6 +340,9 @@ Online hosting service
 
 The calculator has no cross-session tax history, account history or cloud synchronisation. The maintainer has no calculator history to retrieve or restore on your behalf. If you need a record, export it and store it securely yourself.
 
+<details>
+<summary>Details: technical review, residual risks, offline use, verifying it yourself and reporting (sections 4–8)</summary>
+
 #### 4. Technical privacy review
 
 Source-code review of the main branch on 10 December 2026; not an independent security audit.
@@ -378,6 +385,7 @@ As a maintenance principle, new features and third-party dependencies should be 
 
 To report a suspected privacy vulnerability, [email the maintainer](mailto:carl.xutao@outlook.com) with anonymised reproduction steps. Please do not publish sensitive vulnerability details or anyone's personal data.
 
+</details>
 
 ### Interface comparison
 
