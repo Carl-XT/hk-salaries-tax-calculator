@@ -14,7 +14,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 為甚麼做這個工具？
 
-大家好，我是 Carl，在香港從事審計工作，目前仍在考 HKICPA。
+大家好，我是 Carl，在香港從事審計工作，目前仍在考 HKICPA，並非稅務專家。
 
 一直覺得稅務局的薪俸稅計算器不太好用，介面也頗有千禧年互聯網的美感。原本只是想知道自己要交多少稅，結果還得先搞懂一堆免稅額、扣除項目和評稅方式。
 
@@ -60,6 +60,8 @@ Hong Kong Salaries Tax Calculator, Made Easy
 3. 看結果；想留底可以下載 PDF 或 CSV。
 
 不想連網也可以：[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接用瀏覽器打開，不用安裝程式。舊的離線檔案不會自動更新，有新版本請重新下載。
+
+> **手機使用提示：** 建議 iPhone／iPad 及 Android 使用者直接以 Safari 或 Chrome 開啟[線上版](https://hksalarytax.pages.dev/?lang=yue)。手機的檔案預覽或內置瀏覽器未必能完整執行本機 HTML 的 JavaScript，可能無法計算或匯出；離線版建議在電腦上以現代瀏覽器開啟。線上版的稅務資料同樣只在瀏覽器內計算，不會主動上傳或由計算器保存。
 
 **我不想知道你賺多少錢。** 計算器不會上傳或保存你填入的稅務數字；重新整理或關閉後重新開啟，會回到示例數字。
 
@@ -126,21 +128,22 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 本機運算及資料傳輸 | [index.html](index.html) 內含計算引擎、介面及匯出功能；未發現傳送填寫資料的 API、網絡請求、第三方指令碼或遠端字型。 |
 | 瀏覽器儲存 | 不寫入 `localStorage`、`sessionStorage`、IndexedDB 或 Cookie；存取前兩者只用於嘗試刪除符合本項目命名規則的舊版鍵。 |
 | 工作階段 | 表格關閉自動完成（autocomplete）；偵測到瀏覽器從返回／前進快取（BFCache）恢復頁面時會重新載入。這些措施不等於可保證抹除裝置記憶體。 |
-| 網絡及內容限制 | HTML 內的 Content Security Policy（CSP）使用 `default-src 'none'`、`connect-src 'none'`、`form-action 'none'` 等限制資源載入、網絡連線和表單提交；指令碼只容許頁面本身那一段（以 SHA-256 雜湊指定），被注入的指令碼或內嵌事件處理程式不會執行；樣式仍容許內嵌，但圖片只限本機資料、字型及網絡連線全部禁止。CI 會檢查雜湊與指令碼一致。 |
-| 託管防護 | Cloudflare Pages 的 [_headers](_headers) 設定另包含禁止嵌入頁面（`frame-ancestors 'none'`、`X-Frame-Options: DENY`）、禁止 MIME 類型嗅探、不傳送來源網址（`Referrer-Policy: no-referrer`）、停用相機／麥克風／定位／付款／USB（`Permissions-Policy`），並隔離其他視窗及跨站讀取（`Cross-Origin-Opener-Policy`、`Cross-Origin-Resource-Policy`）；HTML 亦設有 no-referrer。[發佈檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)每次合併及每日逐項核對線上回應標頭。 |
+| 網絡及內容限制 | HTML 內的 Content Security Policy（CSP）使用 `default-src 'none'`、`connect-src 'none'`、`form-action 'none'` 等限制資源載入、網絡連線和表單提交；在支援 CSP 的瀏覽器中，指令碼須符合頁面指定的 SHA-256 雜湊；不符合政策的注入指令碼及內嵌事件處理程式會被阻擋；樣式仍容許內嵌，但圖片只限本機資料、字型及網絡連線全部禁止。CI 會檢查雜湊與指令碼一致。 |
+| 託管防護 | Cloudflare Pages 的 [_headers](_headers) 設定另包含禁止嵌入頁面（`frame-ancestors 'none'`、`X-Frame-Options: DENY`）、禁止 MIME 類型嗅探、不傳送來源網址（`Referrer-Policy: no-referrer`）、停用相機／麥克風／定位／付款／USB（`Permissions-Policy`），並限制跨來源視窗互動及資源讀取（`Cross-Origin-Opener-Policy`、`Cross-Origin-Resource-Policy`）；HTML 亦設有 no-referrer。[發佈檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)每次合併及每日逐項核對線上回應標頭。 |
+| 開發及供應鏈 | 測試依賴透過 npm lockfile 及 Python 雜湊鎖定；GitHub Actions 固定至 commit SHA，工作流程只授予 `contents: read`。Dependabot 設定停用常規版本升級，保留安全更新（須啟用倉庫的安全更新設定）。這些依賴只供開發及測試，並未載入計算器頁面。 |
 | 匯出及剪貼簿 | PDF、CSV 由瀏覽器本機生成，下載使用 Blob URL；複製功能按使用者操作寫入裝置剪貼簿，不會向項目伺服器提交計算結果。 |
 | 可核查測試 | [tests/ui_scan.py](tests/ui_scan.py) 的 `privacy_session` 測試涵蓋清理舊鍵、保留無關鍵、偵測 Storage 寫入、檢查請求來源及重新整理／關閉重開。該測試的請求檢查容許同源請求，並非全面的資料外傳測試。可查閱 [CI 紀錄](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml)。 |
 
 ### 5. 仍然存在的私隱風險
 
-- **網站託管：** 線上版本由 Cloudflare Pages 託管；若經 GitHub Pages 或 GitHub 下載，相關服務亦可能按其政策處理 IP 位址、瀏覽器資訊、請求網址及一般存取紀錄。這些並不等同於填寫的稅務資料。本項目無法保證託管商不記錄任何訪問資訊，亦未獨立審核其實際日誌、分析設定或保存期限。參考 [Cloudflare 私隱政策](https://www.cloudflare.com/privacypolicy/)及 [GitHub 私隱聲明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)。
+- **網站託管：** 唯一官方線上入口為 Cloudflare Pages（`hksalarytax.pages.dev`）；GitHub 用於公開原始碼、修改紀錄及問題回報。使用這些服務時，服務商可能按其政策處理 IP 位址、瀏覽器資訊、請求網址及一般存取紀錄。這些並不等同於填寫的稅務資料。本項目無法保證託管商不記錄任何訪問資訊，亦未獨立審核其實際日誌、分析設定或保存期限。參考 [Cloudflare 私隱政策](https://www.cloudflare.com/privacypolicy/)及 [GitHub 私隱聲明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)。
 - **裝置及瀏覽器：** 瀏覽器快取、工作階段恢復、自動填寫、擴充套件、內置瀏覽器、作業系統記憶體交換、截圖、剪貼簿同步及惡意程式不受本工具完全控制；關閉頁面不代表安全抹除所有裝置層面的資料。
 - **主動匯出及聯絡：** PDF／CSV、列印及複製內容可能保留在裝置或同步至雲端。點擊官方資料、GitHub 或電郵連結會離開本工具的私隱範圍；請勿在公開 Issues、電郵或截圖中提供真實稅務或身份資料，改用匿名示例。這些由你主動傳送的資料不屬於計算器的本機處理流程。
 - **供應鏈及部署：** 開源使程式碼可以被查閱，但不能排除瀏覽器漏洞、惡意修改或託管帳戶遭入侵。現有檢視與測試不是滲透測試、全面安全審計或私隱合規認證；本次文檔檢視並未重新執行瀏覽器測試或驗證線上 HTTP 回應。
 
 ### 6. 離線使用：進一步減少網絡接觸
 
-[下載 HTML 離線版](https://hksalarytax.pages.dev/download)後，斷開網絡再以可信的現代瀏覽器開啟，不需安裝程式、伺服器或第三方資源。離線版與網頁版共用 HTML；[發佈檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)設計用來比較 main、線上頁面與下載內容。舊離線檔案不會自動更新，請按需要重新下載。想確認下載檔案未被改動，可在終端機執行 `shasum -a 256 HK-Salaries-Tax-Calculator.html`（Windows：`certutil -hashfile HK-Salaries-Tax-Calculator.html SHA256`），與 [Releases](https://github.com/Carl-XT/hk-salaries-tax-calculator/releases) 頁面公佈的 SHA-256 或發佈檢查記錄比對。下載檔案本身仍需網絡存取（離線使用時才不需）；匯出檔案及裝置層面的私隱風險仍然存在。
+[下載 HTML 離線版](https://hksalarytax.pages.dev/download)後，斷開網絡再以可信的現代瀏覽器開啟，不需安裝程式、伺服器或第三方資源。離線版與網頁版共用 HTML；[發佈檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)設計用來比較 main、線上頁面與下載內容。舊離線檔案不會自動更新，請按需要重新下載。想確認下載檔案未被改動，可在終端機執行 `shasum -a 256 HK-Salaries-Tax-Calculator.html`（Windows：`certutil -hashfile HK-Salaries-Tax-Calculator.html SHA256`），與相同版本的[發佈檢查記錄](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)中 `Expected repository SHA-256` 比對。雜湊比對可確認檔案與該版本一致，並非獨立的安全認證。下載檔案本身仍需網絡存取（離線使用時才不需）；匯出檔案及裝置層面的私隱風險仍然存在。
 
 ### 7. 如何自行驗證？
 
@@ -219,7 +222,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ### 優先開發方向
 
-優先確保計算準確，補齊稅務局官方薪俸稅計算器的計算能力，再考慮額外功能；預設自動比較合法申索，不為增加功能而增加填寫負擔。追溯評稅的跨年度比較暫緩；其後須在符合資格且能降低整體稅負時才建議申請。其他待完善項目包括進一步驗證極端家庭搜尋及整元分配、離婚、分居及喪偶年度的完整夫妻評稅及特殊租約組合。以上均為開發方向，並非已支援功能或發布承諾。
+現階段以穩定 1.0 為目標，優先修正已確認的計算錯誤、介面問題及安全漏洞，暫不擴充功能。跨年度追溯評稅、極端家庭分配、離婚／分居／喪偶年度的完整夫妻評稅及特殊租約組合仍屬未來可能研究的範圍，並非已支援功能或發布承諾。
 
 </details>
 
@@ -289,6 +292,8 @@ The test suite checks published IRD examples and independently recalculates test
 
 [Open the calculator](https://hksalarytax.pages.dev/?lang=en), select the year of assessment, enter your total income for the year (1 April to 31 March), and tick the allowances and deductions that apply. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Device fonts are used; the calculator does not load third-party resources. The offline download and online calculator use the same HTML. After changes reach main, a [deployment check](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) compares the public page, download and repository content. Previously downloaded copies do not update automatically; download a fresh copy when needed.
 
+> **Mobile note:** On iPhone/iPad and Android, we recommend opening the [online calculator](https://hksalarytax.pages.dev/?lang=en) directly in Safari or Chrome. Mobile file previews and in-app browsers may not fully execute JavaScript in local HTML files, which can prevent calculations or exports from working. For offline use, a modern desktop browser is recommended. Tax entries in the online version are likewise processed locally, without being actively uploaded or saved by the calculator.
+
 ### Privacy and security
 
 > **Your income, family circumstances and tax details are yours.**  
@@ -352,21 +357,22 @@ Source-code review of the main branch on 10 December 2026; not an independent se
 | Local processing and transmission | [index.html](index.html) contains the engine, UI and export code. No API or network request transmitting form entries, external scripts or remote fonts was identified. |
 | Browser storage | No writes to `localStorage`, `sessionStorage`, IndexedDB or cookies were identified; access to the first two is for attempted removal of matching legacy calculator keys. |
 | Session handling | Form autocomplete is disabled; a detected back/forward cache (BFCache) restore triggers a reload. This does not guarantee secure erasure from device memory. |
-| Content and network restrictions | The HTML Content Security Policy (CSP) uses `default-src 'none'`, `connect-src 'none'`, `form-action 'none'` and other resource restrictions, Only the page's own script runs (named by its SHA-256 hash), so an injected script or inline event handler does not execute. Inline styles remain allowed, but images are limited to local data and fonts and network connections are blocked. CI checks that the hash matches the script. |
-| Hosting safeguards | Cloudflare Pages [_headers](_headers) configures frame blocking (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), MIME-sniffing protection, `Referrer-Policy: no-referrer`, a `Permissions-Policy` that disables camera, microphone, location, payment and USB, and cross-origin isolation (`Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`); the HTML also specifies no-referrer. The [deployment check](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) verifies the live response headers on every merge and daily. |
+| Content and network restrictions | The HTML Content Security Policy (CSP) uses `default-src 'none'`, `connect-src 'none'`, `form-action 'none'` and other resource restrictions. In browsers that enforce CSP, scripts must match the specified SHA-256 hash; injected scripts and inline event handlers that violate the policy are blocked. Inline styles remain allowed, but images are limited to local data and fonts and network connections are blocked. CI checks that the hash matches the script. |
+| Hosting safeguards | Cloudflare Pages [_headers](_headers) configures frame blocking (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), MIME-sniffing protection, `Referrer-Policy: no-referrer`, a `Permissions-Policy` that disables camera, microphone, location, payment and USB, and restrictions on cross-origin window interactions and resource access (`Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`); the HTML also specifies no-referrer. The [deployment check](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) verifies the live response headers on every merge and daily. |
+| Development and supply chain | Test dependencies are locked using the npm lockfile and hash-pinned Python requirements. GitHub Actions are pinned to commit SHAs, and workflows use `contents: read`. Dependabot is configured to disable routine version bumps while retaining security updates (subject to the repository security-update setting). These dependencies are for development and testing only; the calculator page does not load them. |
 | Exports and clipboard | PDF and CSV are generated locally and downloaded via Blob URLs. Copying writes to the device clipboard on user action; calculation results are not submitted to a project server. |
 | Inspectable tests | The `privacy_session` test in [tests/ui_scan.py](tests/ui_scan.py) covers legacy-key removal, preservation of unrelated keys, Storage writes, request origins, reload and close/reopen. Its network assertion permits same-origin requests and is not a comprehensive exfiltration test. See [CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml). |
 
 #### 5. Residual risks and boundaries
 
-- **Hosting:** Cloudflare Pages, and GitHub Pages or GitHub when used to access or download the project, may process IP addresses, browser information, request URLs and other ordinary access logs under their policies. These are distinct from tax entries. The project cannot guarantee zero access logging; provider logs, analytics settings and retention have not been independently audited. See [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/) and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- **Hosting:** Cloudflare Pages (`hksalarytax.pages.dev`) is the sole official online entry point. GitHub hosts the public source code, change history and issue tracker. When you use these services, their providers may process IP addresses, browser information, request URLs and other ordinary access logs under their policies. These are distinct from tax entries. The project cannot guarantee zero access logging; provider logs, analytics settings and retention have not been independently audited. See [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/) and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 - **Browser and device:** Caches, session restoration, autofill, extensions, in-app browsers, OS memory swapping, screenshots, clipboard synchronisation and malware are outside the calculator's full control. Closing a page is not a guarantee of secure erasure.
 - **User-initiated disclosures:** Downloads, prints and copied data may remain on the device or be synchronised to cloud services. External government, GitHub and email links are subject to their respective privacy practices. Do not submit real tax or identity information in public issues, emails or screenshots; use anonymised examples instead.
 - **Supply chain and deployment:** Open source makes inspection possible but does not eliminate browser vulnerabilities, malicious changes or compromised hosting accounts. This review is not a penetration test, comprehensive security audit or privacy compliance certification. Browser tests and live HTTP response headers were not reverified for this documentation review.
 
 #### 6. Offline use
 
-For maximum separation from network access, [download the offline HTML](https://hksalarytax.pages.dev/download), disconnect from the internet and open it in a trusted modern browser. No installation, server or third-party resources are needed. The initial download still requires a network connection; exported files and device-level risks remain. Offline copies do not update automatically. To confirm a download is unaltered, run `shasum -a 256 HK-Salaries-Tax-Calculator.html` (Windows: `certutil -hashfile HK-Salaries-Tax-Calculator.html SHA256`) and compare it with the SHA-256 published on the [Releases](https://github.com/Carl-XT/hk-salaries-tax-calculator/releases) page or in the deployment check log.
+For maximum separation from network access, [download the offline HTML](https://hksalarytax.pages.dev/download), disconnect from the internet and open it in a trusted modern browser. No installation, server or third-party resources are needed. The initial download still requires a network connection; exported files and device-level risks remain. Offline copies do not update automatically. To confirm a download is unaltered, run `shasum -a 256 HK-Salaries-Tax-Calculator.html` (Windows: `certutil -hashfile HK-Salaries-Tax-Calculator.html SHA256`) and compare it with `Expected repository SHA-256` in the [deployment check log](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) for the same revision. A matching hash verifies file consistency with that revision, not independent security certification.
 
 #### 7. Verify it yourself
 
@@ -441,7 +447,7 @@ The calculator compares assessment methods and eligible claim allocations under 
 
 #### Development priorities
 
-Prioritise accurate calculations and the capabilities of the official IRD salaries tax calculator before additional features; keep automatic lawful claim optimisation as the default without unnecessary form complexity. Cross-year relating-back is deferred; when implemented it should recommend an application only when eligible and beneficial to the overall tax liability. Remaining priorities include exact complex household allocations, full couple assessment in years of divorce, separation and widowhood and special tenancy combinations. These are development priorities, not implemented features or release commitments.
+The current goal is a stable 1.0: prioritise confirmed calculation errors, UI defects and security vulnerabilities, with feature expansion deferred. Cross-year relating-back, extreme household allocations, full couple assessment in years of divorce, separation and widowhood, and special tenancy combinations remain possible areas for future investigation, not implemented features or release commitments.
 
 </details>
 
@@ -468,14 +474,15 @@ Testing includes official worked examples, numerical benchmarks derived from HKI
 <details>
 <summary>歷史驗收紀錄及本機測試指令 / Historical test records and local test commands</summary>
 
-測試腳本位於 [tests/](tests/)。既有測試報告記錄版本 `1c620a8` 執行了 103 項回歸斷言、1,000 個隨機個案（兩個年度共 2,000 個結果）及 Playwright 介面與匯出掃描，全部通過。另新增 [500 個疑難案例](tests/edge_cases.py)，兩個年度共 1,000 組計算、2,450 項數值斷言全部通過（HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`）。另曾納入 500 筆延伸邊界及綜合個案（496 種不同原始輸入狀態），以獨立引擎重算 1,000 個凍結稅額，並在 Chromium 核對網頁引擎；全部一致。23 個逐一植入的計算錯誤全部被偵測。驗證版本為 HTML Git blob `2f1b0f57be74627492edd432d58f67e6fb509bcd`。不同版本的驗收紀錄及尚未覆蓋的情境見 [CHANGELOG.md](CHANGELOG.md) 及 [UPDATING.md](UPDATING.md)。
+測試腳本位於 [tests/](tests/)。歷史驗收包括 103 項回歸斷言及 2,000 次稅額比對（`1c620a8`）、1,000 次專項稅額比對及 2,450 項數值斷言（HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`），以及 1,000 次延伸案例比對及 23/23 變異偵測（HTML Git blob `2f1b0f57be74627492edd432d58f67e6fb509bcd`）。各次結果均為當時版本的驗收紀錄，詳見 [CHANGELOG.md](CHANGELOG.md) 及 [UPDATING.md](UPDATING.md)。
 
-The test suite is available in [tests/](tests/). The recorded test run passed all 103 regression assertions, 2,000 tax comparisons and the UI/export scan on revision `1c620a8`. A separate [500-case edge suite](tests/edge_cases.py) passed all 1,000 year-specific comparisons and 2,450 numerical assertions on HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`. An additional 500-record extended boundary and mixed-case suite (496 distinct raw input states) was independently recalculated and checked against the browser engine: all 1,000 frozen tax amounts matched, and all 23 injected calculation mutations were detected in Chromium on HTML Git blob `2f1b0f57be74627492edd432d58f67e6fb509bcd`. See the [changelog](CHANGELOG.md) and [maintenance guide](UPDATING.md) for version-specific results and remaining coverage gaps.
+Historical [test suite](tests/) results include 103 regression assertions and 2,000 tax comparisons (`1c620a8`), 1,000 specialised comparisons and 2,450 numerical assertions (HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`), and 1,000 extended comparisons with 23/23 detected mutations (HTML Git blob `2f1b0f57be74627492edd432d58f67e6fb509bcd`). These results apply to their recorded revisions; see the [changelog](CHANGELOG.md) and [maintenance guide](UPDATING.md).
 
 ```sh
 npm ci --prefix tests
 python3 -m pip install --require-hashes -r tests/requirements.txt
 python3 -m playwright install chromium
+python3 tests/csp_hash.py
 node tests/regression-tests.js
 python3 tests/engine3.py 1000
 python3 tests/ui_scan.py
@@ -485,11 +492,13 @@ python3 tests/edge_cases_extended.py
 python3 tests/mutation_check.py
 ```
 
-UI testing also requires `pdfinfo` (poppler-utils).
+介面及匯出測試亦需要 `pdfinfo`（poppler-utils）及適用的中日韓字型（CI 使用 fonts-noto-cjk）。
 
-目前測試目錄已整理為 8 個文件：保留 500 個專項案例；[延伸案例基準](tests/edge-cases.json) 移除 4 筆完全重複的輸入及預期答案，保留 496 種情境（兩年度共 992 次比對）。獨立引擎及變異測試共用同一 Node 執行器，介面、暫繳稅、停用欄位及匯出檢查合併至 `ui_scan.py`。歷史驗收紀錄仍按當時版本及案例數記載。
+UI and export testing also require `pdfinfo` (poppler-utils) and suitable CJK fonts (CI uses fonts-noto-cjk).
 
-The suite now contains eight files. All 500 specialised cases remain; the [extended frozen baseline](tests/edge-cases.json) removes four identical input/expected-result records, retaining 496 distinct cases (992 year-specific comparisons). The independent engine and mutation checks share one Node runner; UI, provisional-tax, inactive-input and export checks run through `ui_scan.py`. Historical results retain their original revisions and counts.
+目前測試目錄：保留 500 個專項案例；[延伸案例基準](tests/edge-cases.json) 移除 4 筆完全重複的輸入及預期答案，保留 496 種情境（兩年度共 992 次比對）。獨立引擎及變異測試共用同一 Node 執行器，介面、暫繳稅、停用欄位及匯出檢查合併至 `ui_scan.py`。歷史驗收紀錄仍按當時版本及案例數記載。
+
+All 500 specialised cases remain; the [extended frozen baseline](tests/edge-cases.json) removes four identical input/expected-result records, retaining 496 distinct cases (992 year-specific comparisons). The independent engine and mutation checks share one Node runner; UI, provisional-tax, inactive-input and export checks run through `ui_scan.py`. Historical results retain their original revisions and counts.
 
 已修正停用扣除項目後殘留錯誤輸入阻止匯出的問題；保留最後有效數值，摺疊但仍適用的欄位仍須通過驗證。HTML Git blob `d022d22f15a22d84cfaaab1547121da3d6115752` 的 Chromium 驗證：123/123 回歸斷言、兩套案例共 2,000/2,000 次稅額比對及 2,450/2,450 項專項斷言通過，並通過停用欄位及 PDF/CSV 下載測試。
 
