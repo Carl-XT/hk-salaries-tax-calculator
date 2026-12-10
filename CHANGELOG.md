@@ -4,7 +4,7 @@
 
 - 新增：2025/26 填咗下一年度預估、而預計應課稅入息實額低過今年九成時，提示可能符合申請緩繳暫繳稅（按稅務局 FAQ 嘅 90% 測試，附申請期限同官方連結）。合併評稅、評稅方式改變或者按標準稅率計時唔提示。
 - 文案：供養父母建議第一句已包括 55–59 歲（減一半）；2026/27 有婚姻變動時唔再叫你轉去 2026/27；醫保建議喺另一半仍有額度時保留「兩個人合計」說明。
-- Added: in 2025/26 with a 2026/27 forecast entered, a hint that provisional tax may be held over when forecast net chargeable income is below 90% of this year's (IRD FAQ 90% test, with deadline and official link). Not shown for joint assessment, a change of method, or standard-rate cases.
+- Added: in 2025/26 with a 2026/27 forecast entered, a hint that provisional tax may be held over when forecast net chargeable income is below 90% of this year's (IRD FAQ 90% test, with deadline and official link), using only a forecast without unconfirmed entries. Not shown for joint assessment, a change of method, or standard-rate cases.
 - Wording: the dependent parent tip mentions ages 55–59 (half) in its first sentence; the 2026/27 marital-change note no longer asks to switch to 2026/27; the VHIS tip keeps the couple context when only the spouse's room is left.
 - 修正：單身但今年婚姻狀況有變時，建議區唔再成個消失；改為說明點解唔估算下一年度嘅建議，並保留按今年計嘅供養父母建議。
 - Fixed: with a marital change this year the tips panel no longer disappears; it explains why next-year tips are not estimated and keeps this year's dependent parent tip.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iUnO6lLD2nv0pcrnQavbsplBiCB7FAtoMiW2z28c9V4='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7778W1d9VoS54anFn91PPOtMYm85SM1C9pIXCrgv9Fc='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -2363,7 +2363,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     // Provisional tax holdover (IRD FAQ on holdover, 90% test): when the user's own 2026/27 forecast puts net
     // chargeable income below 90% of 2025/26, say they may apply. Compared per taxpayer, only when both years
     // use the same assessment method and neither is joint or at the standard rate, where the comparison differs.
-    if (S.year === FINAL && r._bill && r._bill.prov > 0 && forecastState(S)) {
+    // Same condition as the cash-flow panel: a forecast with unconfirmed entries is not used (saving one is already blocked).
+    if (S.year === FINAL && r._bill && r._bill.prov > 0 && forecastState(S) && !r._bill.forecast?.invalid) {
       const nx = compute(PROV, forecastState(S)), H = (EXTRA[S.lang] || EXTRA.yue);
       const same = r.way === nx.way && r.way !== 'joint';
       const pairs = !same ? [] : r.way === 'sep' ? [[r.p, nx.p, H.hoYou], [r.pp, nx.pp, H.hoSp]] : [[r.p, nx.p, '']];
