@@ -753,6 +753,58 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('Mobile bar flags items to check', 'UI', {warn: $('mbar').classList.contains('warn')}, {warn: true});
   $('reset').click();
 }
+// Round-4: wording, grouping and sums
+{
+  // Employer housing: blank period expenses are the annual expenses pro rata. 600,000 − 30,000 = 570,000 × 10% = 57,000.
+  const r = compute('2025/26', st({inc_b: '600000', on_exp: true, d_exp: '30000', hb: {0: {type: 0.1}}}));
+  check('Housing period expenses default to the annual figure pro rata', 'IRO s.9(2); hand computation', {rv: r.rv}, {rv: 57000});
+  const r6 = compute('2025/26', st({inc_b: '600000', on_exp: true, d_exp: '30000', hb: {0: {type: 0.1, months: 6}}}));
+  check('… and for six months: (300,000 − 15,000) × 10%', 'IRO s.9(2); hand computation', {rv: r6.rv}, {rv: 28500});
+}
+{
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
+  const blur=id=>fire($(id),'blur');
+  $('reset').click();
+  // Start month only for couples
+  doc.querySelector('#housingMore summary') && ($('housingMore').open = true);
+  $('hb-0-type').value='0.1';fire($('hb-0-type'),'input');
+  const single = !!$('hb-0-start');
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  check('Housing start month asked only of couples', 'UI', {single, married: !!$('hb-0-start')}, {single: false, married: true});
+  $('reset').click();
+  // Marital-change note only once a change is chosen
+  check('Marital-change note hidden with no change', 'UI', {hidden: $('marChangeHint').hidden}, {hidden: true});
+  $('marChange').value='divorce';fire($('marChange'),'change');
+  check('Marital-change note shown after a change', 'UI', {hidden: $('marChangeHint').hidden, mpaRow: $('partialMpaRow').hidden}, {hidden: false, mpaRow: false});
+  $('reset').click();
+  // Rare housing options live in one group that opens with its contents
+  doc.querySelector('.tg[data-on="hli"]').click();
+  check('Home loan: rare options grouped', 'UI', {grouped: ['shareMore','resMore','hliDirectMore'].every(id => $(id).parentElement.id === 'hliOther') && !!$('hliOther').querySelector('.step[data-k="h_ho"]'), folded: !$('hliOther').open}, {grouped: true, folded: true});
+  $('reset').click();
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  $('partMarriage').checked=true;fire($('partMarriage'),'change');
+  doc.querySelector('.tg[data-on="rent"]').click();put('d_rent','60000');
+  check('Opening an inner panel opens its group', 'UI', {lease: $('leaseMore').open, group: $('rentOther').open}, {lease: true, group: true});
+  $('reset').click();
+  // Sums: full-width characters, unfinished "x", messages
+  $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
+  put('inc_y','３５０００＊１３');blur('inc_y');
+  check('Full-width sum from a Chinese keyboard', 'UI', {value: $('inc_y').value}, {value: '455,000'});
+  put('inc_y','35000x');
+  check('Typing "35000x" is not flagged', 'UI', {invalid: $('inc_y').getAttribute('aria-invalid')}, {invalid: 'false'});
+  put('inc_y','100000-500000');blur('inc_y');
+  const note = $('inc_y').closest('.money').querySelector('.field-error');
+  check('A negative sum gets the sum message, not the size limit', 'UI', {flagged: $('inc_y').getAttribute('aria-invalid'), msg: !!note && /35000\*13/.test(note.textContent)}, {flagged: 'true', msg: true});
+  put('inc_y','35000+(');
+  check('Retyping a sum clears the old error', 'UI', {stale: doc.body.classList.contains('stale')}, {stale: false});
+  $('reset').click();
+  // Separately taxed: tips say whose they are
+  $('yearSelect').value='2025/26';fire($('yearSelect'),'change');
+  doc.querySelector('#mSeg [data-v="married"]').click();
+  put('inc_y','400000');put('inc_y_s','900000');
+  check('Separate assessment tips name the person', 'UI', {named: /另一半：|你：/.test($('rAdv').textContent)}, {named: true});
+  $('reset').click();
+}
 // Large household: independent enumeration, no calls to production tax or allocation helpers.
 {
   const yr='2026/27',base=st({mar:'married',incMode:'y',d_mpf:18000,d_mpf_s:18000,a_kid:5,a_new:1,a_kidd:1,a_p60:4,a_p60l:2,a_p60d:1,a_p60ld:0,a_p55:2,a_p55l:1,a_sib:2,a_sibd:1,on_eld:true,el:[{a:90000,dd:false},{a:110000,dd:true},{a:65000,dd:false},{a:78000,dd:false},{a:100000,dd:true},{a:55000,dd:false}],on_tvc:true,d_tvc:60000,d_tvc_s:40000,on_edu:true,d_edu:40000,d_edu_s:20000,on_vhis:true,vh:Array.from({length:7},()=>({a:8000,s:8000})),on_rent:true,leaseMode:'actual',rentActual:100000,rentFixed:true,rentActualSelf:50000});
