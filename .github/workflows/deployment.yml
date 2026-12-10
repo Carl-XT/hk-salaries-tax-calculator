@@ -30,6 +30,29 @@ jobs:
 
           base = "https://hksalarytax.pages.dev"
           expected = Path("index.html").read_bytes()
+
+          # Security headers each path must send, read from _headers so the two cannot drift apart.
+          def header_rules():
+              rules, path = {}, None
+              for line in Path("_headers").read_text(encoding="utf-8").splitlines():
+                  if not line.strip() or line.lstrip().startswith("#"):
+                      continue
+                  if not line[0].isspace():
+                      path = line.strip()
+                      rules.setdefault(path, {})
+                  elif path and ":" in line:
+                      name, value = line.strip().split(":", 1)
+                      rules[path][name.strip()] = value.strip()
+              return rules
+          RULES = header_rules()
+
+          def check_headers(path, headers):
+              wanted = dict(RULES.get("/*", {}))
+              wanted.update(RULES.get(path, {}))
+              for name, value in wanted.items():
+                  got = headers.get(name)
+                  if got != value:
+                      raise RuntimeError(f"{path}: header {name} is {got!r}, expected {value!r}")
           digest = lambda data: hashlib.sha256(data).hexdigest()
           print("Expected repository SHA-256:", digest(expected), flush=True)
 
@@ -58,6 +81,10 @@ jobs:
                   raise RuntimeError("Download filename is incorrect")
               if online != download or online != expected:
                   raise RuntimeError("Published homepage, download and checked-out index.html differ")
+              # Byte-identical HTML also shows the host injected nothing (analytics, email obfuscation).
+              check_headers("/", online_headers)
+              check_headers("/download", download_headers)
+              print("PASS: security headers match _headers", flush=True)
               print("PASS: identical current HTML and correct download headers", flush=True)
 
           # Pages deployment is asynchronous; retry ordinary public URLs, not a cache-busting
