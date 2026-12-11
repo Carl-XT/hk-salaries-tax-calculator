@@ -1,5 +1,10 @@
 # 更新紀錄 / Changelog
 
+## Unreleased
+
+- 新增：結果嘅三個數字下面加一行「多賺 1 萬：多交 HK$…（…%）」，即係收入多 HK$10,000 時應繳稅款會多幾多。用同一年度同一套計法計：扣除額同免稅額照填寫數字（強積金不變），已計一次性寬減上限、標準稅率同分開／合併評稅嘅選擇；已婚時加喺你嗰邊，顯示夫婦合計多交幾多。未填收入時唔顯示，冇輸入欄位改動。
+- Added: one line under the three result figures, "Earn HK$10,000 more: +HK$… tax (…%)": how much more tax is payable if income is HK$10,000 higher. It uses the same year and engine with deductions and allowances as entered (MPF unchanged), so the one-off reduction cap, the standard rate and the choice between separate and joint assessment are included; for a married couple the income is added to you and the line shows the couple's extra tax. Hidden until income is entered; no new input fields.
+
 ## v1.0.0 · 2026-12-11
 
 首個正式版 / First stable release

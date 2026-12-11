@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m5sJgt766Oan1H+GtoJ/cJu6Z0YAhQegGHPbg/cJVko='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i4pNDAO7RWMPiQC1lZ/kZ+L3QtGxP7F7xJ+sdXt2tWk='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hong Kong Salaries Tax Calculator, Made Easy</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -391,7 +391,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .big b{color:#ff4d8a;font-weight:700}
 .sub{color:#b8c3de;font-size:12.5px;min-height:1.5em}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 16px;padding:12px 0;border-block:1px solid #ffffff1f}
-.stats div{font-size:12px;color:#b8c3de}.stats .num{display:block;margin-top:2px;font-family:"Noto Sans TC",sans-serif;font-size:17px;font-weight:500;color:#fff;white-space:nowrap}
+.stats div{font-size:12px;color:#b8c3de}.stats .mg{grid-column:1/-1}.stats .mg b{color:#fff;font-weight:600}.stats .num{display:block;margin-top:2px;font-family:"Noto Sans TC",sans-serif;font-size:17px;font-weight:500;color:#fff;white-space:nowrap}
 .bar{display:flex;height:30px;border-radius:6px;overflow:hidden;background:#ffffff14}
 .bar i{display:block;height:100%;transition:flex-basis .35s ease;flex:0 0 0}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:9px 0 18px;font-size:12px;color:#c9d2e8}
@@ -464,6 +464,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <div><span data-t="st_eff">實際稅率</span><span class="num" id="rEff">0%</span></div>
       <div><span data-t="st_mon">月均稅款</span><span class="num" id="rMon">0</span></div>
       <div><span data-t="st_way">計法</span><span class="num" id="rWay" style="font-size:14px;white-space:normal"></span></div>
+      <div class="mg" id="rMg" hidden></div>
     </div>
     <div class="bar" id="rBar" role="img"></div>
     <div class="legend" id="rLeg"></div>
@@ -1163,6 +1164,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const D = {
     yue: {
       lab: (y, c) => y + ' 要交嘅薪俸稅' + (c ? '（夫婦加埋）' : ''),
+      mg: (you, d, pct) => (you ? '你' : '') + '多賺 1 萬：' + (d > 0 ? '多交 <b>HK$ ' + f(d) + '</b>（' + pct + '）' : '<b>稅款不變</b>'),
       red: (r, g) => '已經扣咗一次性寬減 ' + f(r) + '（寬減前 ' + f(g) + '）',
       nored: PROV+' 寬減未公布，當 0 計',
       numberError: '請填 0 或正數，例如 1200。', numberLimit: '請填一萬億或以下嘅數字。',
@@ -1301,6 +1303,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     },
     hans: {
       lab: (y, c) => y + ' 要交的薪俸税' + (c ? '（夫妇合计）' : ''),
+      mg: (you, d, pct) => (you ? '你' : '') + '多赚 1 万：' + (d > 0 ? '多交 <b>HK$ ' + f(d) + '</b>（' + pct + '）' : '<b>税款不变</b>'),
       red: (r, g) => '已扣一次性减免 ' + f(r) + '（减免前 ' + f(g) + '）',
       nored: PROV+' 减免未公布，按 0 计',
       numberError: '请输入 0 或正数，例如 1200。', numberLimit: '请输入一万亿以内的数字。',
@@ -1439,6 +1442,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     },
     en: {
       lab: (y, c) => 'Salaries tax for ' + y + (c ? ' (couple combined)' : ''),
+      mg: (you, d, pct) => (you ? 'If you earn' : 'Earn') + ' HK$10,000 more: ' + (d > 0 ? '<b>+HK$ ' + f(d) + '</b> tax (' + pct + ')' : '<b>no extra tax</b>'),
       red: (r, g) => 'After the one-off reduction of ' + f(r) + ' (' + f(g) + ' before)',
       nored: 'Any '+PROV+' reduction is not yet announced; taken as nil',
       numberError: 'Enter zero or a positive number, for example 1200.', numberLimit: 'Enter a number no greater than one trillion.',
@@ -2582,6 +2586,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   };
   const rentEstimateNote = () => ({yue:'僱主住所月份及租金分攤係估算；請按實際租約合約期、合資格租金及日數核對（不足一個月按比例計）。',hans:'雇主住所月份及租金分摊为估算；请按实际租约合同期、合资格租金及日数核对（不足一个月按比例计算）。',en:'Employer-housing months and rent apportionment are estimates. Check the actual contractual period, eligible rent and days (prorate incomplete months).'})[S.lang];
   const careAmbiguity = () => ({yue:'請喺院舍記錄選明每位重複長者係咪傷殘，並核對第 2 步人數；未確認前結果只供預覽，唔可以匯出。',hans:'请在院舍记录选择每位重叠长者是否伤残，并核对第 2 步人数；确认前结果仅供预览，不可导出。',en:'Specify disability status for each overlapping care-home resident and check the Step 2 counts. The result is a preview and cannot be exported until resolved.'})[S.lang] || '';
+  // Extra tax payable (after any one-off reduction) if the taxpayer, not the spouse, had 10,000 more income,
+  // with every deduction and allowance as entered. Same engine and year, so the standard-rate switch, the
+  // reduction cap and a change between separate and joint assessment are all included. Added as other
+  // income so that MPF and employer-housing rental value stay as entered.
+  const MORE = 10000;
+  function moreTax(yr, st, r) {
+    r = r || compute(yr, st);
+    const t = compute(yr, Object.assign({}, st, {inc_other: String(num(st, 'inc_other') + MORE)})).tax;
+    return Math.max(0, Math.round(t - r.tax));
+  }
   // The rate on the next dollar of net chargeable income (standard rate when that applies).
   function marginal(p) {
     if (!p || p.gross <= 0) return 0;
@@ -2786,6 +2800,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('rEff').textContent = (totInc ? (r.tax / totInc) * 100 : 0).toFixed(1) + '%';
     $('rMon').textContent = f(r.tax / 12);
     $('rWay').textContent = assessmentMethod(r, l);
+    // Hidden until there is income to add to; the result is a whole-dollar sum, so one decimal at most.
+    $('rMg').hidden = !(r.inc + r.si > 0);
+    if (r.inc + r.si > 0) {
+      const d = moreTax(S.year, S, r), pc = d / MORE * 100;
+      setHTML($('rMg'), l.mg(S.mar === 'married', d, (Number.isInteger(pc) ? pc : pc.toFixed(1)) + '%'));
+    }
     const gI = r.way === 'joint' ? r.inc + r.si : r.inc,
       aU = p.useStd ? 0 : Math.min(p.allow, p.NI);
     const segs = [
@@ -3839,7 +3859,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   for (const k of ONS)
     if (!('on_' + k in S) && (num(S, 'd_' + k) > 0 || num(S, 'd_' + k + '_s') > 0 || (k==='tvc'&&(num(S,'d_qdap')+num(S,'d_qdap_s')>0)))) S['on_' + k] = true;
   if (ONS.some(k => S['on_' + k])) $('c3').open = true;
-  window.hkTax = { compute, Y, C, billCalc };
+  window.hkTax = { compute, Y, C, billCalc, moreTax };
   /* ================================================================
    9. EXPORT: PDF, CSV, print
    ================================================================ */

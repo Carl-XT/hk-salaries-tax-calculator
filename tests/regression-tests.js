@@ -1230,6 +1230,48 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
   check('Years in page text are filled in for each language','UI',seen,
     {yueTokens:false,hansTokens:false,enTokens:false,yueBill:true,hansBill:true,enBill:true});
 }
+// ---------- "Earn 10,000 more" line: extra tax payable, same year, deductions as entered. Hand computations.
+{
+  const {moreTax}=w.hkTax;
+  const more=(y,s)=>moreTax(y,s);
+  check('Earn 10,000 more: 17% band','2026/27, 390,000 − 145,000 = 245,000 net chargeable',{d:more('2026/27',st({inc_b:'390000'}))},{d:1700});
+  check('Earn 10,000 more: 2% band','2026/27, 150,000 − 145,000 = 5,000 → 15,000: 100 → 300',{d:more('2026/27',st({inc_b:'150000'}))},{d:200});
+  check('Earn 10,000 more: crosses from 2% into 6%','2026/27, 45,000 → 55,000: 900 → 1,300',{d:more('2026/27',st({inc_b:'190000'}))},{d:400});
+  check('Earn 10,000 more: standard rate above 5 million','2026/27, 16% on income above 5,000,000',{d:more('2026/27',st({inc_b:'6000000'}))},{d:1600});
+  check('Earn 10,000 more: one-off reduction still covers it','2025/26, 68,000 → 78,000: 2,080 → 2,680, both under the 3,000 cap',{d:more('2025/26',st({inc_b:'200000'}))},{d:0});
+  check('Earn 10,000 more: crosses the reduction cap','2025/26, 78,000 → 88,000: 2,680 → 3,280, less 3,000',{d:more('2025/26',st({inc_b:'210000'}))},{d:280});
+  check('Earn 10,000 more: joint assessment, household tax','2026/27 IRD Ex.3 couple without deductions, 17% band',{d:more('2026/27',st({mar:'married',inc_b:'800000',inc_b_s:'120000'}))},{d:1700});
+  // Auto MPF on 240,000 a year is 12,000; the extra 10,000 leaves it unchanged (83,000 → 93,000 at 6%).
+  const auto=st({incMode:'y',inc_y:'240000',mpfMan:false});
+  check('Earn 10,000 more: MPF stays as entered','2026/27, 240,000 − 12,000 − 145,000 = 83,000',
+    {d:more('2026/27',auto),mpf:dsum(compute('2026/27',{...auto,inc_other:'10000'}),'mpf')},{d:600,mpf:12000});
+  let bad=[];
+  for(const y of ['2025/26','2026/27'])for(const mar of ['single','married'])for(let i=0;i<=6000000;i+=73000){
+    const d=more(y,st({mar,inc_b:String(i),inc_b_s:mar==='married'?String(i>>1):'0'}));
+    if(!(d>=0&&d<=1700&&Number.isInteger(d)))bad.push(y+' '+mar+' '+i+': '+d);
+  }
+  check('Earn 10,000 more: whole dollars between 0 and 17% for any income','Property check',{bad:bad.slice(0,3).join(' | ')||'none'},{bad:'none'});
+  // On the page: one line under the three figures, in each language.
+  $('reset').click();
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input')};
+  put('inc_y','390000');
+  const seen={};
+  for(const lg of ['yue','hans','en']){doc.querySelector('#langSeg [data-v="'+lg+'"]').click();seen[lg]=$('rMg').textContent;}
+  check('Earn 10,000 more line in three languages','UI',seen,
+    {yue:'多賺 1 萬：多交 HK$ 1,700（17%）',hans:'多赚 1 万：多交 HK$ 1,700（17%）',en:'Earn HK$10,000 more: +HK$ 1,700 tax (17%)'});
+  put('inc_y','100000');
+  const zero=$('rMg').textContent;
+  // Spouse with no income: married person's allowance 290,000, so 390,000 − 18,000 MPF − 290,000 = 82,000 sits in the 6% band.
+  doc.querySelector('#mSeg [data-v="married"]').click();put('inc_y','390000');
+  const married=$('rMg').textContent;
+  doc.querySelector('#langSeg [data-v="yue"]').click();
+  const marriedYue=$('rMg').textContent;
+  doc.querySelector('#mSeg [data-v="single"]').click();put('inc_y','0');
+  check('Earn 10,000 more line: no tax change, married wording, hidden with no income','UI',
+    {zero,married,marriedYue,hidden:$('rMg').hidden},
+    {zero:'Earn HK$10,000 more: no extra tax',married:'If you earn HK$10,000 more: +HK$ 600 tax (6%)',marriedYue:'你多賺 1 萬：多交 HK$ 600（6%）',hidden:true});
+  $('reset').click();
+}
 check('Links in the dark result panel are styled for it','CSS',{rule:/\.panel a\{color:#fff/.test(html)},{rule:true});
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
