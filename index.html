@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vOQv6/JurSsHZl+sUeILIAiATHtAtTGtNkJYPPgvgOQ='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RoAE0rR5f2A1cDLWpBM05fzAuK4XVpZNfrxJUY9dB2c='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -1198,26 +1198,26 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       a: {
         zero: '按你填嘅入息、扣除同免稅額計算，<b>唔使交稅</b>。收到報稅表都要照樣提交。',
         std: '按標準稅率計（首 500 萬 15%，餘額 16%），免稅額唔會減低稅款，但合資格扣除仍然可以慳稅。',
-        past: '2025/26 已經喺 2026 年 3 月 31 日完結。涉及新增扣除及邊際稅率嘅建議適用於 2026/27 課稅年度（截至 2027 年 3 月 31 日）。',
+        past: '2025/26 已於 2026 年 3 月 31 日完結。新增扣除嘅慳稅估算同稅率提示適用於 2026/27（截至 2027 年 3 月 31 日）。',
         tvc: (r, s) =>
-          '如果喺 2027 年 3 月 31 日或之前額外繳付可扣稅自願性供款（TVC） <b>' +
+          '2027 年 3 月 31 日或之前額外繳付可扣稅自願性供款（TVC） <b>' +
           f(r) +
-          '</b>，2026/27 大約少交 <b>' +
+          '</b> 元，預計 2026/27 可以慳 <b>' +
           f(s) +
-          '</b> 元稅款。不過，一般要到 65 歲先可以提取呢筆供款。',
+          '</b> 元稅。不過，呢筆供款一般要到 65 歲先可以提取。',
         vhis: (r, s, both) =>
-          '如果本身有意買醫保，可以考慮自願醫保（VHIS）認可產品。按實際繳付嘅合資格保費扣稅，每位受保人每年最多扣 8,000 元' + (both ? '（你同另一半各自計，即每位受保人最多合共 16,000 元）' : '') + '；如果用盡餘下 <b>' + f(r) + '</b> 元扣除額' + (both ? '（兩個人合計）' : '') + '，最多約少交 <b>' + f(s) + '</b> 元稅款。',
+          '如果本身想買醫保，可以考慮自願醫保（VHIS）認可產品。實際繳付嘅合資格保費，每位受保人每年最多可扣 8,000 元' + (both ? '（夫婦各自計，合共 16,000 元）' : '') + '。用盡餘下 <b>' + f(r) + '</b> 元扣除額' + (both ? '（兩個人合計）' : '') + '，最多約少交 <b>' + f(s) + '</b> 元稅。',
         rent: s =>
-          '如果你租樓（租約已打釐印，而你同另一半都冇持有香港住宅物業），記得報實際合資格租金，最多扣 100,000 元；如果用盡上限，最多約少交 <b>' +
+          '如果你租樓，租約已打釐印，而且你同另一半都冇香港住宅物業，實際繳付嘅合資格租金最多可扣 100,000 元。用盡上限，預計最多可以慳 <b>' +
           f(s) +
-          '</b> 元稅款。',
+          '</b> 元稅。',
         edu: s =>
-          '如果有讀同工作有關嘅課程或者考專業資格試，合資格嘅學費同考試費都可以扣稅，上限 100,000 元；額外支出 10,000 元合資格費用，大約可以少交 <b>' +
+          '同工作有關嘅合資格學費同專業考試費，每年最多可扣 100,000 元。按目前入息估算，多扣 10,000 元，約可慳 <b>' +
           f(s) +
-          '</b> 元稅款。',
+          '</b> 元稅。',
         elder: (a, s1, s2, cap, half) =>
-          '如果你有供養年滿 55 歲嘅父母或祖父母（包括另一半嘅父母或祖父母），每位合資格嘅 60 歲或以上長者可以申索 <b>' + f(a) + '</b> 元免稅額，55–59 歲就係一半（<b>' + f(half) + '</b> 元）；如果符合全年同住嘅條件，仲可以申索同等金額嘅額外免稅額。供養一位合資格嘅 60 歲或以上長者，大約可以少交 <b>' + f(s1) + '</b> 元稅（符合全年同住條件就約 <b>' + f(s2) + '</b> 元）。' +
-          '<details class="advMore"><summary>申索條件係咩？</summary>• 佢平時住喺香港（長住內地或者外國就唔計）。<br>• 再加以下其中一樣：佢同你或另一半連續住滿 6 個月，而佢冇俾足租金；或者你哋一年內俾咗佢最少 12,000 元家用（平均每月 1,000）。' +
+          '供養一位合資格嘅 60 歲或以上長者，預計可以少交 <b>' + f(s1) + '</b> 元稅；符合全年同住嘅額外免稅額條件，就約慳 <b>' + f(s2) + '</b> 元。' +
+          '<details class="advMore"><summary>申索條件同免稅額</summary>• 長者須係你或另一半嘅父母或祖父母。<br>• 60 歲或以上每位可申索 <b>' + f(a) + '</b> 元免稅額；55–59 歲就係一半（<b>' + f(half) + '</b> 元）。符合全年同住條件可再申索同等金額。<br>• 佢平時住喺香港（長住內地或者外國就唔計）。<br>• 再加以下其中一樣：佢同你或另一半連續住滿 6 個月，而佢冇俾足租金；或者你哋一年內俾咗佢最少 12,000 元家用（平均每月 1,000）。' +
           '<br><b>要留意：</b><br>• 未夠 60 歲但合資格攞傷殘津貼，就當 60 歲計。<br>• 每位長者只可以一個人報，兄弟姊妹之間要講好邊個報。<br>• 佢住老人院而院費係你俾，可以改報院費（每位最多扣 ' + f(cap) + ' 元），但兩樣只可以揀一樣。</details>',
         joint: x => '記得同另一半喺報稅表一齊揀「合併評稅」，可以少交 <b>' + f(x) + '</b> 元稅款。',
         sep: x => '分開評稅比合併評稅少交 <b>' + f(x) + '</b> 元稅款，唔使揀合併評稅。',
@@ -1333,26 +1333,26 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       a: {
         zero: '根据你填写的收入、扣除项目和免税额，<b>无需缴税</b>。收到报税表仍要按时提交。',
         std: '按标准税率计算（首 500 万 15%，余额 16%），免税额不会减少税款，但符合条件的扣除仍可降低税款。',
-        past: '2025/26 已于 2026 年 3 月 31 日结束。涉及新增扣除及边际税率的建议适用于 2026/27，截止 2027 年 3 月 31 日。',
+        past: '2025/26 已于 2026 年 3 月 31 日结束。新增扣除的节税估算和税率提示适用于 2026/27（截至 2027 年 3 月 31 日）。',
         tvc: (r, s) =>
-          '如果在 2027 年 3 月 31 日或之前额外缴纳可扣税自愿性供款（TVC） <b>' +
+          '2027 年 3 月 31 日或之前额外缴纳可扣税自愿性供款（TVC） <b>' +
           f(r) +
-          '</b>，2026/27 约少交 <b>' +
+          '</b> 元，预计 2026/27 可少交 <b>' +
           f(s) +
           '</b> 元税款。不过，这笔供款通常要到 65 岁才能提取。',
         vhis: (r, s, both) =>
-          '如果本来就有购买医疗保险的计划，可以考虑自愿医保（VHIS）认可产品。按实际缴付的符合条件的保费扣税，每位受保人每年最多扣 8,000 元' + (both ? '（你和配偶各自计算，即每位受保人合计最多 16,000 元）' : '') + '；若用尽剩余 <b>' + f(r) + '</b> 元扣除额度' + (both ? '（两人合计）' : '') + '，最多约少交 <b>' + f(s) + '</b> 元税款。',
+          '如果本来就打算买医疗保险，可以考虑自愿医保（VHIS）认可产品。实际支付且符合条件的保费，每位受保人每年最多可扣除 8,000 元' + (both ? '（夫妻各自计算，合计 16,000 元）' : '') + '。用足剩余 <b>' + f(r) + '</b> 元扣除额度' + (both ? '（两人合计）' : '') + '，预计最多可少交 <b>' + f(s) + '</b> 元税款。',
         rent: s =>
-          '如果你租房（租约已加盖印花，且你和配偶均未持有香港住宅物业），记得申报实际支付且符合条件的租金，最多扣 100,000 元；若用尽上限，最多约少交 <b>' +
+          '如果你租房，租约已加盖印花，且你和配偶都没有香港住宅物业，实际支付且符合条件的租金最多可扣除 100,000 元。用足上限，预计最多可少交 <b>' +
           f(s) +
           '</b> 元税款。',
         edu: s =>
-          '如果参加与工作相关的课程或专业资格考试，符合条件的学费和考试费可以扣除，上限为 100,000 元；额外支出 10,000 元合资格费用，预计可少交 <b>' +
+          '与工作相关且符合条件的学费和专业考试费，每年最多可扣除 100,000 元。按当前收入估算，多扣除 10,000 元，预计可少交 <b>' +
           f(s) +
           '</b> 元税款。',
         elder: (a, s1, s2, cap, half) =>
-          '如果你供养年满 55 岁的父母或祖父母（包括配偶的父母或祖父母），每位符合条件的 60 岁或以上长者可享有 <b>' + f(a) + '</b> 元免税额，55–59 岁则为一半（<b>' + f(half) + '</b> 元）；符合全年同住条件的，还可享有同等金额的额外免税额。供养一位符合条件的 60 岁或以上长者，预计可少交 <b>' + f(s1) + '</b> 元税款（符合全年同住条件则约 <b>' + f(s2) + '</b> 元）。' +
-          '<details class="advMore"><summary>需要满足哪些条件？</summary>• 老人平时住在香港（长期住在内地或外国不算）。<br>• 再满足以下其中一项：和你或配偶连续同住满 6 个月，而长者未支付全额房租；或者你们一年内给了他最少 12,000 元生活费（平均每月 1,000）。' +
+          '供养一位符合条件的 60 岁或以上长者，预计可少交 <b>' + f(s1) + '</b> 元税款；符合全年同住的额外免税额条件，则约可少交 <b>' + f(s2) + '</b> 元。' +
+          '<details class="advMore"><summary>申请条件和免税额</summary>• 长者须为你或配偶的父母或祖父母。<br>• 60 岁或以上每位可申请 <b>' + f(a) + '</b> 元免税额；55–59 岁为一半（<b>' + f(half) + '</b> 元）。符合全年同住条件的，还可申请同等金额的额外免税额。<br>• 老人平时住在香港（长期住在内地或外国不算）。<br>• 再满足以下其中一项：和你或配偶连续同住满 6 个月，而长者未支付全额房租；或者你们一年内给了他最少 12,000 元生活费（平均每月 1,000）。' +
           '<br><b>要留意：</b><br>• 未满 60 岁但合资格领取伤残津贴，按 60 岁计。<br>• 每位老人只能由一个人报，兄弟姐妹之间要先商量好谁报。<br>• 老人住养老院而院费由你付，可以改报院费（每位最多扣 ' + f(cap) + ' 元），但两样只能选一样。</details>',
         joint: x => '记得和配偶在报税表上一起选择“合并评税”，可少交 <b>' + f(x) + '</b> 元税款。',
         sep: x => '分开评税比合并评税少交 <b>' + f(x) + '</b> 元税款，不用选择合并评税。',
@@ -1470,38 +1470,38 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       a: {
         zero: 'Based on the income, deductions and allowances entered, <b>no tax is payable</b>. You still need to file a return if you get one.',
         std: "At standard rates (15% on the first HK$5M, 16% above), allowances do not reduce tax; eligible deductions can.",
-        past: '2025/26 ended on 31 March 2026. Tips on additional deductions are for 2026/27, which ends on 31 March 2027.',
+        past: '2025/26 ended on 31 March 2026. Estimates for extra deductions and tax-rate tips apply to 2026/27 (ending 31 March 2027).',
         tvc: (r, s) =>
-          'Making an additional tax-deductible voluntary contribution (TVC) of HK$<b>' +
+          'An extra tax-deductible voluntary contribution (TVC) of HK$<b>' +
           f(r) +
           '</b> by 31 March 2027 could save about HK$<b>' +
           f(s) +
-          '</b> in tax for 2026/27. These contributions are generally preserved until age 65.',
+          '</b> in 2026/27 tax. You generally cannot withdraw these contributions until age 65.',
         vhis: (r, s, both) =>
-          'If you plan to buy health cover anyway, consider a VHIS-certified plan. Deduct qualifying premiums actually paid, up to HK$8,000 per insured person per year' + (both ? ' for each of you (up to HK$16,000 per insured person for the two of you)' : '') + '. If you use the remaining HK$<b>' + f(r) + '</b> deduction entitlement' + (both ? ' (the two of you together)' : '') + ', estimated tax savings could be up to HK$<b>' + f(s) + '</b>.',
+          'If you already plan to buy health insurance, consider a VHIS-certified plan. Qualifying premiums actually paid are deductible up to HK$8,000 per insured person per year' + (both ? ' for each spouse (HK$16,000 combined)' : '') + '. Using the remaining HK$<b>' + f(r) + '</b> deduction' + (both ? ' (combined)' : '') + ' could save up to HK$<b>' + f(s) + '</b> in tax.',
         rent: s =>
-          'If you rent under a stamped tenancy agreement and neither you nor your spouse owns residential property in Hong Kong, you may claim qualifying rent actually paid, up to HK$100,000. If the full cap applies, estimated tax savings could be up to HK$<b>' +
+          'If your tenancy agreement is stamped and neither you nor your spouse owns residential property in Hong Kong, you may deduct qualifying rent actually paid, up to HK$100,000. Using the full cap could save up to HK$<b>' +
           f(s) +
           '</b> in tax.',
         edu: s =>
-          'Taking a work-related course or professional examination? Qualifying tuition and examination fees are deductible up to HK$100,000; an additional HK$10,000 in eligible expenses could save about HK$<b>' +
+          'Qualifying tuition and professional exam fees for work-related education are deductible up to HK$100,000 a year. An extra HK$10,000 deduction could save about HK$<b>' +
           f(s) +
           '</b> in tax.',
         elder: (a, s1, s2, cap, half) =>
-          'Do you support a parent or grandparent aged 55 or over (yours or your spouse\'s)? For each eligible dependant aged 60 or over, you may claim an allowance of HK$<b>' + f(a) + '</b>, or half that amount (HK$<b>' + f(half) + '</b>) for those aged 55–59. Meeting the full-year co-residence condition entitles you to an additional allowance of the same amount. Supporting one eligible dependant aged 60 or over could save about HK$<b>' + f(s1) + '</b> in tax (about HK$<b>' + f(s2) + '</b> if the full-year co-residence condition is met).' +
-          '<details class="advMore"><summary>Who qualifies?</summary>• They normally live in Hong Kong (not if they live mainly on the Mainland or abroad).<br>• And one of these: they lived with you or your spouse for 6 months in a row without paying you full rent, or you gave them at least HK$12,000 during the year (about HK$1,000 a month).' +
+          'Supporting one eligible parent or grandparent aged 60 or over (including your spouse\'s) could save about HK$<b>' + f(s1) + '</b> in tax, or HK$<b>' + f(s2) + '</b> if you qualify for the additional allowance for living together all year.' +
+          '<details class="advMore"><summary>Eligibility and allowances</summary>• The allowance is HK$<b>' + f(a) + '</b> for each eligible dependant aged 60 or over, or half (HK$<b>' + f(half) + '</b>) at ages 55–59. An equal additional allowance applies if you meet the full-year living-together conditions.<br>• They normally live in Hong Kong (not if they live mainly on the Mainland or abroad).<br>• They must also have lived with you or your spouse for 6 consecutive months without paying full rent, or received at least HK$12,000 in support from you during the year (about HK$1,000 a month).' +
           '<br><b>Good to know:</b><br>• Under 60 but eligible for Disability Allowance counts as 60+.<br>• Only one person can claim for each parent, so agree with your siblings who claims.<br>• If they live in a care home and you pay the fees, you can claim the fees instead (up to HK$' + f(cap) + ' each), but not both.</details>',
         joint: x =>
-          'Elect joint assessment together with your spouse on your returns to save HK$<b>' + f(x) + '</b> in tax.',
+          'Choosing joint assessment together on your tax returns could save HK$<b>' + f(x) + '</b> in tax.',
         sep: x =>
           'Separate assessment results in HK$<b>' +
           f(x) +
           '</b> less in tax than joint assessment, so there is no need to elect joint assessment.',
         bill: (t, a) => a > 0
-          ? 'Your next tax bill will be about HK$<b>' + f(t) + '</b>, with about HK$<b>' + f(a) + '</b> due first. Set aside sufficient funds for payment.'
-          : 'Your next tax bill will be about HK$<b>' + f(t) + '</b> (the 1st instalment is covered by your refund, with the balance due in the 2nd instalment). Set aside sufficient funds for payment.',
+          ? 'Set aside about HK$<b>' + f(t) + '</b> for your next tax bill, with about HK$<b>' + f(a) + '</b> due in the first instalment.'
+          : 'Set aside about HK$<b>' + f(t) + '</b> for your next tax bill (the refund covers the first instalment; the remaining amount is due in the second).',
         refund: t =>
-          'After offsetting the provisional tax already paid against the final tax and next year’s provisional tax, about HK$<b>' +
+          'After your provisional tax payments are offset against the final tax and next year’s provisional tax, about HK$<b>' +
           f(t) +
           '</b> should be refunded.',
         eld: 'You cannot claim both the dependent parent allowance and elderly residential care expenses for the same person.'
