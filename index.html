@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i4pNDAO7RWMPiQC1lZ/kZ+L3QtGxP7F7xJ+sdXt2tWk='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hong Kong Salaries Tax Calculator, Made Easy</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
-<meta name="theme-color" content="#0b1f4b">
+<meta name="theme-color" content="#1d3461">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hksalarytax.pages.dev/">
 <meta property="og:title" content="香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator">
@@ -20,10 +20,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1f4b'/%3E%3Crect x='7' y='17' width='4' height='8' rx='1' fill='%23ffffff'/%3E%3Crect x='14' y='12' width='4' height='13' rx='1' fill='%23f7a8c4'/%3E%3Crect x='21' y='7' width='4' height='18' rx='1' fill='%23e0115f'/%3E%3C/svg%3E">
 <style>
 
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0e1530,#e8ecf6);--mute:light-dark(#56607a,#9aa6c4);--line:light-dark(#dde2ec,#1f2b52);--panel:light-dark(#f6f7fb,#0c1736);--ox2:light-dark(#0b1f4b,#0f2560);--mag:#e0115f;--ded:light-dark(#9aa6bd,#53618a);--alw:light-dark(#cdd5e6,#2e3c68);--line2:light-dark(#edf0f5,#16214a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0e1530,#e8ecf6);--mute:light-dark(#56607a,#9aa6c4);--line:light-dark(#dde2ec,#1f2b52);--panel:light-dark(#f6f7fb,#0c1736);--ox2:light-dark(#1d3461,#16294f);--mag:#e0115f;--ded:light-dark(#9aa6bd,#53618a);--alw:light-dark(#cdd5e6,#2e3c68);--line2:light-dark(#edf0f5,#16214a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* Safari before 17.5 has no light-dark(): same palette, chosen by system setting or the theme button. */
-@supports not (color:light-dark(#fff,#000)){:root{--bg:#ffffff;--ink:#0e1530;--mute:#56607a;--line:#dde2ec;--panel:#f6f7fb;--ox2:#0b1f4b;--ded:#9aa6bd;--alw:#cdd5e6;--line2:#edf0f5}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070f26;--ink:#e8ecf6;--mute:#9aa6c4;--line:#1f2b52;--panel:#0c1736;--ox2:#0f2560;--ded:#53618a;--alw:#2e3c68;--line2:#16214a}}:root[data-theme=dark]{--bg:#070f26;--ink:#e8ecf6;--mute:#9aa6c4;--line:#1f2b52;--panel:#0c1736;--ox2:#0f2560;--ded:#53618a;--alw:#2e3c68;--line2:#16214a}}
+@supports not (color:light-dark(#fff,#000)){:root{--bg:#ffffff;--ink:#0e1530;--mute:#56607a;--line:#dde2ec;--panel:#f6f7fb;--ox2:#1d3461;--ded:#9aa6bd;--alw:#cdd5e6;--line2:#edf0f5}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070f26;--ink:#e8ecf6;--mute:#9aa6c4;--line:#1f2b52;--panel:#0c1736;--ox2:#16294f;--ded:#53618a;--alw:#2e3c68;--line2:#16214a}}:root[data-theme=dark]{--bg:#070f26;--ink:#e8ecf6;--mute:#9aa6c4;--line:#1f2b52;--panel:#0c1736;--ox2:#16294f;--ded:#53618a;--alw:#2e3c68;--line2:#16214a}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC","Noto Sans SC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
@@ -42,7 +42,7 @@ html:not(.ready) body{visibility:hidden;animation:reveal 0s 3s forwards!importan
 <body>
 
 <style>
-.top{background:#0b1f4b;color:#fff;padding-block:clamp(18px,2.4vw,28px)}
+.top{background:#1d3461;color:#fff;padding-block:clamp(18px,2.4vw,28px)}
 .top .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .top h1{font-size:clamp(20px,3vw,31px);font-weight:700;line-height:1.2;min-height:1.2em;overflow-wrap:break-word}
 @media(max-width:900px){.top h1{min-height:2.4em}}
@@ -4386,9 +4386,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 </script>
 <style>
 /* Responsive refinements: retain readable figures and controls at narrow widths. */
-.seg{max-width:100%;flex-wrap:wrap}.seg button{white-space:normal;overflow-wrap:anywhere}.big,.stats .num,.mbar small{white-space:normal;overflow-wrap:anywhere}.stats{gap:8px}.big{font-size:clamp(26px,4vw,48px)}.row>label,.row>.lb,.tip,.adv,.sched td{overflow-wrap:anywhere}.money input{min-width:0;font-size:16px}.money span{margin-right:3px}.ctl{max-width:100%}.housing-job{padding:8px 0;border-top:1px solid var(--line2)}.housing-job summary{font-size:13px;color:var(--mute)}.housing-job select,.overlap-select{width:100%;max-width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px}.housing-job .row{grid-template-columns:minmax(0,1fr) minmax(100px,160px)}.housing-job .hint{margin:4px 0}.housing-job .hbnote{color:var(--mute);font-size:12px}.housing-job .money{width:100%}.overlap-row{grid-column:1/-1;font-size:12px}.overlap-select{margin-top:4px}.stale .btn:disabled{opacity:.45;cursor:not-allowed}#cashCard .q{margin-right:10px}
+.seg{max-width:100%;flex-wrap:wrap}.seg button{white-space:normal;overflow-wrap:anywhere}.big,.stats .num,.mbar small{white-space:normal;overflow-wrap:anywhere}.stats{gap:8px}.big{font-size:clamp(20px,2.4vw,25px)}.big b{font-size:1.9em}.row>label,.row>.lb,.tip,.adv,.sched td{overflow-wrap:anywhere}.money input{min-width:0;font-size:16px}.money span{margin-right:3px}.ctl{max-width:100%}.housing-job{padding:8px 0;border-top:1px solid var(--line2)}.housing-job summary{font-size:13px;color:var(--mute)}.housing-job select,.overlap-select{width:100%;max-width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px}.housing-job .row{grid-template-columns:minmax(0,1fr) minmax(100px,160px)}.housing-job .hint{margin:4px 0}.housing-job .hbnote{color:var(--mute);font-size:12px}.housing-job .money{width:100%}.overlap-row{grid-column:1/-1;font-size:12px}.overlap-select{margin-top:4px}.stale .btn:disabled{opacity:.45;cursor:not-allowed}#cashCard .q{margin-right:10px}
 @media(max-width:1050px){.main{grid-template-columns:minmax(0,1fr)}.res{position:static}}@media(max-width:600px){.card{padding-inline:14px}.panel{padding:16px}.row.two .money{padding-inline:6px}.stats .num{font-size:15px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.mbar .mR{flex-wrap:wrap;gap:4px}.housing-job .row{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:360px){.card{padding-inline:10px}.step button{width:32px}.seg button{padding-inline:8px}.big{font-size:28px}.stats .num{font-size:13px}.money span{font-size:11px}.wrap{padding-inline:12px}}
+@media(max-width:360px){.card{padding-inline:10px}.step button{width:32px}.seg button{padding-inline:8px}.big{font-size:15px}.stats .num{font-size:13px}.money span{font-size:11px}.wrap{padding-inline:12px}}
 </style>
 <style>
 #housingMore{margin:6px 0 10px}#housingJobs .housing-job{padding:0;border-top:0}#housingJobs .housing-job .row{grid-template-columns:minmax(0,1fr) minmax(150px,200px)}#housingJobs .housing-job .jobH{grid-template-columns:minmax(0,1fr)}#housingJobs .hb-select select{height:40px;padding:0 8px;font:inherit;font-size:13px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:8px;cursor:pointer;width:100%}#housingJobs .hb-fields{padding-left:14px;border-left:1px solid var(--line2)}#housingJobs .hb-fields[hidden]{display:none}#housingJobs .housing-job+.housing-job{border-top:1px solid var(--line);margin-top:8px}#housingJobs .row .tip{margin-bottom:4px}
@@ -4431,7 +4431,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .btns{gap:var(--control-gap)}.btn{border-radius:var(--control-r)}
 @media(hover:hover){.chip:not(:disabled):hover,.more>summary:hover,.vhx:hover{border-color:var(--mag);color:var(--mag)}}
 @media(max-width:420px){:root{--control-pad:10px}.more>summary{max-width:100%;text-align:left}.seg button{padding-inline:8px}.row:has(.chip)> .lb{min-width:0}.step button{width:36px;height:40px}}
-#incomeSample{display:inline;font-weight:400}#incomeSample[hidden]{display:none}
+#incomeSample{display:inline;font-weight:400}@media(max-width:600px){#incomeSample{display:block}}#incomeSample[hidden]{display:none}
 .money:has(.field-error){flex-wrap:wrap;height:auto;padding-block:6px}
 .money:has(.field-error) input{flex:1;width:0}
 .money .field-error{flex-basis:100%;color:var(--ink);font-size:13px;text-align:start;line-height:1.4;margin-top:4px}
