@@ -408,7 +408,9 @@ async def provisional_forecast(b):
     try:
         with TemporaryDirectory() as tmp:
             # State inspection is injected only into the test copy, never exposed by the deployed page.
-            instrumented = html.replace("window.hkTax = { compute, Y, C, billCalc };", "window.hkTax = { compute, Y, C, billCalc }; window.__testState = () => JSON.parse(JSON.stringify(S));", 1)
+            # Matches the export line whatever it lists, and fails loudly if the line is gone.
+            instrumented, hooked = re.subn(r"(window\.hkTax = \{[^}]*\};)", r"\1 window.__testState = () => JSON.parse(JSON.stringify(S));", html, count=1)
+            assert hooked == 1, "window.hkTax export line not found; the test state hook was not added"
             # The CSP allows only the script with the published hash; the test copy carries its own hash.
             instrumented = csp_hash.SOURCE.sub(f"script-src '{csp_hash.script_hash(instrumented)}'", instrumented)
             async def load():
