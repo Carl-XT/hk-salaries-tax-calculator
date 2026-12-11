@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-btaR5+SRaQgaIu1oi0k+KLznjFpD2GF26pV46uKvsH8='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7w9nW1403mrjhOdC5TbmIZff/nB7sGb9VCOsrbADuy0='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -1216,8 +1216,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           f(s) +
           '</b> 元稅。',
         elder: (a, s1, s2, cap, half) =>
-          '供養一位合資格嘅 60 歲或以上長者（你或另一半嘅父母或祖父母），預計可以少交 <b>' + f(s1) + '</b> 元稅；符合全年同住條件，就約慳 <b>' + f(s2) + '</b> 元。' +
-          '<details class="advMore"><summary>申索條件同免稅額</summary>• 長者須係你或另一半嘅父母或祖父母。<br>• 60 歲或以上每位可申索 <b>' + f(a) + '</b> 元免稅額；55–59 歲就係一半（<b>' + f(half) + '</b> 元）。如果長者全年一直同你同住，冇負擔足額住宿生活費，就可以再申索同等金額。<br>• 佢平時住喺香港（長住內地或者外國就唔計）。<br>• 再加以下其中一樣：佢同你或另一半連續住滿 6 個月，而佢冇負擔足額住宿生活費；或者你哋一年內俾咗佢最少 12,000 元家用（平均每月 1,000）。' +
+          '供養合資格嘅父母或祖父母（包括另一半嘅）可以申索免稅額：60 歲或以上每位可申索 <b>' + f(a) + '</b> 元免稅額；55–59 歲就係一半（<b>' + f(half) + '</b> 元）。供養一位合資格嘅 60 歲或以上長者，預計可以少交 <b>' + f(s1) + '</b> 元稅；符合全年同住條件，就約慳 <b>' + f(s2) + '</b> 元。' +
+          '<details class="advMore"><summary>申索條件同免稅額</summary>• 如果長者全年一直同你同住，冇負擔足額住宿生活費，就可以再申索同等金額。<br>• 佢平時住喺香港（長住內地或者外國就唔計）。<br>• 再加以下其中一樣：佢同你或另一半連續住滿 6 個月，而佢冇負擔足額住宿生活費；或者你哋一年內俾咗佢最少 12,000 元家用（平均每月 1,000）。' +
           '<br><b>要留意：</b><br>• 未夠 60 歲但合資格攞傷殘津貼，就當 60 歲計。<br>• 每位長者只可以一個人報，兄弟姊妹之間要講好邊個報。<br>• 佢住老人院而院費係你俾，可以改報院費（每位最多扣 ' + f(cap) + ' 元），但兩樣只可以揀一樣。</details>',
         joint: x => '記得同另一半喺報稅表一齊揀「合併評稅」，兩個人合計可以少交 <b>' + f(x) + '</b> 元稅款。',
         sep: x => '分開評稅令夫婦合計比合併評稅少交 <b>' + f(x) + '</b> 元稅款，唔使揀合併評稅。',
@@ -1351,8 +1351,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           f(s) +
           '</b> 元税款。',
         elder: (a, s1, s2, cap, half) =>
-          '供养一位符合条件的 60 岁或以上长者（你或配偶的父母或祖父母），预计可少交 <b>' + f(s1) + '</b> 元税款；符合全年同住条件，则约可少交 <b>' + f(s2) + '</b> 元。' +
-          '<details class="advMore"><summary>申请条件和免税额</summary>• 长者须为你或配偶的父母或祖父母。<br>• 60 岁或以上每位可申请 <b>' + f(a) + '</b> 元免税额；55–59 岁为一半（<b>' + f(half) + '</b> 元）。如果长者全年连续与你同住，且未承担全部住宿生活费用，还可申请同等金额的额外免税额。<br>• 老人平时住在香港（长期住在内地或外国不算）。<br>• 再满足以下其中一项：和你或配偶连续同住满 6 个月，而长者未承担全部住宿生活费用；或者你们一年内给了他最少 12,000 元生活费（平均每月 1,000）。' +
+          '供养符合条件的父母或祖父母（包括配偶的）可享有免税额：60 岁或以上每位 <b>' + f(a) + '</b> 元，55–59 岁每位 <b>' + f(half) + '</b> 元。供养一位符合条件的 60 岁或以上长者，预计可少交 <b>' + f(s1) + '</b> 元税款；符合全年同住条件，则约可少交 <b>' + f(s2) + '</b> 元。' +
+          '<details class="advMore"><summary>申请条件和免税额</summary>• 如果长者全年连续与你同住，且未承担全部住宿生活费用，还可申请同等金额的额外免税额。<br>• 老人平时住在香港（长期住在内地或外国不算）。<br>• 再满足以下其中一项：和你或配偶连续同住满 6 个月，而长者未承担全部住宿生活费用；或者你们一年内给了他最少 12,000 元生活费（平均每月 1,000）。' +
           '<br><b>要留意：</b><br>• 未满 60 岁但合资格领取伤残津贴，按 60 岁计。<br>• 每位老人只能由一个人报，兄弟姐妹之间要先商量好谁报。<br>• 老人住养老院而院费由你付，可以改报院费（每位最多扣 ' + f(cap) + ' 元），但两样只能选一样。</details>',
         joint: x => '记得和配偶在报税表上一起选择“合并评税”，两人合计可少交 <b>' + f(x) + '</b> 元税款。',
         sep: x => '分开评税时，夫妻合计比合并评税少交 <b>' + f(x) + '</b> 元税款，不用选择合并评税。',
@@ -1488,8 +1488,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           f(s) +
           '</b> in tax.',
         elder: (a, s1, s2, cap, half) =>
-          'Supporting one eligible parent or grandparent aged 60 or over (including your spouse\'s) could save about HK$<b>' + f(s1) + '</b> in tax, or HK$<b>' + f(s2) + '</b> if you qualify for the additional allowance for living together all year.' +
-          '<details class="advMore"><summary>Eligibility and allowances</summary>• The allowance is HK$<b>' + f(a) + '</b> for each eligible dependant aged 60 or over, or half (HK$<b>' + f(half) + '</b>) at ages 55–59. You can claim the same amount again if they live with you continuously all year without paying the full cost of living with you.<br>• They normally live in Hong Kong (not if they live mainly on the Mainland or abroad).<br>• They must also have lived with you or your spouse for 6 consecutive months without paying the full cost of living with you, or received at least HK$12,000 in support from you during the year (about HK$1,000 a month).' +
+          'You can claim an allowance for each eligible parent or grandparent (including your spouse\'s): HK$<b>' + f(a) + '</b> at age 60 or over, or HK$<b>' + f(half) + '</b> at ages 55–59. Supporting one eligible dependant aged 60 or over could save about HK$<b>' + f(s1) + '</b> in tax, or HK$<b>' + f(s2) + '</b> if you qualify for the additional allowance for living together all year.' +
+          '<details class="advMore"><summary>Eligibility and allowances</summary>• You can claim the same amount again if they live with you continuously all year without paying the full cost of living with you.<br>• They normally live in Hong Kong (not if they live mainly on the Mainland or abroad).<br>• They must also have lived with you or your spouse for 6 consecutive months without paying the full cost of living with you, or received at least HK$12,000 in support from you during the year (about HK$1,000 a month).' +
           '<br><b>Good to know:</b><br>• Under 60 but eligible for Disability Allowance counts as 60+.<br>• Only one person can claim for each parent, so agree with your siblings who claims.<br>• If they live in a care home and you pay the fees, you can claim the fees instead (up to HK$' + f(cap) + ' each), but not both.</details>',
         joint: x =>
           'Choosing joint assessment together on your tax returns could save you both a total of HK$<b>' + f(x) + '</b> in tax.',
