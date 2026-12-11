@@ -217,10 +217,11 @@ async def controls(b):
     for cb in ['a_dis', 'a_sp', 'd_kidlive', 'd_kidlive2']:
         el = await pg.query_selector('#' + cb)
         if await el.is_visible(): await el.click()
+    await pg.evaluate("""()=>{window.__ev=[];for(const t of ['pointerdown','mousedown','focusin','focusout','mouseup','click','input','change'])document.addEventListener(t,e=>{const c=document.getElementById('mpfChip');window.__ev.push(t+':'+(e.target.id||e.target.tagName)+' chip='+c.disabled+'/'+c.textContent+' act='+(document.activeElement&&document.activeElement.id))},true)}""")  # DIAG
     await set_val(pg, '#d_mpf', '9000')
     if not await pg.is_enabled('#mpfChip'): bad('MPF: back-to-auto button not offered after typing')
     await pg.click('#mpfChip')
-    if await pg.is_enabled('#mpfChip'): bad('MPF: auto status should not look clickable')
+    if await pg.is_enabled('#mpfChip'): bad('MPF: auto status should not look clickable'); print('DIAG', await pg.evaluate('window.__ev'), await pg.evaluate("[document.getElementById('d_mpf').value, document.getElementById('mpfChip').getBoundingClientRect().toJSON(), document.elementFromPoint(...(r=>[r.x+r.width/2,r.y+r.height/2])(document.getElementById('mpfChip').getBoundingClientRect()))?.id]"))  # DIAG
     await pg.click('#vhAdd'); await pg.click('#vhAdd')
     dels = await pg.query_selector_all('#vhList [data-del]')
     if dels: await dels[0].click()
