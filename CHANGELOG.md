@@ -2,6 +2,8 @@
 
 ## 未發佈 / Unreleased
 
+- 新增：分享連結時有預覽圖（1200×630，`share-preview.png`）同大圖卡片標籤，WhatsApp、Telegram 等會顯示；微信一般唔讀呢類標籤。圖片由分享 app 自己攞，網頁本身唔會載入，CSP 不變。
+- Added: a link preview image (1200×630, `share-preview.png`) and large-card tags, so WhatsApp, Telegram and similar apps show a picture when the link is shared; WeChat usually ignores these tags. The sharing app fetches the image itself; the page never loads it, so the CSP is unchanged.
 - 新增：頁尾「分享計算器」掣，只分享官網網址同語言（`?lang=`），唔會帶任何已填資料；支援系統分享，否則複製網址。
 - Added: a "Share calculator" button in the footer. It shares only the site address and language (`?lang=`), never anything entered; it uses the system share sheet where available, otherwise copies the link.
 - 修正：緩繳提示加入稅務局例子嘅具體限期（第一期 2026 年 12 月 7 日；過咗仍可申請緩繳第二期，限期 2027 年 3 月 4 日），以稅單為準。限期集中喺 TAX RULES 嘅 `HOLDOVER_DUE`。

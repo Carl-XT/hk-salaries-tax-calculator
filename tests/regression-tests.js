@@ -1063,6 +1063,14 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
 {const csp=doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
  const crypto=require('crypto'),body=/<script>([\s\S]*?)<\/script>/.exec(html)[1],want="'sha256-"+crypto.createHash('sha256').update(body,'utf8').digest('base64')+"'";
  check('CSP: only the page\'s own script may run (hash, no unsafe-inline)','HTML',{hash:csp.includes('script-src '+want),inline:/script-src[^;]*unsafe-inline/.test(csp)},{hash:true,inline:false});}
+// Link previews: the share image is fetched by the sharing app, not the page, so it needs no change to img-src.
+{const meta=n=>(doc.querySelector('meta[property="'+n+'"],meta[name="'+n+'"]')||{}).content;
+ const img=meta('og:image')||'',local=path.join(path.dirname(file),img.replace(/^https:\/\/hksalarytax\.pages\.dev\//,''));
+ const png=fs.existsSync(local)?fs.readFileSync(local):Buffer.alloc(0),size=png.length>24?[png.readUInt32BE(16),png.readUInt32BE(20)]:[];
+ check('Share preview: absolute image on the site, 1200×630 PNG under 300 KB, large card','HTML',
+  {url:/^https:\/\/hksalarytax\.pages\.dev\/[\w-]+\.png$/.test(img),png:png.slice(1,4).toString()==='PNG',size:size.join('x'),small:png.length<300000,
+   w:meta('og:image:width'),h:meta('og:image:height'),card:meta('twitter:card')},
+  {url:true,png:true,size:'1200x630',small:true,w:'1200',h:'630',card:'summary_large_image'});}
 check('CSP: images from data: only (downloads use links, not images)','HTML',{img:/img-src data:;/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content),blob:/blob:/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content)},{img:true,blob:false});
 // A marital change this year: next-year tips are withheld, but the panel says why and keeps this year's elderly tip.
 {
