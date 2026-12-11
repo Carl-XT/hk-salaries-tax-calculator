@@ -1088,11 +1088,17 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
   check('Holdover: IRD single example (650k to 620k) does not qualify','IRD FAQ hpt.htm',{tip:!!ho(false,'650000','620000')},{tip:false});
   const t1=ho(false,'650000','580000');
   check('Holdover: 650k to 580k qualifies (417,000 vs 500,000, 17% lower)','IRD FAQ hpt.htm',{tip:/417,000/.test(t1)&&/500,000/.test(t1)&&/17%/.test(t1),link:/hpt\.htm/.test($('rAdv').innerHTML)},{tip:true,link:true});
+  check('Holdover: hint gives the IRD example deadlines, second instalment included','IRD FAQ hpt.htm',{first:/2026 年 12 月 7 日/.test(t1),second:/2027 年 3 月 4 日/.test(t1)},{first:true,second:true});
   check('Holdover: IRD married example (no-income spouse, 650k to 620k) qualifies','IRD FAQ hpt.htm',{tip:/312,000/.test(ho(true,'650000','620000'))},{tip:true});
   check('Holdover: 200k to 205k meets the 90% test but forecast tax (995) exceeds provisional tax (900), so no hint','IRD FAQ hpt.htm',{tip:!!ho(false,'200000','205000')},{tip:false});
   $('reset').click();$('yearSelect').value='2025/26';fire($('yearSelect'),'change');put('inc_y','650000');
   check('Holdover: no hint without a forecast','UI',{tip:/緩繳暫繳稅/.test($('rAdv').textContent)},{tip:false});
   $('reset').click();
+}
+// Counter buttons name their field for screen readers.
+{
+  const lab=(k,d)=>doc.querySelector('.step[data-k="'+k+'"] [data-d="'+d+'"]').getAttribute('aria-label');
+  check('Counters: buttons are labelled with the field name','a11y',{plus:/^增加：.*仔女人數/.test(lab('a_kid','1')),minus:/^減少：.*仔女人數/.test(lab('a_kid','-1')),group:doc.querySelector('.step[data-k="a_kid"]').getAttribute('role')},{plus:true,minus:true,group:'group'});
 }
 // Marital change while viewing 2026/27: no advice to switch to the year already shown.
 {

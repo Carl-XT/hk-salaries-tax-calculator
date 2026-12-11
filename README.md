@@ -132,6 +132,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 託管防護 | Cloudflare Pages 的 [_headers](_headers) 設定另包含禁止嵌入頁面（`frame-ancestors 'none'`、`X-Frame-Options: DENY`）、禁止 MIME 類型嗅探、不傳送來源網址（`Referrer-Policy: no-referrer`）、停用相機／麥克風／定位／付款／USB（`Permissions-Policy`），並限制跨來源視窗互動及資源讀取（`Cross-Origin-Opener-Policy`、`Cross-Origin-Resource-Policy`）；HTML 亦設有 no-referrer。[發佈檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)每次合併及每日逐項核對線上回應標頭。 |
 | 開發及供應鏈 | 測試依賴透過 npm lockfile 及 Python 雜湊鎖定；GitHub Actions 固定至 commit SHA，工作流程只授予 `contents: read`。Dependabot 設定停用常規版本升級，保留安全更新（須啟用倉庫的安全更新設定）。這些依賴只供開發及測試，並未載入計算器頁面。 |
 | 匯出及剪貼簿 | PDF、CSV 由瀏覽器本機生成，下載使用 Blob URL；複製功能按使用者操作寫入裝置剪貼簿，不會向項目伺服器提交計算結果。 |
+| 分享計算器 | 只分享官網網址及語言設定（`?lang=`），不包含任何已填寫的收入、家庭或稅務資料。 |
 | 可核查測試 | [tests/ui_scan.py](tests/ui_scan.py) 的 `privacy_session` 測試涵蓋清理舊鍵、保留無關鍵、偵測 Storage 寫入、檢查請求來源及重新整理／關閉重開。該測試的請求檢查容許同源請求，並非全面的資料外傳測試。可查閱 [CI 紀錄](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml)。 |
 
 ### 5. 仍然存在的私隱風險
@@ -365,6 +366,7 @@ Source-code review of the main branch on 10 December 2026; not an independent se
 | Hosting safeguards | Cloudflare Pages [_headers](_headers) configures frame blocking (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), MIME-sniffing protection, `Referrer-Policy: no-referrer`, a `Permissions-Policy` that disables camera, microphone, location, payment and USB, and restrictions on cross-origin window interactions and resource access (`Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`); the HTML also specifies no-referrer. The [deployment check](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) verifies the live response headers on every merge and daily. |
 | Development and supply chain | Test dependencies are locked using the npm lockfile and hash-pinned Python requirements. GitHub Actions are pinned to commit SHAs, and workflows use `contents: read`. Dependabot is configured to disable routine version bumps while retaining security updates (subject to the repository security-update setting). These dependencies are for development and testing only; the calculator page does not load them. |
 | Exports and clipboard | PDF and CSV are generated locally and downloaded via Blob URLs. Copying writes to the device clipboard on user action; calculation results are not submitted to a project server. |
+| Share calculator | Shares only the site address and language setting (`?lang=`); no income, family or tax figures entered are included. |
 | Inspectable tests | The `privacy_session` test in [tests/ui_scan.py](tests/ui_scan.py) covers legacy-key removal, preservation of unrelated keys, Storage writes, request origins, reload and close/reopen. Its network assertion permits same-origin requests and is not a comprehensive exfiltration test. See [CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml). |
 
 #### 5. Residual risks and boundaries
