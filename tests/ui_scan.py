@@ -533,11 +533,54 @@ async def privacy_session(b):
         await ctx.close()
     print('PASS: legacy data removed, unrelated data retained, no writes, reload and close/reopen reset')
 
+async def no_language_flash(b):
+    print('== Start-up: no flash of Chinese before the language is set')
+    html = Path(LOCAL_HTML or (Path(__file__).resolve().parents[1] / 'index.html')).read_text(encoding='utf-8')
+    vis = "getComputedStyle(document.body).visibility"
+    # Loaded normally: visible, marked ready, in English.
+    ctx, pg, errs = await new_page(b, load=False)
+    try:
+        await pg.goto(URL)
+        got = await pg.evaluate("({v:" + vis + ",ready:document.documentElement.classList.contains('ready'),lang:document.documentElement.lang,title:document.title})")
+        if got != {'v': 'visible', 'ready': True, 'lang': 'en', 'title': 'Hong Kong Salaries Tax Calculator, Made Easy'}: bad('Start-up: page after load ' + str(got))
+    finally:
+        await ctx.close()
+    # Before the script has run (simulated by leaving it out): hidden, then shown after 3 seconds as a fallback,
+    # also with reduced motion, whose rule turns other animations off. Served from a routed origin.
+    origin = 'https://calculator.test/'
+    i, j = html.index('<script>'), html.index('</script>') + len('</script>')
+    async def serve(ctx, body):
+        await ctx.route(origin + '**', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body=body))
+    for motion in ('no-preference', 'reduce'):
+        ctx = await b.new_context(reduced_motion=motion)
+        try:
+            await serve(ctx, html[:i] + html[j:])
+            pg = await ctx.new_page()
+            await pg.goto(origin, wait_until='domcontentloaded')
+            if await pg.locator('h1').is_visible(): bad('Start-up: markup shows before the script sets the language (' + motion + ')')
+            await pg.locator('h1').wait_for(state='visible', timeout=6000)
+        except Exception as e:
+            bad('Start-up: page never shows without the script (' + motion + '): ' + str(e)[:160])
+        finally:
+            await ctx.close()
+    # JavaScript off: the form and the notice show straight away.
+    ctx = await b.new_context(java_script_enabled=False)
+    try:
+        await serve(ctx, html)
+        pg = await ctx.new_page()
+        await pg.goto(origin, wait_until='domcontentloaded')
+        if not await pg.locator('h1').is_visible(): bad('Start-up: page hidden with JavaScript off')
+        if not await pg.get_by_text('JavaScript is needed').is_visible(): bad('Start-up: no-JavaScript notice not shown')
+    finally:
+        await ctx.close()
+    print('PASS: visible once ready, hidden before, shown by the fallback, visible with JavaScript off')
+
 async def main():
     async with async_playwright() as p:
         options = {'executable_path': os.environ['CHROMIUM_PATH']} if BROWSER == 'chromium' and os.environ.get('CHROMIUM_PATH') else {}
         print('Browser:', BROWSER)
         b = await getattr(p, BROWSER).launch(**options)
+        await no_language_flash(b)
         await folded_steps(b)
         await hidden_respected(b)
         if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b)

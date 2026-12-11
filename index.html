@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a4J2qnV/lg1gvArciqA/5nVJ71OkjhNa3zA8tbfcLXc='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>香港薪俸稅傻瓜式計算器</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m5sJgt766Oan1H+GtoJ/cJu6Z0YAhQegGHPbg/cJVko='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Hong Kong Salaries Tax Calculator, Made Easy</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
 <meta property="og:type" content="website">
@@ -31,7 +31,13 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC","Noto Sa
 h1,h2,h3{font-family:"Noto Sans TC","Noto Sans SC",sans-serif;margin:0;letter-spacing:-.02em;line-height:1.1}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* The markup is written in Cantonese and the script switches it to the chosen language, so the page stays hidden
+   until the script marks it ready; otherwise a slow load shows Chinese for a moment before English. If the script
+   never finishes, the page shows itself after 3 seconds (this must also beat the reduced-motion rule above). */
+html:not(.ready) body{visibility:hidden;animation:reveal 0s 3s forwards!important}
+@keyframes reveal{to{visibility:visible}}
 </style>
+<noscript><style>html:not(.ready) body{visibility:visible;animation:none!important}</style></noscript>
 </head>
 <body>
 
@@ -4355,6 +4361,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   sync();
   render();
   fitRes();
+  document.documentElement.classList.add('ready');
 }
 </script>
 <style>
