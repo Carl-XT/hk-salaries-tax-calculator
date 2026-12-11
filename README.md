@@ -2,49 +2,156 @@
 
 Hong Kong Salaries Tax Calculator, Made Easy
 
-2020/21–2026/27 · Public Beta v0.9.0-beta · [MIT License](LICENSE)
+2020/21–2026/27 | Public Beta v0.9.0-beta · [MIT License](LICENSE)
 
-**免費 · 開源 · 無廣告 · 毋須註冊 · 不保存填寫資料**
+**直接使用： [粵語](https://hksalarytax.pages.dev/?lang=yue) · [簡體中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
 
-**直接使用：[粵語](https://hksalarytax.pages.dev/?lang=yue) · [簡體中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
+**[下載 HTML 離線版](https://hksalarytax.pages.dev/download)**（建議電腦使用；手機開啟本機 HTML 可能無法正常計算，建議使用線上版。）
 
-[下載 HTML 離線版](https://hksalarytax.pages.dev/download)（建議電腦使用） · [English README](#english)
+**離線版同樣不保存任何填寫資料：** 重新整理頁面，或關閉後重新開啟 HTML 檔案，所有先前填寫的資料及計算結果均會清空，並回到預設示例。自行匯出的 PDF／CSV 不受影響。
+
+**[私隱聲明及安全分析](#私隱聲明及安全分析)** · [Privacy & Security](#privacy-and-security) · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [English README](#english)
+
+免費 · 開源 · 無廣告 · 毋須註冊 · 手機及電腦均可使用
+
+> **私隱優先 · Privacy first** — 稅務數字只在你的瀏覽器內運算，不主動上傳、不保存填寫資料。可下載離線版，斷網使用。 [了解私隱設計](#私隱聲明及安全分析) · [Privacy & Security](#privacy-and-security)
 
 ## 為甚麼做這個工具？
 
 大家好，我是 Carl，在香港從事審計工作，目前仍在考 HKICPA，並非稅務專家。
 
-一直覺得稅務局的薪俸稅計算器不太好用，介面也頗有千禧年互聯網的美感。於是借助 AI 做了一個自己也願意用的版本。
+一直覺得稅務局的薪俸稅計算器不太好用，介面也頗有千禧年互聯網的美感。原本只是想知道自己要交多少稅，結果還得先搞懂一堆免稅額、扣除項目和評稅方式。
 
-除了算稅，我還想知道有哪些扣除可以申索、夫婦怎樣評稅比較慳稅（可惜我連女朋友都沒有😂），以及下一張稅單要預留多少錢。
+所以索性借助 AI 做了一個自己也願意用的版本。
+
+除了算稅，我還想知道自己有哪些扣除可以申索、夫婦怎樣評稅比較慳稅（可惜我連女朋友都沒有😂），以及下一張稅單大概要交多少錢，免得收到稅單才發現沒有預留現金。
+
+所有稅務數字都在自己的瀏覽器裏計算，不設收集稅務資料的後端（一來沒錢，二來不想碰大家的私隱）。
+
+<!-- 上傳本項目真實截圖 docs/images/project-home-2026-27.png 後，取消下一行註解即可顯示。 -->
+<!-- ![本項目介面 / Calculator screenshot](docs/images/project-home-2026-27.png) -->
 
 ## 有甚麼功能？
 
-| 你想知道甚麼？ | 計算器可以幫你做甚麼？ |
+| 你可能想知道 | 計算器可以幫你做甚麼 |
 | --- | --- |
-| 今年要交多少稅？ | 即時計算稅款、實際稅率、月均稅款及明細，自動估算強積金。 |
-| 還有甚麼可以扣稅？ | 提示可能適用的扣除及預計慳稅金額，例如租金、醫保、TVC 和進修。 |
-| 夫婦怎樣評稅比較慳稅？ | 比較分開、合併評稅及支援範圍內的合資格申索方案。 |
-| 下一張稅單要預留多少錢？ | 估算現行評稅週期的最終稅、暫繳稅及收入變動的影響。 |
-| 想查以前的稅或保存結果？ | 支援 2020/21–2026/27，匯出 PDF、CSV 或複製明細。 |
+| 我今年要交多少稅？ | 輸入收入，即時查看稅款、實際稅率、月均稅款和計算明細；強積金也可以自動估算。 |
+| 我還有甚麼可以扣稅？ | 按你填寫的情況提示可能適用的扣除及估算慳稅金額，例如租金、自願醫保、TVC 和進修開支。 |
+| 結婚後怎樣評稅比較划算？ | 比較夫婦分開及合併評稅，在支援範圍內比較合資格申索方案。 |
+| 下一張稅單要預留多少錢？ | 用最終稅減去已繳暫繳稅，再加上新一年度暫繳稅，也可以試算收入變動。 |
+| 可以查以前的稅嗎？ | 支援 2020/21 至 2026/27 課稅年度。 |
+| 算完可以留底嗎？ | 可以下載 PDF、CSV，或者複製計算明細。 |
 
-支援粵語、簡體中文及英文，手機及電腦均可使用，另有深色模式。[完整功能](PROJECT_DETAILS.md#完整功能--full-features)
+支援粵語、簡體中文、英文，手機版及深色模式。複雜個案請先看看[適用範圍及限制](#已知問題及適用範圍)。
+
+[完整功能及支援的稅務情況](PROJECT_DETAILS.md#完整功能--full-features)
 
 ## 使用方式
 
 1. [打開計算器](https://hksalarytax.pages.dev/?lang=yue)，選擇課稅年度。
-2. 填寫全年總入息（4 月 1 日至翌年 3 月 31 日，未扣強積金），再填適用的免稅額及扣除。
-3. 查看結果；如需留底，可匯出 PDF 或 CSV。
+2. 填寫全年總入息（4 月 1 日至翌年 3 月 31 日，未扣強積金），再填適用的免稅額和扣除。
+3. 看結果；想留底可以下載 PDF 或 CSV。
 
-也可以[下載離線版](https://hksalarytax.pages.dev/download)，用電腦瀏覽器直接打開 HTML，無須安裝。手機建議使用線上版（本機 HTML 預覽未必支援計算或匯出）。舊離線檔案不會自動更新。
+不想連網也可以：[下載 HTML 離線版](https://hksalarytax.pages.dev/download)，直接用瀏覽器打開，不用安裝程式。舊的離線檔案不會自動更新，有新版本請重新下載。
+
+> **手機使用提示：** 建議 iPhone／iPad 及 Android 使用者直接以 Safari 或 Chrome 開啟[線上版](https://hksalarytax.pages.dev/?lang=yue)。手機的檔案預覽或內置瀏覽器未必能完整執行本機 HTML 的 JavaScript，可能無法計算或匯出；離線版建議在電腦上以現代瀏覽器開啟。線上版的稅務資料同樣只在瀏覽器內計算，不會主動上傳或由計算器保存。
+
+**我不想知道你賺多少錢。** 計算器不會上傳或保存你填入的稅務數字；重新整理或關閉後重新開啟，會回到示例數字。
 
 ## 私隱聲明及安全分析
 
-**我不想知道你賺多少錢。** 所有稅務數字均在你的瀏覽器內計算，不設收集稅務資料的後端，不主動上傳或保存填寫資料（一來沒錢，二來不想碰大家的私隱）。
+> **你的收入、家庭及稅務資料，只需要你自己知道。**  
+> 本項目的設計原則是：能在使用者裝置完成的事，就不把資料傳送至伺服器。
 
-線上及離線版重新整理、重設或正常關閉後重開，均會回到預設示例；自行匯出的檔案及剪貼簿資料由你保管。網站託管商仍可能處理 IP 位址等一般訪問資料；瀏覽器及裝置層面的資料不受本工具完全控制。
+薪俸稅計算涉及的並不只是薪金，還可能反映婚姻狀況、家庭關係、財務負擔、受養人的傷殘狀況及醫療開支。因此，私隱不是附加功能，而是本項目的核心設計要求。
 
-[完整私隱聲明、安全控制、已知風險及自行驗證方法](PROJECT_DETAILS.md#私隱聲明及安全分析)
+### 1. 我們對使用者的私隱承諾
+
+| 設計原則 | 對你的實際意義 |
+| --- | --- |
+| **本機計算** | 輸入、試算、夫妻評稅比較及節稅分析均由你的瀏覽器執行。 |
+| **不設帳戶** | 毋須註冊、登入或驗證身份。 |
+| **不主動上傳稅務資料** | 不設接收計算資料的 API 或資料庫。 |
+| **不保存填寫資料** | 不以瀏覽器持久儲存保留你的計算紀錄。 |
+| **不設廣告或追蹤程式** | 計算器不植入廣告、行為分析或遙測程式。 |
+| **不將填寫資料商業化** | 不出售、交換或使用計算器填寫資料作廣告定向或 AI 訓練。 |
+| **提供離線版本** | 下載後可在不連網的情況下計算及匯出。 |
+| **開源及可核查** | 任何人均可查閱原始碼、私隱相關測試及修改紀錄。 |
+
+本工具採用純前端、本機運算及資料最少化（data minimisation）的設計。你毋須註冊或登入，亦毋須提供姓名、身份證號碼、稅務編號、電郵地址或上傳稅單。你填寫的入息、強積金、婚姻及受養人資料、扣除、暫繳稅與計算結果，只用於目前頁面的計算及顯示。項目不設接收稅務資料的後端或資料庫，不會主動上傳這些資料，亦不會收集、出售或用作廣告及 AI 訓練。計算器原始碼不含廣告、分析追蹤或遙測程式。
+
+資料存在目前頁面的 JavaScript 記憶體及表格中，不會由計算器寫入瀏覽器永久儲存。按重設會清除目前的填寫資料並回到預設示例；正常重新整理或關閉後重新開啟亦由示例開始。語言及主題偏好不會寫入儲存空間（網址的 `lang` 參數只用於語言選擇）。新版啟動時會嘗試清理同一來源內屬於本計算器的舊版儲存鍵，不會清除其他網站或無關的資料。
+
+### 2. 資料種類及用途
+
+| 資料 | 處理方式 |
+| --- | --- |
+| 收入、花紅、強積金、住所福利 | 在目前頁面計算應評稅入息。 |
+| 婚姻、子女、父母及其他受養人情況 | 在目前頁面計算免稅額及比較合資格評稅方案。 |
+| 租金、供樓利息、醫保及其他扣除 | 在目前頁面核算支援的扣除額。 |
+| 暫繳稅、預測收入及計算結果 | 在目前頁面估算稅單；按你的選擇匯出。 |
+| 姓名、身份證號碼、稅務編號、住址及聯絡資料 | 計算器不要求提供；請勿將這些資料放入任何支援請求。 |
+| 網絡及訪問資料 | 線上託管服務可能處理一般訪問資訊，與表格內的稅務資料分開。 |
+
+### 3. 資料流向及生命週期
+
+```text
+你的裝置（瀏覽器）
+  ├─ 填寫資料 → 目前頁面的記憶體
+  ├─ 本機 JavaScript 計算 → 即時顯示結果
+  ├─ 自行選擇匯出 → 本機 PDF / CSV / 剪貼簿
+  └─ 重設 / 重新整理 / 正常關閉後重開 → 預設示例
+
+線上託管服務
+  └─ 提供 HTML 及處理一般網站訪問請求
+     不設接收稅務表格或計算結果的後端
+```
+
+計算器沒有跨工作階段的稅務紀錄、帳戶歷史或雲端同步功能，因此亦沒有可供維護者查閱或代為恢復的計算紀錄。若需要保存結果，請自行匯出並妥善保管。
+
+### 4. 私隱及安全控制檢視
+
+以下是 2026 年 12 月 10 日對當時 main 分支的原始碼檢視，並非第三方安全審計。
+
+| 控制項目 | 原始碼所見及限制 |
+| --- | --- |
+| 本機運算及資料傳輸 | [index.html](index.html) 內含計算引擎、介面及匯出功能；未發現傳送填寫資料的 API、網絡請求、第三方指令碼或遠端字型。 |
+| 瀏覽器儲存 | 不寫入 `localStorage`、`sessionStorage`、IndexedDB 或 Cookie；存取前兩者只用於嘗試刪除符合本項目命名規則的舊版鍵。 |
+| 工作階段 | 表格關閉自動完成（autocomplete）；偵測到瀏覽器從返回／前進快取（BFCache）恢復頁面時會重新載入。這些措施不等於可保證抹除裝置記憶體。 |
+| 網絡及內容限制 | HTML 內的 Content Security Policy（CSP）使用 `default-src 'none'`、`connect-src 'none'`、`form-action 'none'` 等限制資源載入、網絡連線和表單提交；在支援 CSP 的瀏覽器中，指令碼須符合頁面指定的 SHA-256 雜湊；不符合政策的注入指令碼及內嵌事件處理程式會被阻擋；樣式仍容許內嵌，但圖片只限本機資料、字型及網絡連線全部禁止。CI 會檢查雜湊與指令碼一致。 |
+| 託管防護 | Cloudflare Pages 的 [_headers](_headers) 設定另包含禁止嵌入頁面（`frame-ancestors 'none'`、`X-Frame-Options: DENY`）、禁止 MIME 類型嗅探、不傳送來源網址（`Referrer-Policy: no-referrer`）、停用相機／麥克風／定位／付款／USB（`Permissions-Policy`），並限制跨來源視窗互動及資源讀取（`Cross-Origin-Opener-Policy`、`Cross-Origin-Resource-Policy`）；HTML 亦設有 no-referrer。[發佈檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)每次合併及每日逐項核對線上回應標頭。 |
+| 開發及供應鏈 | 測試依賴透過 npm lockfile 及 Python 雜湊鎖定；GitHub Actions 固定至 commit SHA，工作流程只授予 `contents: read`。Dependabot 設定停用常規版本升級，保留安全更新（須啟用倉庫的安全更新設定）。這些依賴只供開發及測試，並未載入計算器頁面。 |
+| 匯出及剪貼簿 | PDF、CSV 由瀏覽器本機生成，下載使用 Blob URL；複製功能按使用者操作寫入裝置剪貼簿，不會向項目伺服器提交計算結果。 |
+| 可核查測試 | [tests/ui_scan.py](tests/ui_scan.py) 的 `privacy_session` 測試涵蓋清理舊鍵、保留無關鍵、偵測 Storage 寫入、檢查請求來源及重新整理／關閉重開。該測試的請求檢查容許同源請求，並非全面的資料外傳測試。可查閱 [CI 紀錄](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml)。 |
+
+### 5. 仍然存在的私隱風險
+
+- **網站託管：** 唯一官方線上入口為 Cloudflare Pages（`hksalarytax.pages.dev`）；GitHub 用於公開原始碼、修改紀錄及問題回報。使用這些服務時，服務商可能按其政策處理 IP 位址、瀏覽器資訊、請求網址及一般存取紀錄。這些並不等同於填寫的稅務資料。本項目無法保證託管商不記錄任何訪問資訊，亦未獨立審核其實際日誌、分析設定或保存期限。參考 [Cloudflare 私隱政策](https://www.cloudflare.com/privacypolicy/)及 [GitHub 私隱聲明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)。
+- **裝置及瀏覽器：** 瀏覽器快取、工作階段恢復、自動填寫、擴充套件、內置瀏覽器、作業系統記憶體交換、截圖、剪貼簿同步及惡意程式不受本工具完全控制；關閉頁面不代表安全抹除所有裝置層面的資料。
+- **主動匯出及聯絡：** PDF／CSV、列印及複製內容可能保留在裝置或同步至雲端。點擊官方資料、GitHub 或電郵連結會離開本工具的私隱範圍；請勿在公開 Issues、電郵或截圖中提供真實稅務或身份資料，改用匿名示例。這些由你主動傳送的資料不屬於計算器的本機處理流程。
+- **供應鏈及部署：** 開源使程式碼可以被查閱，但不能排除瀏覽器漏洞、惡意修改或託管帳戶遭入侵。現有檢視與測試不是滲透測試、全面安全審計或私隱合規認證；本次文檔檢視並未重新執行瀏覽器測試或驗證線上 HTTP 回應。
+
+### 6. 離線使用：進一步減少網絡接觸
+
+[下載 HTML 離線版](https://hksalarytax.pages.dev/download)後，斷開網絡再以可信的現代瀏覽器開啟，不需安裝程式、伺服器或第三方資源。離線版與網頁版共用 HTML；[發佈檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)設計用來比較 main、線上頁面與下載內容。舊離線檔案不會自動更新，請按需要重新下載。想確認下載檔案未被改動，可在終端機執行 `shasum -a 256 HK-Salaries-Tax-Calculator.html`（Windows：`certutil -hashfile HK-Salaries-Tax-Calculator.html SHA256`），與相同版本的[發佈檢查記錄](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)中 `Expected repository SHA-256` 比對。雜湊比對可確認檔案與該版本一致，並非獨立的安全認證。下載檔案本身仍需網絡存取（離線使用時才不需）；匯出檔案及裝置層面的私隱風險仍然存在。
+
+### 7. 如何自行驗證？
+
+不必單靠維護者的承諾。你可以在電腦瀏覽器打開開發者工具（DevTools），用虛構數字進行以下檢查：
+
+1. 在 Network 面板開啟記錄，待頁面載入後修改薪金、免稅額及其他欄位，並檢查是否有攜帶輸入資料的網絡請求；不要點擊外部連結。
+2. 在 Application／Storage 面板檢查 Local Storage、Session Storage、IndexedDB 及 Cookie；留意託管平台或瀏覽器本身的資料與計算器寫入的資料不同。
+3. 重新整理、重設或關閉後重新開啟，確認不會恢復先前填寫的測試數字。
+4. 下載離線版，斷開網絡後測試計算及匯出。使用虛構資料驗證，以免在開發者工具或截圖中留下敏感內容。
+
+亦可直接查閱 [HTML 原始碼](index.html)、[安全回應標頭設定](_headers)、[私隱測試](tests/ui_scan.py)及 [提交紀錄](https://github.com/Carl-XT/hk-salaries-tax-calculator/commits/main/)。
+
+### 8. 私隱維護及漏洞回報
+
+維護原則：日後新增功能或第三方依賴時，應重新評估資料流向、儲存、網絡連線及匯出風險；如私隱行為有實質改變，應同步更新本聲明及相關測試。上述原則屬項目維護方向，並非獨立合規認證。
+
+如發現疑似資料外傳或私隱漏洞，請以[電郵](mailto:carl.xutao@outlook.com)聯絡維護者，並提供不含真實個人資料的重現步驟。請勿公開敏感漏洞細節或其他人的資料。
+
 
 ## 與稅務局官方計算器有甚麼不同？
 
@@ -52,43 +159,104 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 已知問題及適用範圍
 
-目前仍是測試版，適合一般受薪人士估算薪俸稅，並非正式報稅工具。跨境入息、股份獎勵、離職補償、追溯評稅、虧損及折舊、複雜家庭或租約申索，以及個人入息課稅，尚未全部支援。強積金、住所福利及扣除估算應按實際資料核對。
+目前仍是測試版。一般受薪人士可以用它估算薪俸稅，但不代表所有個案都能算準，也不是正式報稅工具。
 
-2026/27 稅款寬減未公布，暫按零計；實際稅款及繳款日期以稅務局通知為準。
+尤其要留意：跨境入息、股份獎勵、離職補償、追溯評稅、薪俸稅虧損及折舊、複雜家庭或租約申索，以及個人入息課稅，並未全部支援。自動估算的強積金、住所福利及扣除額亦應按實際資料核對。稅單金額及繳款日期以稅務局通知為準。
 
-[詳細限制、資格核對及開發方向](PROJECT_DETAILS.md#已知問題及適用範圍)
+2026/27 稅款寬減未公布，暫按零計。測試通過不等於每個個案均已驗證。
+
+<details>
+<summary>詳細限制、需要核對的情況及開發方向</summary>
+
+本工具以適用的香港薪俸稅規則為基礎，在已確認的合資格資料及支援範圍內，自動比較評稅及申索方案，盡可能降低合法應繳稅款。目前仍屬測試版；未有具代表性的納稅人樣本驗證，不能保證所有個案的準確性或實際覆蓋率。
+
+### 尚未完整支援的情況
+
+| 情況 | 現有限制 |
+| --- | --- |
+| 複雜租約組合 | 年中搬屋可用「＋ 再加一份租約」逐份輸入不重疊的租約。若同時有僱主住所、重疊租期或婚姻變動涉及額外扣除等，須先按法例核實實際可扣除額，再在「特殊情況」直接輸入已確認的可扣租金。 |
+| 婚姻變動的特殊申索 | 年中結婚、離婚、分居及喪偶的本人評稅已支援；符合資格的年內結婚夫婦亦可比較分開與合併評稅。離婚、分居及喪偶涉及前配偶的跨人申索及複雜聯合評稅，仍須另行核實，未提供完整自動最佳化。 |
+| 一次性入息追溯評稅 | 網頁支援 2020/21 至 2026/27 的單年度計算；尚未支援跨年度追溯評稅，合資格補發薪金、約滿酬金及離職／退休款項可參考[官方追溯評稅工具](https://www.ird.gov.hk/eng/ese/st_comp_2025_26/stc.htm)（一般最多 36 個月，須符合條件；部分僱主住所情況不適用）。 |
+| 特殊及跨境入息 | 可輸入已確定的應評稅金額，但不會自動判斷股份期權、RSU、股份獎勵的納稅時點及估值，或離職補償、遣散費、長期服務金的免稅部分；亦不支援受僱來源判斷、按日數分攤、海外入息豁免及雙重課稅寬免。 |
+| 個人入息課稅 | 不支援薪俸稅、物業稅及利得稅的綜合評稅；本項目聚焦薪俸稅。 |
+| 薪俸稅虧損及折舊 | 合併評稅時，一方用不完的工作開支會抵扣另一半的入息（《稅務條例》第 12(3) 條）；但尚未支援折舊免稅額、上年度結轉虧損，以及計算可結轉至下年的虧損。個人進修開支只可扣至本人入息，不會轉移。 |
+| 同年租樓又供樓 | 租金及居所貸款利息各自按上限計算；兩者在同一年度的額外扣除會否合併封頂，稅務局指引未有說明，本工具未作合併限制，請以評稅為準。 |
+
+### 需要核對的估算及申索
+
+| 情況 | 建議做法 |
+| --- | --- |
+| 強積金及認可退休計劃 | 自動估算假設全年入息平均分佈於 12 個月。月中入職離職、供款假期、收入波動、免供款及 ORSO 等情況，請手動輸入實際合資格僱員供款。 |
+| 僱主提供住所及住宅租金 | 可直接輸入全年合計已確定的應評稅租值（包括零），留空則自動估算；部分年度、非平均薪金、多份工作及複雜住宿安排須核對。避免重複輸入 IR56B 已包括的租值。若同時申索住宅租金，須按實際租約及合資格期間核對；手動租金在相關資料變更後須重新確認。 |
+| 複雜家庭申索 | 自動比較合資格方案，以等價狀態合併及稅率轉折點搜尋比較申索分配；超過計算資源上限時會標示未必全局最優。傷殘身份不明、無法配對的重疊院舍申索或重疊申索組合超出搜尋上限時，結果只供預覽並暫停匯出。院舍長者同住類別與父母人數不一致時，須修正實際身份才可匯出。可按確定的非重疊申索填寫，避免重複。 |
+| 多份聯名自願醫保保單 | 每名受保人可使用一份聯名保單輔助欄；如有多份，先按法定份額合計合資格保費，再輸入相應受保人的金額，避免重複。 |
+| 法定申索資格及年限 | 須自行確認受養人資格、申索期限、其他納稅人的申索，以及居所貸款利息和額外住宅扣除的累計申索年限及實際書面選擇。額外住宅扣除預設在確認符合資格後按夫婦均選擇計算；如只有一方符合資格或選擇，請修改選項。當年度最低稅款不一定是跨年度最優。 |
+| 暫繳稅及稅單 | 支援獨立年度預測，但現有基準未自動處理部分年度入息的全年折算。實際評稅、已繳款項、寬減、緩繳及到期日仍以稅務局通知書為準。 |
+
+### 政策更新及技術限制
+
+- 2025/26 稅款寬減已計入（100%，上限 HK$3,000）；2026/27 寬減未公布，暫按 0 計。2026 年施政報告提出的合資格第二名及其後子女免稅額、額外新生子女免稅額各增至 HK$160,000 的建議，在確認立法生效前不納入。
+- 測試涵蓋官方計算例子、HKICPA 歷屆試題、獨立引擎重算、邊界個案、變異測試及瀏覽器匯出檢查；通過測試不代表所有稅務情況均獲驗證。
+- 真實 Safari、微信內置瀏覽器及完整安全審計仍有待驗證。
+
+### 優先開發方向
+
+現階段以穩定 1.0 為目標，優先修正已確認的計算錯誤、介面問題及安全漏洞，暫不擴充功能。跨年度追溯評稅、極端家庭分配、離婚／分居／喪偶年度的完整夫妻評稅及特殊租約組合仍屬未來可能研究的範圍，並非已支援功能或發布承諾。
+
+</details>
+
+本工具僅供一般估算及教育用途，不構成個人稅務、法律或財務意見，亦不能代替正式報稅表或稅務局評稅。特殊個案請參考[稅務局官方計算器](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)及相關指引，或向稅務局或合資格專業人士查詢。
 
 ## 聯絡我
 
-整個項目由我一個人維護（開發、測試、客服都是同一個人）。如果哪裏算錯了、哪裏不好用，歡迎透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[電郵](mailto:carl.xutao@outlook.com)告訴我。或者只是想交個朋友，也歡迎發電郵 😊
+整個項目由我一個人維護（開發、測試、客服都是同一個人）。如果哪裏算錯了、哪裏不好用，或者你遇到甚麼比較特殊的薪俸稅問題，歡迎透過 [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) 或[電郵](mailto:carl.xutao@outlook.com)告訴我，有錯就改。
 
-回報錯誤時請提供課稅年度、匿名示例、預期結果及官方依據（如有），不要提交真實稅單、身份證或薪金紀錄。
+或者只是想和我交個朋友，也歡迎給我發電郵 😊
+
+報告計算錯誤時，最好附上課稅年度、匿名測試數字、預期結果及官方依據（方便我和 AI 一起找出到底哪裏算錯了）。請勿提交真實稅單、身份證、薪金紀錄或其他敏感資料。
 
 ---
 
 ## English
 
-**[Open calculator](https://hksalarytax.pages.dev/?lang=en)** · [Download offline HTML](https://hksalarytax.pages.dev/download) (desktop recommended)
+**Hong Kong Salaries Tax Calculator**
 
-Free · Open source · No ads · No account · No saved tax entries
+Estimate your salaries tax and see how much to set aside for your next bill. Covers 2020/21 through 2026/27, with provisional tax planning for the current assessment cycle.
+
+**[Open calculator in English](https://hksalarytax.pages.dev/?lang=en)** · **[Privacy & Security](#privacy-and-security)**
+
+**[Download offline HTML](https://hksalarytax.pages.dev/download)** (Desktop recommended; local HTML may not work properly on mobile. Use the online version on mobile.)
+
+**The offline version also retains no entered data:** Refreshing the page or closing and reopening the HTML file clears all previous entries and calculation results and restores the sample defaults. Manually exported PDF/CSV files are unaffected.
+
+![Example bill in HK dollars. Final tax of 21,160 less 10,000 already paid, plus provisional tax of 21,950, gives an estimated bill of 33,110.](docs/images/next-tax-bill.svg)
+
+*Why can my next bill be higher than this year’s tax?* In this example, the bill settles the balance for 2025/26 and includes a provisional payment for 2026/27. [IRD worked example 1](https://www.ird.gov.hk/eng/pdf/2026/example2627.pdf)
 
 ### Why did I make this?
 
-Hi, I'm Carl, an auditor in Hong Kong, still working through my HKICPA exams and not a tax specialist. I found the official calculator difficult to use (the interface has a certain early-2000s internet charm), so I built one I would actually want to use, with some help from AI.
+Hi, I'm Carl, an auditor in Hong Kong. I'm still working through my HKICPA exams and am not a tax specialist.
 
-I wanted to know how much tax I owe, which deductions I might qualify for, how married couples could save tax (unfortunately, I don't even have a girlfriend 😂), and how much to set aside for the next bill.
+I just wanted to know how much tax I owed, but the official calculator wasn't particularly easy to use (the interface has a certain early-2000s internet charm). So I built a version I would actually want to use, with some help from AI.
+
+Besides calculating tax, I wanted to see which deductions I might qualify for, whether couples could save tax by choosing a different assessment method (unfortunately, I don't even have a girlfriend 😂), and how much cash to set aside for the next bill.
+
+**Free, open source, ad-free, no account required.** The figures stay in your own browser, with no backend collecting tax data (partly because I have no budget for one, and partly because I'd rather not handle your private data).
 
 ### What can it help you with?
 
 | What you want to know | What the calculator does |
 | --- | --- |
-| How much tax do I owe? | Live tax estimate, effective rate, monthly average, breakdown and estimated MPF. |
-| Am I missing deductions? | Conditional tips and estimated tax savings. |
+| How much tax do I owe? | Enter your income and see a live estimate, effective tax rate, monthly average, breakdown and estimated MPF. |
+| Am I missing any deductions? | See conditional tips and estimated savings for potentially applicable deductions. |
 | How should married couples be assessed? | Compare separate and joint assessment and eligible claim allocations within the supported scope. |
-| How much should I set aside for the next bill? | Estimate final and provisional tax in the current assessment cycle, including next-year income scenarios. |
-| Can I check earlier years or keep my results? | Covers 2020/21–2026/27; export PDF or CSV, or copy the computation. |
+| How much should I set aside for my next bill? | Estimate final tax, provisional tax and the impact of a change in next-year income. |
+| Can I check earlier years? | Calculate salaries tax from 2020/21 through 2026/27. |
+| Can I keep the result? | Export PDF or CSV, or copy the computation. |
 
-Cantonese, Simplified Chinese and English; mobile and desktop; light and dark modes. [Full features](PROJECT_DETAILS.md#完整功能--full-features)
+Cantonese, Simplified Chinese and English; phone and desktop layouts; light and dark modes.
+
+[Full feature list and supported tax scenarios](PROJECT_DETAILS.md#完整功能--full-features)
 
 ### How to use
 
@@ -98,9 +266,98 @@ For offline use, download the HTML file and open it in a modern desktop browser.
 
 ### Privacy and security
 
-Your tax figures stay in your browser. There is no backend collecting tax data, no account, no ads and no tracking code in the calculator. Resetting, refreshing or normally closing and reopening either version restores the sample defaults. Exports and clipboard data remain your responsibility. Hosting providers may process ordinary access information such as IP addresses; browser and device risks remain outside the calculator's full control.
+> **Your income, family circumstances and tax details are yours.**  
+> If a calculation can be performed on your device, the project should not send that data to a server.
 
-[Full privacy statement, technical controls, residual risks and verification steps](PROJECT_DETAILS.md#privacy-and-security)
+Tax inputs can reveal more than salary: household relationships, disability-related circumstances, housing costs and medical expenses. Privacy is a core design requirement rather than an optional feature.
+
+#### 1. Privacy commitments
+
+| Design principle | What it means for you |
+| --- | --- |
+| **Local computation** | Calculations, assessment comparisons and tax-planning estimates run in your browser. |
+| **No account** | No registration, login or identity verification. |
+| **No active upload of tax entries** | No API or database collecting calculator entries. |
+| **No persistent calculator history** | The app does not persist your entries across sessions. |
+| **No advertising or tracking scripts** | No embedded advertising, behavioural analytics or telemetry in the calculator. |
+| **No monetisation of tax entries** | No sale, exchange, ad targeting or AI training using calculator entries. |
+| **Offline option** | Calculate and export without a network connection after downloading. |
+| **Open and inspectable** | Source code, privacy-related tests and change history are public. |
+
+**Your tax figures stay in your browser.** This calculator is designed for client-side computation and data minimisation. No account, name, HKID number, tax reference number, email address or tax bill upload is required. Income, MPF, marital and dependant information, deductions, provisional tax and results are used only to calculate and display your estimate in the current page. There is no backend or database collecting tax entries. The calculator does not actively upload, collect, sell or use them for advertising or AI training. Its source contains no advertising, analytics tracking or telemetry code.
+
+Entries are held in the current page's JavaScript memory and form fields. Reset returns the form to its sample defaults, as does a normal reload or reopening. Language and theme preferences are not written to storage (the `lang` URL parameter selects only a language). On startup, the calculator attempts to remove its own legacy storage keys on the same origin, leaving unrelated keys alone.
+
+#### 2. Data categories and purposes
+
+| Data | Processing |
+| --- | --- |
+| Income, bonuses, MPF and housing benefits | Calculate assessable income in the current page. |
+| Marital and dependant circumstances | Calculate allowances and compare supported eligible assessment options locally. |
+| Rent, mortgage interest, medical insurance and other deductions | Calculate supported deductions locally. |
+| Provisional tax, projected income and results | Estimate tax bills locally; export only on your instruction. |
+| Name, HKID, tax reference, address and contact details | Not required by the calculator; do not include them in support requests. |
+| Network and access information | Online hosting providers may process ordinary access information, separate from form entries. |
+
+#### 3. Data flow and lifecycle
+
+```text
+Your device (browser)
+  ├─ Input → current page memory
+  ├─ Local JavaScript calculation → live results
+  ├─ Optional export → local PDF / CSV / clipboard
+  └─ Reset / reload / normal close and reopen → sample defaults
+
+Online hosting service
+  └─ Serves HTML and handles ordinary website requests
+     No backend receiving tax forms or calculation results
+```
+
+The calculator has no cross-session tax history, account history or cloud synchronisation. The maintainer has no calculator history to retrieve or restore on your behalf. If you need a record, export it and store it securely yourself.
+
+#### 4. Technical privacy review
+
+Source-code review of the main branch on 10 December 2026; not an independent security audit.
+
+| Control | Observed implementation and limitations |
+| --- | --- |
+| Local processing and transmission | [index.html](index.html) contains the engine, UI and export code. No API or network request transmitting form entries, external scripts or remote fonts was identified. |
+| Browser storage | No writes to `localStorage`, `sessionStorage`, IndexedDB or cookies were identified; access to the first two is for attempted removal of matching legacy calculator keys. |
+| Session handling | Form autocomplete is disabled; a detected back/forward cache (BFCache) restore triggers a reload. This does not guarantee secure erasure from device memory. |
+| Content and network restrictions | The HTML Content Security Policy (CSP) uses `default-src 'none'`, `connect-src 'none'`, `form-action 'none'` and other resource restrictions. In browsers that enforce CSP, scripts must match the specified SHA-256 hash; injected scripts and inline event handlers that violate the policy are blocked. Inline styles remain allowed, but images are limited to local data and fonts and network connections are blocked. CI checks that the hash matches the script. |
+| Hosting safeguards | Cloudflare Pages [_headers](_headers) configures frame blocking (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), MIME-sniffing protection, `Referrer-Policy: no-referrer`, a `Permissions-Policy` that disables camera, microphone, location, payment and USB, and restrictions on cross-origin window interactions and resource access (`Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`); the HTML also specifies no-referrer. The [deployment check](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) verifies the live response headers on every merge and daily. |
+| Development and supply chain | Test dependencies are locked using the npm lockfile and hash-pinned Python requirements. GitHub Actions are pinned to commit SHAs, and workflows use `contents: read`. Dependabot is configured to disable routine version bumps while retaining security updates (subject to the repository security-update setting). These dependencies are for development and testing only; the calculator page does not load them. |
+| Exports and clipboard | PDF and CSV are generated locally and downloaded via Blob URLs. Copying writes to the device clipboard on user action; calculation results are not submitted to a project server. |
+| Inspectable tests | The `privacy_session` test in [tests/ui_scan.py](tests/ui_scan.py) covers legacy-key removal, preservation of unrelated keys, Storage writes, request origins, reload and close/reopen. Its network assertion permits same-origin requests and is not a comprehensive exfiltration test. See [CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml). |
+
+#### 5. Residual risks and boundaries
+
+- **Hosting:** Cloudflare Pages (`hksalarytax.pages.dev`) is the sole official online entry point. GitHub hosts the public source code, change history and issue tracker. When you use these services, their providers may process IP addresses, browser information, request URLs and other ordinary access logs under their policies. These are distinct from tax entries. The project cannot guarantee zero access logging; provider logs, analytics settings and retention have not been independently audited. See [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/) and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- **Browser and device:** Caches, session restoration, autofill, extensions, in-app browsers, OS memory swapping, screenshots, clipboard synchronisation and malware are outside the calculator's full control. Closing a page is not a guarantee of secure erasure.
+- **User-initiated disclosures:** Downloads, prints and copied data may remain on the device or be synchronised to cloud services. External government, GitHub and email links are subject to their respective privacy practices. Do not submit real tax or identity information in public issues, emails or screenshots; use anonymised examples instead.
+- **Supply chain and deployment:** Open source makes inspection possible but does not eliminate browser vulnerabilities, malicious changes or compromised hosting accounts. This review is not a penetration test, comprehensive security audit or privacy compliance certification. Browser tests and live HTTP response headers were not reverified for this documentation review.
+
+#### 6. Offline use
+
+For maximum separation from network access, [download the offline HTML](https://hksalarytax.pages.dev/download), disconnect from the internet and open it in a trusted modern browser. No installation, server or third-party resources are needed. The initial download still requires a network connection; exported files and device-level risks remain. Offline copies do not update automatically. To confirm a download is unaltered, run `shasum -a 256 HK-Salaries-Tax-Calculator.html` (Windows: `certutil -hashfile HK-Salaries-Tax-Calculator.html SHA256`) and compare it with `Expected repository SHA-256` in the [deployment check log](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) for the same revision. A matching hash verifies file consistency with that revision, not independent security certification.
+
+#### 7. Verify it yourself
+
+Use fictional figures and your browser's developer tools (DevTools):
+
+1. Open the Network panel, allow the page to finish loading, then change salary, allowances and deductions. Inspect whether any requests carry your inputs; avoid following external links during the test.
+2. Inspect Local Storage, Session Storage, IndexedDB and cookies in the Application/Storage panel. Distinguish hosting or browser data from calculator-created data.
+3. Reset, reload or close and reopen the page and verify that the previous test entries are not restored.
+4. Download the offline HTML, disconnect from the internet and test calculation and export. Use fictional figures to avoid exposing sensitive information in developer tools or screenshots.
+
+Inspect the [HTML source](index.html), [security header configuration](_headers), [privacy tests](tests/ui_scan.py) and [commit history](https://github.com/Carl-XT/hk-salaries-tax-calculator/commits/main/).
+
+#### 8. Privacy maintenance and vulnerability reporting
+
+As a maintenance principle, new features and third-party dependencies should be reviewed for data flows, storage, network activity and export risks. Material changes in privacy behaviour should be accompanied by updates to this statement and relevant tests. This is a project maintenance direction, not independent compliance certification.
+
+To report a suspected privacy vulnerability, [email the maintainer](mailto:carl.xutao@outlook.com) with anonymised reproduction steps. Please do not publish sensitive vulnerability details or anyone's personal data.
+
 
 ### Interface comparison
 
@@ -108,38 +365,144 @@ The focus is ease of use, live calculations, estimated MPF, married-couple compa
 
 ### Known limitations and scope
 
-This is a public beta for general salaries tax estimates, not a tax filing tool. Cross-border income, equity awards, termination payments, relating-back, losses and depreciation, complex family or tenancy claims, and personal assessment are not fully supported. Check estimated MPF, housing benefits and deductions against actual records.
+This is a public beta, not an official tax filing tool. It can help with everyday salaries tax estimates, but not every case is supported. Take particular care with cross-border income, equity awards, termination payments, relating-back, depreciation and losses, complicated household or tenancy claims, and personal assessment. Check estimated MPF, housing benefits and deductions against actual records. The IRD notice determines actual tax and payment dates.
 
-The 2026/27 tax reduction has not been announced and is assumed nil. Actual tax and payment dates depend on the IRD notice. [Detailed limitations and development priorities](PROJECT_DETAILS.md#known-limitations-and-scope)
+<details>
+<summary>Detailed limitations, eligibility checks and development priorities</summary>
+
+The calculator compares assessment methods and eligible claim allocations under applicable Hong Kong salaries tax rules to minimise lawful tax within its supported scope. It remains a beta; no representative taxpayer dataset has established a coverage rate or guaranteed accuracy for every case.
+
+#### Situations not fully supported
+
+| Situation | Current limitation |
+| --- | --- |
+| Complex tenancy combinations | Moving during the year: add each non-overlapping tenancy with "+ Add another tenancy". Where employer housing, overlapping leases or additional elections during a marital change complicate eligibility, independently verify the actual allowable deduction and enter it under special cases. |
+| Special claims during marital transitions | Individual computation for marriage, divorce, separation and widowhood during the year is supported, as is comparison of separate and joint assessment for eligible newly married couples. Complex cross-spouse claims or joint assessment involving divorce, separation or widowhood still require separate verification and are not fully automated. |
+| Lump sum relating back | Single-year computations support 2020/21 through 2026/27. Cross-year relating-back computations are not yet supported. Consult the [official tool](https://www.ird.gov.hk/eng/ese/st_comp_2025_26/stc.htm) for qualifying back pay, gratuities and termination or retirement awards (normally up to 36 months, subject to eligibility; some employer-housing cases are excluded). |
+| Special and cross-border income | Enter taxable amounts already determined. The calculator does not determine taxable timing or valuation of share options, RSUs or awards; exempt portions of termination, severance or long-service payments; employment source, time apportionment, offshore exemptions or double-tax relief. |
+| Personal assessment | Combined assessment of salaries tax, property tax and profits tax is outside the current salaries-tax scope. |
+| Salaries tax losses and depreciation | Under joint assessment, one spouse's unabsorbed outgoings and expenses are set off against the other spouse's income (IRO s.12(3)). Depreciation allowances, losses brought forward and the loss to carry forward are not yet supported. Self-education is deductible only up to the payer's own income and is not transferred. |
+| Renting and then buying in the same year | Rent and home loan interest are each capped on their own. IRD guidance does not say whether their additional ceilings share one limit in the same year, so no combined cap is applied; the assessment is final. |
+
+#### Estimates and eligibility to check
+
+| Situation | Recommended action |
+| --- | --- |
+| MPF and recognised retirement schemes | Automatic MPF estimates assume annual income spread over twelve equal months. Enter actual eligible employee contributions manually for irregular pay, contribution holidays, partial months, exemptions or ORSO. |
+| Employer-provided housing and domestic rent | Enter the combined known taxable rental value for the year (including zero), or leave blank for an estimate. Check complex housing, part-year benefits, irregular pay and multiple jobs; avoid double-counting rental value already included in IR56B income. Verify tenancy and eligible periods; reconfirm manually entered eligible rent after relevant changes. |
+| Complex household claims | Equivalent-state deduplication and tax breakpoint searches compare eligible allocations; exceptionally large searches may reach an explicit resource limit and are marked as not guaranteed globally optimal. Unresolved disability identity, unmatched care-home claims or excessive overlapping-claim combinations block exports. Resolve conflicts between care-home residence categories and parent counts before exporting; enter confirmed non-overlapping claims to avoid duplication. |
+| Multiple jointly held VHIS policies | The optional helper models one joint policy per insured person. For multiple policies, calculate the total statutory qualifying shares for that person before entry and avoid duplication. |
+| Eligibility and claim history | Confirm dependant eligibility, deadlines, other taxpayers' claims, cumulative home loan interest and additional housing deduction limits, and actual written elections. Once eligibility is confirmed, both spouses elect by default; change the selection if only one qualifies or elects. Current-year minimisation is not lifetime optimisation. |
+| Provisional tax and tax bills | Independent next-year scenarios are supported, but the baseline does not automatically annualise part-year earnings. Actual assessments, payments, reductions, holdovers and due dates depend on the IRD notice. |
+
+#### Policy updates and technical limits
+
+- The 2025/26 reduction is included (100%, capped at HK$3,000). The 2026/27 reduction is not yet announced and is assumed nil. The 2026 Policy Address proposal to increase the child and additional newborn allowances to HK$160,000 each for eligible second and subsequent children is excluded pending confirmation of enactment and commencement.
+- Tests cover official worked examples, HKICPA exam-derived benchmarks, independent calculations, boundary cases, mutation checks and browser exports. Passing tests is not a guarantee of correctness for every scenario.
+- Real-device Safari/WeChat compatibility and a comprehensive security audit remain to be verified.
+
+#### Development priorities
+
+The current goal is a stable 1.0: prioritise confirmed calculation errors, UI defects and security vulnerabilities, with feature expansion deferred. Cross-year relating-back, extreme household allocations, full couple assessment in years of divorce, separation and widowhood, and special tenancy combinations remain possible areas for future investigation, not implemented features or release commitments.
+
+</details>
+
+**Disclaimer:** For general estimation and educational purposes only. This is not personal tax, legal or financial advice or a substitute for an official tax return or IRD assessment. Refer to the [official IRD calculator](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm) and guidance for special cases, and consult the IRD or a qualified professional if needed.
 
 ### Contact
 
-I maintain this project on my own (developer, tester and customer support are all the same person). Feedback is welcome via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or [email](mailto:carl.xutao@outlook.com). And if you just feel like making a new friend, feel free to drop me an email too 😊
+I maintain this project on my own (developer, tester and customer support are all the same person). If something is wrong or awkward to use, or you have an unusual salaries tax scenario, please let me know via [GitHub Issues](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) or [email](mailto:carl.xutao@outlook.com).
 
-For bugs, include the assessment year, anonymised inputs, expected result and official reference if available. Do not share real tax bills, HKID numbers or salary records.
+And if you just feel like making a new friend, feel free to drop me an email too 😊
+
+For calculation errors, please include the year, anonymised test inputs, expected result and official reference if available. Do not share HKID numbers, actual tax bills, salary records or other sensitive information.
 
 ---
 
 ## 測試與維護 · Testing & maintenance
 
-測試涵蓋稅務局官方例子、HKICPA M14 歷屆試題數值基準、獨立引擎重算、邊界個案、變異測試、瀏覽器及匯出檢查。通過測試不代表每個個案均已驗證。
+這個項目不是算出幾個看似合理的數字就算完成。測試包括官方例子、HKICPA M14（2024 年 12 月至 2026 年 6 月）歷屆試題的數值基準、邊界個案、獨立引擎重算、故意植入錯誤的變異測試，以及瀏覽器介面和匯出檢查。包括 4,356 組夫妻收入及傷殘父母身份的獨立枚舉測試、5,000 組歷史年度獨立比較，以及 50 組大家庭收入情境（每組比較 12,800 種離散合法分配）。歷屆試題的指定申索分配與自動慳稅方案分開測試，亦涵蓋官方多份租約示例、年中婚姻變動及已核實住宅扣除。
 
-Tests cover IRD examples, HKICPA M14 numerical benchmarks, independent-engine comparisons, edge cases, mutation tests, browser and export checks. Passing tests does not guarantee correctness for every taxpayer.
+Testing includes official worked examples, numerical benchmarks derived from HKICPA M14 exam answers (Dec 2024–Jun 2026), boundary cases, independent-engine comparisons, mutation checks, and browser and export checks. A further 4,356 combinations independently enumerate lawful family allocations for mixed co-resident and non-co-resident disabled parents. Specified claims are tested separately from automatic tax optimisation. Includes 50 large-household income scenarios (12,800 discrete lawful allocations per scenario), 5,000 independent historical-year comparisons, official sequential-tenancy examples and individual claims in years of marital change; eligible couples marrying during the year can compare full-year incomes using verified housing claims; other marital-transition scenarios remain limited. Passing these tests is not a guarantee of correctness for every taxpayer.
 
-[CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml) · [Deployment parity](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) · [Changelog](CHANGELOG.md) · [Maintenance guide](UPDATING.md) · [Test suite](tests/) · [詳細測試紀錄 / Detailed test records](PROJECT_DETAILS.md#測試與維護--testing--maintenance)
+[最新 CI 紀錄 / CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml) · [發佈一致性檢查 / Deployment parity](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) · [更新紀錄 / Changelog](CHANGELOG.md) · [維護指南 / Maintenance guide](UPDATING.md) · [測試源碼 / Test suite](tests/)
+
+[歷史驗收紀錄及本機測試指令 / Historical test records and local test commands](PROJECT_DETAILS.md#測試與維護--testing--maintenance)
 
 ## 官方資料 · Official references
 
-[完整官方資料及法例連結 / Full official references and legislation](PROJECT_DETAILS.md#官方資料--official-references) · [稅務局 / IRD](https://www.ird.gov.hk/eng/tax/ind.htm) · [《稅務條例》 / Inland Revenue Ordinance](https://www.elegislation.gov.hk/hk/cap112)
+以下按主題集中列出計算器、維護文件及測試所引用的官方資料，另附重要資格及特殊個案指引。法例與稅務局最新公布為準。  
+Official sources cited by the calculator, maintenance guide and tests, together with related eligibility and special-case guidance. The legislation and latest IRD guidance prevail.
 
-本工具僅供一般估算及教育用途，並非個人稅務、法律或財務意見。以法例及稅務局最新公布為準。
+### 稅率、免稅額及官方計算器 · Rates, allowances and official calculators
 
-For general estimation and educational purposes only; not personal tax, legal or financial advice. The legislation and latest IRD guidance prevail.
+- [香港法例第112章《稅務條例》 / Inland Revenue Ordinance (Cap. 112)](https://www.elegislation.gov.hk/hk/cap112)
+- [稅務局：個人稅務資料 / IRD individual tax information](https://www.ird.gov.hk/eng/tax/ind.htm)
+- [免稅額、扣除及稅率表 / Allowances, deductions and tax rate table (PAM 61(e))](https://www.ird.gov.hk/eng/pdf/pam61e.pdf)
+- [GovHK：基本及其他免稅額 / Basic and other allowances](https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm)
+- [傷殘受養人免稅額 / Disabled dependant allowance](https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm#dpa)
+- [GovHK：分開及合併評稅 / Separate and joint assessment](https://www.gov.hk/tc/residents/taxes/salaries/salariestax/jointassessment.htm)
+- [2025/26 官方薪俸稅計算器 / Official salaries tax calculator](https://www.ird.gov.hk/eng/ese/st_comp_2025_26/stc.htm)
+- [2026/27 官方薪俸稅計算器（英文） / Official salaries tax calculator (English)](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)
+- [2026/27 官方薪俸稅計算器（中文） / Official salaries tax calculator (Chinese)](https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm)
+- [2026/27 預算案稅務措施 FAQ / Budget tax measures FAQ](https://www.ird.gov.hk/eng/faq/budget2026_27.htm)
+- [2026/27 預算案計算例子（回歸測試依據） / Budget worked examples (regression test source)](https://www.ird.gov.hk/eng/pdf/2026/example2627.pdf)
+- [2025 年施政報告稅務措施 / 2025 Policy Address tax measures](https://www.ird.gov.hk/eng/tax/policyaddress2025.htm)
+- [2026 年施政報告稅務建議 / 2026 Policy Address tax proposals](https://www.ird.gov.hk/eng/tax/policyaddress2026.htm)
+- [2026 年施政報告稅務建議 FAQ / Policy proposals FAQ](https://www.ird.gov.hk/eng/faq/policyaddress2026.htm)
+
+### 入息、住所福利及特殊情況 · Income, housing benefits and special cases
+
+- [稅務局：應評稅入息 / Assessable income](https://www.ird.gov.hk/eng/tax/ere_inc.htm)
+- [稅務局：僱主提供住所（中文） / Employer-provided residence (Chinese)](https://www.ird.gov.hk/chi/tax/ere_house.htm)
+- [稅務局：僱主提供住所（英文） / Employer-provided residence (English)](https://www.ird.gov.hk/eng/tax/ere_house.htm)
+- [稅務局小冊子 / IRD pamphlet PAM 40(e)](https://www.ird.gov.hk/eng/pdf/pam40e.pdf)
+- [稅務局小冊子 / IRD pamphlet PAM 39(e)](https://www.ird.gov.hk/eng/pdf/pam39e.pdf)
+- [來港工作人士薪俸稅指南 / Salaries tax guide for people coming to work in Hong Kong](https://www.ird.gov.hk/eng/pdf/pam42e.pdf)
+- [取消退休計劃對沖安排涉及的薪俸稅問題 / Tax issues arising from abolition of the offsetting arrangement](https://www.ird.gov.hk/eng/tax/abo_offset.htm)
+- [薪俸稅報稅指引 / Salaries tax return guidance](https://www.ird.gov.hk/eng/pdf/bir60_st_e.pdf)
+
+### 強積金及退休計劃 · MPF and retirement schemes
+
+- [積金局：僱員強制性供款 / MPFA mandatory contributions for employees](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)
+- [合資格年金保費及可扣稅強積金自願性供款 FAQ / QDAP and TVC FAQ](https://www.ird.gov.hk/eng/faq/annuity_qp.htm)
+- [稅務局小冊子索引（包括認可退休計劃供款扣除指引） / IRD pamphlets, including retirement scheme contribution deductions](https://www.ird.gov.hk/eng/paf/pam.htm)
+
+### 住宅租金及居所貸款利息 · Domestic rent and home loan interest
+
+- [住宅租金扣除 FAQ / Domestic rent deduction FAQ](https://www.ird.gov.hk/eng/faq/domestic_rent.htm)
+- [住宅租金扣除例子 / Domestic rent worked examples](https://www.ird.gov.hk/eng/tax/budget/eg_domestic_rent.htm)
+- [GovHK：居所貸款利息 / Home loan interest](https://www.gov.hk/tc/residents/taxes/salaries/allowances/deductions/homeloan.htm)
+- [居所貸款利息 FAQ / Home loan interest FAQ](https://www.ird.gov.hk/eng/faq/hli_basic.htm)
+- [居所貸款利息不同情況例子 / Home loan interest scenarios](https://www.ird.gov.hk/eng/tax/ind_hli_scen.htm)
+- [額外居所貸款利息及住宅租金扣除例子 / Additional housing deduction examples](https://www.ird.gov.hk/eng/tax/eg_ahli.htm)
+
+### 其他扣除 · Other deductions
+
+- [認可慈善捐款（中文 FAQ） / Approved charitable donations (Chinese FAQ)](https://www.ird.gov.hk/chi/faq/adc.htm)
+- [認可慈善捐款（英文） / Approved charitable donations (English)](https://www.ird.gov.hk/eng/tax/adc.htm)
+- [稅務條例釋義及執行指引第37號：認可慈善捐款 / DIPN 37: Approved charitable donations](https://www.ird.gov.hk/eng/pdf/dipn37.pdf)
+- [獲豁免繳稅慈善機構名單 / List of tax-exempt charities](https://www.ird.gov.hk/eng/pdf/s88list_emb.pdf)
+- [GovHK：個人進修開支 / Self-education expenses](https://www.gov.hk/tc/residents/taxes/salaries/allowances/deductions/selfeducation.htm)
+- [個人進修開支 FAQ / Self-education expenses FAQ](https://www.ird.gov.hk/eng/faq/see.htm)
+- [自願醫保保費扣除 FAQ / VHIS qualifying premiums FAQ](https://www.ird.gov.hk/eng/faq/vhis_qp.htm)
+- [個人稅務網站：自願醫保 / Individual Tax Portal: VHIS](https://itp.etax.ird.gov.hk/fe/pw/ntp/static/itp/en_us/vhis.htm)
+- [自願醫保認可產品名單 / Certified VHIS plans](https://www.vhis.gov.hk/en/consumer_corner/list-plans.html)
+- [GovHK：長者住宿照顧開支 / Elderly residential care expenses](https://www.gov.hk/tc/residents/taxes/salaries/allowances/deductions/elderly.htm)
+- [輔助生育服務開支 / Assisted reproductive service expenses](https://www.ird.gov.hk/eng/tax/ars.htm)
+
+### 暫繳稅、稅單及一般指引 · Provisional tax, bills and general guidance
+
+- [GovHK：暫繳稅緩繳 / Holding over provisional tax](https://www.gov.hk/tc/residents/taxes/taxfiling/object/provisional.htm)
+- [稅務局：暫繳稅緩繳 FAQ / Holding over provisional tax FAQ](https://www.ird.gov.hk/chi/faq/hpt.htm)
+- [稅務局常見問題索引 / IRD FAQ index](https://www.ird.gov.hk/eng/faq/all.htm)
+- [GovHK 稅務資料（簡體） / GovHK tax information (Simplified Chinese)](https://www.gov.hk/sc/residents/taxes/)
+- [GovHK 稅務資料（英文） / GovHK tax information (English)](https://www.gov.hk/en/residents/taxes/)
 
 ## 開源授權 · License
 
-[MIT License](LICENSE) · Copyright © 2026 Carl Xu.
+本項目免費及開源，採用 [MIT License](LICENSE)。歡迎使用、修改及分享，包括商業用途，惟須遵守原版權及許可聲明的保留要求（如果改得比我好，記得通知我）。
 
-歡迎使用、修改及分享，包括商業用途，惟須遵守原版權及許可聲明的保留要求（如果改得比我好，記得通知我）。
+This project is free and open source under the [MIT License](LICENSE). Feel free to use, modify and share it, including commercially, subject to the copyright and license notice requirements (and let me know if you make it better).
 
-Feel free to use, modify and share it, including commercially, subject to the copyright and licence notice requirements (and let me know if you make it better).
+Copyright © 2026 Carl Xu.
