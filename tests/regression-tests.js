@@ -833,7 +833,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('Language switches preserve historical year and selector options','UI',{selected:select.value,year:w.hkSheet.sheet().year,count:select.options.length},{selected:'2022/23',year:'2022/23',count:7});
   $('reset').click();
 }
-// Input-state review (GPT): drafts survive re-rendering, strict numbers, exact input display, bounded sums.
+// Input-state review: drafts survive re-rendering, strict numbers, exact input display, bounded sums.
 {
   const put=(el,v)=>{el.value=v;fire(el,'input');};
   const lang=v=>doc.querySelector('#langSeg [data-v="'+v+'"]').click();
@@ -972,7 +972,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   }
   check('600 random single tenancies: fields above = one-row tenancy list','Equivalence (UI change only)',{checked,diffs,example},{checked:600,diffs:0,example:''});
 }
-// Gemini round 5
+// Review round 5
 {
   const put=(el,v)=>{el.value=v;fire(el,'input');};
   $('reset').click();
@@ -1019,7 +1019,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('VHIS tip: room left 6,000, no "you" label','UI',{room:/餘下 6,000/.test(tip),named:/^(你|另一半)：/.test(tip)},{room:true,named:false});
   $('reset').click();
 }
-// Gemini round 6: earlier rows keep their drafts when a later row is removed; confirmed amounts keep separators;
+// Review round 6: earlier rows keep their drafts when a later row is removed; confirmed amounts keep separators;
 // the VHIS tip quotes only premiums that actually save tax.
 {
   const put=(el,v)=>{el.value=v;fire(el,'input');};

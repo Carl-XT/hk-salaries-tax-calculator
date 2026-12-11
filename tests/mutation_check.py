@@ -5,6 +5,7 @@ how sensitive it is.
 Usage (from the repo root): python3 tests/mutation_check.py
 """
 import json, os, re, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = open(os.path.join(HERE, '..', 'index.html'), encoding='utf-8').read()
@@ -36,6 +37,14 @@ MUTANTS = [
      "arsPool=st.on_ars?Math.min(R.cap.ars,num(st,'d_ars'))+Math.min(R.cap.ars,num(st,'d_ars_s')):0"),
     ('Rent cap not pro-rated by months', 'ceiling = cap * rentedMonths / 12', 'ceiling = cap'),
     ('Rent shared tenants ignored', "sh = k(w) / (k(w) + cn(st, 'h_ro')),", 'sh = 1,'),
+    ('2026/27 basic allowance 145,000 → 144,000', 'basic: 145000,', 'basic: 144000,'),
+    ('2026/27 married allowance 290,000 → 289,000', 'married: 290000,', 'married: 289000,'),
+    ('2026/27 single parent allowance 145,000 → 144,000', 'single: 145000,', 'single: 144000,'),
+    ('2026/27 child allowance 140,000 → 139,000', 'child: 140000,', 'child: 139000,'),
+    ('2026/27 parent allowance (60+) 55,000 → 54,000', 'p60: 55000,', 'p60: 54000,'),
+    ('2026/27 elderly cap 110,000 → 100,000', 'eld: 110000,', 'eld: 100000,'),
+    ('Standard rate never used (progressive only)', 'gross = Math.floor(Math.min(prog, std) + 1e-6),', 'gross = Math.floor(prog + 1e-6),'),
+    ('Joint assessment never chosen', 'if (pj.net < sep) {', 'if (false) {'),
 ]
 
 
@@ -52,18 +61,27 @@ def run(path):
 def main():
     if run(os.path.join(HERE, '..', 'index.html')) != (TOTAL, 0):
         raise RuntimeError('Unmodified baseline must pass before mutation testing')
-    caught = 0
-    for name, old, new in MUTANTS:
+    def try_one(mutant):
+        name, old, new = mutant
         if SRC.count(old) != 1:
-            print(f'  SKIP (pattern not found once): {name}')
-            continue
+            return name, None
         fd, path = tempfile.mkstemp(suffix='.html')
         with os.fdopen(fd, 'w', encoding='utf-8') as f:
             f.write(SRC.replace(old, new))
-        ok, bad = run(path)
-        os.unlink(path)
-        caught += bad > 0
-        print(f'  {"caught" if bad > 0 else "MISSED"}  {name}: {bad} of {TOTAL:,} comparisons changed')
+        try:
+            return name, run(path)[1]
+        finally:
+            os.unlink(path)
+
+    # Each mutant is a separate node run, so several run at once; results print in list order.
+    caught = 0
+    with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+        for name, bad in pool.map(try_one, MUTANTS):
+            if bad is None:
+                print(f'  SKIP (pattern not found once): {name}')
+                continue
+            caught += bad > 0
+            print(f'  {"caught" if bad > 0 else "MISSED"}  {name}: {bad} of {TOTAL:,} comparisons changed')
     print(f'{caught} of {len(MUTANTS)} planted bugs caught')
     sys.exit(0 if caught == len(MUTANTS) else 1)
 
