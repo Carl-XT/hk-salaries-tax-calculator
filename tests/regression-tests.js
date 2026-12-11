@@ -1157,7 +1157,8 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
   const was=doc.querySelector('#langSeg [aria-pressed="true"]').dataset.v, seen={};
   for(const lg of ['yue','hans','en']){
     doc.querySelector('#langSeg [data-v="'+lg+'"]').click();
-    seen[lg+'Tokens']=/\{(FINAL|PROV|PROV_END)\}/.test(doc.body.innerHTML);
+    const page=doc.body.cloneNode(true);page.querySelectorAll('script').forEach(e=>e.remove());
+    seen[lg+'Tokens']=/\{(FINAL|PROV|PROV_END)\}/.test(page.innerHTML);
     seen[lg+'Bill']=doc.querySelector('[data-t="s4h"]').textContent.includes(FINAL+(lg==='en'?' final':''))&&
       doc.querySelector('[data-t="n4"]').textContent.includes(END);
   }
