@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 修正：「對照稅單」嘅容差由稅款嘅 0.1%（最少 HK$10）改為固定 HK$10。之前高收入人士差 HK$1,000 都當「一樣」。測試加咗標準稅率、居所貸款利息、子女免稅額、已婚分開評稅同 HK$1 進位五組情況。
+- Fixed: "Check your tax notice" now treats a notice as matching only within a fixed HK$10, not 0.1% of the tax (minimum HK$10), which let a HK$1,000 gap pass for a high earner. Tests add the standard rate, home loan interest, child allowance, a married couple under separate assessment, and HK$1 rounding.
 - 新增：計算明細下面加「對照稅單」摺疊欄。填評稅通知書上 2025/26 年度應繳稅款（可再填 2026/27 年度暫繳稅），同你填嘅資料比較，列出可能原因：逐項拎走免稅額或扣除、或者加收入，睇邊樣計得返稅單嘅數；暫繳稅用嚟分辨原因。單一原因計唔返兩個數時，先試兩樣加埋（標明可能性較低）；兩樣都唔得就提你核對計算表或者問稅務局。亦會倒推應課稅入息實額、指出數字係咪對應另一個課稅年度，同提一個月內書面反對嘅期限，附稅務局指引連結。只喺本機計，唔改主結果。
 - Added: a folded "Check your tax notice" panel under the computation details. Enter the 2025/26 tax payable from the notice of assessment (and optionally the 2026/27 provisional tax) to compare it with your entries. It lists possible causes by removing one allowance or deduction at a time, or adding income, and keeping those that reproduce the notice; the provisional tax tells causes apart. When no single cause gives both figures it tries pairs, marked less likely, and otherwise suggests checking the computation or asking the IRD. It also works back to net chargeable income, flags a figure that matches another year of assessment, and gives the one-month written objection deadline with a link to the IRD guide. Runs on the device only and does not change the main result.
 - 修改：頁首、結果面板同手機底部欄嘅底色由好深嘅深藍改為柔和深藍（`#1d3461`，深色模式 `#16294f`），白字對比照樣清楚；計算明細入面兩隻較暗嘅字色（分段標題同最後一行金額）調亮少少，淺色同深色模式都符合 WCAG AA 對比；瀏覽器網址列顏色一齊改。結果數字放大、「HK$」縮細做單位（顏色不變）；手機上「示例金額」提示自成一行，唔會喺句中斷開。只改 CSS 同 theme-color，計算、PDF 同分享圖不變。
