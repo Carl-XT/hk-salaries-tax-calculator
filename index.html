@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QTb5bk4fcfQaHtWMxd9ZP2aXI6Gu+Bx08fQscKoJodQ='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RoAE0rR5f2A1cDLWpBM05fzAuK4XVpZNfrxJUY9dB2c='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -1208,7 +1208,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         vhis: (r, s, both) =>
           '如果本身想買醫保，可以考慮自願醫保（VHIS）認可產品。實際繳付嘅合資格保費，每位受保人每年最多可扣 8,000 元' + (both ? '（夫婦各自計，合共 16,000 元）' : '') + '。用盡餘下 <b>' + f(r) + '</b> 元扣除額' + (both ? '（兩個人合計）' : '') + '，最多約少交 <b>' + f(s) + '</b> 元稅。',
         rent: s =>
-          '如果你租樓、租約已打釐印，而且你同另一半都冇香港住宅物業，合資格租金最多可扣 100,000 元。用盡上限，預計最多可以慳 <b>' +
+          '如果你租樓，租約已打釐印，而且你同另一半都冇香港住宅物業，實際繳付嘅合資格租金最多可扣 100,000 元。用盡上限，預計最多可以慳 <b>' +
           f(s) +
           '</b> 元稅。',
         edu: s =>
@@ -1216,8 +1216,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           f(s) +
           '</b> 元稅。',
         elder: (a, s1, s2, cap, half) =>
-          '供養一位合資格嘅 60 歲或以上父母或祖父母（包括另一半嘅），預計可以少交 <b>' + f(s1) + '</b> 元稅；符合全年同住嘅額外免稅額條件，就約慳 <b>' + f(s2) + '</b> 元。' +
-          '<details class="advMore"><summary>申索條件同免稅額</summary>• 60 歲或以上每位可申索 <b>' + f(a) + '</b> 元免稅額；55–59 歲就係一半（<b>' + f(half) + '</b> 元）。符合全年同住條件可再申索同等金額。<br>• 佢平時住喺香港（長住內地或者外國就唔計）。<br>• 再加以下其中一樣：佢同你或另一半連續住滿 6 個月，而佢冇俾足租金；或者你哋一年內俾咗佢最少 12,000 元家用（平均每月 1,000）。' +
+          '供養一位合資格嘅 60 歲或以上長者，預計可以少交 <b>' + f(s1) + '</b> 元稅；符合全年同住嘅額外免稅額條件，就約慳 <b>' + f(s2) + '</b> 元。' +
+          '<details class="advMore"><summary>申索條件同免稅額</summary>• 長者須係你或另一半嘅父母或祖父母。<br>• 60 歲或以上每位可申索 <b>' + f(a) + '</b> 元免稅額；55–59 歲就係一半（<b>' + f(half) + '</b> 元）。符合全年同住條件可再申索同等金額。<br>• 佢平時住喺香港（長住內地或者外國就唔計）。<br>• 再加以下其中一樣：佢同你或另一半連續住滿 6 個月，而佢冇俾足租金；或者你哋一年內俾咗佢最少 12,000 元家用（平均每月 1,000）。' +
           '<br><b>要留意：</b><br>• 未夠 60 歲但合資格攞傷殘津貼，就當 60 歲計。<br>• 每位長者只可以一個人報，兄弟姊妹之間要講好邊個報。<br>• 佢住老人院而院費係你俾，可以改報院費（每位最多扣 ' + f(cap) + ' 元），但兩樣只可以揀一樣。</details>',
         joint: x => '記得同另一半喺報稅表一齊揀「合併評稅」，可以少交 <b>' + f(x) + '</b> 元稅款。',
         sep: x => '分開評稅比合併評稅少交 <b>' + f(x) + '</b> 元稅款，唔使揀合併評稅。',
@@ -1343,7 +1343,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         vhis: (r, s, both) =>
           '如果本来就打算买医疗保险，可以考虑自愿医保（VHIS）认可产品。实际支付且符合条件的保费，每位受保人每年最多可扣除 8,000 元' + (both ? '（夫妻各自计算，合计 16,000 元）' : '') + '。用足剩余 <b>' + f(r) + '</b> 元扣除额度' + (both ? '（两人合计）' : '') + '，预计最多可少交 <b>' + f(s) + '</b> 元税款。',
         rent: s =>
-          '如果你租房、租约已加盖印花，且你和配偶都没有香港住宅物业，实际支付且符合条件的租金最多可扣除 100,000 元。用足上限，预计最多可少交 <b>' +
+          '如果你租房，租约已加盖印花，且你和配偶都没有香港住宅物业，实际支付且符合条件的租金最多可扣除 100,000 元。用足上限，预计最多可少交 <b>' +
           f(s) +
           '</b> 元税款。',
         edu: s =>
@@ -1351,8 +1351,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           f(s) +
           '</b> 元税款。',
         elder: (a, s1, s2, cap, half) =>
-          '供养一位符合条件的 60 岁或以上父母或祖父母（包括配偶的），预计可少交 <b>' + f(s1) + '</b> 元税款；符合全年同住的额外免税额条件，则约可少交 <b>' + f(s2) + '</b> 元。' +
-          '<details class="advMore"><summary>申请条件和免税额</summary>• 60 岁或以上每位可申请 <b>' + f(a) + '</b> 元免税额；55–59 岁为一半（<b>' + f(half) + '</b> 元）。符合全年同住条件的，还可申请同等金额的额外免税额。<br>• 老人平时住在香港（长期住在内地或外国不算）。<br>• 再满足以下其中一项：和你或配偶连续同住满 6 个月，而长者未支付全额房租；或者你们一年内给了他最少 12,000 元生活费（平均每月 1,000）。' +
+          '供养一位符合条件的 60 岁或以上长者，预计可少交 <b>' + f(s1) + '</b> 元税款；符合全年同住的额外免税额条件，则约可少交 <b>' + f(s2) + '</b> 元。' +
+          '<details class="advMore"><summary>申请条件和免税额</summary>• 长者须为你或配偶的父母或祖父母。<br>• 60 岁或以上每位可申请 <b>' + f(a) + '</b> 元免税额；55–59 岁为一半（<b>' + f(half) + '</b> 元）。符合全年同住条件的，还可申请同等金额的额外免税额。<br>• 老人平时住在香港（长期住在内地或外国不算）。<br>• 再满足以下其中一项：和你或配偶连续同住满 6 个月，而长者未支付全额房租；或者你们一年内给了他最少 12,000 元生活费（平均每月 1,000）。' +
           '<br><b>要留意：</b><br>• 未满 60 岁但合资格领取伤残津贴，按 60 岁计。<br>• 每位老人只能由一个人报，兄弟姐妹之间要先商量好谁报。<br>• 老人住养老院而院费由你付，可以改报院费（每位最多扣 ' + f(cap) + ' 元），但两样只能选一样。</details>',
         joint: x => '记得和配偶在报税表上一起选择“合并评税”，可少交 <b>' + f(x) + '</b> 元税款。',
         sep: x => '分开评税比合并评税少交 <b>' + f(x) + '</b> 元税款，不用选择合并评税。',
