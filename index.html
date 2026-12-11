@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jWy1f2hJi09qkD1jOpqxQN6RUYN8PHbaG77PA9mVwEs='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hgpJqHSBJRrnM/+Qo64XTrPZzpZkQyBuqN/l28PZoXM='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -89,6 +89,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .footLinks a{display:inline-flex;align-items:center;min-height:36px}
 .foot a{color:var(--ink);text-underline-offset:3px}
 .footPrivacy{margin:12px 0 0;line-height:1.7}
+.footPrivacy a{white-space:nowrap}
 #releaseVersion{margin-inline-start:auto}
 #shareStatus{display:block;overflow-wrap:anywhere}
 #shareStatus:not(:empty){margin-top:6px}
@@ -552,7 +553,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     </div>
     <span id="shareStatus" role="status"></span>
     <p class="footPrivacy">
-      <span data-t="ftD">私隱保障：你填寫嘅收入、家庭同稅務資料，只會喺自己嘅瀏覽器入面計算，唔會上傳或者由計算器保存。毋須登入，冇廣告或追蹤程式；重新整理或者關閉後再打開，會回到示例數字。PDF、CSV 同剪貼簿資料由你自行保管。線上託管服務仍可能處理 IP 位址等一般訪問資料；如果想減少網絡接觸，可以下載離線版，斷網使用。</span>
+      <span data-t="ftD">私隱保障：你填寫嘅收入、家庭同稅務資料，只會喺自己嘅瀏覽器入面計算，唔會上傳或者由計算器保存。毋須登入，冇廣告或追蹤程式；重新整理或者關閉後再打開，會回到示例數字。PDF、CSV 同剪貼簿資料由你自行保管。線上託管服務仍可能處理 IP 位址等一般訪問資料。</span>
+      <span data-t="offlineDownloadIntro">如果想減少網絡接觸，可以</span><a href="https://hksalarytax.pages.dev/download" data-t="offlineDownloadLink">下載離線版</a><span data-t="offlineDownloadEnd">，斷網使用。</span>
       <span id="fontPrivacy">使用裝置字型；計算及匯出無須連接第三方服務。</span>
       <a id="privacyLink" href="https://github.com/Carl-XT/hk-salaries-tax-calculator#私隱聲明及安全分析" target="_blank" rel="noopener">完整私隱聲明</a>
     </p>
@@ -643,7 +645,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       pvH: '数字不会上传',
       pvT: '：仅在本机计算，不保存资料。刷新或重新打开即清空资料，恢复默认。',
       pvD: '结果仅供参考，以税务局评税为准。',
-      ftD: '隐私保护：你填写的收入、家庭及税务资料仅在自己的浏览器内计算，不会上传或由计算器保存。无需登录，无广告或追踪程序；刷新或关闭后重新打开，将恢复示例数字。PDF、CSV 和剪贴板资料由你自行保管。在线托管服务仍可能处理 IP 地址等常规访问资料；如希望减少网络接触，可下载离线版，断网使用。',
+      ftD: '隐私保护：你填写的收入、家庭及税务资料仅在自己的浏览器内计算，不会上传或由计算器保存。无需登录，无广告或追踪程序；刷新或关闭后重新打开，将恢复示例数字。PDF、CSV 和剪贴板资料由你自行保管。在线托管服务仍可能处理 IP 地址等常规访问资料。',
+      offlineDownloadIntro: '如希望减少网络接触，可',
+      offlineDownloadLink: '下载离线版',
+      offlineDownloadEnd: '，断网使用。',
       sub: '填几个数字，马上知道要交多少税，以及怎样可以少交一点税。',
       s1: '你的收入',
       s1h: "示例金额，可直接修改。",
@@ -871,7 +876,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       pvH: 'Nothing is uploaded',
       pvT: ': calculated on your device, never saved. Refresh or reopen to clear all entries and restore defaults.',
       pvD: 'Estimates only; the IRD assessment is final.',
-      ftD: 'Privacy: Your income, family and tax details are processed entirely in your browser, without uploading or saving them in the calculator. No login, ads or tracking scripts. Reloading or reopening returns to sample figures. You are responsible for any PDF, CSV or clipboard copies. Online hosting providers may still process ordinary access data such as IP addresses. For less network exposure, download the offline version and use it without an internet connection.',
+      ftD: 'Privacy: Your income, family and tax details are processed entirely in your browser, without uploading or saving them in the calculator. No login, ads or tracking scripts. Reloading or reopening returns to sample figures. You are responsible for any PDF, CSV or clipboard copies. Online hosting providers may still process ordinary access data such as IP addresses.',
+      offlineDownloadIntro: 'For less network exposure, ',
+      offlineDownloadLink: 'download the offline version',
+      offlineDownloadEnd: ' and use it without an internet connection.',
       sub: 'Enter a few numbers to see how much salaries tax you will pay, and how to pay less.',
       s1: 'Your income',
       s1h: "Example amount; edit as needed.",
