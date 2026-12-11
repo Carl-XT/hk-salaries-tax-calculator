@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bZO7tp+j0G3t20lCrTkj1JhAhJqJvgiTlDdYlAk5O+M='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FaaHzdk0qdJgdQqIPK74alU5T07r7myE6BLUeqcAOhY='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hong Kong Salaries Tax Calculator, Made Easy</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#1d3461">
@@ -2711,7 +2711,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
    It tries one change to what was entered, then pairs, and keeps those that reproduce the
    notice. The provisional figure separates causes that the final figure cannot.
    ================================================================ */
-  const NB_TOL = x => Math.max(10, Math.round(Math.abs(x) * 0.001));
+  // A fixed HK$10: the engine follows the IRD to the dollar, and a share of the tax would hide real gaps for high earners.
+  const NB_TOL = () => 10;
   // Net chargeable income that gives this progressive tax before any reduction (standard rate not covered).
   function nciFromTax(g) {
     const w = RULES.bw, rs = RULES.rates;

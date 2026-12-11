@@ -1301,6 +1301,32 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
   const y24=compute('2024/25',hin).tax;
   c=noticeCheck(hin,y24,null);
   check('Tax notice: figure matches another year','Engine',{years:c.years.join(',')},{years:'2024/25'});
+  // More mistakes a notice can hold. Engine-only calls, no page loads.
+  const ev=s=>noticeCheck(s,0,0).base;
+  // Standard rate: 8,000,000 → 15% × 5,000,000 + 16% × 3,000,000 = 1,230,000 − 3,000 = 1,227,000; 2026/27 provisional 1,230,000.
+  // A notice HK$1,000 higher is a real gap. Allowances change nothing at the standard rate, so only income can explain it.
+  const rich=st({inc_b:'8000000',a_p60:1});
+  c=noticeCheck(rich,1228000,1231000);
+  check('Tax notice: standard rate, allowances not named','Hand computation',
+    {base:c.base.fin,match:c.match,causes:ks(c.causes),nci:c.nci.length},{base:1227000,match:false,causes:'inc',nci:0});
+  // Home loan interest: 700,000 − 18,000 − 100,000 − 132,000 = 450,000 → 58,500 − 3,000 = 55,500.
+  // Without it 550,000 → 72,500; 2026/27 437,000 → 56,290, without it 73,290. 100,000 more income looks the same.
+  const hli=st({inc_b:'700000',d_mpf:'18000',on_hli:true,d_hli:'100000'});
+  c=noticeCheck(hli,72500,73290);
+  check('Tax notice: home loan interest deduction missing','Hand computation',{base:c.base.fin,causes:ks(c.causes)},{base:55500,causes:'hli,inc'});
+  // Child: 600,000 − 18,000 − 132,000 − 130,000 = 320,000 → 36,400 − 3,000 = 33,400; without it 55,500.
+  // 2026/27 child allowance is 140,000, so 130,000 more income misses the provisional tax (54,590 against 56,290).
+  const kid=st({inc_b:'600000',d_mpf:'18000',a_kid:1});
+  c=noticeCheck(kid,55500,56290);
+  check('Tax notice: child allowance missing, income ruled out by provisional tax','Hand computation',
+    {base:c.base.fin,causes:ks(c.causes),weak:ks(c.weak)},{base:33400,causes:'kid',weak:'inc'});
+  // Married, separate assessment: one of two child allowances missing. No worked-back table for a couple.
+  const two=st({mar:'married',inc_b:'700000',inc_b_s:'300000',d_mpf:'18000',d_mpf_s:'15000',a_kid:2}),one=ev(Object.assign({},two,{a_kid:1}));
+  c=noticeCheck(two,one.fin,one.prov);
+  check('Tax notice: married couple, child allowance missing','Engine',{way:c.base.a.way,causes:ks(c.causes),nci:c.nci.length},{way:'sep',causes:'kid',nci:0});
+  // Rounding: a dollar either way matches; HK$15 does not.
+  check('Tax notice: HK$1 either way matches, HK$15 does not','Hand computation',
+    {up:noticeCheck(hin,19789,18877).match,down:noticeCheck(hin,19787,18878).match,off:noticeCheck(hin,19803,18878).match},{up:true,down:true,off:false});
   // On the page, in each language.
   $('reset').click();
   const put=(id,v)=>{$(id).value=v;fire($(id),'input')};
