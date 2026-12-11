@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Lmq55+BQxD+F46vFQr805Uf1rA1mgSEKU4l6dqbdMjI='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DvhBhKK1NHqk5QXEQeHaeOwPyHIKtDBky2C7bLWzBHc='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -2703,6 +2703,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   function incomeEntered(st) {
     return Object.keys(st.touched || {}).some(k => /^inc_(y|other)(_s)?$/.test(k) && (!k.endsWith('_s') || st.mar==='married'));
   }
+  // Safari (WebKit) drops a click when the text under the pointer is replaced between press and release,
+  // and leaving a field re-renders before the release. Writing only what changed keeps those nodes in place.
+  const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  const setHTML = (el, h) => { if (el.__html !== h) { el.innerHTML = h; el.__html = h; } };
   function render() {
     housingSync();
     shareSync();
@@ -2759,12 +2763,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     else if(r.careAmbiguous) $('rSub').textContent += ' '+careAmbiguity();
     if(exactRent) $('rSub').textContent += ' '+rentEstimateNote();
     $('rentReconfirm').hidden=!rent?.needsConfirmation||!!rent?.segmented||!!rent?.manualActual||!!(S.mar==='married'&&S.partMarriage);
-    $('rentReconfirm').textContent=({yue:'住所期間或租約已改，請核對合資格租金，再按此確認',hans:'住所期间或租约已变更，请核对合资格租金，再点击确认',en:'Housing or tenancy changed. Check eligible rent, then click to confirm'})[S.lang];
+    setText($('rentReconfirm'),({yue:'住所期間或租約已改，請核對合資格租金，再按此確認',hans:'住所期间或租约已变更，请核对合资格租金，再点击确认',en:'Housing or tenancy changed. Check eligible rent, then click to confirm'})[S.lang]);
     if(rent?.needsConfirmation&&!rent.stale) $('rSub').textContent+=' '+(S.mar==='married'&&S.partMarriage?officialWords().yearNote:rent.segmented||rent.manualActual?advancedWords().invalid:$('rentReconfirm').textContent);
     // A verified figure entered before the household situation changed: say why, and let it be confirmed in one click.
     const staleActual=!!(rent?.stale||r.home?.hli?.stale);
     const sw=({yue:['婚姻、子女或者額外扣除選擇改咗，請核對已核實金額。','數字仍然正確'],hans:['婚姻、子女或额外扣除选择已变更，请核对已核实金额。','数字仍然正确'],en:['Marital status, children or the additional-deduction election changed. Check the verified amount.','Figures still correct']})[S.lang];
-    $('actualReconfirm').hidden=!staleActual; $('actualReconfirm').textContent=sw[1];
+    $('actualReconfirm').hidden=!staleActual; setText($('actualReconfirm'),sw[1]);
     if(staleActual) $('rSub').textContent+=' '+sw[0];
     // A mid-year marriage needs a verified rent or interest figure: open the panel that takes it.
     if(S.mar==='married'&&S.partMarriage){if(rent&&!rent.manualActual)openUp($('rentManual'));if(r.home?.hli&&!r.home.hli.manualActual)openUp($('hliDirectMore'));}
@@ -2797,10 +2801,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       (r.way === 'sep' ? '<b class="mineCap">' + l.mine + '</b>' : '') +
       vis.map(o => '<span><i style="background:' + o.c + '"></i>' + o.l + ' ' + f(o.w) + '</span>').join('');
     const advItems=advice(r);
-    $('rPast').innerHTML = S.year === FINAL && advItems.some(o=>o.future) ? l.a.past : '';
-    $('rAdv').innerHTML = advItems
+    setHTML($('rPast'), S.year === FINAL && advItems.some(o=>o.future) ? l.a.past : '');
+    setHTML($('rAdv'), advItems
       .map(o => '<li' + (o.c ? ' class="ctx"' : '') + '>' + o.h + '</li>')
-      .join('');
+      .join(''));
     $('inAppHint').textContent = ({yue: '如果喺 App 內置瀏覽器撳咗下載但搵唔到檔案，請用 Safari 或 Chrome 打開本頁再下載。', hans: '如果在 App 内置浏览器点了下载却找不到文件，请用 Safari 或 Chrome 打开本页再下载。', en: 'If a download does not appear inside an app, open this page in Safari or Chrome and try again.'})[S.lang];
     $('rAdv').closest('.adv').hidden = !advItems.length && !$('rPast').innerHTML;
     const cmp = $('rCmp');
@@ -2811,8 +2815,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         '<tr class="' + (win ? 'win' : 'lose') + '"><td>' + lab + (win ? '<span class="use">' + l.cUse + '</span>' : '') + '</td><td>' + f(v) + '</td></tr>';
       // Collapsed by default (the method is already shown above); keep it open across recalculations.
       const open = cmp.querySelector('details')?.open;
-      cmp.innerHTML =
-        '<details class="det"' + (open ? ' open' : '') + '><summary>' + l.cmpT + '</summary><table class="sched">' + row(l.cSep, r.sep, r.way === 'sep') + row(l.cJnt, r.jnt, r.way === 'joint') + '</table></details>';
+      setHTML(cmp,
+        '<details class="det"' + (open ? ' open' : '') + '><summary>' + l.cmpT + '</summary><table class="sched">' + row(l.cSep, r.sep, r.way === 'sep') + row(l.cJnt, r.jnt, r.way === 'joint') + '</table></details>');
     } else cmp.classList.add('hide');
     // The computation table, exports and clipboard use the same report rows.
     const report = sheet(r);
@@ -2821,6 +2825,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const cls = o.k==='h2'||o.k==='sec'?'sec':o.k==='pay'?'final':o.k==='note'?'alt':o.k;
       return '<tr class="'+cls+'"><td>'+esc(o.t)+(o.s?' <small>'+esc(o.s)+'</small>':'')+(o.m?'<span class="use">'+esc(o.m)+'</span>':'')+'</td><td>'+esc(o.a??'')+'</td></tr>';
     }).join('');
+    let cash;
     if (r._bill) {
       const b = r._bill;
       const billRow = (label, amount, style = '') =>
@@ -2828,31 +2833,32 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const rows = [billRow(b.unknown ? l.balU : l.bal, b.bal), billRow(l.prov, b.prov),
         billRow(balanceLabel(b, l), Math.abs(b.tot), 'tot')];
       if (b.i1 !== null && b.tot > 0) rows.push(billRow(l.i1, b.i1, 'key'), billRow(l.i2, b.i2));
-      $('rCash').innerHTML = '<h3>' + l.cashT + '</h3><table class="sched">' + rows.join('') + '</table>' + (b.unknown ? '<p class="sub">' + l.paidU + '</p>' : '');
+      cash = '<h3>' + l.cashT + '</h3><table class="sched">' + rows.join('') + '</table>' + (b.unknown ? '<p class="sub">' + l.paidU + '</p>' : '');
     } else if (S.year === PROV)
-      $('rCash').innerHTML =
+      cash =
         '<h3>' + l.c27T + '</h3><p style="margin:0;font-size:14px;color:#c4cde4">' + l.c27 + '</p>' +
         '<button type="button" class="btn" id="goFinal">' + ({yue: '估 '+PROV_END+' 年 1 月嗰張稅單（切去 '+FINAL+'）', hans: '估算 '+PROV_END+' 年 1 月那张税单（切换到 '+FINAL+'）', en: 'Estimate the January '+PROV_END+' tax bill (switch to '+FINAL+')'})[S.lang] + '</button>';
-    else $('rCash').innerHTML = '';
-    $('rCash').hidden = !$('rCash').innerHTML;
+    else cash = '';
+    $('rCash').hidden = !cash;
     if(r._bill) {
-      $('rCash').insertAdjacentHTML('beforeend','<p class="sub">'+(r._bill.household || r._bill.forecast?.household ? l.separateBills + ' ' : '')+hx().prov+'</p>');
+      cash += ('<p class="sub">'+(r._bill.household || r._bill.forecast?.household ? l.separateBills + ' ' : '')+hx().prov+'</p>');
       const q=r._bill.forecast,t=ft();
-      if(q&&!q.invalid) $('rCash').insertAdjacentHTML('beforeend','<table class="sched"><tr class="sec"><td colspan="2">'+t.heading+'</td></tr><tr><td>'+t.forecastTax+'</td><td>'+f(q.prov)+'</td></tr><tr class="tot"><td>'+(q.household || q.unknown ? balanceLabel(q,l) : q.tot<0?t.refund:t.scenario)+'</td><td>'+f(q.tot<0?q.refund:q.tot)+'</td></tr></table><p class="sub">'+t.note+'</p>');
+      if(q&&!q.invalid) cash += ('<table class="sched"><tr class="sec"><td colspan="2">'+t.heading+'</td></tr><tr><td>'+t.forecastTax+'</td><td>'+f(q.prov)+'</td></tr><tr class="tot"><td>'+(q.household || q.unknown ? balanceLabel(q,l) : q.tot<0?t.refund:t.scenario)+'</td><td>'+f(q.tot<0?q.refund:q.tot)+'</td></tr></table><p class="sub">'+t.note+'</p>');
     }
+    setHTML($('rCash'), cash);
     forecastSync();
     const needsCheck = document.body.classList.contains('stale');
-    $('mLab').textContent = l.mLab(S.year) + (needsCheck ? ' · ' + ({yue: '有項目要核對', hans: '有项目要核对', en: 'needs checking'})[S.lang] : '');
+    setText($('mLab'), l.mLab(S.year) + (needsCheck ? ' · ' + ({yue: '有項目要核對', hans: '有项目要核对', en: 'needs checking'})[S.lang] : ''));
     $('mbar').classList.toggle('warn', needsCheck);
     if (typeof pdfLabel === 'function') {
       pdfLabel();
     }
-    $('mBig').textContent = 'HK$ ' + f(r.tax);
+    setText($('mBig'), 'HK$ ' + f(r.tax));
     for (const x of ['', '_s']) {
       const man = S['mpfMan' + x],
         chip = $('mpfChip' + x),
         a = x ? r.mpfA_s : r.mpfA;
-      chip.textContent = man ? '↺ ' + l.chipMan : '✓ ' + l.chipAuto;
+      setText(chip, man ? '↺ ' + l.chipMan : '✓ ' + l.chipAuto);
       chip.disabled = !man;
       $('mpfBox' + x).classList.toggle('auto', !man);
       if (!man && document.activeElement !== $('d_mpf' + x)) $('d_mpf' + x).value = fIn(a);
@@ -2871,7 +2877,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       ['st3', ONS.filter(k => S['on_' + k]).length]
     ].forEach(([id, n]) => {
       const e = $(id);
-      e.textContent = n ? l.filled(n) : l.empty;
+      setText(e, n ? l.filled(n) : l.empty);
       e.classList.toggle('on', n > 0);
     });
     // Step badges: a step turns into a tick once it has something of yours in it.
@@ -2883,10 +2889,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     };
     $('incomeSample').hidden = done[1];
     // Until step 1 has your income, the result is the sample's, so say so beside it.
-    ['rSample', 'mSample'].forEach(id => { $(id).textContent = l.smp; $(id).classList.toggle('hide', done[1]); });
-    $('st4').textContent = done[4] ? l.ok : l.empty;
+    ['rSample', 'mSample'].forEach(id => { setText($(id), l.smp); $(id).classList.toggle('hide', done[1]); });
+    setText($('st4'), done[4] ? l.ok : l.empty);
     for (const i in done) {
-      $('sn' + i).textContent = done[i] ? '✓' : i;
+      setText($('sn' + i), done[i] ? '✓' : String(i));
       $('sn' + i).closest('.card').classList.toggle('done', done[i]);
     }
     markFields();
@@ -4200,7 +4206,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const pdfBtn = $('pdf');
   function pdfLabel() {
     const P = PT[S.lang] || PT.yue;
-    if (!pdfBtn.disabled) pdfBtn.textContent = P.btn;
+    if (!pdfBtn.disabled) setText(pdfBtn, P.btn);
   }
   pdfBtn.addEventListener('click', async () => {
     const P = PT[S.lang] || PT.yue;

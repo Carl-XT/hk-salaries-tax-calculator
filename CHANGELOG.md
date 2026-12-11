@@ -4,6 +4,8 @@
 
 - 新增：瀏覽器停用 JavaScript 時，頁面頂部用三種語言講明要開啟 JavaScript 先計到稅，唔會只係顯示一張冇反應嘅表格。
 - Added: with JavaScript turned off, a notice at the top says in all three languages that JavaScript is needed to calculate, instead of a form that silently does nothing.
+- 修正：喺 Safari（iPhone、Mac）填完一格之後直接撳掣（例如「改返自動估算」），有時要撳兩次先有反應。原因係離開欄位時頁面重寫咗掣上嘅文字，Safari 就取消咗嗰次點擊；而家只會喺文字真係改變時先重寫。WebKit 測試發現，加咗回歸測試把關。
+- Fixed: in Safari (iPhone, Mac), pressing a button straight after typing in a field (such as "back to auto estimate") sometimes needed a second press. Leaving the field rewrote the button's text, and Safari cancels a click when that happens; text is now rewritten only when it changes. Found by the WebKit checks and guarded by a regression check.
 - 測試：CI 加一個並行工作，用 Safari 所用嘅 WebKit 引擎再跑一次全部介面同匯出檢查（瀏覽器列印轉 PDF 只支援 Chromium，呢項略過）；介面測試唔再用固定等候時間，改為等頁面狀態；2026/27 單親免稅額加 5 個人手計算基準同 5 個延伸案例，改錯呢個免稅額會令 6 組凍結比對失敗（之前得 1 組）。README 刪走一句過時嘅內部備註。
 - Tests: a parallel CI job runs every UI and export check again in WebKit, Safari's engine (the browser print-to-PDF check is Chromium-only and skipped there); UI checks wait for page state instead of fixed delays; the 2026/27 single parent allowance gets 5 hand-calculated benchmarks and 5 extended cases, so changing it now fails 6 frozen comparisons instead of 1. Removed an outdated internal note from the README.
 - 新增：分享連結時有預覽圖（1200×630，`share-preview.png`）同大圖卡片標籤，WhatsApp、Telegram 等會顯示；微信一般唔讀呢類標籤。圖片由分享 app 自己攞，網頁本身唔會載入，CSP 不變。

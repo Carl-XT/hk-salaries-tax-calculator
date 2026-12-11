@@ -1092,6 +1092,20 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   {url:/^https:\/\/hksalarytax\.pages\.dev\/[\w-]+\.png$/.test(img),png:png.slice(1,4).toString()==='PNG',size:size.join('x'),small:png.length<300000,
    w:meta('og:image:width'),h:meta('og:image:height'),card:meta('twitter:card')},
   {url:true,png:true,size:'1200x630',small:true,w:'1200',h:'630',card:'summary_large_image'});}
+// Safari cancels a click when the text node under the pointer is replaced between press and release; leaving a
+// field re-renders in that gap. A re-render with nothing changed must keep the same nodes (button labels, step
+// headers, bottom bar, advice and comparison panels).
+{
+  $('reset').click();
+  $('d_mpf').value='9000';fire($('d_mpf'),'input');
+  const ids=['mpfChip','sn2','st2','sn3','st3','mBig','mLab','rAdv','rCmp','rCash'],before=ids.map(id=>$(id).firstChild);
+  fire($('d_mpf'),'change');fire($('d_mpf'),'blur');fire($('d_mpf'),'focusout');
+  const kept={};ids.forEach((id,k)=>kept[id]=$(id).firstChild===before[k]);
+  check('Leaving a field keeps unchanged text as the same nodes (Safari click)','UI',kept,Object.fromEntries(ids.map(id=>[id,true])));
+  $('mpfChip').click();
+  check('MPF: back to estimate after typing','UI',{auto:$('mpfChip').disabled},{auto:true});
+  $('reset').click();
+}
 // With JavaScript off the form still shows but nothing is calculated, so a <noscript> notice says why, in all three languages.
 {const ns=(/<noscript>([\s\S]*?)<\/noscript>/.exec(html)||['',''])[1];
  check('No JavaScript: a notice in Cantonese, Simplified Chinese and English','HTML',
