@@ -161,7 +161,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 維護原則：日後新增功能或第三方依賴時，應重新評估資料流向、儲存、網絡連線及匯出風險；如私隱行為有實質改變，應同步更新本聲明及相關測試。上述原則屬項目維護方向，並非獨立合規認證。
 
-如發現疑似資料外傳或私隱漏洞，請以[電郵](mailto:carl.xutao@outlook.com)聯絡維護者，並提供不含真實個人資料的重現步驟。請勿公開敏感漏洞細節或其他人的資料。
+如發現疑似資料外傳或私隱漏洞，請使用 GitHub [私密漏洞回報](https://github.com/Carl-XT/hk-salaries-tax-calculator/security/advisories/new)（詳見 [SECURITY.md](SECURITY.md)），或以[電郵](mailto:carl.xutao@outlook.com)聯絡維護者，並提供不含真實個人資料的重現步驟。請勿公開敏感漏洞細節或其他人的資料。
 
 </details>
 
@@ -395,7 +395,7 @@ Inspect the [HTML source](index.html), [security header configuration](_headers)
 
 As a maintenance principle, new features and third-party dependencies should be reviewed for data flows, storage, network activity and export risks. Material changes in privacy behaviour should be accompanied by updates to this statement and relevant tests. This is a project maintenance direction, not independent compliance certification.
 
-To report a suspected privacy vulnerability, [email the maintainer](mailto:carl.xutao@outlook.com) with anonymised reproduction steps. Please do not publish sensitive vulnerability details or anyone's personal data.
+To report a suspected privacy vulnerability, use GitHub's [private vulnerability reporting](https://github.com/Carl-XT/hk-salaries-tax-calculator/security/advisories/new) (see [SECURITY.md](SECURITY.md)) or [email the maintainer](mailto:carl.xutao@outlook.com), with anonymised reproduction steps. Please do not publish sensitive vulnerability details or anyone's personal data.
 
 </details>
 

@@ -12,6 +12,8 @@
 - Maintenance: the three-language dictionaries in the script now put one key per line, so a wording change shows as a one-line diff; `shareSync` (showing and checking the ownership-share boxes) moved from the tax engine section to input handling. Results and page text are unchanged.
 - 測試：`edge_cases.py` 改經 Node（jsdom）執行，唔再需要瀏覽器；獨立引擎、延伸案例同變異測試用晒 CPU 核心並行；變異測試由 23 個增至 31 個（加 2026/27 免稅額、標準稅率同合併評稅邏輯）；CI 分成數值同瀏覽器兩個並行工作，總時間大約減半；頁面指令碼出錯時數值測試會即刻失敗。
 - Tests: `edge_cases.py` runs through Node (jsdom) and no longer needs a browser; the independent engine, extended cases and mutation check use all CPU cores; the mutation check plants 31 bugs instead of 23 (adding 2026/27 allowances, the standard rate and joint assessment logic); CI runs numerical and browser checks as two parallel jobs, roughly halving the time; a page script error now fails the numerical checks at once.
+- 文件：新增 `SECURITY.md`，漏洞請經 GitHub 私密漏洞回報；README 嘅安全回報段落加上呢個途徑。
+- Docs: added `SECURITY.md`, asking for vulnerabilities to be sent through GitHub private vulnerability reporting; the README security paragraphs mention it too.
 - 無障礙：人數加減掣嘅讀屏標籤包括欄位名稱（例如「增加：仔女人數」），唔再只讀「−」「+」。
 - Accessibility: counter buttons name their field for screen readers (for example "Increase: Number of children") instead of just "−" and "+".
 - 修正：緩繳提示除咗符合稅務局九成測試，仲要預計稅款低過暫繳稅先出（例如 20 萬加到 20.5 萬唔會再提示）；結果面板入面嘅連結喺淺色模式睇得清；「自住比例」填 0 或超過 100 時顯示百分比提示。
