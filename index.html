@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q7mD2xa/lwOCaIu9zKi191AwxaSNKUW4FZV/xKvJ10g='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jWy1f2hJi09qkD1jOpqxQN6RUYN8PHbaG77PA9mVwEs='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -83,12 +83,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #offlineNote{padding-top:0;color:var(--ink)}
 #rAdv .advMore{margin-top:4px}
 .panel a{color:#fff;text-underline-offset:3px}@media(hover:hover){.panel a:hover{color:#ff7aa8}}#rAdv .advMore summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.foot{border-top:1px solid var(--line);padding-block:22px 90px;font-size:13px;color:var(--mute)}
-.foot .wrap{display:flex;flex-wrap:wrap;gap:8px 24px}
-.foot [data-t="ftD"]{flex-basis:100%;line-height:1.7}
-.foot a{color:var(--ink)}
-.foot .share{display:flex;flex-basis:100%;flex-wrap:wrap;align-items:center;gap:4px 12px}
-#shareStatus{overflow-wrap:anywhere}
+.foot{border-top:1px solid var(--line);padding-block:20px 90px;font-size:13px;color:var(--mute)}
+.footActions,.footLinks{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}
+.footActions{row-gap:4px}
+.footLinks a{display:inline-flex;align-items:center;min-height:36px}
+.foot a{color:var(--ink);text-underline-offset:3px}
+.footPrivacy{margin:12px 0 0;line-height:1.7}
+#releaseVersion{margin-inline-start:auto}
+#shareStatus{display:block;overflow-wrap:anywhere}
+#shareStatus:not(:empty){margin-top:6px}
+@media(max-width:480px){#releaseVersion{margin-inline-start:0}}
 </style>
 <div class="notice"><div class="wrap"><span><b data-t="pvH">數字唔會上傳</b><span data-t="pvT">：只喺本機計算，唔會保存。重新整理或重新開啟即清空資料，回到預設。</span></span><span data-t="pvD">結果只供參考，以稅務局評稅為準。</span><span id="asOf"></span></div><div class="wrap" id="offlineNote" hidden></div></div>
 
@@ -463,13 +467,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 <style>
 .ref{border-top:1px solid var(--line);padding-block:clamp(28px,4vw,48px) 8px}
 .refHead{margin-bottom:12px}
-.refHead,.refBox{max-width:860px}
+.refHead,.refBox,.footInner{max-width:860px}
 .refHead h2{font-size:15px;font-weight:700;color:var(--mute);letter-spacing:.04em}
 .refHead p{font-size:13px;color:var(--mute);margin-top:2px}
-.refBox{border:1px solid var(--line);border-radius:10px;padding:0 14px;margin-bottom:8px;background:var(--panel)}
-.refBox>summary{min-height:44px;font-size:14px;font-weight:600;justify-content:flex-start;gap:8px}
-.refBox>summary::before{content:"＋";color:var(--mute);font-weight:400;width:1em}
-.refBox[open]>summary::before{content:"－"}
+.refBox + .refBox{border-top:1px solid var(--line)}
+.refBox>summary{min-height:44px;padding:6px 4px 6px 0;font-size:14px;font-weight:600;flex-wrap:nowrap;gap:12px}
+.refBox>summary::after{content:"";flex:none;width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);color:var(--mute)}
+.refBox[open]>summary::after{transform:rotate(45deg)}
 .refBox[open]{padding-bottom:12px}
 .scroll{overflow-x:auto}
 .rt{width:100%;border-collapse:collapse;font-size:13px}
@@ -485,7 +489,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 </style>
 <section class="ref" aria-labelledby="refH">
   <div class="wrap">
-    <div class="refHead"><h2 id="refH" data-t="nh0">參考資料</h2><p data-t="nh0s">以下係稅務局公布嘅數字同規則，方便你對數，唔係你嘅計算結果。你嘅稅款喺上面。</p></div>
+    <div class="refHead"><h2 id="refH" data-t="nh0">參考資料</h2><p data-t="nh0s">查閱稅務局嘅數字、規則同計算方法。</p></div>
     <details class="refBox"><summary><span data-t="nh1">稅率、免稅額同上限一覽</span></summary>
       <div class="scroll">
       <table class="rt">
@@ -535,7 +539,25 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   </div>
 </section>
 
-<footer class="foot"><div class="wrap"><span data-t="ftD">私隱保障：你填寫嘅收入、家庭同稅務資料，只會喺自己嘅瀏覽器入面計算，唔會上傳或者由計算器保存。毋須登入，冇廣告或追蹤程式；重新整理或者關閉後再打開，會回到示例數字。PDF、CSV 同剪貼簿資料由你自行保管。線上託管服務仍可能處理 IP 位址等一般訪問資料；如果想減少網絡接觸，可以下載離線版，斷網使用。</span><div class="share"><button type="button" class="chip" id="shareCalculator">分享計算器</button><span id="shareStatus" role="status"></span></div><span id="releaseVersion">v0.9.0-beta</span><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator" target="_blank" rel="noopener" id="repoLink">GitHub 原始碼</a><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">GitHub 提出建議／報告問題</a><a id="feedbackEmail" href="mailto:carl.xutao@outlook.com">電郵：carl.xutao@outlook.com</a><a id="privacyLink" href="https://github.com/Carl-XT/hk-salaries-tax-calculator#私隱聲明及安全分析" target="_blank" rel="noopener">完整私隱聲明</a><span id="fontPrivacy">使用裝置字型；計算及匯出無須連接第三方服務。</span></div></footer>
+<footer class="foot">
+  <div class="wrap"><div class="footInner">
+    <div class="footActions">
+      <button type="button" class="chip" id="shareCalculator">分享計算器</button>
+      <div class="footLinks">
+        <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator" target="_blank" rel="noopener" id="repoLink">GitHub 原始碼</a>
+        <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">意見及報錯</a>
+        <a id="feedbackEmail" href="mailto:carl.xutao@outlook.com">電郵聯絡</a>
+      </div>
+      <span id="releaseVersion">v0.9.0-beta</span>
+    </div>
+    <span id="shareStatus" role="status"></span>
+    <p class="footPrivacy">
+      <span data-t="ftD">私隱保障：你填寫嘅收入、家庭同稅務資料，只會喺自己嘅瀏覽器入面計算，唔會上傳或者由計算器保存。毋須登入，冇廣告或追蹤程式；重新整理或者關閉後再打開，會回到示例數字。PDF、CSV 同剪貼簿資料由你自行保管。線上託管服務仍可能處理 IP 位址等一般訪問資料；如果想減少網絡接觸，可以下載離線版，斷網使用。</span>
+      <span id="fontPrivacy">使用裝置字型；計算及匯出無須連接第三方服務。</span>
+      <a id="privacyLink" href="https://github.com/Carl-XT/hk-salaries-tax-calculator#私隱聲明及安全分析" target="_blank" rel="noopener">完整私隱聲明</a>
+    </p>
+  </div></div>
+</footer>
 <div id="printArea"></div>
 <button type="button" class="mbar away" id="mbar"><span><span id="mLab"></span><span class="smp hide" id="mSample"></span></span><span class="mR"><span class="num" id="mBig">HK$ 0</span><small data-t="mGo">睇明細</small></span></button>
 
@@ -808,7 +830,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       reset: '清除所有输入',
       nh0: '参考资料',
       mGo: '看明细',
-      nh0s: '以下是税务局公布的数字和规则，方便你核对，不是你的计算结果。你的税款在上方。',
+      nh0s: '查看税务局的数字、规则和计算方法。',
       nh1: '税率、免税额和上限一览',
       rLeg: '▲ 表示与上一年不同。',
       rh: '项目',
@@ -1039,7 +1061,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       reset: 'Clear all inputs',
       nh0: 'Reference',
       mGo: 'Details',
-      nh0s: 'Official figures and rules for checking. This is not your result; your tax is shown above.',
+      nh0s: 'Rates, rules and how tax is calculated.',
       nh1: 'Rates, allowances and caps',
       rLeg: '▲ marks a change from the year before.',
       rh: 'Item',
@@ -2684,8 +2706,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     document.documentElement.lang = lg === 'hans' ? 'zh-Hans' : lg === 'en' ? 'en' : 'zh-HK';
     document.title = (dict && dict.title) || Y0.title;
     $('repoLink').textContent = lg === 'en' ? 'Source on GitHub' : lg === 'hans' ? 'GitHub 源代码' : 'GitHub 原始碼';
-    $('feedbackLink').textContent = lg === 'en' ? 'Feedback / bug reports on GitHub' : lg === 'hans' ? 'GitHub 提出建议／报告问题' : 'GitHub 提出建議／報告問題';
-    $('feedbackEmail').textContent = lg === 'en' ? 'Email: carl.xutao@outlook.com' : lg === 'hans' ? '邮箱：carl.xutao@outlook.com' : '電郵：carl.xutao@outlook.com';
+    $('feedbackLink').textContent = lg === 'en' ? 'Feedback & bug reports' : lg === 'hans' ? '反馈与报错' : '意見及報錯';
+    $('feedbackEmail').textContent = lg === 'en' ? 'Email' : lg === 'hans' ? '邮件联系' : '電郵聯絡';
     $('privacyLink').textContent = lg === 'en' ? 'Full privacy statement' : lg === 'hans' ? '完整隐私说明' : '完整私隱聲明';
     $('privacyLink').href = 'https://github.com/Carl-XT/hk-salaries-tax-calculator' + (lg === 'en' ? '#privacy-and-security' : '#私隱聲明及安全分析');
     $('fontPrivacy').textContent = lg === 'en' ? 'Uses device fonts; calculation and export require no third-party connection.' : lg === 'hans' ? '使用设备字体；计算及导出无需连接第三方服务。' : '使用裝置字型；計算及匯出無須連接第三方服務。';
