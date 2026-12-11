@@ -140,7 +140,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 - **網站託管：** 唯一官方線上入口為 Cloudflare Pages（`hksalarytax.pages.dev`）；GitHub 用於公開原始碼、修改紀錄及問題回報。使用這些服務時，服務商可能按其政策處理 IP 位址、瀏覽器資訊、請求網址及一般存取紀錄。這些並不等同於填寫的稅務資料。本項目無法保證託管商不記錄任何訪問資訊，亦未獨立審核其實際日誌、分析設定或保存期限。參考 [Cloudflare 私隱政策](https://www.cloudflare.com/privacypolicy/)及 [GitHub 私隱聲明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)。
 - **裝置及瀏覽器：** 瀏覽器快取、工作階段恢復、自動填寫、擴充套件、內置瀏覽器、作業系統記憶體交換、截圖、剪貼簿同步及惡意程式不受本工具完全控制；關閉頁面不代表安全抹除所有裝置層面的資料。
 - **主動匯出及聯絡：** PDF／CSV、列印及複製內容可能保留在裝置或同步至雲端。點擊官方資料、GitHub 或電郵連結會離開本工具的私隱範圍；請勿在公開 Issues、電郵或截圖中提供真實稅務或身份資料，改用匿名示例。這些由你主動傳送的資料不屬於計算器的本機處理流程。
-- **供應鏈及部署：** 開源使程式碼可以被查閱，但不能排除瀏覽器漏洞、惡意修改或託管帳戶遭入侵。現有檢視與測試不是滲透測試、全面安全審計或私隱合規認證；本次文檔檢視並未重新執行瀏覽器測試或驗證線上 HTTP 回應。
+- **供應鏈及部署：** 開源使程式碼可以被查閱，但不能排除瀏覽器漏洞、惡意修改或託管帳戶遭入侵。現有檢視與測試不是滲透測試、全面安全審計或私隱合規認證。
 
 ### 6. 離線使用：進一步減少網絡接觸
 
@@ -219,7 +219,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 - 2025/26 稅款寬減已計入（100%，上限 HK$3,000）；2026/27 寬減未公布，暫按 0 計。2026 年施政報告提出的合資格第二名及其後子女免稅額、額外新生子女免稅額各增至 HK$160,000 的建議，在確認立法生效前不納入。
 - 測試涵蓋官方計算例子、HKICPA 歷屆試題、獨立引擎重算、邊界個案、變異測試及瀏覽器匯出檢查；通過測試不代表所有稅務情況均獲驗證。
-- 真實 Safari、微信內置瀏覽器及完整安全審計仍有待驗證。
+- CI 以 Chromium 及 Safari 所用的 WebKit 引擎執行介面及匯出測試；真機 iPhone Safari、微信內置瀏覽器及完整安全審計仍有待驗證。
 
 ### 優先開發方向
 
@@ -374,7 +374,7 @@ Source-code review of the main branch on 10 December 2026; not an independent se
 - **Hosting:** Cloudflare Pages (`hksalarytax.pages.dev`) is the sole official online entry point. GitHub hosts the public source code, change history and issue tracker. When you use these services, their providers may process IP addresses, browser information, request URLs and other ordinary access logs under their policies. These are distinct from tax entries. The project cannot guarantee zero access logging; provider logs, analytics settings and retention have not been independently audited. See [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/) and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 - **Browser and device:** Caches, session restoration, autofill, extensions, in-app browsers, OS memory swapping, screenshots, clipboard synchronisation and malware are outside the calculator's full control. Closing a page is not a guarantee of secure erasure.
 - **User-initiated disclosures:** Downloads, prints and copied data may remain on the device or be synchronised to cloud services. External government, GitHub and email links are subject to their respective privacy practices. Do not submit real tax or identity information in public issues, emails or screenshots; use anonymised examples instead.
-- **Supply chain and deployment:** Open source makes inspection possible but does not eliminate browser vulnerabilities, malicious changes or compromised hosting accounts. This review is not a penetration test, comprehensive security audit or privacy compliance certification. Browser tests and live HTTP response headers were not reverified for this documentation review.
+- **Supply chain and deployment:** Open source makes inspection possible but does not eliminate browser vulnerabilities, malicious changes or compromised hosting accounts. The existing reviews and tests are not a penetration test, comprehensive security audit or privacy compliance certification.
 
 #### 6. Offline use
 
@@ -449,7 +449,7 @@ The calculator compares assessment methods and eligible claim allocations under 
 
 - The 2025/26 reduction is included (100%, capped at HK$3,000). The 2026/27 reduction is not yet announced and is assumed nil. The 2026 Policy Address proposal to increase the child and additional newborn allowances to HK$160,000 each for eligible second and subsequent children is excluded pending confirmation of enactment and commencement.
 - Tests cover official worked examples, HKICPA exam-derived benchmarks, independent calculations, boundary cases, mutation checks and browser exports. Passing tests is not a guarantee of correctness for every scenario.
-- Real-device Safari/WeChat compatibility and a comprehensive security audit remain to be verified.
+- CI runs the UI and export checks in Chromium and in WebKit, Safari's engine; Safari on a real iPhone, WeChat's in-app browser and a comprehensive security audit remain to be verified.
 
 #### Development priorities
 

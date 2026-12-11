@@ -119,6 +119,27 @@ check('IRD Ex.5  Mr & Mrs Chan, salaries part only (rental income / personal ass
     {no: bill('n').tot, i1: bill('n').i1, yes: bill('y').tot}, {no: 5100, i1: 4213, yes: 4100});
 }
 
+// ---------- Single parent allowance, hand calculations (IRO s.32; 2026/27 rates from the 2026-27 Budget, enacted May 2026)
+// Each figure below is worked by hand from the published allowances and bands, independent of the page.
+{
+  const sp = (y, o) => { const r = compute(y, st({a_sp: true, ...o})); const a = k => (r.A.find(x => x.k === k) || {a: 0}).a; return {tax: r.tax, single: a('single'), child: a('child'), newb: a('newb')}; };
+  // 600,000 − 145,000 basic − 145,000 single parent − 140,000 child = 170,000 → 1,000 + 3,000 + 5,000 + 20,000 × 14% = 11,800
+  check('Single parent 2026/27: 1 child, income 600,000 → 11,800', 'Hand calculation, 2026/27 allowances',
+    sp('2026/27', {inc_b: '600000', a_kid: 1}), {tax: 11800, single: 145000, child: 140000});
+  // 600,000 − 132,000 − 132,000 − 130,000 = 206,000 → 16,000 + 6,000 × 17% = 17,020, less the 3,000 reduction = 14,020
+  check('Single parent 2025/26: same case → 14,020 after the 3,000 reduction', 'Hand calculation, 2025/26 allowances',
+    sp('2025/26', {inc_b: '600000', a_kid: 1}), {tax: 14020, single: 132000, child: 130000});
+  // 1,000,000 − 145,000 − 145,000 − 2 × 140,000 − 140,000 newborn = 290,000 → 16,000 + 90,000 × 17% = 31,300
+  check('Single parent 2026/27: 2 children, one born this year, income 1,000,000 → 31,300', 'Hand calculation, 2026/27 allowances',
+    sp('2026/27', {inc_b: '1000000', a_kid: 2, a_new: 1}), {tax: 31300, single: 145000, child: 280000, newb: 140000});
+  // Progressive 0.17 × 5,570,000 − 18,000 = 928,900 exceeds standard 15% × 5,000,000 + 16% × 1,000,000 = 910,000
+  check('Single parent 2026/27: income 6,000,000 → standard rate 910,000, allowances do not reduce it', 'Hand calculation, 2026/27 standard rates',
+    sp('2026/27', {inc_b: '6000000', a_kid: 1}), {tax: 910000, single: 145000});
+  // No child, no single parent allowance: 600,000 − 145,000 = 455,000 → 16,000 + 255,000 × 17% = 59,350
+  check('Single parent ticked with no child 2026/27 → no single parent allowance, 59,350', 'IRO s.32: the allowance needs a child the claimant has sole or main care of',
+    sp('2026/27', {inc_b: '600000', a_kid: 0}), {tax: 59350, single: 0});
+}
+
 // ---------- PwC Worldwide Tax Summaries, HK sample computation (YA 2026/27)
 const pwc=compute('2026/27',st({mar:'married',inc_b:'700000',d_mpf:'18000',a_kid:2,on_don:true,d_don:'3000'}));
 check('PwC 2026/27  married, spouse no income, 2 children, 700,000, MPF 18,000, donations 3,000','taxsummaries.pwc.com — HK sample computation',
@@ -1071,6 +1092,25 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   {url:/^https:\/\/hksalarytax\.pages\.dev\/[\w-]+\.png$/.test(img),png:png.slice(1,4).toString()==='PNG',size:size.join('x'),small:png.length<300000,
    w:meta('og:image:width'),h:meta('og:image:height'),card:meta('twitter:card')},
   {url:true,png:true,size:'1200x630',small:true,w:'1200',h:'630',card:'summary_large_image'});}
+// Safari cancels a click when the text node under the pointer is replaced between press and release; leaving a
+// field re-renders in that gap. A re-render with nothing changed must keep the same nodes (button labels, step
+// headers, bottom bar, advice and comparison panels).
+{
+  $('reset').click();
+  $('d_mpf').value='9000';fire($('d_mpf'),'input');
+  const ids=['mpfChip','sn2','st2','sn3','st3','mBig','mLab','rAdv','rCmp','rCash'],before=ids.map(id=>$(id).firstChild);
+  fire($('d_mpf'),'change');fire($('d_mpf'),'blur');fire($('d_mpf'),'focusout');
+  const kept={};ids.forEach((id,k)=>kept[id]=$(id).firstChild===before[k]);
+  check('Leaving a field keeps unchanged text as the same nodes (Safari click)','UI',kept,Object.fromEntries(ids.map(id=>[id,true])));
+  $('mpfChip').click();
+  check('MPF: back to estimate after typing','UI',{auto:$('mpfChip').disabled},{auto:true});
+  $('reset').click();
+}
+// With JavaScript off the form still shows but nothing is calculated, so a <noscript> notice says why, in all three languages.
+{const ns=(/<noscript>([\s\S]*?)<\/noscript>/.exec(html)||['',''])[1];
+ check('No JavaScript: a notice in Cantonese, Simplified Chinese and English','HTML',
+  {yue:/開啟 JavaScript/.test(ns),hans:/启用 JavaScript/.test(ns),en:/JavaScript is needed/.test(ns),script:/<script/i.test(ns)},
+  {yue:true,hans:true,en:true,script:false});}
 check('CSP: images from data: only (downloads use links, not images)','HTML',{img:/img-src data:;/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content),blob:/blob:/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content)},{img:true,blob:false});
 // A marital change this year: next-year tips are withheld, but the panel says why and keeps this year's elderly tip.
 {
