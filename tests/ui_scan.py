@@ -1,4 +1,4 @@
-# Full UI + export scan for the calculator (Playwright, Chromium).
+# Full UI + export scan for the calculator (Playwright; Chromium by default, UI_BROWSER=webkit for Safari's engine).
 import asyncio, re, subprocess, json, os, sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,11 +7,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import csp_hash  # same folder: lets the instrumented test copy carry its own CSP hash
 
 # Usage: pip install playwright && playwright install chromium; python3 tests/ui_scan.py
+#        UI_BROWSER=webkit (after playwright install webkit) runs the same checks in Safari's engine;
+#        the browser print-to-PDF check needs Chromium and is skipped there.
 #        (needs pdfinfo from poppler-utils; CALC_URL=file:///... to test another file; SKIP_LAYOUT=1 for a quick run)
 URL = os.environ.get('CALC_URL', 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html')))
 LOCAL_HTML = os.environ.get('CALC_HTML')
 OUT = os.environ.get('SCAN_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scan-output')); os.makedirs(OUT, exist_ok=True)
 problems = []
+BROWSER = os.environ.get('UI_BROWSER', 'chromium')
+assert BROWSER in ('chromium', 'webkit'), BROWSER
 
 def bad(msg):
     problems.append(msg); print('  PROBLEM:', msg)
@@ -113,10 +117,15 @@ async def folded_steps(b):
         ctx, pg, errs = await new_page(b, vw, load=False, open_steps=False)
         if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
         else: await pg.goto(URL)
-        await pg.wait_for_timeout(200)
+        # Start-up sets the folded state before the first render, so a filled result means it has run.
+        await pg.wait_for_function("document.getElementById('rBig').textContent.trim() !== 'HK$ 0'")
         got = await pg.evaluate("[document.getElementById('c2').open, document.getElementById('c3').open]")
         if got != [want, want]: bad(f'steps 2/3 open state at {vw}px: {got}, expected {want}')
         await ctx.close()
+
+async def next_frame(pg):
+    # Handlers update the page synchronously; two animation frames make sure the new layout has been computed.
+    await pg.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
 
 async def hidden_respected(b):
     # An element with the hidden attribute must not be displayed (a layout rule such as .row{display:grid} must not win).
@@ -125,7 +134,7 @@ async def hidden_respected(b):
         for setup in ("", "document.querySelector('#mSeg [data-v=married]').click()",
                       "document.querySelectorAll('.tg[aria-pressed=false]').forEach(b=>b.click());document.querySelectorAll('details').forEach(d=>d.open=true)"):
             if setup: await pg.evaluate("()=>{" + setup + "}")
-            await pg.wait_for_timeout(150)
+            await next_frame(pg)
             shown = await pg.evaluate("[...document.querySelectorAll('[hidden]')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.id||e.className).slice(0,8)")
             if shown: bad(f'hidden but displayed at {vw}px: {shown}')
         await ctx.close()
@@ -293,7 +302,9 @@ async def exports(b):
             if name == 'refund' and not re.search(r'-\d', csv): bad(f'csv {lg}/refund: no negative balance shown')
             if errs: bad(f'export {lg}/{name}: errors {set(errs)}')
             print(f'  {lg}/{name}: tax {big}, PDF {pages} page(s) {os.path.getsize(pdf)//1024} KB, CSV {len(csv.splitlines())} lines, files {pdf_dl.suggested_filename}, {csv_dl.suggested_filename}')
-            if name == 'couple':
+            if name == 'couple' and BROWSER != 'chromium':
+                print(f'  {lg}: browser print-to-PDF check skipped (page.pdf needs Chromium)')
+            elif name == 'couple':
                 # The old standalone export repeated this exact scenario in the same mode.
                 # Reuse its page for the three browser-print checks instead.
                 await pg.emulate_media(media='print')
@@ -524,8 +535,9 @@ async def privacy_session(b):
 
 async def main():
     async with async_playwright() as p:
-        options = {'executable_path': os.environ['CHROMIUM_PATH']} if os.environ.get('CHROMIUM_PATH') else {}
-        b = await p.chromium.launch(**options)
+        options = {'executable_path': os.environ['CHROMIUM_PATH']} if BROWSER == 'chromium' and os.environ.get('CHROMIUM_PATH') else {}
+        print('Browser:', BROWSER)
+        b = await getattr(p, BROWSER).launch(**options)
         await folded_steps(b)
         await hidden_respected(b)
         if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b)

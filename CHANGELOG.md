@@ -2,6 +2,10 @@
 
 ## 未發佈 / Unreleased
 
+- 新增：瀏覽器停用 JavaScript 時，頁面頂部用三種語言講明要開啟 JavaScript 先計到稅，唔會只係顯示一張冇反應嘅表格。
+- Added: with JavaScript turned off, a notice at the top says in all three languages that JavaScript is needed to calculate, instead of a form that silently does nothing.
+- 測試：CI 加一個並行工作，用 Safari 所用嘅 WebKit 引擎再跑一次全部介面同匯出檢查（瀏覽器列印轉 PDF 只支援 Chromium，呢項略過）；介面測試唔再用固定等候時間，改為等頁面狀態；2026/27 單親免稅額加 5 個人手計算基準同 5 個延伸案例，改錯呢個免稅額會令 6 組凍結比對失敗（之前得 1 組）。README 刪走一句過時嘅內部備註。
+- Tests: a parallel CI job runs every UI and export check again in WebKit, Safari's engine (the browser print-to-PDF check is Chromium-only and skipped there); UI checks wait for page state instead of fixed delays; the 2026/27 single parent allowance gets 5 hand-calculated benchmarks and 5 extended cases, so changing it now fails 6 frozen comparisons instead of 1. Removed an outdated internal note from the README.
 - 新增：分享連結時有預覽圖（1200×630，`share-preview.png`）同大圖卡片標籤，WhatsApp、Telegram 等會顯示；微信一般唔讀呢類標籤。圖片由分享 app 自己攞，網頁本身唔會載入，CSP 不變。
 - Added: a link preview image (1200×630, `share-preview.png`) and large-card tags, so WhatsApp, Telegram and similar apps show a picture when the link is shared; WeChat usually ignores these tags. The sharing app fetches the image itself; the page never loads it, so the CSP is unchanged.
 - 新增：頁尾「分享計算器」掣，只分享官網網址同語言（`?lang=`），唔會帶任何已填資料；支援系統分享，否則複製網址。

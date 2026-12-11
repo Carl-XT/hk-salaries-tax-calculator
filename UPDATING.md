@@ -45,11 +45,13 @@ python3 tests/engine3.py 1000
 python3 tests/mutation_check.py
 python3 -m playwright install chromium
 python3 tests/ui_scan.py
+python3 -m playwright install webkit   # optional: Safari's engine
+UI_BROWSER=webkit python3 tests/ui_scan.py
 ```
 
-只有 `ui_scan.py` 需要瀏覽器；其餘數值測試經 `edge-cases.js` 於 Node（jsdom）執行，毋須 Chromium。`engine3.py`、`edge_cases_extended.py` 及 `mutation_check.py` 使用本機全部 CPU 核心並行計算，結果次序不變。CI 將數值測試及瀏覽器測試分為兩個並行工作；必需檢查「Tax calculator checks」須兩者均通過方為通過。
+只有 `ui_scan.py` 需要瀏覽器；其餘數值測試經 `edge-cases.js` 於 Node（jsdom）執行，毋須 Chromium。`engine3.py`、`edge_cases_extended.py` 及 `mutation_check.py` 使用本機全部 CPU 核心並行計算，結果次序不變。CI 將數值測試、Chromium 瀏覽器測試及 WebKit（Safari 所用引擎）瀏覽器測試分為三個並行工作；必需檢查「Tax calculator checks」須三者均通過方為通過。WebKit 不支援 `page.pdf`，故該工作略過瀏覽器列印轉 PDF 一項，其餘檢查相同。
 
-瀏覽器測試需 Chromium、poppler-utils（`pdfinfo`）及 CJK 字型；可用 `CHROMIUM_PATH` 指定瀏覽器。受限環境可用 `CALC_HTML` 載入指定 HTML，但不能代替真實來源及儲存測試。生成檔案 `tests/scan-output/` 不納入 Git。
+瀏覽器測試需 Chromium（或以 `UI_BROWSER=webkit` 改用 WebKit）、poppler-utils（`pdfinfo`）及 CJK 字型；可用 `CHROMIUM_PATH` 指定 Chromium。介面測試以頁面狀態作等候條件，不使用固定等候時間。受限環境可用 `CALC_HTML` 載入指定 HTML，但不能代替真實來源及儲存測試。生成檔案 `tests/scan-output/` 不納入 Git。
 
 | 測試 | 目的 |
 | --- | --- |

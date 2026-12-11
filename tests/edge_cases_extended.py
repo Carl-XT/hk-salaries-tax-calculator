@@ -220,6 +220,9 @@ for sib, sibd in ((1, 0), (3, 0), (1, 1), (2, 2)):
     add('K 兄弟姊妹及傷殘受養人', f'兄弟姊妹 {sib}，其中傷殘 {sibd}', me=E(b=900000), sib=sib, sibd=sibd)
 for kids in (0, 1, 3):
     add('K 單親', f'單親 {kids} 名子女', me=E(b=500000), kids=kids, spar=True)
+# Single parent at incomes where the allowance changes the tax in both years, up to the standard-rate range.
+for kids, nb, inc, p60 in ((1, 0, 800000, 0), (2, 1, 1200000, 0), (1, 0, 2500000, 0), (2, 0, 6000000, 0), (1, 0, 900000, 1)):
+    add('K 單親', f'單親 {kids} 名子女（新生 {nb}）、60+ 父母 {p60}、入息 {inc:,}', me=E(b=inc), kids=kids, newborn=nb, p60=p60, spar=True)
 add('K 傷殘', '本人傷殘', me=E(b=500000), dis=True)
 add('K 傷殘', '本人傷殘、已婚另一半冇收入', married=True, me=E(b=500000), dis=True)
 for mi, si in ((360000, 360000), (8000000, 300000), (300000, 8000000), (2000000, 200000)):
