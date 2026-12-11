@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7w9nW1403mrjhOdC5TbmIZff/nB7sGb9VCOsrbADuy0='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q7mD2xa/lwOCaIu9zKi191AwxaSNKUW4FZV/xKvJ10g='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -87,6 +87,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .foot .wrap{display:flex;flex-wrap:wrap;gap:8px 24px}
 .foot [data-t="ftD"]{flex-basis:100%;line-height:1.7}
 .foot a{color:var(--ink)}
+.foot .share{display:flex;flex-basis:100%;flex-wrap:wrap;align-items:center;gap:4px 12px}
+#shareStatus{overflow-wrap:anywhere}
 </style>
 <div class="notice"><div class="wrap"><span><b data-t="pvH">數字唔會上傳</b><span data-t="pvT">：只喺本機計算，唔會保存。重新整理或重新開啟即清空資料，回到預設。</span></span><span data-t="pvD">結果只供參考，以稅務局評稅為準。</span><span id="asOf"></span></div><div class="wrap" id="offlineNote" hidden></div></div>
 
@@ -533,7 +535,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   </div>
 </section>
 
-<footer class="foot"><div class="wrap"><span data-t="ftD">私隱保障：你填寫嘅收入、家庭同稅務資料，只會喺自己嘅瀏覽器入面計算，唔會上傳或者由計算器保存。毋須登入，冇廣告或追蹤程式；重新整理或者關閉後再打開，會回到示例數字。PDF、CSV 同剪貼簿資料由你自行保管。線上託管服務仍可能處理 IP 位址等一般訪問資料；如果想減少網絡接觸，可以下載離線版，斷網使用。</span><span id="releaseVersion">v0.9.0-beta</span><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator" target="_blank" rel="noopener" id="repoLink">GitHub 原始碼</a><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">GitHub 提出建議／報告問題</a><a id="feedbackEmail" href="mailto:carl.xutao@outlook.com">電郵：carl.xutao@outlook.com</a><a id="privacyLink" href="https://github.com/Carl-XT/hk-salaries-tax-calculator#私隱聲明及安全分析" target="_blank" rel="noopener">完整私隱聲明</a><span id="fontPrivacy">使用裝置字型；計算及匯出無須連接第三方服務。</span></div></footer>
+<footer class="foot"><div class="wrap"><span data-t="ftD">私隱保障：你填寫嘅收入、家庭同稅務資料，只會喺自己嘅瀏覽器入面計算，唔會上傳或者由計算器保存。毋須登入，冇廣告或追蹤程式；重新整理或者關閉後再打開，會回到示例數字。PDF、CSV 同剪貼簿資料由你自行保管。線上託管服務仍可能處理 IP 位址等一般訪問資料；如果想減少網絡接觸，可以下載離線版，斷網使用。</span><div class="share"><button type="button" class="chip" id="shareCalculator">分享計算器</button><span id="shareStatus" role="status"></span></div><span id="releaseVersion">v0.9.0-beta</span><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator" target="_blank" rel="noopener" id="repoLink">GitHub 原始碼</a><a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">GitHub 提出建議／報告問題</a><a id="feedbackEmail" href="mailto:carl.xutao@outlook.com">電郵：carl.xutao@outlook.com</a><a id="privacyLink" href="https://github.com/Carl-XT/hk-salaries-tax-calculator#私隱聲明及安全分析" target="_blank" rel="noopener">完整私隱聲明</a><span id="fontPrivacy">使用裝置字型；計算及匯出無須連接第三方服務。</span></div></footer>
 <div id="printArea"></div>
 <button type="button" class="mbar away" id="mbar"><span><span id="mLab"></span><span class="smp hide" id="mSample"></span></span><span class="mR"><span class="num" id="mBig">HK$ 0</span><small data-t="mGo">睇明細</small></span></button>
 
@@ -1194,6 +1196,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       c27: '2026/27 嘅暫繳稅已經按 2025/26 入息預先收咗；年度完結後，最終稅減已交暫繳稅就係多退少補。',
       copied: '複製咗',
       copyNo: '瀏覽器唔俾複製',
+      shareCalculator: '分享計算器',
+      shareCopied: '已複製網址',
+      shareManual: '請手動複製網址：',
       mLab: y => y + ' 要交',
       a: {
         zero: '按你填嘅資料估算，<b>唔使交稅</b>。收到報稅表，仍然要交表。',
@@ -1329,6 +1334,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       c27: '2026/27 的暂缴税已按 2025/26 入息预先征收；年度结束后，最终税减已缴暂缴税即多退少补。',
       copied: '已复制',
       copyNo: '浏览器不允许复制',
+      shareCalculator: '分享计算器',
+      shareCopied: '已复制网址',
+      shareManual: '请手动复制网址：',
       mLab: y => y + ' 应缴',
       a: {
         zero: '根据你填写的资料估算，<b>无需缴税</b>。收到报税表仍要按时提交。',
@@ -1466,6 +1474,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       c27: 'Your 2026/27 provisional tax was already charged on 2025/26 income; after the year ends, final tax less that amount is paid or refunded.',
       copied: 'Copied',
       copyNo: 'Copy blocked by browser',
+      shareCalculator: 'Share calculator',
+      shareCopied: 'Link copied',
+      shareManual: 'Copy this link manually: ',
       mLab: y => 'Tax ' + y,
       a: {
         zero: 'Based on the figures entered, <b>no tax is payable</b>. You still need to file a return if you get one.',
@@ -2665,6 +2676,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const lg = S.lang,
       dict = T[lg];
     $('asOf').textContent = asOfText(lg);
+    $('shareCalculator').textContent = L().shareCalculator;
+    $('shareStatus').textContent = '';
     // Anywhere but the live site (a saved file, or a copy hosted elsewhere) is treated as a copy that will not update.
     $('offlineNote').hidden = location.hostname === ONLINE_HOST;
     $('offlineNote').textContent = offlineText(lg);
@@ -3268,6 +3281,31 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const t = b.closest('.row').querySelector('.tip');
     t.hidden = !t.hidden;
     b.setAttribute('aria-expanded', String(!t.hidden));
+  });
+  $('shareCalculator').addEventListener('click', async ({ currentTarget: button }) => {
+    if (button.getAttribute('aria-busy') === 'true') return;
+    const status = $('shareStatus');
+    const url = 'https://' + ONLINE_HOST + '/?lang=' + S.lang;
+    button.setAttribute('aria-busy', 'true');
+    status.textContent = '';
+    try {
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ url });
+          return;
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = L().shareCopied;
+      } catch {
+        status.textContent = L().shareManual + url;
+      }
+    } finally {
+      button.removeAttribute('aria-busy');
+    }
   });
   $('copy').addEventListener('click', async () => {
     if(document.body.classList.contains('stale')) return;
