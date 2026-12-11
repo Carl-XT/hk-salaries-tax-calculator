@@ -32,8 +32,8 @@ MUTANTS = [
     ('2025/26 elderly cap 100,000 → 110,000', 'eld: 100000,', 'eld: 110000,'),
     ('Self-education etc. no longer stop at own income', 'const u = Math.min(a, room);', 'const u = a;'),
     ('Donation threshold 100 → 101', ">= 100) ? v('don') : 0", ">= 101) ? v('don') : 0"),
-    ('Couple assisted-reproduction cap per person', "arsPool=st.on_ars?Math.min(C.ars,num(st,'d_ars')+num(st,'d_ars_s')):0",
-     "arsPool=st.on_ars?Math.min(C.ars,num(st,'d_ars'))+Math.min(C.ars,num(st,'d_ars_s')):0"),
+    ('Couple assisted-reproduction cap per person', "arsPool=st.on_ars?Math.min(R.cap.ars,num(st,'d_ars')+num(st,'d_ars_s')):0",
+     "arsPool=st.on_ars?Math.min(R.cap.ars,num(st,'d_ars'))+Math.min(R.cap.ars,num(st,'d_ars_s')):0"),
     ('Rent cap not pro-rated by months', 'ceiling = cap * rentedMonths / 12', 'ceiling = cap'),
     ('Rent shared tenants ignored', "sh = k(w) / (k(w) + cn(st, 'h_ro')),", 'sh = 1,'),
 ]

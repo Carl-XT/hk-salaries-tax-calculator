@@ -1129,6 +1129,42 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
     check('Residence share '+v+'%: percentage message','UI',{msg:$('h_res').closest('.money').querySelector('.field-error')?.textContent},{msg:'請填大過 0、最多 100 嘅百分比，例如 50。'});}
   $('reset').click();
 }
+// Year data: every year states its feature flags, and a cap set for one year changes only that year.
+{
+  const flags=['standardTier','adc','rentEnabled','arsEnabled'],
+    missing=Object.keys(Y).filter(y=>flags.some(f=>typeof Y[y][f]!=='boolean')||!Y[y].cap||Y[y].cap.home!==C.home);
+  check('Year data: every year sets its four flags and caps','Y',{missing:missing.join(', ')||'none'},{missing:'none'});
+  const s0=st({inc_b:'900000',on_rent:true,d_rent:'200000',h_m:'12',h_rwho:'a',h_ro:0}),
+    before={a:compute('2025/26',s0).tax,b:compute('2026/27',s0).tax};
+  Y['2026/27'].cap.home=C.home+50000;
+  const after={a:compute('2025/26',s0).tax,b:compute('2026/27',s0).tax};
+  delete Y['2026/27'].cap.home;
+  check('Year data: a 2026/27 rent cap change leaves 2025/26 alone','Y',
+    {same2025:after.a===before.a,lower2026:after.b<before.b,restored:compute('2026/27',s0).tax===before.b,sharedC:C.home},
+    {same2025:true,lower2026:true,restored:true,sharedC:100000});
+}
+// Years in page text: written as FINAL/PROV/PROV_END, never typed, so switching years in TAX RULES updates the page.
+{
+  const [,FINAL,PROV]=html.match(/const FINAL = '([^']+)',\s*PROV = '([^']+)'/), END=String(+PROV.slice(0,4)+1);
+  const rulesEnd=html.indexOf('2. TEXT IN THREE LANGUAGES'), rulesStart=html.indexOf('1. TAX RULES');
+  // Dated rule history and links to one year's IRD pages are kept as typed; UPDATING.md lists them.
+  const keep=[/name="description"|og:description/,/data-h="t_new"|出生年度额外一份|one extra child allowance in the year of birth/,/data-t="k6"|k6: /];
+  const typed=(html.slice(0,rulesStart)+html.slice(rulesEnd)).split('\n')
+    .filter(l=>!keep.some(r=>r.test(l)))
+    .filter(l=>l.includes(FINAL)||l.includes(PROV)||new RegExp(END+' 年|(January|February|March) '+END).test(l))
+    .map(l=>l.trim().slice(0,60));
+  check('Years in page text come from TAX RULES','source',{typed:typed.join(' | ')||'none'},{typed:'none'});
+  const was=doc.querySelector('#langSeg [aria-pressed="true"]').dataset.v, seen={};
+  for(const lg of ['yue','hans','en']){
+    doc.querySelector('#langSeg [data-v="'+lg+'"]').click();
+    seen[lg+'Tokens']=/\{(FINAL|PROV|PROV_END)\}/.test(doc.body.innerHTML);
+    seen[lg+'Bill']=doc.querySelector('[data-t="s4h"]').textContent.includes(FINAL+(lg==='en'?' final':''))&&
+      doc.querySelector('[data-t="n4"]').textContent.includes(END);
+  }
+  doc.querySelector('#langSeg [data-v="'+was+'"]').click();
+  check('Years in page text are filled in for each language','UI',seen,
+    {yueTokens:false,hansTokens:false,enTokens:false,yueBill:true,hansBill:true,enBill:true});
+}
 check('Links in the dark result panel are styled for it','CSS',{rule:/\.panel a\{color:#fff/.test(html)},{rule:true});
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);

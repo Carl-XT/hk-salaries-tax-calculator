@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ke9Usq+3aF7/xqlS/7JSiwhGZe4WvpcvB7Vp5qEpi0U='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vgYyAqAeMLghz75zBQXIvkrNl4fRRsOQ54iwqqoaTbU='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -356,8 +356,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 
   <section class="card" id="cashCard">
     <div class="chead"><div class="sh"><span class="sn" id="sn4">4</span><h2 data-t="s4">下一張稅單</h2></div><span class="st" id="st4"></span></div>
-    <p class="hint" data-t="s4h">2025/26 嘅最終稅同 2026/27 嘅暫繳稅會喺同一張稅單出現。大部分人第一期喺 2027 年 1 月交、第二期喺 4 月交，實際日期以你張稅單為準。</p>
-    <div class="row"><div class="lb"><span data-t="q_paid">之前有冇交過 2025/26 暫繳稅？</span></div><div class="seg" role="group" id="paidSeg" style="justify-self:end"><button data-v="u" aria-pressed="true" data-t="pU">唔清楚</button><button data-v="n" aria-pressed="false" data-t="pN">冇</button><button data-v="y" aria-pressed="false" data-t="pY">有</button></div></div>
+    <p class="hint" data-t="s4h">{FINAL} 嘅最終稅同 {PROV} 嘅暫繳稅會喺同一張稅單出現。大部分人第一期喺 {PROV_END} 年 1 月交、第二期喺 4 月交，實際日期以你張稅單為準。</p>
+    <div class="row"><div class="lb"><span data-t="q_paid">之前有冇交過 {FINAL} 暫繳稅？</span></div><div class="seg" role="group" id="paidSeg" style="justify-self:end"><button data-v="u" aria-pressed="true" data-t="pU">唔清楚</button><button data-v="n" aria-pressed="false" data-t="pN">冇</button><button data-v="y" aria-pressed="false" data-t="pY">有</button></div></div>
     <div class="row t2" id="paidRow"><label for="c_paid"><span data-t="l_paid">已繳暫繳稅（夫婦合計）</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small data-t="h_paid">睇返上一張稅單。</small></label><div class="money"><span>HK$</span><input autocomplete="off" id="c_paid" inputmode="numeric"></div>
       <div class="tip" hidden data-h="t_paid"><ul><li>暫繳稅一般用上一年度嘅入息預先估本年度嘅稅，年度完結後多退少補。</li><li>多咗免稅額或者扣除、入息預計明顯減少、或者冇再打工，可以書面申請緩繳。限期係繳款日前 28 日，或者通知書發出後 14 日內，以較遲者為準。</li></ul><a href="https://www.gov.hk/tc/residents/taxes/taxfiling/object/provisional.htm" target="_blank" rel="noopener">官方說明 ↗</a></div></div>
     <details class="more" id="forecastMore"><summary data-t="forecastTitle">預計下年收入或者扣除會明顯唔同？</summary>
@@ -521,7 +521,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         <li data-t="n1">稅款取兩者較低：累進稅率計「應課稅入息實額」（扣除之後再減免稅額），或者標準稅率計「入息淨額」（只減扣除，唔減免稅額）。</li>
         <li data-t="n2">已婚而另一半有收入，會同時計分開評稅同合併評稅，顯示較低嗰個。分開評稅時，子女同供養類免稅額、每位長者嘅院費、租金同自願醫保，會自動揀最慳稅嘅分法；合併評稅就先合併兩個人嘅入息淨額，再扣除。</li>
         <li data-t="n3">強積金按全年入息平均12個月估算；請按實際合資格供款修改。</li>
-        <li data-t="n4">2026/27 嘅寬減要等 2027 年 2 月預算案先知，呢度當 0。暫繳稅分期按一般 75%／25% 估算，以稅單為準。</li>
+        <li data-t="n4">{PROV} 嘅寬減要等 {PROV_END} 年 2 月預算案先知，呢度當 0。暫繳稅分期按一般 75%／25% 估算，以稅單為準。</li>
         <li data-t="n5">已知限制：未支援個人入息課稅、跨境受僱按在港日數比例分攤入息、海外入息豁免及雙重課稅寬免。新入職 MPF 供款假期請按糧單手動調整；複雜夫婦扣除分配未保證全局最優。</li>
       </ul>
     </details>
@@ -571,10 +571,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   // FINAL = year being finally assessed; PROV = the next year, whose provisional tax is on the same bill.
   const FINAL = '2025/26',
     PROV = '2026/27';
+  // Derived from PROV, do not edit: PROV ends on 31 March PROV_END, its Budget comes in February PROV_END, and the bill
+  // carrying FINAL and PROV is paid in January and April PROV_END. Page text uses these instead of typed years.
+  const PROV_END = Number(PROV.slice(0, 4)) + 1;
   // Holdover deadlines in the IRD FAQ example for PROV's provisional tax (bill paid in January and April).
   // Check https://www.ird.gov.hk/eng/faq/hpt.htm and update every year with FINAL/PROV.
   const HOLDOVER_DUE = { first: '2026-12-07', second: '2027-03-04' };
   // Per-year amounts. red = one-off reduction cap (100% of tax up to this); redKnown=false shows "not announced".
+  // Every year must set all four flags (tests check this): standardTier = 15%/16% two-tier standard rate,
+  // adc = additional deduction for families with a child, rentEnabled = domestic rent deduction,
+  // arsEnabled = assisted reproduction deduction.
   // IRD historical tax-rate and allowance table; deduction commencement is year-specific.
   const oldYear=(child,red,standardTier,adc,rentEnabled)=>({basic:132000,married:264000,single:132000,child,newb:child,newbYears:1,p60:50000,p55:25000,eld:100000,red,redKnown:true,standardTier,adc,rentEnabled,arsEnabled:adc});
   const Y = {
@@ -594,7 +600,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       p55: 25000,
       eld: 100000,
       red: 3000,
-      redKnown: true
+      redKnown: true,
+      standardTier: true,
+      adc: true,
+      rentEnabled: true,
+      arsEnabled: true
     },
     '2026/27': {
       basic: 145000,
@@ -607,10 +617,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       p55: 27500,
       eld: 110000,
       red: 0,
-      redKnown: false
+      redKnown: false,
+      standardTier: true,
+      adc: true,
+      rentEnabled: true,
+      arsEnabled: true
     }
   };
-  // Rates and caps that have not changed for years.
+  // Rates that have not changed for years.
   const RULES = {
     bw: 50000,
     rates: [0.02, 0.06, 0.1, 0.14, 0.17],
@@ -633,6 +647,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     ars: 100000,
     donPct: 0.35
   };
+  // A cap that changes from some year goes in that year as cap: { home: 120000 }; earlier years keep C.
+  // Each year's cap reads through to C, so C stays the default and the engine reads R.cap.
+  for (const yr in Y) Y[yr].cap = Object.assign(Object.create(C), Y[yr].cap);
 
   /* ================================================================
    2. TEXT IN THREE LANGUAGES
@@ -819,8 +836,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         '<ul><li>只限获豁免缴税的慈善机构（《税务条例》第 88 条），全年本人及配偶（如适用）合计最少 100。</li><li>上限是入息扣除工作支出后的 35%。</li></ul>' +
         A('https://www.ird.gov.hk/eng/pdf/s88list_emb.pdf', '第 88 条机构名单'),
       s4: "下一张税单",
-      s4h: '2025/26 的最终税和 2026/27 的暂缴税会出现在同一张税单上。大部分人第一期在 2027 年 1 月缴付、第二期在 4 月，实际日期以你的税单为准。',
-      q_paid: '之前有没有缴过 2025/26 暂缴税？',
+      s4h: '{FINAL} 的最终税和 {PROV} 的暂缴税会出现在同一张税单上。大部分人第一期在 {PROV_END} 年 1 月缴付、第二期在 4 月，实际日期以你的税单为准。',
+      q_paid: '之前有没有缴过 {FINAL} 暂缴税？',
       pU: '不清楚',
       pN: '没有',
       pY: '有',
@@ -861,7 +878,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       n1: '税款取两者较低：累进税率计算"应课税入息实额"（扣除后再减免税额），或标准税率计算"入息净额"（只减扣除，不减免税额）。',
       n2: '已婚而配偶有收入时，同时计算分开评税和合并评税，显示较低者。分开评税时，子女及供养类免税额、每位长者的院费、租金和自愿医保，会自动选择最省税的分法；合并评税则先合并两人的入息净额，再作扣除。',
       n3: '强积金按全年收入平均12个月估算；请按实际合资格供款修改。',
-      n4: '2026/27 的减免要等 2027 年 2 月预算案才知道，这里按 0 计。暂缴税分期按一般 75%／25% 估算，以税单为准。',
+      n4: '{PROV} 的减免要等 {PROV_END} 年 2 月预算案才知道，这里按 0 计。暂缴税分期按一般 75%／25% 估算，以税单为准。',
       n5: '已知限制：未支持个人入息课税、跨境受雇按在港日数比例分摊收入、海外收入豁免及双重课税宽免。新入职 MPF 供款假期请按工资单手动调整；复杂夫妻扣除分配未保证全局最优。',
       nh3: '官方资料',
       k1: '税务局：2026-27 预算案税务措施 FAQ',
@@ -1053,8 +1070,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         '<ul><li>Only to tax-exempt charities under section 88 of the Inland Revenue Ordinance, at least 100 in total for the year, including eligible donations by your spouse if applicable.</li><li>Capped at 35% of income after allowable employment expenses and depreciation (not self-education or MPF).</li></ul>' +
         A('https://www.ird.gov.hk/eng/pdf/s88list_emb.pdf', 'Section 88 charity list'),
       s4: "Next tax bill",
-      s4h: 'Your 2025/26 final tax and 2026/27 provisional tax appear on the same notice. Most people pay the 1st instalment in January 2027 and the 2nd in April; the due dates on your notice apply.',
-      q_paid: 'Did you pay 2025/26 provisional tax?',
+      s4h: 'Your {FINAL} final tax and {PROV} provisional tax appear on the same notice. Most people pay the 1st instalment in January {PROV_END} and the 2nd in April; the due dates on your notice apply.',
+      q_paid: 'Did you pay {FINAL} provisional tax?',
       pU: 'Not sure',
       pN: 'No',
       pY: 'Yes',
@@ -1095,7 +1112,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       n1: 'Tax is the lower of progressive rates on net chargeable income (after deductions and allowances) or the standard rate on net income (after deductions only).',
       n2: "For married couples where both earn, separate and joint assessment are both computed and the lower is shown. Under separate taxation, child and dependant allowances, each elderly person's care fees, rent and VHIS are split the way that saves the most tax; under joint assessment the couple's net incomes are combined first, then deductions are taken.",
       n3: 'MPF is estimated as 12 equal months of your annual income; edit it to your actual qualifying contributions.',
-      n4: 'Any 2026/27 tax reduction will only be known in the February 2027 Budget, so it is taken as nil. Provisional tax instalments assume the usual 75% / 25% split; your bill is final.',
+      n4: 'Any {PROV} tax reduction will only be known in the February {PROV_END} Budget, so it is taken as nil. Provisional tax instalments assume the usual 75% / 25% split; your bill is final.',
       n5: 'Known limitations: personal assessment, cross-border time apportionment of employment income, foreign income exemptions and double taxation relief are not covered. Use actual employee contributions for new-employment contribution holidays; global optimality is not guaranteed for complex married-couple allocations.',
       nh3: 'Official sources',
       k1: 'IRD: 2026-27 Budget tax measures FAQ',
@@ -1135,7 +1152,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     yue: {
       lab: (y, c) => y + ' 要交嘅薪俸稅' + (c ? '（夫婦加埋）' : ''),
       red: (r, g) => '已經扣咗一次性寬減 ' + f(r) + '（寬減前 ' + f(g) + '）',
-      nored: '2026/27 寬減未公布，當 0 計',
+      nored: PROV+' 寬減未公布，當 0 計',
       numberError: '請填 0 或正數，例如 1200。', numberLimit: '請填一萬億或以下嘅數字。',
       careLimit: '重疊長者申索組合過多，未能比較所有方案。',
       familyCap: '夫婦合計',
@@ -1221,16 +1238,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       householdRefund: '家庭淨退稅',
       separateBills: '分開評稅時，每人按自己張稅單交稅或收退款，日期同金額可以唔同。',
       refT: '預計退稅',
-      bal: '2025/26 最終稅減已交暫繳稅',
-      balU: '2025/26 最終稅（未減已交暫繳稅）',
+      bal: FINAL+' 最終稅減已交暫繳稅',
+      balU: FINAL+' 最終稅（未減已交暫繳稅）',
       billU: '稅單合計（未減已交暫繳稅）',
       paidU: '如果你之前交過暫繳稅，實際稅單會少啲；睇返舊稅單，喺第 4 步揀「有」再填金額。',
-      prov: '2026/27 暫繳稅 <small>用同一入息、新免稅額計</small>',
+      prov: PROV+' 暫繳稅 <small>用同一入息、新免稅額計</small>',
       billT: '稅單合計',
       i1: '第一期',
       i2: '第二期',
       c27T: '暫繳稅',
-      c27: '2026/27 嘅暫繳稅已經按 2025/26 入息預先收咗；年度完結後，最終稅減已交暫繳稅就係多退少補。',
+      c27: PROV+' 嘅暫繳稅已經按 '+FINAL+' 入息預先收咗；年度完結後，最終稅減已交暫繳稅就係多退少補。',
       copied: '複製咗',
       copyNo: '瀏覽器唔俾複製',
       shareCalculator: '分享計算器',
@@ -1240,11 +1257,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       a: {
         zero: '按你填嘅資料估算，<b>唔使交稅</b>。收到報稅表，仍然要交表。',
         std: '按標準稅率計（首 500 萬 15%，餘額 16%），免稅額唔會減低稅款，但合資格扣除仍然可以慳稅。',
-        past: '2025/26 已完結。新增扣除嘅慳稅估算同稅率提示係按 2026/27 計（截至 2027 年 3 月 31 日）。各項慳稅金額係分開計算，唔一定可以直接相加。',
+        past: FINAL+' 已完結。新增扣除嘅慳稅估算同稅率提示係按 '+PROV+' 計（截至 '+PROV_END+' 年 3 月 31 日）。各項慳稅金額係分開計算，唔一定可以直接相加。',
         tvc: (r, s) =>
-          '2027 年 3 月 31 日或之前額外繳付可扣稅自願性供款（TVC） <b>' +
+          PROV_END+' 年 3 月 31 日或之前額外繳付可扣稅自願性供款（TVC） <b>' +
           f(r) +
-          '</b> 元，預計 2026/27 可以慳 <b>' +
+          '</b> 元，預計 '+PROV+' 可以慳 <b>' +
           f(s) +
           '</b> 元稅。不過，呢筆供款一般要到 65 歲先可以提取。',
         vhis: (r, s, both) =>
@@ -1273,7 +1290,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     hans: {
       lab: (y, c) => y + ' 要交的薪俸税' + (c ? '（夫妇合计）' : ''),
       red: (r, g) => '已扣一次性减免 ' + f(r) + '（减免前 ' + f(g) + '）',
-      nored: '2026/27 减免未公布，按 0 计',
+      nored: PROV+' 减免未公布，按 0 计',
       numberError: '请输入 0 或正数，例如 1200。', numberLimit: '请输入一万亿以内的数字。',
       careLimit: '重叠长者申索组合过多，未能比较所有方案。',
       familyCap: '夫妻合计',
@@ -1359,16 +1376,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       householdRefund: '家庭净退税',
       separateBills: '分开评税时，每人按自己的税单缴税或收取退款，日期和金额可能不同。',
       refT: '预计退税',
-      bal: '2025/26 最终税减已缴暂缴税',
-      balU: '2025/26 最终税（未减已缴暂缴税）',
+      bal: FINAL+' 最终税减已缴暂缴税',
+      balU: FINAL+' 最终税（未减已缴暂缴税）',
       billU: '税单合计（未减已缴暂缴税）',
       paidU: '如果你之前缴过暂缴税，实际税单会少一些；请看旧税单，在第 4 步选“有”再填金额。',
-      prov: '2026/27 暂缴税 <small>以同一入息、新免税额计</small>',
+      prov: PROV+' 暂缴税 <small>以同一入息、新免税额计</small>',
       billT: '税单合计',
       i1: '第一期',
       i2: '第二期',
       c27T: '暂缴税',
-      c27: '2026/27 的暂缴税已按 2025/26 入息预先征收；年度结束后，最终税减已缴暂缴税即多退少补。',
+      c27: PROV+' 的暂缴税已按 '+FINAL+' 入息预先征收；年度结束后，最终税减已缴暂缴税即多退少补。',
       copied: '已复制',
       copyNo: '浏览器不允许复制',
       shareCalculator: '分享计算器',
@@ -1378,11 +1395,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       a: {
         zero: '根据你填写的资料估算，<b>无需缴税</b>。收到报税表仍要按时提交。',
         std: '按标准税率计算（首 500 万 15%，余额 16%），免税额不会减少税款，但符合条件的扣除仍可降低税款。',
-        past: '2025/26 已结束。新增扣除的节税估算和税率提示按 2026/27 计算（截至 2027 年 3 月 31 日）。各项节税金额是分别估算的，不一定能直接相加。',
+        past: FINAL+' 已结束。新增扣除的节税估算和税率提示按 '+PROV+' 计算（截至 '+PROV_END+' 年 3 月 31 日）。各项节税金额是分别估算的，不一定能直接相加。',
         tvc: (r, s) =>
-          '2027 年 3 月 31 日或之前额外缴纳可扣税自愿性供款（TVC） <b>' +
+          PROV_END+' 年 3 月 31 日或之前额外缴纳可扣税自愿性供款（TVC） <b>' +
           f(r) +
-          '</b> 元，预计 2026/27 可少交 <b>' +
+          '</b> 元，预计 '+PROV+' 可少交 <b>' +
           f(s) +
           '</b> 元税款。不过，这笔供款通常要到 65 岁才能提取。',
         vhis: (r, s, both) =>
@@ -1411,7 +1428,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     en: {
       lab: (y, c) => 'Salaries tax for ' + y + (c ? ' (couple combined)' : ''),
       red: (r, g) => 'After the one-off reduction of ' + f(r) + ' (' + f(g) + ' before)',
-      nored: 'Any 2026/27 reduction is not yet announced; taken as nil',
+      nored: 'Any '+PROV+' reduction is not yet announced; taken as nil',
       numberError: 'Enter zero or a positive number, for example 1200.', numberLimit: 'Enter a number no greater than one trillion.',
       careLimit: 'Too many overlapping care claim combinations to compare all alternatives.',
       familyCap: 'Household total',
@@ -1499,16 +1516,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       householdRefund: 'Household net refund',
       separateBills: 'Under separate assessment, each spouse pays or receives a refund on their own bill. Amounts and dates can differ.',
       refT: 'Expected refund',
-      bal: '2025/26 final tax less provisional paid',
-      balU: '2025/26 final tax (provisional tax paid not deducted)',
+      bal: FINAL+' final tax less provisional paid',
+      balU: FINAL+' final tax (provisional tax paid not deducted)',
       billU: 'Total bill before provisional tax paid',
       paidU: "If you paid provisional tax before, your actual bill will be lower; check last year's notice, choose Yes in step 4 and enter the amount.",
-      prov: '2026/27 provisional tax <small>same income, new allowances</small>',
+      prov: PROV+' provisional tax <small>same income, new allowances</small>',
       billT: 'Total bill',
       i1: '1st instalment',
       i2: '2nd instalment',
       c27T: 'Provisional tax',
-      c27: 'Your 2026/27 provisional tax was already charged on 2025/26 income; after the year ends, final tax less that amount is paid or refunded.',
+      c27: 'Your '+PROV+' provisional tax was already charged on '+FINAL+' income; after the year ends, final tax less that amount is paid or refunded.',
       copied: 'Copied',
       copyNo: 'Copy blocked by browser',
       shareCalculator: 'Share calculator',
@@ -1518,13 +1535,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       a: {
         zero: 'Based on the figures entered, <b>no tax is payable</b>. You still need to file a return if you get one.',
         std: "At standard rates (15% on the first HK$5M, 16% above), allowances do not reduce tax; eligible deductions can.",
-        past: '2025/26 has ended. Estimates for extra deductions and tax-rate tips apply to 2026/27 (ending 31 March 2027). Savings are calculated separately and may not add up.',
+        past: FINAL+' has ended. Estimates for extra deductions and tax-rate tips apply to '+PROV+' (ending 31 March '+PROV_END+'). Savings are calculated separately and may not add up.',
         tvc: (r, s) =>
           'An extra tax-deductible voluntary contribution (TVC) of HK$<b>' +
           f(r) +
-          '</b> by 31 March 2027 could save about HK$<b>' +
+          '</b> by 31 March '+PROV_END+' could save about HK$<b>' +
           f(s) +
-          '</b> in 2026/27 tax. You generally cannot withdraw these contributions until age 65.',
+          '</b> in '+PROV+' tax. You generally cannot withdraw these contributions until age 65.',
         vhis: (r, s, both) =>
           'If you already plan to buy health insurance, consider a VHIS-certified plan. Qualifying premiums actually paid are deductible up to HK$8,000 per insured person per year' + (both ? ' for each spouse (HK$16,000 combined)' : '') + '. Using the remaining HK$<b>' + f(r) + '</b> deduction' + (both ? ' (combined)' : '') + ' could save up to HK$<b>' + f(s) + '</b> in tax.',
         rent: s =>
@@ -1568,16 +1585,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const hx = () => HX[S.lang] || HX.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{hbTitle:HX[lg].title,hbIntro:HX[lg].intro,hbRent:HX[lg].rent,hbLink:HX[lg].link,spDis:HX[lg].dis});
   const EXTRA = {
-    yue:{hoYou:'你：',hoSp:'另一半：',holdover:(n,p,d)=>'2026/27 預計應課稅入息實額約 <b>'+f(n)+'</b>，比 2025/26 嘅 <b>'+f(p)+'</b> 低約 <b>'+d+'%</b>，可能可以申請<b>緩繳暫繳稅</b>（少交一部分預繳稅）。<br>申請方法：書面提交入息估算。稅務局建議知道頭 7 個月實際入息（通常 11 至 12 月）先申請。<br>限期：繳稅到期日前 28 日，或稅單發出後 14 日，兩者以較遲嗰日為準。稅務局例子（1 月同 4 月分兩期交）：第一期限期 '+dateText(HOLDOVER_DUE.first,'yue')+'；過咗都可以申請緩繳第二期，限期 '+dateText(HOLDOVER_DUE.second,'yue')+'。實際以你嘅稅單為準。最終由稅務局決定。'+A('https://www.ird.gov.hk/chi/faq/hpt.htm','稅務局說明'),marTipsNow:'今年婚姻狀況有變，計算機唔會估算 TVC、醫保、租金、進修呢類扣除可以慳幾多稅；呢啲扣除照樣可以申索，有嘅話喺上面照填就會計入。',marTips:'今年婚姻狀況有變，下一年度適用嘅評稅身份可能唔同，所以唔會用今年嘅資料估算 TVC、醫保、租金、進修等下一年度嘅慳稅建議。想睇嘅話，將上面年度轉做 2026/27，再按嗰年嘅婚姻狀況填。',exprHint:'可以打算式，例如 35000*13 或 30000*12+50000',hliOtherT:'其他情況：有其他聯名業主、業權唔平均、部分出租、已知道可扣金額',rentOtherT:'特殊情況：已經知道可以扣幾多',resTitle:'部分出租，或者唔係全部自住？',resLabel:'用作自己居所嘅比例',resHint:'只有自住部分嘅利息可以扣；留空當 100%。例如一半出租就填 50',tvcOnly:'可扣稅自願性供款（TVC）',qdapOnly:'合資格延期年金保費',qdapHint:'夫婦可以協議分配；先扣各自 TVC',shareTitle:'各業主嘅業權比例唔一樣？',shareA:'你嘅業權比例',shareS:'另一半嘅業權比例',shareHint:'留空按業主數目平均分配（無其他業主時，自動計餘額）',shareError:'請核對業權比例：每位業主須大於 0%，有其他業主時須留有餘額；冇其他業主時總和須等於 100%。',vhis:'受保人須持香港身份證；未滿 11 歲而冇身份證嘅受保人，出生或被領養時須有一位親生或養父母持香港身份證。子女及兄弟姊妹須未滿 18 歲、18 至未滿 25 歲全日制讀書，或年滿 18 歲但因傷殘無法工作；父母及祖父母須滿 55 歲或合資格攞傷殘津貼。',ann:'每人上限 60,000，先扣自己嘅 TVC，再分配夫婦合資格年金保費。TVC 唔可以轉俾另一半。舊版合計金額保留喺 TVC 欄，請按實際金額拆開。',hli:'分權共有可喺「各業主嘅業權比例唔一樣？」填實際比例；只應申索自己符合資格嘅貸款利息。',stdOne:'部分家庭成員按標準稅率計；免稅額只對按累進稅率計嘅部分有作用。',care:'已比較標記為重複嘅長者院費同供養免稅額；按家庭稅額選較低方案。'},
-    hans:{hoYou:'你：',hoSp:'配偶：',holdover:(n,p,d)=>'2026/27 预计应课税入息实额约 <b>'+f(n)+'</b>，比 2025/26 的 <b>'+f(p)+'</b> 低约 <b>'+d+'%</b>，可能可以申请<b>缓缴暂缴税</b>（少预缴一部分税款）。<br>申请方法：书面提交收入估算。税务局建议在知道前 7 个月实际收入后（通常为 11 至 12 月）再申请。<br>期限：缴税到期日前 28 天，或税单发出后 14 天，以较晚的日期为准。税务局例子（1 月和 4 月分两期缴交）：第一期期限 '+dateText(HOLDOVER_DUE.first,'hans')+'；已过期限仍可申请缓缴第二期，期限 '+dateText(HOLDOVER_DUE.second,'hans')+'。实际以你的税单为准。最终由税务局决定。'+A('https://www.ird.gov.hk/chs/faq/hpt.htm','税务局说明'),marTipsNow:'今年婚姻状况有变，计算器不会估算 TVC、医保、租金、进修这类扣除可以省多少税；这些扣除照样可以申索，有的话在上面照填就会计入。',marTips:'今年婚姻状况有变，下一年度适用的评税身份可能不同，所以不会用今年的资料估算 TVC、医保、租金、进修等下一年度的节税建议。想看的话，把上方年度切换为 2026/27，再按该年的婚姻状况填写。',exprHint:'可以输入算式，例如 35000*13 或 30000*12+50000',hliOtherT:'其他情况：有其他联名业主、业权不均等、部分出租、已知可扣金额',rentOtherT:'特殊情况：已知道可扣多少',resTitle:'部分出租，或不是全部自住？',resLabel:'用作自己居所的比例',resHint:'只有自住部分的利息可以扣除；留空按 100%。例如一半出租就填 50',tvcOnly:'可扣税自愿性供款（TVC）',qdapOnly:'合资格延期年金保费',qdapHint:'夫妻可协议分配；先扣各自 TVC',shareTitle:'各业主的业权比例不一样？',shareA:'你的业权比例',shareS:'配偶的业权比例',shareHint:'留空按业主人数平均分配（无其他业主时自动计算余额）',shareError:'请核对业权比例：每位业主须大于 0%，有其他业主时须留有余额；无其他业主时合计须等于 100%。',vhis:'受保人须持香港身份证；未满 11 岁且没有身份证的受保人，出生或被领养时须有一位亲生或养父母持香港身份证。子女及兄弟姐妹须未满 18 岁、18 至未满 25 岁全日制就读，或年满 18 岁但因残疾无法工作；父母及祖父母须年满 55 岁或符合伤残津贴资格。',ann:'每人上限 60,000，先扣自己的 TVC，再分配夫妻合资格年金保费。TVC 不可转给配偶。旧版合计金额保留在 TVC 栏，请按实际金额拆分。',hli:'分权共有可在「各业主的业权比例不一样？」填写实际比例；只应申索自己符合资格的贷款利息。',stdOne:'部分家庭成员按标准税率计算；免税额只对按累进税率计算的部分有效。',care:'已比较标记为重复的长者院费及供养免税额，按家庭税额选择较低方案。'},
-    en:{hoYou:'You: ',hoSp:'Your spouse: ',holdover:(n,p,d)=>'Estimated net chargeable income for 2026/27 is about <b>'+f(n)+'</b>, about <b>'+d+'%</b> below 2025/26 (<b>'+f(p)+'</b>). You may be able to <b>hold over provisional tax</b> (pay less tax in advance).<br>How to apply: submit a written application with an income estimate. The IRD suggests applying once the first 7 months\' income is known (usually November or December).<br>Deadline: 28 days before the provisional tax is due or 14 days after the notice is issued, whichever is later. In the IRD example (paid in January and April), the first-instalment deadline is '+dateText(HOLDOVER_DUE.first,'en')+'; after that you can still apply to hold over the second instalment by '+dateText(HOLDOVER_DUE.second,'en')+'. Go by the dates on your own notice. The IRD makes the final decision. '+A('https://www.ird.gov.hk/eng/faq/hpt.htm','IRD guide'),marTipsNow:'Your marital status changed this year, so the calculator does not estimate savings from TVC, VHIS, rent or courses; you can still claim them, and anything you enter above is counted.',marTips:'Your marital status changed this year, so the applicable assessment status may differ next year; tips on TVC, VHIS, rent and courses for next year are not estimated from this year\'s entries. To see them, switch the year above to 2026/27 and enter that year\'s marital status.',exprHint:'Sums work too, e.g. 35000*13 or 30000*12+50000',hliOtherT:'Other cases: other co-owners, unequal shares, part let, known deductible amount',rentOtherT:'Special cases: deductible amount already known',resTitle:'Part of the home let, or not all used as your home?',resLabel:'Share used as your own residence',resHint:'Only interest on the part you live in is deductible; blank means 100%. Half let out: enter 50',tvcOnly:'Tax-deductible voluntary contributions (TVC)',qdapOnly:'Qualifying deferred annuity premiums',qdapHint:'Spouses may allocate premiums; own TVC takes priority',shareTitle:'Owners hold unequal shares?',shareA:'Your ownership share',shareS:'Spouse’s ownership share',shareHint:'Blank = equal shares (remaining share if no other owners)',shareError:'Check ownership shares: each owner must have a positive share; leave a remainder for other owners, or total 100% if there are none.',vhis:'The insured must hold an HKID; for a child under 11 without one, a natural or adoptive parent must have held an HKID at birth or adoption. Children and siblings must be under 18, aged 18–24 in full-time education, or aged 18+ and unable to work due to disability; parents and grandparents must be 55 or older or eligible for Disability Allowance.',ann:'The individual cap is 60,000: deduct own TVC first, then allocate qualifying annuity premiums between spouses. TVC is not transferable. Old combined figures remain in the TVC field; split them according to actual payments.',hli:'For tenants in common, enter actual shares under “Owners hold unequal shares?”. Claim only interest for which you qualify.',stdOne:'Some household members use standard rates; allowances only affect those taxed at progressive rates.',care:'Marked overlapping elderly expenses and parent allowances were compared to select the lower household tax.'}
+    yue:{hoYou:'你：',hoSp:'另一半：',holdover:(n,p,d)=>PROV+' 預計應課稅入息實額約 <b>'+f(n)+'</b>，比 '+FINAL+' 嘅 <b>'+f(p)+'</b> 低約 <b>'+d+'%</b>，可能可以申請<b>緩繳暫繳稅</b>（少交一部分預繳稅）。<br>申請方法：書面提交入息估算。稅務局建議知道頭 7 個月實際入息（通常 11 至 12 月）先申請。<br>限期：繳稅到期日前 28 日，或稅單發出後 14 日，兩者以較遲嗰日為準。稅務局例子（1 月同 4 月分兩期交）：第一期限期 '+dateText(HOLDOVER_DUE.first,'yue')+'；過咗都可以申請緩繳第二期，限期 '+dateText(HOLDOVER_DUE.second,'yue')+'。實際以你嘅稅單為準。最終由稅務局決定。'+A('https://www.ird.gov.hk/chi/faq/hpt.htm','稅務局說明'),marTipsNow:'今年婚姻狀況有變，計算機唔會估算 TVC、醫保、租金、進修呢類扣除可以慳幾多稅；呢啲扣除照樣可以申索，有嘅話喺上面照填就會計入。',marTips:'今年婚姻狀況有變，下一年度適用嘅評稅身份可能唔同，所以唔會用今年嘅資料估算 TVC、醫保、租金、進修等下一年度嘅慳稅建議。想睇嘅話，將上面年度轉做 '+PROV+'，再按嗰年嘅婚姻狀況填。',exprHint:'可以打算式，例如 35000*13 或 30000*12+50000',hliOtherT:'其他情況：有其他聯名業主、業權唔平均、部分出租、已知道可扣金額',rentOtherT:'特殊情況：已經知道可以扣幾多',resTitle:'部分出租，或者唔係全部自住？',resLabel:'用作自己居所嘅比例',resHint:'只有自住部分嘅利息可以扣；留空當 100%。例如一半出租就填 50',tvcOnly:'可扣稅自願性供款（TVC）',qdapOnly:'合資格延期年金保費',qdapHint:'夫婦可以協議分配；先扣各自 TVC',shareTitle:'各業主嘅業權比例唔一樣？',shareA:'你嘅業權比例',shareS:'另一半嘅業權比例',shareHint:'留空按業主數目平均分配（無其他業主時，自動計餘額）',shareError:'請核對業權比例：每位業主須大於 0%，有其他業主時須留有餘額；冇其他業主時總和須等於 100%。',vhis:'受保人須持香港身份證；未滿 11 歲而冇身份證嘅受保人，出生或被領養時須有一位親生或養父母持香港身份證。子女及兄弟姊妹須未滿 18 歲、18 至未滿 25 歲全日制讀書，或年滿 18 歲但因傷殘無法工作；父母及祖父母須滿 55 歲或合資格攞傷殘津貼。',ann:'每人上限 60,000，先扣自己嘅 TVC，再分配夫婦合資格年金保費。TVC 唔可以轉俾另一半。舊版合計金額保留喺 TVC 欄，請按實際金額拆開。',hli:'分權共有可喺「各業主嘅業權比例唔一樣？」填實際比例；只應申索自己符合資格嘅貸款利息。',stdOne:'部分家庭成員按標準稅率計；免稅額只對按累進稅率計嘅部分有作用。',care:'已比較標記為重複嘅長者院費同供養免稅額；按家庭稅額選較低方案。'},
+    hans:{hoYou:'你：',hoSp:'配偶：',holdover:(n,p,d)=>PROV+' 预计应课税入息实额约 <b>'+f(n)+'</b>，比 '+FINAL+' 的 <b>'+f(p)+'</b> 低约 <b>'+d+'%</b>，可能可以申请<b>缓缴暂缴税</b>（少预缴一部分税款）。<br>申请方法：书面提交收入估算。税务局建议在知道前 7 个月实际收入后（通常为 11 至 12 月）再申请。<br>期限：缴税到期日前 28 天，或税单发出后 14 天，以较晚的日期为准。税务局例子（1 月和 4 月分两期缴交）：第一期期限 '+dateText(HOLDOVER_DUE.first,'hans')+'；已过期限仍可申请缓缴第二期，期限 '+dateText(HOLDOVER_DUE.second,'hans')+'。实际以你的税单为准。最终由税务局决定。'+A('https://www.ird.gov.hk/chs/faq/hpt.htm','税务局说明'),marTipsNow:'今年婚姻状况有变，计算器不会估算 TVC、医保、租金、进修这类扣除可以省多少税；这些扣除照样可以申索，有的话在上面照填就会计入。',marTips:'今年婚姻状况有变，下一年度适用的评税身份可能不同，所以不会用今年的资料估算 TVC、医保、租金、进修等下一年度的节税建议。想看的话，把上方年度切换为 '+PROV+'，再按该年的婚姻状况填写。',exprHint:'可以输入算式，例如 35000*13 或 30000*12+50000',hliOtherT:'其他情况：有其他联名业主、业权不均等、部分出租、已知可扣金额',rentOtherT:'特殊情况：已知道可扣多少',resTitle:'部分出租，或不是全部自住？',resLabel:'用作自己居所的比例',resHint:'只有自住部分的利息可以扣除；留空按 100%。例如一半出租就填 50',tvcOnly:'可扣税自愿性供款（TVC）',qdapOnly:'合资格延期年金保费',qdapHint:'夫妻可协议分配；先扣各自 TVC',shareTitle:'各业主的业权比例不一样？',shareA:'你的业权比例',shareS:'配偶的业权比例',shareHint:'留空按业主人数平均分配（无其他业主时自动计算余额）',shareError:'请核对业权比例：每位业主须大于 0%，有其他业主时须留有余额；无其他业主时合计须等于 100%。',vhis:'受保人须持香港身份证；未满 11 岁且没有身份证的受保人，出生或被领养时须有一位亲生或养父母持香港身份证。子女及兄弟姐妹须未满 18 岁、18 至未满 25 岁全日制就读，或年满 18 岁但因残疾无法工作；父母及祖父母须年满 55 岁或符合伤残津贴资格。',ann:'每人上限 60,000，先扣自己的 TVC，再分配夫妻合资格年金保费。TVC 不可转给配偶。旧版合计金额保留在 TVC 栏，请按实际金额拆分。',hli:'分权共有可在「各业主的业权比例不一样？」填写实际比例；只应申索自己符合资格的贷款利息。',stdOne:'部分家庭成员按标准税率计算；免税额只对按累进税率计算的部分有效。',care:'已比较标记为重复的长者院费及供养免税额，按家庭税额选择较低方案。'},
+    en:{hoYou:'You: ',hoSp:'Your spouse: ',holdover:(n,p,d)=>'Estimated net chargeable income for '+PROV+' is about <b>'+f(n)+'</b>, about <b>'+d+'%</b> below '+FINAL+' (<b>'+f(p)+'</b>). You may be able to <b>hold over provisional tax</b> (pay less tax in advance).<br>How to apply: submit a written application with an income estimate. The IRD suggests applying once the first 7 months\' income is known (usually November or December).<br>Deadline: 28 days before the provisional tax is due or 14 days after the notice is issued, whichever is later. In the IRD example (paid in January and April), the first-instalment deadline is '+dateText(HOLDOVER_DUE.first,'en')+'; after that you can still apply to hold over the second instalment by '+dateText(HOLDOVER_DUE.second,'en')+'. Go by the dates on your own notice. The IRD makes the final decision. '+A('https://www.ird.gov.hk/eng/faq/hpt.htm','IRD guide'),marTipsNow:'Your marital status changed this year, so the calculator does not estimate savings from TVC, VHIS, rent or courses; you can still claim them, and anything you enter above is counted.',marTips:'Your marital status changed this year, so the applicable assessment status may differ next year; tips on TVC, VHIS, rent and courses for next year are not estimated from this year\'s entries. To see them, switch the year above to '+PROV+' and enter that year\'s marital status.',exprHint:'Sums work too, e.g. 35000*13 or 30000*12+50000',hliOtherT:'Other cases: other co-owners, unequal shares, part let, known deductible amount',rentOtherT:'Special cases: deductible amount already known',resTitle:'Part of the home let, or not all used as your home?',resLabel:'Share used as your own residence',resHint:'Only interest on the part you live in is deductible; blank means 100%. Half let out: enter 50',tvcOnly:'Tax-deductible voluntary contributions (TVC)',qdapOnly:'Qualifying deferred annuity premiums',qdapHint:'Spouses may allocate premiums; own TVC takes priority',shareTitle:'Owners hold unequal shares?',shareA:'Your ownership share',shareS:'Spouse’s ownership share',shareHint:'Blank = equal shares (remaining share if no other owners)',shareError:'Check ownership shares: each owner must have a positive share; leave a remainder for other owners, or total 100% if there are none.',vhis:'The insured must hold an HKID; for a child under 11 without one, a natural or adoptive parent must have held an HKID at birth or adoption. Children and siblings must be under 18, aged 18–24 in full-time education, or aged 18+ and unable to work due to disability; parents and grandparents must be 55 or older or eligible for Disability Allowance.',ann:'The individual cap is 60,000: deduct own TVC first, then allocate qualifying annuity premiums between spouses. TVC is not transferable. Old combined figures remain in the TVC field; split them according to actual payments.',hli:'For tenants in common, enter actual shares under “Owners hold unequal shares?”. Claim only interest for which you qualify.',stdOne:'Some household members use standard rates; allowances only affect those taxed at progressive rates.',care:'Marked overlapping elderly expenses and parent allowances were compared to select the lower household tax.'}
   };
   for(const lg of ['hans','en']) Object.assign(T[lg],EXTRA[lg]);
   for(const lg of ['yue','hans','en']) {D[lg].de.tvc=EXTRA[lg].tvcOnly;D[lg].de.qdap=EXTRA[lg].qdapOnly;}
   const FORECAST = {
-    yue:{title:'預計下年收入或者扣除會明顯唔同？',hint:'預設沿用本年度資料；可以另外試算下年度預計稅款。正式暫繳稅仍以稅單為準。',edit:'自訂 2026/27 資料',editSaved:'編輯 2026/27 資料',clear:'取消自訂',same:'沿用本年度資料',saved:'已儲存獨立預計資料',banner:'正在編輯 2026/27 預計資料；不會改動 2025/26。',back:'儲存並返回 2025/26',invalid:'請先修正目前表格中的錯誤。',heading:'按自訂資料試算（未計寬減）',forecastTax:'2026/27 預計稅款',scenario:'若暫繳稅按預計資料調整，稅單總額',refund:'若按預計資料調整，預計退稅',note:'自訂資料只供試算；正式暫繳稅一般按上年度入息評定，須獲稅務局批准才可調整。',newborn:'新生 BB 數目沿用本年度；2026/27 只計 2025 年 4 月 1 日或之後出世嘅 BB，請核對。'},
-    hans:{title:'预计明年收入或扣除会明显不同？',hint:'默认沿用本年度资料；可另行试算下一年度预计税款。正式暂缴税仍以税单为准。',edit:'自定义 2026/27 资料',editSaved:'编辑 2026/27 资料',clear:'取消自定义',same:'沿用本年度资料',saved:'已保存独立预计资料',banner:'正在编辑 2026/27 预计资料；不会改动 2025/26。',back:'保存并返回 2025/26',invalid:'请先修正当前表格中的错误。',heading:'按自定义资料试算（未计减免）',forecastTax:'2026/27 预计税款',scenario:'若暂缴税按预计资料调整，税单总额',refund:'若按预计资料调整，预计退税',note:'自定义资料仅供试算；正式暂缴税一般按上年度收入评定，须获税务局批准才可调整。',newborn:'新生子女数目沿用本年度；2026/27 只计 2025 年 4 月 1 日或之后出生的子女，请核对。'},
-    en:{title:"Expect next year's income or deductions to change a lot?",hint:'By default, reuse this year’s figures. Optionally estimate next-year tax independently. The official provisional tax remains subject to your assessment.',edit:'Customise 2026/27 figures',editSaved:'Edit 2026/27 figures',clear:'Remove custom estimate',same:'Reuse current-year figures',saved:'Independent estimate saved',banner:'Editing your 2026/27 forecast; 2025/26 figures are unchanged.',back:'Save and return to 2025/26',invalid:'Please correct the errors in the current form first.',heading:'Custom forecast (before any reduction)',forecastTax:'Estimated 2026/27 tax',scenario:'Total bill if provisional tax is adjusted to forecast',refund:'Estimated refund if adjusted to forecast',note:'Custom figures are a scenario only. Official provisional tax is generally assessed on prior-year income; an adjustment requires IRD approval.',newborn:"This year's newborn count is carried forward; for 2026/27 only children born on or after 1 April 2025 count, so please check."}
+    yue:{title:'預計下年收入或者扣除會明顯唔同？',hint:'預設沿用本年度資料；可以另外試算下年度預計稅款。正式暫繳稅仍以稅單為準。',edit:'自訂 '+PROV+' 資料',editSaved:'編輯 '+PROV+' 資料',clear:'取消自訂',same:'沿用本年度資料',saved:'已儲存獨立預計資料',banner:'正在編輯 '+PROV+' 預計資料；不會改動 '+FINAL+'。',back:'儲存並返回 '+FINAL,invalid:'請先修正目前表格中的錯誤。',heading:'按自訂資料試算（未計寬減）',forecastTax:PROV+' 預計稅款',scenario:'若暫繳稅按預計資料調整，稅單總額',refund:'若按預計資料調整，預計退稅',note:'自訂資料只供試算；正式暫繳稅一般按上年度入息評定，須獲稅務局批准才可調整。',newborn:'新生 BB 數目沿用本年度；'+PROV+' 只計 '+(PROV_END - Y[PROV].newbYears)+' 年 4 月 1 日或之後出世嘅 BB，請核對。'},
+    hans:{title:'预计明年收入或扣除会明显不同？',hint:'默认沿用本年度资料；可另行试算下一年度预计税款。正式暂缴税仍以税单为准。',edit:'自定义 '+PROV+' 资料',editSaved:'编辑 '+PROV+' 资料',clear:'取消自定义',same:'沿用本年度资料',saved:'已保存独立预计资料',banner:'正在编辑 '+PROV+' 预计资料；不会改动 '+FINAL+'。',back:'保存并返回 '+FINAL,invalid:'请先修正当前表格中的错误。',heading:'按自定义资料试算（未计减免）',forecastTax:PROV+' 预计税款',scenario:'若暂缴税按预计资料调整，税单总额',refund:'若按预计资料调整，预计退税',note:'自定义资料仅供试算；正式暂缴税一般按上年度收入评定，须获税务局批准才可调整。',newborn:'新生子女数目沿用本年度；'+PROV+' 只计 '+(PROV_END - Y[PROV].newbYears)+' 年 4 月 1 日或之后出生的子女，请核对。'},
+    en:{title:"Expect next year's income or deductions to change a lot?",hint:'By default, reuse this year’s figures. Optionally estimate next-year tax independently. The official provisional tax remains subject to your assessment.',edit:'Customise '+PROV+' figures',editSaved:'Edit '+PROV+' figures',clear:'Remove custom estimate',same:'Reuse current-year figures',saved:'Independent estimate saved',banner:'Editing your '+PROV+' forecast; '+FINAL+' figures are unchanged.',back:'Save and return to '+FINAL,invalid:'Please correct the errors in the current form first.',heading:'Custom forecast (before any reduction)',forecastTax:'Estimated '+PROV+' tax',scenario:'Total bill if provisional tax is adjusted to forecast',refund:'Estimated refund if adjusted to forecast',note:'Custom figures are a scenario only. Official provisional tax is generally assessed on prior-year income; an adjustment requires IRD approval.',newborn:"This year's newborn count is carried forward; for "+PROV+" only children born on or after 1 April "+(PROV_END - Y[PROV].newbYears)+" count, so please check."}
   };
   const ft = () => FORECAST[S.lang] || FORECAST.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{forecastTitle:FORECAST[lg].title,forecastHint:FORECAST[lg].hint});
@@ -1629,6 +1646,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   document.querySelectorAll('[data-h]').forEach(e => {
     H0[e.dataset.h] = e.innerHTML;
   });
+  // Text in the HTML and in data-t/data-h dictionaries writes {FINAL}, {PROV} and {PROV_END} for the current years.
+  const yearText = s => String(s).replace(/\{(FINAL|PROV|PROV_END)\}/g, (_, k) => ({ FINAL, PROV, PROV_END })[k]);
   let S = {};
   const num = (st, k) => {
     const x = parseFloat(String(st[k] ?? '').replace(/[^\d.]/g, ''));
@@ -1772,7 +1791,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       add(k, c, u);
     };
     s12('exp', v('exp'), v('exp'));
-    s12('edu', v('edu'), Math.min(v('edu'), C.edu));
+    s12('edu', v('edu'), Math.min(v('edu'), R.cap.edu));
     // Outgoings and expenses (s.12(1)(a)) this person's own income could not absorb. Under joint assessment the
     // excess comes off the spouse's net assessable income (s.12(1)(d), s.12(3); DIPN 18 paras 18-19); otherwise it
     // is a loss carried forward (s.12A, not modelled). Self-education (s.12(1)(e)) cannot exceed own income and is not transferred.
@@ -1781,20 +1800,20 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       nai = room;
     // MPF mandatory contributions are a Part 4A deduction (s.26G), not an s.12 outgoing: not capped at this
     // person's own income, so under joint assessment any excess comes off the couple's aggregate.
-    add('mpf', mpf, Math.min(mpf, C.mpf));
-    const tvcA=Math.min(v('tvc'),C.tvc);
+    add('mpf', mpf, Math.min(mpf, R.cap.mpf));
+    const tvcA=Math.min(v('tvc'),R.cap.tvc);
     add('tvc',v('tvc'),tvcA);
-    const qa=ex.qdap===undefined?Math.min(v('qdap'),C.tvc-tvcA):ex.qdap;
+    const qa=ex.qdap===undefined?Math.min(v('qdap'),R.cap.tvc-tvcA):ex.qdap;
     add('qdap',ex.qdap===undefined?v('qdap'):qa,qa);
     if (ex.vhis > 0) add('vhis', ex.vhisC || ex.vhis, ex.vhis);
     if (ex.rent > 0) add('rent', ex.rent, ex.rent);
     if (ex.hli > 0) add('hli', ex.hli, ex.hli);
     if (ex.eld && ex.eld.a > 0) add('eld', ex.eld.c, ex.eld.a);
-    add('ars', ex.ars === undefined ? v('ars') : ex.ars, ex.ars === undefined ? Math.min(v('ars'), C.ars) : ex.ars);
+    add('ars', ex.ars === undefined ? v('ars') : ex.ars, ex.ars === undefined ? Math.min(v('ars'), R.cap.ars) : ex.ars);
     // Donation cap: 35% of income less outgoings and depreciation only (DIPN 37 para 15); self-education and MPF are not taken off.
     const base = Math.max(0, inc - v('exp')),
       donC = (v('don') + (st.mar === 'married' ? num(st, 'd_don' + (x ? '' : '_s')) * (ON('don') ? 1 : 0) : 0) >= 100) ? v('don') : 0,
-      donA = ex.don === undefined ? Math.min(donC, C.donPct * base) : ex.don;
+      donA = ex.don === undefined ? Math.min(donC, R.cap.donPct * base) : ex.don;
     if (ex.don === undefined ? donC > 0 : donA > 0) add('don', ex.don === undefined ? donC : donA, donA);
     const raw = inc - DD.reduce((s, o) => s + o.a, 0);
     return { inc, cash, rv, other, mpfA, DD, raw, NI: Math.max(0, raw), base, baseRaw: inc - v('exp'), donC, donA, s12x, nai };
@@ -1883,8 +1902,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       // Rent: each spouse holds half of the couple's one additional $20,000 and only an electing spouse may use it
       // (IRD eg_adrd: one election gives 110,000; IR1121 note on using the spouse's share). A non-electing spouse
       // is therefore held to the basic ceiling when the deduction is split between the two.
-      cap = C.home + C.homeKid * (mar ? (Number(electA) + Number(electS))/2 : Number(electA)),
-      ownCap = C.home + (electA ? C.homeKid : 0), spCap = C.home + (electS ? C.homeKid : 0),
+      cap = R.cap.home + R.cap.homeKid * (mar ? (Number(electA) + Number(electS))/2 : Number(electA)),
+      ownCap = R.cap.home + (electA ? R.cap.homeKid : 0), spCap = R.cap.home + (electS ? R.cap.homeKid : 0),
       k = w => (w === 'b' ? 2 : 1);
     let rent = null,
       hli = null;
@@ -1908,7 +1927,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         availableMonths, eligibleMonths, estimatedMonths, estimatedRent };
     }
     if(st.on_hli&&st.hliDirect){
-      const blank=v=>v==null||v==='',a=num(st,'hliActual'),b=mar?num(st,'hliActual_s'):0,part=mar&&st.partMarriage,limit=part?2*C.home+C.homeKid*(Number(electA)+Number(electS)):C.home+(electA||electS?C.homeKid:0),
+      const blank=v=>v==null||v==='',a=num(st,'hliActual'),b=mar?num(st,'hliActual_s'):0,part=mar&&st.partMarriage,limit=part?2*R.cap.home+R.cap.homeKid*(Number(electA)+Number(electS)):R.cap.home+(electA||electS?R.cap.homeKid:0),
         ctx=st.hliActualContext!=null&&st.hliActualContext!==actualRentContext(st,R),
         bad=blank(st.hliActual)&&(!mar||blank(st.hliActual_s))||a+b>limit||a>ownCap||b>spCap,
         stale=ctx&&!bad, invalid=bad||ctx;
@@ -1919,8 +1938,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const resPct = st.h_res == null || st.h_res === '' ? 100 : Math.min(100, Math.max(0, num(st, 'h_res'))),
         T = num(st, 'd_hli') * resPct / 100,
         w = mar ? st.h_hwho || 'a' : 'a',
-        shares=ownership(st), ya=Math.min(T,C.home+(electA?C.homeKid:0))*shares.ya,
-        ys=Math.min(T,C.home+(electS?C.homeKid:0))*shares.ys;
+        shares=ownership(st), ya=Math.min(T,R.cap.home+(electA?R.cap.homeKid:0))*shares.ya,
+        ys=Math.min(T,R.cap.home+(electS?R.cap.homeKid:0))*shares.ys;
       hli={hh:ya+ys,you:ya,sp:ys};
     }
     if(mar&&st.partMarriage&&rent&&!rent.manualActual)rent.needsConfirmation=true;
@@ -1934,7 +1953,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     return (Array.isArray(st.el) ? st.el : [])
       .map(r => {
         const t = num(r, 'a') + (mar ? num(r, 's') : 0);
-        return { c: t, a: Math.min(t, R.eld), d: r.dd ? C.dis : 0 };
+        return { c: t, a: Math.min(t, R.eld), d: r.dd ? R.cap.dis : 0 };
       })
       .filter(r => r.c > 0);
   }
@@ -2083,14 +2102,14 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     fa('p60l', p60l, p60l * R.p60);
     fa('p55', p55, p55 * R.p55);
     fa('p55l', p55l, p55l * R.p55);
-    fa('sib', cn(st, 'a_sib'), cn(st, 'a_sib') * C.sib);
+    fa('sib', cn(st, 'a_sib'), cn(st, 'a_sib') * R.cap.sib);
     // Disabled dependants: each one rides with the dependant it belongs to.
     const ddK = Math.min(cn(st, 'a_kidd'), kids), ddS = Math.min(cn(st, 'a_sibd'), cn(st, 'a_sib')),
       split=parentSplit(st), careDisabled=k=>(st.on_eld?st.el||[]:[]).filter(e=>e.dd&&+e.overlap===k&&num(e,'a')+(mar?num(e,'s'):0)>0).length,
       ddPl=Math.max(0,Math.min(p60l,split.live-careDisabled(2))), ddPn=Math.max(0,Math.min(p60-p60l,split.away-careDisabled(1))), ddE=EL.reduce((t,r)=>t+(r.d?1:0),0);
-    fa('dd', ddK + ddPl + ddPn + ddS + ddE, (ddK + ddPl + ddPn + ddS + ddE) * C.dis);
-    const DIS = st.a_dis ? [{ k: 'dis', a: C.dis }] : [],
-      DIS_S = mar && st.a_dis_s ? [{k:'dis',a:C.dis}] : [], Ft = sum(F),
+    fa('dd', ddK + ddPl + ddPn + ddS + ddE, (ddK + ddPl + ddPn + ddS + ddE) * R.cap.dis);
+    const DIS = st.a_dis ? [{ k: 'dis', a: R.cap.dis }] : [],
+      DIS_S = mar && st.a_dis_s ? [{k:'dis',a:R.cap.dis}] : [], Ft = sum(F),
       Dt = sum(DIS), Ds=sum(DIS_S);
     const Etot = { c: EL.reduce((s, r) => s + r.c, 0), a: EL.reduce((s, r) => s + r.a, 0), d: EL.reduce((s, r) => s + r.d, 0) },
       VR = vhRows(st);
@@ -2103,16 +2122,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const fin = (me, o) => Object.assign(base, { inc: me.inc, mpfA: me.mpfA, D: me.DD, NI: me.NI, rv: me.rv, cash:me.cash, other:me.other }, o);
     if (!mar || si <= 0 || me0.inc<=0) {
       // Single, or married with a spouse who has no chargeable income: everything is claimed by you.
-      const vs = VR.reduce((t, v) => t + Math.min(v, C.vhis), 0),
+      const vs = VR.reduce((t, v) => t + Math.min(v, R.cap.vhis), 0),
         vc = VR.reduce((t, v) => t + v, 0);
       const x=mar&&me0.inc<=0&&si>0?'_s':'', earning=x?sp0:me0;
-      const ars=Math.min(C.ars,num(st,'d_ars')+(mar?num(st,'d_ars_s'):0))*(st.on_ars?1:0), don=Math.min(C.donPct*earning.base,me0.donC+(mar?sp0.donC:0));
-      const qdap=st.on_tvc?Math.min(Math.max(0,C.tvc-Math.min(num(st,'d_tvc'+x),C.tvc)),num(st,'d_qdap')+(mar?num(st,'d_qdap_s'):0)):0;
+      const ars=Math.min(R.cap.ars,num(st,'d_ars')+(mar?num(st,'d_ars_s'):0))*(st.on_ars?1:0), don=Math.min(R.cap.donPct*earning.base,me0.donC+(mar?sp0.donC:0));
+      const qdap=st.on_tvc?Math.min(Math.max(0,R.cap.tvc-Math.min(num(st,'d_tvc'+x),R.cap.tvc)),num(st,'d_qdap')+(mar?num(st,'d_qdap_s'):0)):0;
       const fixedRent=H?.rent?.fixedSelf, ownRent=fixedRent==null?Math.min(rentAmt,(x?H?.rent?.limS:H?.rent?.limY)??rentAmt):(x?rentAmt-fixedRent:fixedRent);
       const me = side(st, x, R, { qdap, rent: ownRent, hli: H?.hli?.manualActual?(x?hliS:hliY):hliY+hliS, vhis: vs, vhisC: vc, eld: Etot, ars,don });
       const partialMpa=!mar&&!!st.marChange&&st.marChange!=='none'&&!!st.partialMpa;
-      const mergeDd = rows => { const out = []; let dd = null; for (const o of rows) { if (o.k !== 'dd') { out.push(o); continue; } if (!dd) { dd = { k: 'dd', n: 0, a: 0 }; out.push(dd); } dd.n += o.n ?? Math.round(o.a / C.dis); dd.a += o.a; } return out; };
-      const A = mergeDd([{ k: mar||partialMpa ? 'married' : 'basic', a: mar||partialMpa ? R.married : R.basic }, ...F, ...(x?DIS.map(o=>({...o,k:'dd'})):DIS),...(x?DIS_S:DIS_S.map(o=>({...o,k:'dd'}))),...(partialMpa&&st.partialSpouseDd?[{k:'dd',a:C.dis}]:[])]);
+      const mergeDd = rows => { const out = []; let dd = null; for (const o of rows) { if (o.k !== 'dd') { out.push(o); continue; } if (!dd) { dd = { k: 'dd', n: 0, a: 0 }; out.push(dd); } dd.n += o.n ?? Math.round(o.a / R.cap.dis); dd.a += o.a; } return out; };
+      const A = mergeDd([{ k: mar||partialMpa ? 'married' : 'basic', a: mar||partialMpa ? R.married : R.basic }, ...F, ...(x?DIS.map(o=>({...o,k:'dd'})):DIS),...(x?DIS_S:DIS_S.map(o=>({...o,k:'dd'}))),...(partialMpa&&st.partialSpouseDd?[{k:'dd',a:R.cap.dis}]:[])]);
       if (!mar && (!st.marChange||st.marChange==='none') && !partialMpa && st.a_sp && kids > 0) A.push({ k: 'single', a: R.single });
       const p = person(me.NI, sum(A), R.red, R);
       return fin(me, { way: mar||partialMpa ? 'mpa' : 'single', A, p, tax: p.net, gross: p.gross, rd: p.rd, mpfA:me0.mpfA,mpfA_s:sp0.mpfA, household:mar, spouseOnly:!!x });
@@ -2121,27 +2140,27 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     // family allowances go to one spouse. Search for the cheapest legal allocation under separate taxation.
     const bY = side(st, '', R, { hli: hliY,ars:0,don:0,qdap:0 }),
       bS = side(st, '_s', R, { hli: hliS,ars:0,don:0,qdap:0 });
-    const Pv = VR.reduce((t, v) => t + Math.min(v, 2 * C.vhis), 0),
-      capV = VR.reduce((t, v) => t + Math.min(v, C.vhis), 0),
-      arsPool=st.on_ars?Math.min(C.ars,num(st,'d_ars')+num(st,'d_ars_s')):0,
-      dy=C.donPct*bY.base, ds=C.donPct*bS.base,
+    const Pv = VR.reduce((t, v) => t + Math.min(v, 2 * R.cap.vhis), 0),
+      capV = VR.reduce((t, v) => t + Math.min(v, R.cap.vhis), 0),
+      arsPool=st.on_ars?Math.min(R.cap.ars,num(st,'d_ars')+num(st,'d_ars_s')):0,
+      dy=R.cap.donPct*bY.base, ds=R.cap.donPct*bS.base,
       donPool=Math.min(me0.donC+sp0.donC,dy+ds),
-      qY=C.tvc-(st.on_tvc?Math.min(C.tvc,num(st,'d_tvc')):0),qS=C.tvc-(st.on_tvc?Math.min(C.tvc,num(st,'d_tvc_s')):0),
+      qY=R.cap.tvc-(st.on_tvc?Math.min(R.cap.tvc,num(st,'d_tvc')):0),qS=R.cap.tvc-(st.on_tvc?Math.min(R.cap.tvc,num(st,'d_tvc_s')):0),
       qPool=st.on_tvc?Math.min(qY+qS,num(st,'d_qdap')+num(st,'d_qdap_s')):0,P=rentAmt+Pv+arsPool+donPool+qPool;
     const pools=[{k:'vhis',v:Pv,lo:Math.max(0,Pv-capV),hi:Math.min(Pv,capV)},{k:'don',v:donPool,lo:Math.max(0,donPool-ds),hi:Math.min(donPool,dy)},{k:'ars',v:arsPool,lo:0,hi:arsPool},{k:'rent',v:rentAmt,lo:H?.rent?.fixedSelf??Math.max(0,rentAmt-(H?.rent?.limS??rentAmt)),hi:H?.rent?.fixedSelf??Math.min(rentAmt,H?.rent?.limY??rentAmt)},{k:'qdap',v:qPool,lo:Math.max(0,qPool-qS),hi:Math.min(qPool,qY)}];
     const lo=pools.reduce((t,p)=>t+p.lo,0), hi=pools.reduce((t,p)=>t+p.hi,0);
     // Family allowances: all child allowances go to one spouse en bloc; each parent, sibling or disabled dependant
     // can be claimed by either spouse (one claimant per person).
-    const CH = kids * R.child + nb * R.newb + ddK * C.dis,
+    const CH = kids * R.child + nb * R.newb + ddK * R.cap.dis,
       U = [
-        ['p60ld', ddPl, 2 * R.p60 + C.dis],
+        ['p60ld', ddPl, 2 * R.p60 + R.cap.dis],
         ['p60l', p60l - ddPl, 2 * R.p60],
-        ['p60nd', ddPn, R.p60 + C.dis],
+        ['p60nd', ddPn, R.p60 + R.cap.dis],
         ['p60n', p60 - p60l - ddPn, R.p60],
         ['p55l', p55l, 2 * R.p55],
         ['p55n', p55 - p55l, R.p55],
-        ['sibd', ddS, C.sib + C.dis],
-        ['sib', cn(st, 'a_sib') - ddS, C.sib]
+        ['sibd', ddS, R.cap.sib + R.cap.dis],
+        ['sib', cn(st, 'a_sib') - ddS, R.cap.sib]
       ].filter(u => u[1] > 0 && u[2] > 0);
     let SP = new Map([[0, []]]);
     for (const [, n, val] of U) {
@@ -2183,9 +2202,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       push('p60l', pl, pl * R.p60);
       push('p55', g('p55l') + g('p55n'), (g('p55l') + g('p55n')) * R.p55);
       push('p55l', g('p55l'), g('p55l') * R.p55);
-      push('sib', g('sibd') + g('sib'), (g('sibd') + g('sib')) * C.sib);
-      const dn = (o.chY === mine ? ddK : 0) + g('p60ld') + g('p60nd') + g('sibd') + ((mine ? o.dY : o.dS) || 0) / C.dis;
-      push('dd', dn, dn * C.dis);
+      push('sib', g('sibd') + g('sib'), (g('sibd') + g('sib')) * R.cap.sib);
+      const dn = (o.chY === mine ? ddK : 0) + g('p60ld') + g('p60nd') + g('sibd') + ((mine ? o.dY : o.dS) || 0) / R.cap.dis;
+      push('dd', dn, dn * R.cap.dis);
       return out;
     };
     // Equal deduction and disability totals produce identical tax; retain one real allocation.
@@ -2265,7 +2284,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     // Unabsorbed outgoings of one spouse come off the other's net assessable income (s.12(3); DIPN 18 para 18).
     const setOff = (a, b) => { let cap = Math.max(0, b.nai); const t = {}; for (const k of ['exp']) { const u = Math.min(a.s12x[k] || 0, cap); cap -= u; if (u > 0) t[k] = u; } return t; },
       tMe = setOff(me, sp), tSp = setOff(sp, me), tSum = t => Object.values(t).reduce((x, y) => x + y, 0);
-    const donJ = Math.min(me.donC + sp.donC, C.donPct * Math.max(0, me.baseRaw + sp.baseRaw)),
+    const donJ = Math.min(me.donC + sp.donC, R.cap.donPct * Math.max(0, me.baseRaw + sp.baseRaw)),
       rawJ = me.raw + sp.raw + me.donA + sp.donA - donJ - tSum(tMe) - tSum(tSp);
     const JA = [{ k: 'married', a: R.married }, ...F, ...DIS,...DIS_S],
       pj = person(Math.max(0, rawJ), sum(JA), R.red, R);
@@ -2383,7 +2402,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       if (!((fp && (num(S, 'a_p60') > 0 || num(S, 'a_p55') > 0)) || S.on_eld)) {
         // One parent aged 60+, with nothing else in the parents section (figures left behind while it was off do not count).
         const one1 = {on_fp: true, a_p60: '1', a_p60l: '0', a_p60d: '0', a_p60ld: '', a_p55: '0', a_p55l: '0'};
-        // Compare tax actually payable: in 2025/26 the one-off reduction can already take it to 0.
+        // Compare tax actually payable: in FINAL the one-off reduction can already take it to 0.
         const one = Math.max(0, r.tax - compute(S.year, Object.assign({}, S, one1)).tax),
           all = Math.max(0, r.tax - compute(S.year, Object.assign({}, S, one1, {a_p60l: '1'})).tax);
         if (one > 0) tip(l.elder(Y[S.year].p60, one, all, Y[S.year].eld, Y[S.year].p55));
@@ -2409,13 +2428,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     // Only show savings from specific eligible deduction scenarios, not a generic HK$1,000 example.
     if (r.way === 'joint') tip(l.joint(r.sep - r.jnt));
     else if (r.way === 'sep' && r.jnt > r.sep) tip(l.sep(r.jnt - r.sep));
-    // Provisional tax holdover (IRD FAQ on holdover, 90% test): when the user's own 2026/27 forecast puts net
-    // chargeable income below 90% of 2025/26, say they may apply. Compared per taxpayer, only when both years
+    // Provisional tax holdover (IRD FAQ on holdover, 90% test): when the user's own PROV forecast puts net
+    // chargeable income below 90% of FINAL, say they may apply. Compared per taxpayer, only when both years
     // use the same assessment method and neither is joint or at the standard rate, where the comparison differs.
     // Same condition as the cash-flow panel: a forecast with unconfirmed entries is not used (saving one is already blocked).
     if (S.year === FINAL && r._bill && r._bill.prov > 0 && forecastState(S) && !r._bill.forecast?.invalid) {
-      // The IRD test compares with 2025/26 (its own example uses 2025/26 allowances), but there is only something to
-      // hold over when the forecast tax is also below the provisional tax charged (2025/26 income, 2026/27 allowances).
+      // The IRD test compares with FINAL (its own example uses FINAL allowances), but there is only something to
+      // hold over when the forecast tax is also below the provisional tax charged (FINAL income, PROV allowances).
       const nx = compute(PROV, forecastState(S)), prior = compute(PROV, nextBase(S)), H = (EXTRA[S.lang] || EXTRA.yue);
       const same = r.way === nx.way && prior.way === nx.way && r.way !== 'joint';
       const pairs = !same ? [] : r.way === 'sep' ? [[r.p, nx.p, prior.p, H.hoYou], [r.pp, nx.pp, prior.pp, H.hoSp]] : [[r.p, nx.p, prior.p, '']];
@@ -2433,26 +2452,26 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     // Separately taxed: TVC, VHIS and self-education stay with the person who pays them, so say who.
     const who = base.way === 'sep' ? ({yue: x ? '另一半：' : '你：', hans: x ? '配偶：' : '你：', en: x ? 'Your spouse: ' : 'You: '})[S.lang] : '';
     const claimed=base.way==='sep'?(x?base.spD:base.D):base.D;
-    const tvcR=Math.max(0,C.tvc-(claimed||[]).filter(d=>d.k==='tvc'||d.k==='qdap').reduce((a,d)=>a+d.a,0));
+    const tvcR=Math.max(0,Y[PROV].cap.tvc-(claimed||[]).filter(d=>d.k==='tvc'||d.k==='qdap').reduce((a,d)=>a+d.a,0));
     if (tvcR > 0) {
       const s = delta({ ...unused('tvc', ['d_tvc', 'd_tvc_s', 'd_qdap', 'd_qdap_s']), on_tvc: true, [dk('tvc')]: (S.on_tvc?num(S,dk('tvc')):0)+tvcR });
       if (s > 0) sv.push({ s, h: who + l.tvc(tvcR, s) });
     }
     const vRows = S.on_vhis && Array.isArray(S.vh) && S.vh.length ? S.vh : [{ a: '', s: '' }],
       vClaimed = res => [...(res.D || []), ...(res.spD || [])].filter(d => d.k === 'vhis').reduce((t, d) => t + d.a, 0),
-      fill = sides => ({ on_vhis: true, vh: vRows.map(r => ({ ...r, ...Object.fromEntries(sides.map(w => [w, String(Math.max(C.vhis, num(r, w)))])) })) }),
+      fill = sides => ({ on_vhis: true, vh: vRows.map(r => ({ ...r, ...Object.fromEntries(sides.map(w => [w, String(Math.max(Y[PROV].cap.vhis, num(r, w)))])) })) }),
       vNow = S.on_vhis ? vClaimed(base) : 0;
     if (!vRows.some(r=>num(r,'jointTotal')>0)) {
       // A spouse who pays no tax gains nothing from more premiums, so the room quoted is only what actually saves tax.
       let best = null;
       for (const sides of S.mar === 'married' ? [['a'], ['s'], ['a', 's']] : [['a']]) {
         const full = compute(PROV, Object.assign({}, st27, fill(sides))), vR = Math.round(vClaimed(full) - vNow), s = Math.max(0, base.gross - full.gross);
-        if (vR > 0 && s > 0 && (!best || s > best.s || (s === best.s && vR < best.vR))) best = { s, vR, both: S.mar === 'married' && vClaimed(full) > C.vhis * vRows.length };
+        if (vR > 0 && s > 0 && (!best || s > best.s || (s === best.s && vR < best.vR))) best = { s, vR, both: S.mar === 'married' && vClaimed(full) > Y[PROV].cap.vhis * vRows.length };
       }
       if (best) sv.push({ s: best.s, h: (S.mar === 'married' ? '' : who) + l.vhis(best.vR, best.s, best.both) });
     }
     if (!S.on_rent && !S.on_hli && housingMonths(S)===0) {
-      const s = delta({ on_rent: true, d_rent: C.home, h_m: '12', h_ro: 0, h_rwho: x?'s':'a' });
+      const s = delta({ on_rent: true, d_rent: Y[PROV].cap.home, h_m: '12', h_ro: 0, h_rwho: x?'s':'a' });
       if (s > 0) sv.push({ s: s - 1, h: l.rent(s) });
     }
     if (!S.on_edu || num(S, dk('edu')) <= 0) {
@@ -2615,7 +2634,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     } else if (S.year === PROV)
       $('rCash').innerHTML =
         '<h3>' + l.c27T + '</h3><p style="margin:0;font-size:14px;color:#c4cde4">' + l.c27 + '</p>' +
-        '<button type="button" class="btn" id="goFinal">' + ({yue: '估 2027 年 1 月嗰張稅單（切去 2025/26）', hans: '估算 2027 年 1 月那张税单（切换到 2025/26）', en: 'Estimate the January 2027 tax bill (switch to 2025/26)'})[S.lang] + '</button>';
+        '<button type="button" class="btn" id="goFinal">' + ({yue: '估 '+PROV_END+' 年 1 月嗰張稅單（切去 '+FINAL+'）', hans: '估算 '+PROV_END+' 年 1 月那张税单（切换到 '+FINAL+'）', en: 'Estimate the January '+PROV_END+' tax bill (switch to '+FINAL+')'})[S.lang] + '</button>';
     else $('rCash').innerHTML = '';
     $('rCash').hidden = !$('rCash').innerHTML;
     if(r._bill) {
@@ -2689,11 +2708,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       newb: y => f(Y[y].newb) + l.sep + l.nb(Y[y].newbYears),
       p60: y => f(Y[y].p60) + ' / ' + f(Y[y].p60),
       p55: y => f(Y[y].p55) + ' / ' + f(Y[y].p55),
-      sib: () => f(C.sib),
-      dis: () => f(C.dis),
+      sib: y => f(Y[y].cap.sib),
+      dis: y => f(Y[y].cap.dis),
       eld: y => f(Y[y].eld),
-      home: y => f(C.home) + (Y[y].adc===false?'':' (+' + f(C.homeKid) + ')'),
-      mpf: () => k(C.mpf) + ' / ' + k(C.tvc) + ' / ' + k(C.vhis),
+      home: y => f(Y[y].cap.home) + (Y[y].adc===false?'':' (+' + f(Y[y].cap.homeKid) + ')'),
+      mpf: y => k(Y[y].cap.mpf) + ' / ' + k(Y[y].cap.tvc) + ' / ' + k(Y[y].cap.vhis),
       prog: () => RULES.rates.map(r => Math.round(r * 100)).join('/') + '%',
       std: y => Y[y].standardTier===false?pct(RULES.std):l.std(pct(RULES.std), RULES.stdCut, pct(RULES.std2)),
       red: y => (Y[y].redKnown ? l.red(Y[y].red) : l.un)
@@ -2730,11 +2749,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     applyTheme();
     document.querySelectorAll('[data-t]').forEach(e => {
       const k = e.dataset.t;
-      e.textContent = (EXTRA[lg]&&EXTRA[lg][k]) || (dict && dict[k]) || Y0[k];
+      e.textContent = yearText((EXTRA[lg]&&EXTRA[lg][k]) || (dict && dict[k]) || Y0[k]);
     });
     document.querySelectorAll('[data-h]').forEach(e => {
       const k = e.dataset.h;
-      e.innerHTML = (dict && dict[k]) || H0[k];
+      e.innerHTML = yearText((dict && dict[k]) || H0[k]);
       const extra=EXTRA[lg]||EXTRA.yue, key={t_tvc:'ann',t_vhis:'vhis',t_hli:'hli'}[k];
       if(key){const ul=e.querySelector('ul');if(ul){const li=document.createElement('li');li.textContent=extra[key];ul.append(li);}const links={t_tvc:'https://www.ird.gov.hk/eng/faq/annuity_qp.htm',t_vhis:'https://itp.etax.ird.gov.hk/fe/pw/ntp/static/itp/en_us/vhis.htm',t_hli:'https://www.ird.gov.hk/eng/faq/hli_basic.htm'};const a=document.createElement('a');a.href=links[k];a.target='_blank';a.rel='noopener';a.textContent=lg==='en'?'IRD FAQ ↗':lg==='hans'?'税务局详细说明 ↗':'稅務局詳細說明 ↗';e.append(a);}
     });
@@ -3469,7 +3488,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       notes: [
         '本表按計算機輸入嘅數字自動生成，只供估算，唔構成稅務意見；一切以香港稅務局評稅為準。',
         '強積金按全年入息平均12個月估算；請按實際合資格供款核對。',
-        '2026/27 寬減未公布，暫繳稅分期按一般 75%／25% 估算。'
+        PROV+' 寬減未公布，暫繳稅分期按一般 75%／25% 估算。'
       ],
       page: (i, n) => '第 ' + i + ' / ' + n + ' 頁'
     },
@@ -3506,7 +3525,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       notes: [
         '本表根据计算器输入的数字自动生成，仅供估算，不构成税务意见；最终以税务局评税为准。',
         '强积金按全年收入平均12个月估算；请按实际合资格供款核对。',
-        '2026/27 减免未公布，暂缴税分期按一般 75%／25% 估算。'
+        PROV+' 减免未公布，暂缴税分期按一般 75%／25% 估算。'
       ],
       page: (i, n) => '第 ' + i + ' / ' + n + ' 页'
     },
@@ -3544,7 +3563,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       notes: [
         'Generated from the figures entered in the calculator. An estimate only, not tax advice; the IRD assessment is final.',
         'MPF is estimated from annual income spread across 12 months; check actual qualifying employee contributions.',
-        'Any 2026/27 tax reduction is not yet announced; provisional tax instalments assume the usual 75% / 25% split.'
+        'Any '+PROV+' tax reduction is not yet announced; provisional tax instalments assume the usual 75% / 25% split.'
       ],
       page: (i, n) => 'Page ' + i + ' of ' + n
     }
