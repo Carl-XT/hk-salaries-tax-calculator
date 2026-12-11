@@ -570,7 +570,8 @@ async def no_language_flash(b):
         pg = await ctx.new_page()
         await pg.goto(origin, wait_until='domcontentloaded')
         if not await pg.locator('h1').is_visible(): bad('Start-up: page hidden with JavaScript off')
-        if not await pg.get_by_text('JavaScript is needed').is_visible(): bad('Start-up: no-JavaScript notice not shown')
+        # Playwright's text matching skips <noscript>, so find the notice by its markup.
+        if not await pg.locator('noscript .notice').is_visible(): bad('Start-up: no-JavaScript notice not shown')
     finally:
         await ctx.close()
     print('PASS: visible once ready, hidden before, shown by the fallback, visible with JavaScript off')
