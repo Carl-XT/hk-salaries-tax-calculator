@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oq2wGbLiC3falgyJfw7R2vCsQ40i8krF4RjN3M5ymz8='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vOQv6/JurSsHZl+sUeILIAiATHtAtTGtNkJYPPgvgOQ='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#0b1f4b">
@@ -1490,7 +1490,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         elder: (a, s1, s2, cap, half) =>
           'Do you support a parent or grandparent aged 55 or over (yours or your spouse\'s)? For each eligible dependant aged 60 or over, you may claim an allowance of HK$<b>' + f(a) + '</b>, or half that amount (HK$<b>' + f(half) + '</b>) for those aged 55–59. Meeting the full-year co-residence condition entitles you to an additional allowance of the same amount. Supporting one eligible dependant aged 60 or over could save about HK$<b>' + f(s1) + '</b> in tax (about HK$<b>' + f(s2) + '</b> if the full-year co-residence condition is met).' +
           '<details class="advMore"><summary>Who qualifies?</summary>• They normally live in Hong Kong (not if they live mainly on the Mainland or abroad).<br>• And one of these: they lived with you or your spouse for 6 months in a row without paying you full rent, or you gave them at least HK$12,000 during the year (about HK$1,000 a month).' +
-          '<br><b>Good to know:</b><br>• Under 60 but eligible for Disability Allowance counts as 60+.<br>• Only one person can claim for each parent, so agree with your siblings who claims.<br>• If they live in a care home and you pay the fees, you can claim the fees instead (up to HK + ' each), but not both.</details>', + f(cap) + ' each), but not both.</details>',
+          '<br><b>Good to know:</b><br>• Under 60 but eligible for Disability Allowance counts as 60+.<br>• Only one person can claim for each parent, so agree with your siblings who claims.<br>• If they live in a care home and you pay the fees, you can claim the fees instead (up to HK$' + f(cap) + ' each), but not both.</details>',
         joint: x =>
           'Elect joint assessment together with your spouse on your returns to save HK$<b>' + f(x) + '</b> in tax.',
         sep: x =>
