@@ -217,6 +217,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ### 政策更新及技術限制
 
+- 合併評稅時，標準稅率的兩級（首 HK$5,000,000 按 15%、餘額按 16%）只按夫婦合計淨入息計算一次，不是每人各有 HK$5,000,000。依據是稅務局《釋義及執行指引》第 18 號第 26 段：選擇合併評稅時，稅款不超過按夫婦合計淨應評稅入息（減去可扣除的免稅扣除）計算的標準稅率稅款；再配合 2024 年修訂的《稅務條例》附表 1。稅務局 2024 年後的官方例子只涉及個人，未見合併評稅例子。
 - 2025/26 稅款寬減已計入（100%，上限 HK$3,000）；2026/27 寬減未公布，暫按 0 計。2026 年施政報告提出的合資格第二名及其後子女免稅額、額外新生子女免稅額各增至 HK$160,000 的建議，在確認立法生效前不納入。
 - 測試涵蓋官方計算例子、HKICPA 歷屆試題、獨立引擎重算、邊界個案、變異測試及瀏覽器匯出檢查；通過測試不代表所有稅務情況均獲驗證。
 - CI 以 Chromium 及 Safari 所用的 WebKit 引擎執行介面及匯出測試；已在微信內置瀏覽器手動試用，可以正常使用。真機 iPhone Safari 及完整安全審計仍有待驗證。
@@ -447,6 +448,7 @@ The calculator compares assessment methods and eligible claim allocations under 
 
 #### Policy updates and technical limits
 
+- Under joint assessment, the two-tier standard rate (15% on the first HK$5,000,000, 16% on the rest) is applied once to the couple's combined net income, not HK$5,000,000 each. This follows IRD Departmental Interpretation and Practice Notes No. 18, para 26: when joint assessment is elected, tax is not to exceed the tax at the standard rate on the aggregate of the couple's net assessable incomes, as reduced by their concessionary deductions; read with Schedule 1 to the Inland Revenue Ordinance as amended in 2024. IRD's post-2024 worked examples cover individuals only; none covers joint assessment.
 - The 2025/26 reduction is included (100%, capped at HK$3,000). The 2026/27 reduction is not yet announced and is assumed nil. The 2026 Policy Address proposal to increase the child and additional newborn allowances to HK$160,000 each for eligible second and subsequent children is excluded pending confirmation of enactment and commencement.
 - Tests cover official worked examples, HKICPA exam-derived benchmarks, independent calculations, boundary cases, mutation checks and browser exports. Passing tests is not a guarantee of correctness for every scenario.
 - CI runs the UI and export checks in Chromium and in WebKit, Safari's engine. The calculator has been tried by hand in WeChat's in-app browser and works there. Safari on a real iPhone and a comprehensive security audit remain to be verified.
@@ -528,6 +530,7 @@ Official sources cited by the calculator, maintenance guide and tests, together 
 - [免稅額、扣除及稅率表 / Allowances, deductions and tax rate table (PAM 61(e))](https://www.ird.gov.hk/eng/pdf/pam61e.pdf)
 - [GovHK：基本及其他免稅額 / Basic and other allowances](https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm)
 - [傷殘受養人免稅額 / Disabled dependant allowance](https://www.gov.hk/tc/residents/taxes/salaries/allowances/allowances/allowances.htm#dpa)
+- [稅務局《釋義及執行指引》第 18 號：已婚人士的評稅 / IRD DIPN No. 18: taxation of married persons](https://www.ird.gov.hk/eng/pdf/dipn18.pdf)
 - [GovHK：分開及合併評稅 / Separate and joint assessment](https://www.gov.hk/tc/residents/taxes/salaries/salariestax/jointassessment.htm)
 - [2025/26 官方薪俸稅計算器 / Official salaries tax calculator](https://www.ird.gov.hk/eng/ese/st_comp_2025_26/stc.htm)
 - [2026/27 官方薪俸稅計算器（英文） / Official salaries tax calculator (English)](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)
