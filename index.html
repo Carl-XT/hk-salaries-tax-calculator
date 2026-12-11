@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i4pNDAO7RWMPiQC1lZ/kZ+L3QtGxP7F7xJ+sdXt2tWk='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bZO7tp+j0G3t20lCrTkj1JhAhJqJvgiTlDdYlAk5O+M='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hong Kong Salaries Tax Calculator, Made Easy</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#1d3461">
@@ -407,6 +407,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .sched tr.win td{color:#fff;font-weight:600}.sched td .use{font-size:11px;font-weight:600;color:#ff7aa8;margin-left:8px}
 .sched tr.lose td{color:#9fb0d6}
 .cmp .sched td{padding-left:0}
+.nb .nbHint{font-size:12px;color:#9fb0d6;margin:0 0 8px;line-height:1.5}.nbIn{display:grid;gap:4px;margin-bottom:10px}.nbIn label{font-size:12.5px;color:#c9d2e8;margin-top:4px}#nbOut{font-size:12.5px;line-height:1.55;color:#c9d2e8}#nbOut p{margin:0 0 8px}#nbOut .nbHead{font-size:14px;font-weight:600;color:#fff}#nbOut ul{margin:0 0 8px;padding-left:1.1em}#nbOut li{margin:0 0 6px}#nbOut li b{color:#fff;font-weight:600}#nbOut .nbDim{color:#9fb0d6}.nbT{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:12px;font-variant-numeric:tabular-nums}.nbT caption{text-align:left;color:#c9d2e8;padding-bottom:4px}.nbT th{color:#9fb0d6;font-weight:500;text-align:right;padding:3px 4px;border-bottom:1px solid #ffffff26}.nbT td{text-align:right;padding:3px 4px;border-bottom:1px solid #ffffff12}.nbT th:first-child,.nbT td:first-child{text-align:left}
 .det{margin-top:14px;border-top:1px solid #ffffff26;padding-top:6px}
 .det summary{color:#fff;font-size:13.5px;font-weight:500;min-height:40px}
 .det summary::after{content:"";width:9px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg) translateY(-3px)}
@@ -473,6 +474,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="cmp hide" id="rCmp"></div>
     <div class="cash" id="rCash"></div>
     <details class="det" id="det"><summary data-t="detS">睇計算明細</summary><table class="sched" id="rTab"></table></details>
+    <details class="det nb" id="nb"><summary id="nbSum"></summary><p class="nbHint" id="nbHint"></p><div class="nbIn"><label for="nbFin" id="nbFinL"></label><div class="money"><span>HK$</span><input autocomplete="off" id="nbFin" inputmode="numeric" placeholder="0"></div><label for="nbProv" id="nbProvL"></label><div class="money"><span>HK$</span><input autocomplete="off" id="nbProv" inputmode="numeric" placeholder="0"></div></div><div id="nbOut" aria-live="polite"></div></details>
     <div class="adv"><h3 data-t="advT">慳稅及繳稅提示</h3><p class="note" id="rPast"></p><ul id="rAdv"></ul></div>
   </div>
 </aside>
@@ -2704,6 +2706,231 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   }
 
   /* ================================================================
+   5b. CHECK A TAX NOTICE: work back from the figures on the IRD notice
+   noticeCheck() is pure and calls compute() only; noticeRender() draws the folded panel.
+   It tries one change to what was entered, then pairs, and keeps those that reproduce the
+   notice. The provisional figure separates causes that the final figure cannot.
+   ================================================================ */
+  const NB_TOL = x => Math.max(10, Math.round(Math.abs(x) * 0.001));
+  // Net chargeable income that gives this progressive tax before any reduction (standard rate not covered).
+  function nciFromTax(g) {
+    const w = RULES.bw, rs = RULES.rates;
+    let left = g, n = 0;
+    for (let i = 0; i < rs.length - 1; i++) {
+      const x = w * rs[i];
+      if (left <= x) return Math.round(n + left / rs[i]);
+      left -= x; n += w;
+    }
+    return Math.round(n + left / rs[rs.length - 1]);
+  }
+  // Each candidate: one allowance or deduction the IRD may not have given, as the fields to change.
+  function noticeChanges(st) {
+    const n = k => cn(st, k), out = [], add = (k, o) => out.push({ k, o });
+    for (const p of ['60', '55']) {
+      const a = 'a_p' + p, l = 'a_p' + p + 'l';
+      if (n(a) <= 0) continue;
+      if (n(l) > 0) { add('p' + p + 'l', { [a]: n(a) - 1, [l]: n(l) - 1 }); add('p' + p + 'x', { [l]: n(l) - 1 }); }
+      if (n(a) > n(l)) add('p' + p, { [a]: n(a) - 1 });
+    }
+    if (n('a_p60') + n('a_p55') > 1) add('fp', { on_fp: false });
+    if (n('a_kid') > 0) add('kid', { a_kid: n('a_kid') - 1, a_new: Math.min(n('a_new'), n('a_kid') - 1), a_kidd: Math.min(n('a_kidd'), n('a_kid') - 1) });
+    if (n('a_new') > 0) add('newb', { a_new: n('a_new') - 1 });
+    if (st.a_sp) add('sp', { a_sp: false });
+    if (n('a_sib') > 0) add('sib', { a_sib: n('a_sib') - 1, a_sibd: Math.min(n('a_sibd'), n('a_sib') - 1) });
+    for (const k of ['a_kidd', 'a_p60d', 'a_sibd']) if (n(k) > 0) add('dd', { [k]: n(k) - 1 });
+    if (st.a_dis) add('dis', { a_dis: false });
+    if (st.mar === 'married' && st.a_dis_s) add('dis', { a_dis_s: false });
+    add('mpf', { mpfMan: true, d_mpf: '0' });
+    if (st.mar === 'married') add('mpf', { mpfMan_s: true, d_mpf_s: '0' });
+    for (const k of ['vhis', 'tvc', 'rent', 'hli', 'eld', 'edu', 'exp', 'don', 'ars']) if (st['on_' + k]) add(k, { ['on_' + k]: false });
+    if (st.on_rent && st.d_kidlive) add('kidlive', { d_kidlive: false });
+    return out;
+  }
+  // The notice's two figures for one set of inputs: final tax (after any reduction) and provisional tax.
+  function noticeEval(st) {
+    const a = compute(FINAL, st), b = compute(PROV, nextBase(st));
+    return { fin: a.tax, prov: b.gross, a, b };
+  }
+  const relief = r => [...(r.A || []), ...(r.spA || []), ...(r.D || []), ...(r.spD || [])].reduce((t, o) => t + (o.a || 0), 0);
+  // Smallest extra other income that brings the final tax up to fin.
+  function noticeInc(st, fin) {
+    const more = x => Object.assign({}, st, { inc_other: String(num(st, 'inc_other') + x) });
+    let lo = 0, hi = 1000;
+    while (compute(FINAL, more(hi)).tax < fin && hi < 1e9) hi *= 2;
+    while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); if (compute(FINAL, more(m)).tax < fin) lo = m; else hi = m; }
+    return { amt: hi, e: noticeEval(more(hi)) };
+  }
+  // Single causes first. Only when none fits both figures, pairs that fit both (less likely).
+  function noticeCheck(st, fin, prov) {
+    const base = noticeEval(st), hasP = prov != null, tf = NB_TOL(fin), tp = hasP ? NB_TOL(prov) : 0;
+    const okF = v => Math.abs(v - fin) <= tf, okP = v => !hasP || Math.abs(v - prov) <= tp;
+    const out = { fin, prov: hasP ? prov : null, base, gap: fin - base.fin, gapP: hasP ? prov - base.prov : null,
+      match: okF(base.fin), matchP: hasP ? okP(base.prov) : null, causes: [], weak: [], pairs: [], years: [], nci: [] };
+    // Working back to net chargeable income is only exact for one person on the progressive scale.
+    const one = r => (r.way === 'single' || r.way === 'mpa') && r.p && !r.p.useStd;
+    if (fin > 0 && one(base.a)) out.nci.push({ yr: FINAL, notice: nciFromTax(fin + Y[FINAL].red), you: Math.round(base.a.p.nci) });
+    if (hasP && prov > 0 && one(base.b)) out.nci.push({ yr: PROV, notice: nciFromTax(prov), you: Math.round(base.b.p.nci) });
+    if (out.match) return out;
+    for (const yr of Object.keys(Y)) if (yr !== FINAL && okF(compute(yr, st).tax)) out.years.push(yr);
+    if (out.gap <= 0) return out;
+    const seen = new Set(), up = [], rA = relief(base.a);
+    const put = (ks, e) => (okP(e.prov) ? out.causes : out.weak).push({ ks, fin: e.fin, prov: e.prov });
+    for (const c of noticeChanges(st)) {
+      const e = noticeEval(Object.assign({}, st, c.o)), key = c.k + '|' + e.fin + '|' + e.prov;
+      if (e.fin <= base.fin || seen.has(key)) continue;
+      seen.add(key);
+      const x = { k: c.k, o: c.o, e, amt: Math.max(0, rA - relief(e.a)) };
+      up.push(x);
+      if (okF(e.fin)) put([x], e);
+    }
+    const r = noticeInc(st, fin);
+    if (okF(r.e.fin)) put([{ k: 'inc', amt: r.amt }], r.e);
+    if (out.causes.length || !hasP) return out;
+    const pair = (ks, e) => { const key = ks.map(x => x.k).sort() + '|' + e.fin + '|' + e.prov;
+      if (okF(e.fin) && okP(e.prov) && !seen.has(key)) { seen.add(key); out.pairs.push({ ks, fin: e.fin, prov: e.prov }); } };
+    for (let i = 0; i < up.length; i++) {
+      const a = up[i];
+      for (let j = i + 1; j < up.length; j++) {
+        const b = up[j];
+        if (a.k === b.k || Object.keys(a.o).some(k => k in b.o)) continue;
+        pair([a, b], noticeEval(Object.assign({}, st, a.o, b.o)));
+      }
+      if (a.e.fin < fin) { const q = noticeInc(Object.assign({}, st, a.o), fin); if (q.amt > 1) pair([a, { k: 'inc', amt: q.amt }], q.e); }
+    }
+    return out;
+  }
+
+  const NB_GUIDE = 'https://www.ird.gov.hk/eng/pdf/ind_obje.pdf';
+  const NB = {
+    yue: {
+      sum: '對照稅單：稅局收多咗？',
+      finL: FINAL + ' 年度應繳稅款（評稅通知書，已扣寬減）',
+      provL: PROV + ' 年度暫繳稅（選填，幫手分辨原因）',
+      hint: '填評稅通知書上嘅數，唔係繳稅通知書嘅總額。上面要填 ' + FINAL + ' 年度嘅收入。',
+      match: d => '✓ 同你填嘅資料計出嚟一樣（相差 HK$' + f(d) + ' 以內）。',
+      matchProvOff: d => '暫繳稅相差 HK$' + f(d) + '。如果下年收入會明顯減少，可以申請緩繳。',
+      more: d => '稅局多收咗 HK$' + f(d) + '（相比你填嘅資料）。',
+      less: d => '稅局少收咗 HK$' + f(d) + '（相比你填嘅資料）。可能批咗你未填嘅扣除，或者你填多咗收入。通常唔使反對。',
+      may: '可能原因（每一樣都計得返稅單嘅數）：',
+      weak: '計得返最終稅款但計唔返暫繳稅，可能性較低：',
+      pair: '冇單一原因計得返兩個數。以下兩樣加埋計得返，可能性較低：',
+      many: '一樣或兩樣原因都計唔返兩個數，可能係三樣或以上，或者係計算機冇計嘅項目。請核對稅單計算表，或者致電稅務局。',
+      none: '單一原因解釋唔到，可能係幾樣加埋，或者係計算機冇計嘅項目。填埋暫繳稅可以試兩樣加埋。',
+      noProv: '填埋暫繳稅通常分得清係邊樣。',
+      year: y => '呢個數同 ' + y + ' 年度嘅計算一樣，請核對稅單嘅課稅年度。',
+      got: (a, b) => '計返：最終稅款 ' + f(a) + '、暫繳稅 ' + f(b),
+      gotOff: (b, p) => '計返暫繳稅 ' + f(b) + '，稅單係 ' + f(p),
+      nciH: ['年度', '稅單倒推', '你填嘅', '相差'],
+      nciT: '應課稅入息實額（約數）',
+      guess: '以上只係推測，金額一樣嘅原因分唔出。請先睇稅單嘅附註同計算表。',
+      next: '如果確定計錯：要喺評稅通知書發出日期起計 1 個月內書面反對，寫明理由；期間照繳稅通知書交稅，除非評稅主任另有通知。',
+      link: '稅務局指引（英文 PDF）',
+      no: n => n + '可能冇批', inc: a => '收入可能多咗約 HK$' + f(a), and: '；', amt: a => '（' + f(a) + '）',
+      par: (a, v) => '一位' + a + '父母／祖父母' + (v === 'l' ? '免稅額同同住額外免稅額' : v === 'x' ? '同住額外免稅額' : '免稅額'), a60: ' 60 歲或以上', a55: ' 55 至 59 歲',
+      lab: { fp: '全部父母／祖父母免稅額', kid: '一名子女免稅額', newb: '新生子女額外免稅額', sp: '單親免稅額', sib: '一位兄弟姊妹免稅額',
+        dd: '一位傷殘受養人免稅額', dis: '傷殘人士免稅額', mpf: '強積金扣除', vhis: '自願醫保扣除', tvc: '可扣稅自願性供款／年金扣除',
+        rent: '住宅租金扣除', hli: '居所貸款利息扣除', eld: '長者住宿照顧開支扣除', edu: '進修開支扣除', exp: '工作開支扣除',
+        don: '慈善捐款扣除', ars: '輔助生育服務開支扣除', kidlive: '同子女同住額外租金扣除' }
+    },
+    hans: {
+      sum: '对照税单：税局多收了？',
+      finL: FINAL + ' 年度应缴税款（评税通知书，已扣宽减）',
+      provL: PROV + ' 年度暂缴税（选填，帮助分辨原因）',
+      hint: '填写评税通知书上的金额，不是缴税通知书的总额。上面应填写 ' + FINAL + ' 年度的收入。',
+      match: d => '✓ 与你填写的资料计算结果一致（相差 HK$' + f(d) + ' 以内）。',
+      matchProvOff: d => '暂缴税相差 HK$' + f(d) + '。如果下年收入会明显减少，可以申请缓缴。',
+      more: d => '税局多收了 HK$' + f(d) + '（相比你填写的资料）。',
+      less: d => '税局少收了 HK$' + f(d) + '（相比你填写的资料）。可能批了你未填写的扣除，或者你多填了收入。通常不用反对。',
+      may: '可能原因（每一项都能算出税单的金额）：',
+      weak: '能算出最终税款但算不出暂缴税，可能性较低：',
+      pair: '没有单一原因能算出两个金额。以下两项叠加能算出，可能性较低：',
+      many: '一项或两项原因都算不出两个金额，可能是三项或以上，或者是计算器没有计算的项目。请核对税单计算表，或致电税务局。',
+      none: '单一原因解释不了，可能是几项叠加，或者是计算器没有计算的项目。再填写暂缴税可以尝试两项叠加。',
+      noProv: '再填写暂缴税通常可以分清是哪一项。',
+      year: y => '这个金额与 ' + y + ' 年度的计算一致，请核对税单的课税年度。',
+      got: (a, b) => '算出：最终税款 ' + f(a) + '、暂缴税 ' + f(b),
+      gotOff: (b, p) => '算出暂缴税 ' + f(b) + '，税单为 ' + f(p),
+      nciH: ['年度', '税单倒推', '你填写的', '相差'],
+      nciT: '应课税入息实额（约数）',
+      guess: '以上只是推测，金额相同的原因无法分辨。请先查看税单的附注和计算表。',
+      next: '如果确定算错：须在评税通知书发出日期起计 1 个月内书面反对并写明理由；期间仍按缴税通知书缴税，除非评税主任另有通知。',
+      link: '税务局指引（英文 PDF）',
+      no: n => n + '可能未获批', inc: a => '收入可能多了约 HK$' + f(a), and: '；', amt: a => '（' + f(a) + '）',
+      par: (a, v) => '一位' + a + '父母／祖父母的' + (v === 'l' ? '免税额和同住额外免税额' : v === 'x' ? '同住额外免税额' : '免税额'), a60: ' 60 岁或以上', a55: ' 55 至 59 岁',
+      lab: { fp: '全部父母／祖父母免税额', kid: '一名子女免税额', newb: '新生子女额外免税额', sp: '单亲免税额', sib: '一位兄弟姐妹免税额',
+        dd: '一位伤残受养人免税额', dis: '伤残人士免税额', mpf: '强积金扣除', vhis: '自愿医保扣除', tvc: '可扣税自愿性供款／年金扣除',
+        rent: '住宅租金扣除', hli: '居所贷款利息扣除', eld: '长者住宿照顾开支扣除', edu: '进修开支扣除', exp: '工作开支扣除',
+        don: '慈善捐款扣除', ars: '辅助生育服务开支扣除', kidlive: '与子女同住额外租金扣除' }
+    },
+    en: {
+      sum: 'Check your tax notice: charged too much?',
+      finL: FINAL + ' tax payable (notice of assessment, after reduction)',
+      provL: PROV + ' provisional tax (optional, helps tell causes apart)',
+      hint: 'Use the notice of assessment, not the demand note total. Your entries above should be for ' + FINAL + '.',
+      match: d => '✓ Matches your entries (within HK$' + f(d) + ').',
+      matchProvOff: d => 'Provisional tax differs by HK$' + f(d) + '. If next year\'s income will be clearly lower, you can apply to hold it over.',
+      more: d => 'The IRD charged HK$' + f(d) + ' more than your entries give.',
+      less: d => 'The IRD charged HK$' + f(d) + ' less than your entries give. It may have allowed something you have not entered, or your income above is too high. Usually no objection is needed.',
+      may: 'Possible causes (each reproduces the notice):',
+      weak: 'Reproduces the final tax but not the provisional tax, so less likely:',
+      pair: 'No single cause gives both figures. These two together do, but are less likely:',
+      many: 'No one or two causes give both figures. It may be three or more, or an item the calculator does not cover. Check the computation on the notice, or call the IRD.',
+      none: 'No single cause explains this. It may be several, or an item the calculator does not cover. Add the provisional tax to try pairs.',
+      noProv: 'Adding the provisional tax usually tells these apart.',
+      year: y => 'This matches the ' + y + ' computation. Check the year of assessment on the notice.',
+      got: (a, b) => 'Gives final ' + f(a) + ', provisional ' + f(b),
+      gotOff: (b, p) => 'Gives provisional ' + f(b) + ' against ' + f(p),
+      nciH: ['Year', 'From notice', 'Yours', 'Difference'],
+      nciT: 'Net chargeable income (approximate)',
+      guess: 'This is a guess: causes of the same size cannot be told apart. Check the note and computation on the notice first.',
+      next: 'If the IRD is wrong, object in writing within one month after the date of issue of the notice of assessment, stating your grounds. Meanwhile pay the demand note unless the assessor says otherwise.',
+      link: 'IRD guide (PDF)',
+      no: n => n[0].toUpperCase() + n.slice(1) + ' possibly not granted', inc: a => 'Income possibly about HK$' + f(a) + ' higher', and: '; ', amt: a => ' (' + f(a) + ')',
+      par: (a, v) => (v === 'l' ? 'allowance and living-with allowance' : v === 'x' ? 'living-with allowance' : 'allowance') + ' for one parent or grandparent ' + a, a60: 'aged 60+', a55: 'aged 55 to 59',
+      lab: { fp: 'all parent and grandparent allowances', kid: 'one child allowance', newb: 'newborn child allowance', sp: 'single parent allowance',
+        sib: 'one brother or sister allowance', dd: 'one disabled dependant allowance', dis: 'personal disability allowance', mpf: 'MPF deduction',
+        vhis: 'VHIS deduction', tvc: 'TVC or annuity deduction', rent: 'domestic rent deduction', hli: 'home loan interest deduction',
+        eld: 'elderly residential care deduction', edu: 'self-education deduction', exp: 'outgoings and expenses deduction',
+        don: 'donations deduction', ars: 'assisted reproduction deduction', kidlive: 'additional rent deduction for living with a child' }
+    }
+  };
+  const nbNum = v => { const s = norm(v).replace(/[^\d.]/g, ''); return s === '' ? null : Math.round(+s); };
+  function noticeHTML(c, t) {
+    const nm = k => { const m = /^p(60|55)([lx]?)$/.exec(k); return m ? t.par(t['a' + m[1]], m[2]) : t.lab[k]; };
+    const one = (x, many) => x.k === 'inc' ? t.inc(Math.round(x.amt / 100) * 100) : t.no(nm(x.k)) + (x.amt && !many ? t.amt(x.amt) : '');
+    const li = (x, weak) => '<li><b>' + x.ks.map(k => one(k, x.ks.length > 1)).join(t.and) + '</b><br>' +
+      (weak ? t.gotOff(x.prov, c.prov) : t.got(x.fin, x.prov)) + '</li>';
+    const ul = (a, weak) => '<ul' + (weak ? ' class="nbDim"' : '') + '>' + a.map(x => li(x, weak)).join('') + '</ul>';
+    let h = '';
+    if (c.match) return '<p class="nbHead">' + t.match(NB_TOL(c.fin)) + '</p>' + (c.matchP === false ? '<p>' + t.matchProvOff(Math.abs(c.gapP)) + '</p>' : '');
+    h += '<p class="nbHead">' + (c.gap > 0 ? t.more(c.gap) : t.less(-c.gap)) + '</p>';
+    if (c.gap > 0) {
+      h += c.causes.length ? '<p>' + t.may + '</p>' + ul(c.causes) : c.pairs.length ? '<p>' + t.pair + '</p>' + ul(c.pairs.slice(0, 6)) : '<p>' + (c.prov != null ? t.many : t.none) + '</p>';
+      if (c.weak.length) h += '<p class="nbDim">' + t.weak + '</p>' + ul(c.weak, true);
+      if (c.prov == null && c.causes.length > 1) h += '<p class="nbDim">' + t.noProv + '</p>';
+    }
+    for (const y of c.years) h += '<p>' + t.year(y) + '</p>';
+    if (c.nci.length) h += '<table class="nbT"><caption>' + t.nciT + '</caption><tr>' + t.nciH.map(x => '<th>' + x + '</th>').join('') + '</tr>' +
+      c.nci.map(r => '<tr><td>' + r.yr + '</td><td>' + f(r.notice) + '</td><td>' + f(r.you) + '</td><td>' + (r.notice - r.you > 0 ? '+' : '') + f(r.notice - r.you) + '</td></tr>').join('') + '</table>';
+    h += '<p class="nbDim">' + t.guess + '</p>';
+    if (c.gap > 0) h += '<p class="nbDim">' + t.next + ' ' + A(NB_GUIDE, t.link) + '</p>';
+    return h;
+  }
+  function noticeRender() {
+    const box = $('nb');
+    if (!box) return;
+    const t = NB[S.lang] || NB.yue;
+    setText($('nbSum'), t.sum);
+    setText($('nbFinL'), t.finL);
+    setText($('nbProvL'), t.provL);
+    setText($('nbHint'), t.hint);
+    const fin = nbNum($('nbFin').value), prov = nbNum($('nbProv').value);
+    setHTML($('nbOut'), box.open && fin != null ? noticeHTML(noticeCheck(S, fin, prov), t) : '');
+  }
+  for (const id of ['nbFin', 'nbProv']) $(id).addEventListener('input', noticeRender);
+  $('nb').addEventListener('toggle', noticeRender);
+
+  /* ================================================================
    6. RENDERING
    ================================================================ */
   const COL = ['#f6c9d8', '#f09ab7', '#ea6b96', '#e43d77', '#e0115f'];
@@ -2922,6 +3149,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       $('sn' + i).closest('.card').classList.toggle('done', done[i]);
     }
     markFields();
+    noticeRender();
   }
 
   // Reference table: values come straight from Y / RULES / C, so a Budget update needs no edits here.
@@ -3859,7 +4087,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   for (const k of ONS)
     if (!('on_' + k in S) && (num(S, 'd_' + k) > 0 || num(S, 'd_' + k + '_s') > 0 || (k==='tvc'&&(num(S,'d_qdap')+num(S,'d_qdap_s')>0)))) S['on_' + k] = true;
   if (ONS.some(k => S['on_' + k])) $('c3').open = true;
-  window.hkTax = { compute, Y, C, billCalc, moreTax };
+  window.hkTax = { compute, Y, C, billCalc, moreTax, noticeCheck };
   /* ================================================================
    9. EXPORT: PDF, CSV, print
    ================================================================ */

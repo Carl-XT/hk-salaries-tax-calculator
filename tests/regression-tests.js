@@ -1272,6 +1272,51 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
     {zero:'Earn HK$10,000 more: no extra tax',married:'If you earn HK$10,000 more: +HK$ 600 tax (6%)',marriedYue:'你多賺 1 萬：多交 HK$ 600（6%）',hidden:true});
   $('reset').click();
 }
+// ---------- 對照稅單: work back from the figures on a tax notice. Hand computations.
+// Hin: single, 489,935 income, 18,000 MPF, one parent 60+ living with him.
+// 2025/26: 489,935 − 18,000 − 132,000 − 100,000 = 239,935 net chargeable → 22,788 − 3,000 reduction = 19,788.
+// Without the parent allowances: 339,935 → 39,788 − 3,000 = 36,788. 2026/27 provisional without them: 326,935 → 37,578.
+{
+  const {noticeCheck}=w.hkTax;
+  const hin=st({inc_b:'489935',d_mpf:'18000',a_p60:1,a_p60l:1});
+  const ks=a=>a.map(x=>x.ks.map(k=>k.k).join('+')).join(',');
+  let c=noticeCheck(hin,36789,37579);
+  check('Tax notice: parent allowances missing, provisional tax separates the causes','Hand computation',
+    {gap:c.gap,causes:ks(c.causes),weak:ks(c.weak),pairs:c.pairs.length,nci25:c.nci[0].notice-c.nci[0].you,nci26:c.nci[1].notice-c.nci[1].you},
+    {gap:17001,causes:'p60l',weak:'inc',pairs:0,nci25:100000,nci26:110000});
+  c=noticeCheck(hin,36789,null);
+  check('Tax notice: final tax only, both causes listed','Hand computation',{causes:ks(c.causes)},{causes:'p60l,inc'});
+  c=noticeCheck(hin,19788,18878);
+  check('Tax notice: matches the entries','Hand computation',{match:c.match,matchP:c.matchP},{match:true,matchP:true});
+  // Parent allowances and the 18,000 MPF both missing: 357,935 → 39,848; 2026/27 344,935 → 40,638.
+  // No single item gives both figures, so pairs are tried; MPF and 18,000 more income look the same.
+  c=noticeCheck(hin,39848,40638);
+  check('Tax notice: two items together, only when no single item fits','Hand computation',
+    {causes:c.causes.length,pairs:ks(c.pairs)},{causes:0,pairs:'p60l+mpf,p60l+inc'});
+  c=noticeCheck(hin,25000,26000);
+  check('Tax notice: no one or two items fit','Hand computation',{causes:c.causes.length,pairs:c.pairs.length},{causes:0,pairs:0});
+  c=noticeCheck(hin,15000,null);
+  check('Tax notice: IRD charged less','Hand computation',{gap:c.gap,causes:c.causes.length},{gap:-4788,causes:0});
+  // The same entries worked out for 2024/25 (1,500 reduction cap) give a different figure; a notice for that year is flagged.
+  const y24=compute('2024/25',hin).tax;
+  c=noticeCheck(hin,y24,null);
+  check('Tax notice: figure matches another year','Engine',{years:c.years.join(',')},{years:'2024/25'});
+  // On the page, in each language.
+  $('reset').click();
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input')};
+  put('inc_y','489935');put('d_mpf','18000');
+  doc.querySelector('.tg[data-on="fp"]').click();
+  doc.querySelector('.step[data-k="a_p60"] [data-d="1"]').click();doc.querySelector('.step[data-k="a_p60l"] [data-d="1"]').click();
+  const nb=$('nb');nb.open=true;fire(nb,'toggle');
+  put('nbFin','36,789');put('nbProv','37579');
+  const seen={};
+  for(const lg of ['yue','hans','en']){doc.querySelector('#langSeg [data-v="'+lg+'"]').click();const o=$('nbOut').textContent;seen[lg]=o.slice(0,o.indexOf('。')>0?o.indexOf('。')+1:o.indexOf('.')+1);}
+  seen.link=!!doc.querySelector('#nbOut a[href="https://www.ird.gov.hk/eng/pdf/ind_obje.pdf"]');
+  check('Tax notice panel in three languages','UI',seen,
+    {yue:'稅局多收咗 HK$17,001（相比你填嘅資料）。',hans:'税局多收了 HK$17,001（相比你填写的资料）。',en:'The IRD charged HK$17,001 more than your entries give.',link:true});
+  put('nbFin','');put('nbProv','');nb.open=false;fire(nb,'toggle');
+  $('reset').click();
+}
 check('Links in the dark result panel are styled for it','CSS',{rule:/\.panel a\{color:#fff/.test(html)},{rule:true});
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);
