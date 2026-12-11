@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 修改：頁首、結果面板同手機底部欄嘅底色由好深嘅深藍改為柔和深藍（`#1d3461`，深色模式 `#16294f`），白字對比照樣清楚；計算明細入面兩隻較暗嘅字色（分段標題同最後一行金額）調亮少少，淺色同深色模式都符合 WCAG AA 對比；瀏覽器網址列顏色一齊改。結果數字放大、「HK$」縮細做單位（顏色不變）；手機上「示例金額」提示自成一行，唔會喺句中斷開。只改 CSS 同 theme-color，計算、PDF 同分享圖不變。
+- Changed: the header, result panel and mobile bottom bar use a softer navy (`#1d3461`, dark mode `#16294f`) instead of the very dark navy, with white text still clearly readable; two dimmer text colours in the breakdown (section labels and the final amount) are slightly lighter so every panel text colour meets WCAG AA contrast in light and dark mode; the browser address-bar colour follows. The result figure is larger and "HK$" is a smaller unit in front of it (colour unchanged); on phones the "example amount" note gets its own line instead of breaking mid-phrase. CSS and theme-color only; calculations, PDF and the share image are unchanged.
 - 新增：結果嘅三個數字下面加一行「多賺 1 萬：多交 HK$…（…%）」，即係收入多 HK$10,000 時應繳稅款會多幾多。用同一年度同一套計法計：扣除額同免稅額照填寫數字（強積金不變），已計一次性寬減上限、標準稅率同分開／合併評稅嘅選擇；已婚時加喺你嗰邊，顯示夫婦合計多交幾多。未填收入時唔顯示，冇輸入欄位改動。
 - Added: one line under the three result figures, "Earn HK$10,000 more: +HK$… tax (…%)": how much more tax is payable if income is HK$10,000 higher. It uses the same year and engine with deductions and allowances as entered (MPF unchanged), so the one-off reduction cap, the standard rate and the choice between separate and joint assessment are included; for a married couple the income is added to you and the line shows the couple's extra tax. Hidden until income is entered; no new input fields.
 
