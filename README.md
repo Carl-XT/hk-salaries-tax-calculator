@@ -2,29 +2,25 @@
 
 Hong Kong Salaries Tax Calculator, Made Easy
 
-2020/21–2026/27 | Public Beta v0.9.0-beta · [MIT License](LICENSE)
+2020/21–2026/27 · Public Beta v0.9.0-beta · [MIT License](LICENSE)
 
-**直接使用： [粵語](https://hksalarytax.pages.dev/?lang=yue) · [簡體中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
+**直接使用：[粵語](https://hksalarytax.pages.dev/?lang=yue) · [簡體中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
 
-**[下載 HTML 離線版](https://hksalarytax.pages.dev/download)**（建議電腦使用；手機開啟本機 HTML 可能無法正常計算，建議使用線上版。）
+**[下載 HTML 離線版](https://hksalarytax.pages.dev/download)**（建議電腦使用） · [English README](#english)
 
-**離線版同樣不保存任何填寫資料：** 重新整理頁面，或關閉後重新開啟 HTML 檔案，所有先前填寫的資料及計算結果均會清空，並回到預設示例。自行匯出的 PDF／CSV 不受影響。
+**免費 · 開源 · 無廣告 · 毋須註冊 · 手機及電腦均可使用**
 
-**[私隱聲明及安全分析](#私隱聲明及安全分析)** · [Privacy & Security](#privacy-and-security) · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [English README](#english)
+> **私隱優先 · Privacy first** — 稅務數字只在你的瀏覽器內計算，不主動上傳或保存。線上及離線版重新整理或正常關閉後重開，均會回到預設示例；自行匯出的 PDF／CSV 不受影響。
 
-免費 · 開源 · 無廣告 · 毋須註冊 · 手機及電腦均可使用
-
-> **私隱優先 · Privacy first** — 稅務數字只在你的瀏覽器內運算，不主動上傳、不保存填寫資料。可下載離線版，斷網使用。 [了解私隱設計](#私隱聲明及安全分析) · [Privacy & Security](#privacy-and-security)
+[私隱聲明及安全分析](#私隱聲明及安全分析) · [Privacy & Security](#privacy-and-security) · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues)
 
 ## 為甚麼做這個工具？
 
 大家好，我是 Carl，在香港從事審計工作，目前仍在考 HKICPA，並非稅務專家。
 
-一直覺得稅務局的薪俸稅計算器不太好用，介面也頗有千禧年互聯網的美感。原本只是想知道自己要交多少稅，結果還得先搞懂一堆免稅額、扣除項目和評稅方式。
+一直覺得稅務局的計算器不太好用（介面頗有千禧年互聯網的美感），於是借助 AI 做了一個自己也願意用的版本。
 
-所以索性借助 AI 做了一個自己也願意用的版本。
-
-除了算稅，我還想知道自己有哪些扣除可以申索、夫婦怎樣評稅比較慳稅（可惜我連女朋友都沒有😂），以及下一張稅單大概要交多少錢，免得收到稅單才發現沒有預留現金。
+除了算稅，我還想知道哪些項目可以扣稅、夫婦怎樣評稅比較慳稅（可惜我連女朋友都沒有😂），以及下一張稅單要預留多少錢。
 
 所有稅務數字都在自己的瀏覽器裏計算，不設收集稅務資料的後端（一來沒錢，二來不想碰大家的私隱）。
 
@@ -246,13 +242,13 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 **Hong Kong Salaries Tax Calculator**
 
-Estimate your salaries tax and see how much to set aside for your next bill. Covers 2020/21 through 2026/27, with provisional tax planning for the current assessment cycle.
+Estimate your salaries tax, find potential deductions and plan for your next bill. Covers 2020/21–2026/27, with provisional tax planning for the current assessment cycle.
 
-**[Open calculator in English](https://hksalarytax.pages.dev/?lang=en)** · **[Privacy & Security](#privacy-and-security)**
+**[Open calculator in English](https://hksalarytax.pages.dev/?lang=en)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** (desktop recommended) · [Privacy & Security](#privacy-and-security)
 
-**[Download offline HTML](https://hksalarytax.pages.dev/download)** (Desktop recommended; local HTML may not work properly on mobile. Use the online version on mobile.)
+**Free · Open source · No ads · No account required**
 
-**The offline version also retains no entered data:** Refreshing the page or closing and reopening the HTML file clears all previous entries and calculation results and restores the sample defaults. Manually exported PDF/CSV files are unaffected.
+Your tax figures stay in your browser. Neither version saves your entries; refreshing or normally closing and reopening restores the sample defaults. Exported PDF/CSV files are unaffected.
 
 ![Example bill in HK dollars. Final tax of 21,160 less 10,000 already paid, plus provisional tax of 21,950, gives an estimated bill of 33,110.](docs/images/next-tax-bill.svg)
 
@@ -260,13 +256,13 @@ Estimate your salaries tax and see how much to set aside for your next bill. Cov
 
 ### Why did I make this?
 
-Hi, I'm Carl, an auditor in Hong Kong. I'm still working through my HKICPA exams and am not a tax specialist.
+Hi, I'm Carl, an auditor in Hong Kong, still working through my HKICPA exams and not a tax specialist.
 
-I just wanted to know how much tax I owed, but the official calculator wasn't particularly easy to use (the interface has a certain early-2000s internet charm). So I built a version I would actually want to use, with some help from AI.
+I found the official calculator difficult to use (the interface has a certain early-2000s internet charm), so I built one I would actually want to use, with some help from AI.
 
-Besides calculating tax, I wanted to see which deductions I might qualify for, whether couples could save tax by choosing a different assessment method (unfortunately, I don't even have a girlfriend 😂), and how much cash to set aside for the next bill.
+Besides calculating tax, I wanted to find potential deductions, see how married couples could save tax (unfortunately, I don't even have a girlfriend 😂), and know how much to set aside for the next bill.
 
-**Free, open source, ad-free, no account required.** The figures stay in your own browser, with no backend collecting tax data (partly because I have no budget for one, and partly because I'd rather not handle your private data).
+There is no backend collecting tax data (partly because I have no budget for one, and partly because I'd rather not handle your private data).
 
 ### What can it help you with?
 
