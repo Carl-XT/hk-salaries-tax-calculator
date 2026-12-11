@@ -895,13 +895,13 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   const st0=w.hkTax.compute('2026/27',st({incMode:'y',inc_y:400000,on_fp:true,a_p60:1}));
   check('Engine: one parent 60+ in 2026/27 (no MPF in the test base)','engine',{tax:st0.tax},{tax:tax(400000-145000-55000)});
   doc.querySelector('.tg[data-on="fp"]').click();
-  check('Opening the parents section alone keeps the tip','UI',{shown:/供養一位合資格嘅 60 歲或以上父母或祖父母/.test(adv())},{shown:true});
+  check('Opening the parents section alone keeps the tip','UI',{shown:/供養一位合資格嘅 60 歲或以上長者/.test(adv())},{shown:true});
   doc.querySelector('.step[data-k="a_p60"] button:last-of-type').click();
-  check('No elderly tip once a parent is entered','UI',{shown:/供養一位合資格嘅 60 歲或以上父母或祖父母/.test(adv()),a_p60:doc.querySelector('.step[data-k="a_p60"]').textContent.includes('1')},{shown:false,a_p60:true});
+  check('No elderly tip once a parent is entered','UI',{shown:/供養一位合資格嘅 60 歲或以上長者/.test(adv()),a_p60:doc.querySelector('.step[data-k="a_p60"]').textContent.includes('1')},{shown:false,a_p60:true});
   doc.querySelector('.tg[data-on="fp"]').click();
-  check('Turning the section off again brings the tip back','UI',{shown:/供養一位合資格嘅 60 歲或以上父母或祖父母/.test(adv())},{shown:true});
+  check('Turning the section off again brings the tip back','UI',{shown:/供養一位合資格嘅 60 歲或以上長者/.test(adv())},{shown:true});
   doc.querySelector('.tg[data-on="eld"]').click();
-  check('No elderly tip once care-home fees are being claimed','UI',{shown:/供養一位合資格嘅 60 歲或以上父母或祖父母/.test(adv())},{shown:false});
+  check('No elderly tip once care-home fees are being claimed','UI',{shown:/供養一位合資格嘅 60 歲或以上長者/.test(adv())},{shown:false});
   doc.querySelector('.tg[data-on="eld"]').click();
   doc.querySelector('#langSeg [data-v="en"]').click();
   check('Elderly tip in English','UI',{en:/Disability Allowance counts as 60\+/.test(adv())&&/HK\$12,000/.test(adv())},{en:true});
@@ -910,7 +910,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   doc.querySelector('#langSeg [data-v="yue"]').click();
   $('reset').click();
   put('inc_y','100000');
-  check('No elderly tip when no tax is payable','UI',{shown:/供養一位合資格嘅 60 歲或以上父母或祖父母/.test(adv())},{shown:false});
+  check('No elderly tip when no tax is payable','UI',{shown:/供養一位合資格嘅 60 歲或以上長者/.test(adv())},{shown:false});
   $('reset').click();
 }
 // Data date: shown on the page and in exports; copies outside the live site say they do not update.
@@ -991,7 +991,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   doc.querySelector('#langSeg [data-v="yue"]').click();
   $('yearSelect').value='2025/26';fire($('yearSelect'),'change');
   put($('inc_y'),'220000');
-  check('2025/26: no elderly saving promised when the reduction already takes tax to 0','UI',{tax:$('rBig').textContent.replace(/\s/g,''),tip:/供養一位合資格嘅 60 歲或以上父母或祖父母/.test($('rAdv').textContent)},{tax:'HK$0',tip:false});
+  check('2025/26: no elderly saving promised when the reduction already takes tax to 0','UI',{tax:$('rBig').textContent.replace(/\s/g,''),tip:/供養一位合資格嘅 60 歲或以上長者/.test($('rAdv').textContent)},{tax:'HK$0',tip:false});
   put($('inc_y'),'240000');
   const payable=+$('rBig').textContent.replace(/[^\d]/g,''),m=/符合全年同住嘅額外免稅額條件，就約慳 ([\d,]+)/.exec($('rAdv').textContent);
   check('2025/26: elderly saving never exceeds the tax payable','UI',{payable,within:!!m&&+m[1].replace(/,/g,'')<=payable},{payable:760,within:true});
@@ -1073,7 +1073,7 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
   $('marChange').value='marry';fire($('marChange'),'change');
   $('partialMpa').checked=true;fire($('partialMpa'),'change');
   const adv=$('rAdv').textContent;
-  check('Marital change: tips panel explains instead of disappearing','UI',{shown:!$('rAdv').closest('.adv').hidden,why:/婚姻狀況有變/.test(adv),elder:/供養一位合資格嘅 60 歲或以上父母或祖父母/.test(adv),tvc:/TVC\) 60,000/.test(adv)},{shown:true,why:true,elder:true,tvc:false});
+  check('Marital change: tips panel explains instead of disappearing','UI',{shown:!$('rAdv').closest('.adv').hidden,why:/婚姻狀況有變/.test(adv),elder:/供養一位合資格嘅 60 歲或以上長者/.test(adv),tvc:/TVC\) 60,000/.test(adv)},{shown:true,why:true,elder:true,tvc:false});
   $('reset').click();
 }
 // Provisional tax holdover hint (IRD FAQ hpt.htm, 90% test on net chargeable income), from the user's own forecast.
