@@ -1115,10 +1115,18 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   $('reset').click();
 }
 // With JavaScript off the form still shows but nothing is calculated, so a <noscript> notice says why, in all three languages.
-{const ns=(/<noscript>([\s\S]*?)<\/noscript>/.exec(html)||['',''])[1];
+{const ns=(/<noscript>(<div class="notice">[\s\S]*?)<\/noscript>/.exec(html)||['',''])[1];
  check('No JavaScript: a notice in Cantonese, Simplified Chinese and English','HTML',
   {yue:/開啟 JavaScript/.test(ns),hans:/启用 JavaScript/.test(ns),en:/JavaScript is needed/.test(ns),script:/<script/i.test(ns)},
   {yue:true,hans:true,en:true,script:false});}
+// The markup is Cantonese and the script switches language, so the page stays hidden until the script marks it
+// ready (no flash of Chinese before English); without JavaScript, or if the script never finishes, it still shows.
+{const head=html.slice(0,html.indexOf('</head>'));
+ check('No flash of the markup language before the script sets it','HTML / startup',
+  {ready:doc.documentElement.classList.contains('ready'),hidden:/html:not\(\.ready\) body\{visibility:hidden;animation:reveal 0s 3s forwards!important\}/.test(head),
+   noscript:/<noscript><style>html:not\(\.ready\) body\{visibility:visible;animation:none!important\}<\/style><\/noscript>/.test(head),
+   title:/<title>Hong Kong Salaries Tax Calculator, Made Easy<\/title>/.test(head)},
+  {ready:true,hidden:true,noscript:true,title:true});}
 check('CSP: images from data: only (downloads use links, not images)','HTML',{img:/img-src data:;/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content),blob:/blob:/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content)},{img:true,blob:false});
 // A marital change this year: next-year tips are withheld, but the panel says why and keeps this year's elderly tip.
 {
