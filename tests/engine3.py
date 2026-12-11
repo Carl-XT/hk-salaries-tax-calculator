@@ -23,7 +23,7 @@ Rules used (IRO and IRD guidance):
   Joint assessment: sum of each spouse's net assessable income, less all concessionary deductions
   (donations capped at 35% of the couple's combined income less outgoings), less married allowance + others.
 """
-import itertools, json, math, os, random, subprocess, sys, tempfile
+import itertools, json, math, multiprocessing, os, random, subprocess, sys, tempfile
 import numpy as np
 
 YEAR = {
@@ -256,14 +256,22 @@ if __name__ == '__main__':
     # Usage: python3 tests/engine3.py [cases] [path/to/index.html]   (default: ../index.html; needs node + jsdom, numpy)
     here = os.path.dirname(os.path.abspath(__file__))
     page_file = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, '..', 'index.html')
-    states = os.path.join(tempfile.gettempdir(), 'hk_tax_states.json')
-    json.dump([page_state(c) for c in cases], open(states, 'w'))
-    page = json.loads(subprocess.check_output(['node', os.path.join(here, 'edge-cases.js'), '--states', states, page_file]))
+    fd, states = tempfile.mkstemp(suffix='.json')  # a fresh file each run, so two runs never share one
+    try:
+        with os.fdopen(fd, 'w') as fh: json.dump([page_state(c) for c in cases], fh)
+        page = json.loads(subprocess.check_output(['node', os.path.join(here, 'edge-cases.js'), '--states', states, page_file]))
+    finally:
+        os.unlink(states)
     assert len(page) == len(cases), 'Incomplete page results'
+    # The brute-force engine is the slow part; spread the cases over the machine's cores (results keep their order).
+    jobs = [(c, yr) for c in cases for yr in YEAR]
+    with multiprocessing.Pool() as pool:
+        engine = pool.starmap(household_tax, jobs, chunksize=max(1, len(jobs) // (4 * (os.cpu_count() or 1))))
+    engine = iter(engine)
     stats = dict(same=0, page_lower=0, page_higher=0); ways = {}; shown = 0
     for i, (c, o) in enumerate(zip(cases, page)):
         for yr in YEAR:
-            t, way = household_tax(c, yr); g = o[yr]['tax']
+            t, way = next(engine); g = o[yr]['tax']
             ways[way] = ways.get(way, 0) + 1
             if abs(g - t) < 1e-6: stats['same'] += 1; continue
             stats['page_lower' if g < t else 'page_higher'] += 1

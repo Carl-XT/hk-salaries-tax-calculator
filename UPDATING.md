@@ -37,26 +37,28 @@
 npm ci --prefix tests
 python3 -m pip install --require-hashes -r tests/requirements.txt
 python3 tests/csp_hash.py
-python3 -m playwright install chromium
 node tests/regression-tests.js
 node tests/edge-cases.js
 python3 tests/edge_cases.py
 python3 tests/edge_cases_extended.py
 python3 tests/engine3.py 1000
 python3 tests/mutation_check.py
+python3 -m playwright install chromium
 python3 tests/ui_scan.py
 ```
+
+只有 `ui_scan.py` 需要瀏覽器；其餘數值測試經 `edge-cases.js` 於 Node（jsdom）執行，毋須 Chromium。`engine3.py`、`edge_cases_extended.py` 及 `mutation_check.py` 使用本機全部 CPU 核心並行計算，結果次序不變。CI 將數值測試及瀏覽器測試分為兩個並行工作；必需檢查「Tax calculator checks」須兩者均通過方為通過。
 
 瀏覽器測試需 Chromium、poppler-utils（`pdfinfo`）及 CJK 字型；可用 `CHROMIUM_PATH` 指定瀏覽器。受限環境可用 `CALC_HTML` 載入指定 HTML，但不能代替真實來源及儲存測試。生成檔案 `tests/scan-output/` 不納入 Git。
 
 | 測試 | 目的 |
 | --- | --- |
 | `regression-tests.js` | 官方及 HKICPA 數值基準、歷史年度、特殊申索、狀態及 DOM 回歸。 |
-| `edge_cases.py` | 500 個人工構造專項案例，兩年度共 1,000 組計算。 |
+| `edge_cases.py` | 500 個人工構造專項案例，兩年度共 1,000 組計算；經 `edge-cases.js` 執行，不需瀏覽器。 |
 | `edge_cases_extended.py`、`edge-cases.json` | 496 個不同情境、992 個凍結年度結果；另以獨立引擎及公式核對。 |
-| `edge-cases.js` | 凍結基準及獨立引擎共用的 Node 執行器；支援 `--states states.json [index.html]`。 |
+| `edge-cases.js` | 凍結基準及獨立引擎共用的 Node 執行器；支援 `--states states.json [index.html]`；頁面指令碼出錯即以非零退出碼結束。 |
 | `engine3.py` | 獨立 NumPy 計算及合法分配枚舉；1,000 個隨機案例按兩年度比較。 |
-| `mutation_check.py` | 臨時副本植入 23 個錯誤，確認測試確實能偵測數值差異。崩潰或不完整結果不是成功。 |
+| `mutation_check.py` | 臨時副本植入 31 個錯誤（稅率、上限、免稅額及分開／合併評稅等邏輯），確認測試確實能偵測數值差異。崩潰或不完整結果不是成功。 |
 | `ui_scan.py` | 三語、響應式、深淺色、停用欄位、暫繳稅、PDF/CSV/列印及私隱。 |
 
 只有在獨立核對通過且明確需要更新合法預期結果時，才使用 `python3 tests/edge_cases_extended.py --write` 重建凍結基準。不得以新版程式自己的輸出作為預期答案。測試失敗或不完整須回傳非零退出碼。

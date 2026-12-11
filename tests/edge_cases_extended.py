@@ -10,7 +10,7 @@ Usage (from the repo root):
   node tests/edge-cases.js                 # compare the page with the frozen baseline (no Python needed)
 Needs numpy, node and jsdom (npm install jsdom).
 """
-import json, math, os, subprocess, sys, tempfile
+import json, math, multiprocessing, os, subprocess, sys, tempfile
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -318,12 +318,18 @@ def closed_form(case, yr):
 def main():
     page_file = next((a for a in sys.argv[1:] if not a.startswith('--')), os.path.join(HERE, '..', 'index.html'))
     states = [page_state(c['case']) for c in CASES]
-    expected = [{yr: household_tax(c['case'], yr) for yr in YEAR} for c in CASES]
+    # The brute-force engine is the slow part; spread it over the machine's cores (results keep their order).
+    with multiprocessing.Pool() as pool:
+        flat = iter(pool.starmap(household_tax, [(c['case'], yr) for c in CASES for yr in YEAR]))
+    expected = [{yr: next(flat) for yr in YEAR} for c in CASES]
     bad_formula = [(c['label'], yr) for c, e in zip(CASES, expected) if c['cat'].startswith('A') for yr in YEAR
                    if abs(e[yr][0] - closed_form(c['case'], yr)) > 1e-6]
-    tmp = os.path.join(tempfile.gettempdir(), 'hk_tax_edge_states.json')
-    json.dump(states, open(tmp, 'w'))
-    page = json.loads(subprocess.check_output(['node', os.path.join(HERE, 'edge-cases.js'), '--states', tmp, page_file]))
+    fd, tmp = tempfile.mkstemp(suffix='.json')  # a fresh file each run, so two runs never share one
+    try:
+        with os.fdopen(fd, 'w') as fh: json.dump(states, fh)
+        page = json.loads(subprocess.check_output(['node', os.path.join(HERE, 'edge-cases.js'), '--states', tmp, page_file]))
+    finally:
+        os.unlink(tmp)
     assert len(page) == len(CASES), 'Incomplete page results'
     per = defaultdict(Counter); fails = []
     for c, e, o in zip(CASES, expected, page):

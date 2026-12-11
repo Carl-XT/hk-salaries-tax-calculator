@@ -1,6 +1,6 @@
 """500 deterministic synthetic HK salaries-tax edge cases, each run in both years.
 Run: python3 tests/edge_cases.py [path/to/index.html]
-Requires numpy and playwright + Chromium. CHROMIUM_PATH may override browser binary.
+Requires numpy, node and jsdom (npm ci --prefix tests); the page's engine runs through tests/edge-cases.js.
 All expenses/allowances assume legal eligibility unless specifically testing a cap.
 The oracle is independent of the page; married allocations exhaust whole dollars.
 Official rules: IRD budget2026_27.htm, ere_house.htm, annuity_qp.htm, acd.htm,
@@ -10,10 +10,11 @@ These are constructed cases, not 500 published IRD examples.
 import itertools as it
 import json
 import os
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 import numpy as np
-from playwright.sync_api import sync_playwright
 
 YEARS = {'2025/26': (132000, 3000, 130000, 50000, 100000),
          '2026/27': (145000, 0, 140000, 55000, 110000)}
@@ -167,23 +168,17 @@ def cases():
 def main():
     html=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1]/'index.html'
     rows=cases(); errors=[]
-    with sync_playwright() as p:
-        opts={'args':['--no-sandbox']}
-        if os.environ.get('CHROMIUM_PATH'): opts['executable_path']=os.environ['CHROMIUM_PATH']
-        browser=p.chromium.launch(**opts); page=browser.new_page()
-        page.on('pageerror',lambda e:errors.append(str(e)))
-        page.route('**/fonts.googleapis.com/**',lambda r:r.abort())
-        page.route('**/fonts.gstatic.com/**',lambda r:r.abort())
-        page.set_content(html.read_text(encoding='utf-8'),wait_until='domcontentloaded')
-        actual=page.evaluate('''rows=>rows.map(({state})=>Object.fromEntries(['2025/26','2026/27'].map(y=>{
-          const r=hkTax.compute(y,state), d=[...r.D,...(r.spD||[])];
-          const o={tax:r.tax,gross:r.gross,inc:r.inc,rv:r.rv||0,mpfA:r.mpfA,
-            bill_total:hkTax.billCalc(r,state).tot};
-          for(const k of ['mpf','hli','tvc','qdap','don','ars','rent','vhis'])
-            o[k]=d.filter(x=>x.k===k).reduce((s,x)=>s+x.a,0);
-          return [y,o];
-        })))''',rows)
-        browser.close()
+    # The page's engine runs in jsdom through the same bridge as edge_cases_extended.py, so no browser is needed.
+    fd,tmp=tempfile.mkstemp(suffix='.json')
+    with os.fdopen(fd,'w',encoding='utf-8') as fh: json.dump([r['state'] for r in rows],fh)
+    try:
+        done=subprocess.run(['node',str(Path(__file__).resolve().parent/'edge-cases.js'),'--states',tmp,str(html)],
+                            capture_output=True,text=True)
+    finally: os.unlink(tmp)
+    if done.returncode:
+        print('Page engine did not run:', done.stderr.strip() or done.stdout.strip(), file=sys.stderr)
+        return 1
+    actual=json.loads(done.stdout); errors=[]
     stats={}; failures=[]; assertions=0
     for row,result in zip(rows,actual):
         st=stats.setdefault(row['group'],[0,0]);

@@ -3,19 +3,26 @@
 // Usage: node tests/edge-cases.js [index.html] (frozen checks)
 //        node tests/edge-cases.js --states states.json [index.html] (JSON bridge for independent Python checks)
 const fs = require('fs'), path = require('path');
-const { JSDOM } = require('jsdom');
+const { JSDOM, VirtualConsole } = require('jsdom');
 const args = process.argv.slice(2);
 const statesMode = args[0] === '--states';
 const file = (statesMode ? args[2] : args[0]) || path.join(__dirname, '..', 'index.html');
-const w = new JSDOM(fs.readFileSync(file, 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true }).window;
+const virtualConsole = new VirtualConsole(), pageErrors = [];
+virtualConsole.on('jsdomError', e => pageErrors.push(String(e && (e.stack || e.message) || e)));
+const w = new JSDOM(fs.readFileSync(file, 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole }).window;
+if (pageErrors.length) { console.error('Page script error:\n' + pageErrors.join('\n')); process.exit(2); }
 if (statesMode) {
+  // Each result carries the tax and the figures edge_cases.py checks; extra fields are ignored by other callers.
   const states = JSON.parse(fs.readFileSync(args[1], 'utf8'));
   const results = states.map(st => Object.fromEntries(Object.keys(w.hkTax.Y).map(yr => {
-    const r = w.hkTax.compute(yr, st);
-    return [yr, { tax: r.tax, way: r.way }];
+    const r = w.hkTax.compute(yr, st), d = [...r.D, ...(r.spD || [])];
+    const o = { tax: r.tax, way: r.way, gross: r.gross, inc: r.inc, rv: r.rv || 0, mpfA: r.mpfA, bill_total: w.hkTax.billCalc(r, st).tot };
+    for (const k of ['mpf', 'hli', 'tvc', 'qdap', 'don', 'ars', 'rent', 'vhis']) o[k] = d.filter(x => x.k === k).reduce((s, x) => s + x.a, 0);
+    return [yr, o];
   })));
   console.log(JSON.stringify(results));
   w.close();
+  if (pageErrors.length) { console.error('Page script error:\n' + pageErrors.join('\n')); process.exitCode = 2; }
 } else {
   const cases = JSON.parse(fs.readFileSync(path.join(__dirname, 'edge-cases.json'), 'utf8'));
   if (cases.length !== 496 || cases.some(c => Object.keys(c.expected).sort().join(',') !== '2025/26,2026/27')) throw Error('Incomplete frozen baseline');
