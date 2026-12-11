@@ -2,7 +2,7 @@
 
 Hong Kong Salaries Tax Calculator, Made Easy
 
-2020/21–2026/27 · Public Beta v0.9.0-beta · [MIT License](LICENSE)
+2020/21–2026/27 · v1.0.0 · [MIT License](LICENSE)
 
 **直接使用：[粵語](https://hksalarytax.pages.dev/?lang=yue) · [簡體中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
 
@@ -181,7 +181,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 ## 已知問題及適用範圍
 
-目前仍是測試版。一般受薪人士可以用它估算薪俸稅，但不代表所有個案都能算準，也不是正式報稅工具。
+一般受薪人士可以用它估算薪俸稅，但不代表所有個案都能算準，也不是正式報稅工具。
 
 尤其要留意：跨境入息、股份獎勵、離職補償、追溯評稅、薪俸稅虧損及折舊、複雜家庭或租約申索，以及個人入息課稅，並未全部支援。自動估算的強積金、住所福利及扣除額亦應按實際資料核對。稅單金額及繳款日期以稅務局通知為準。
 
@@ -190,7 +190,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 <details>
 <summary>詳細限制、需要核對的情況及開發方向</summary>
 
-本工具以適用的香港薪俸稅規則為基礎，在已確認的合資格資料及支援範圍內，自動比較評稅及申索方案，盡可能降低合法應繳稅款。目前仍屬測試版；未有具代表性的納稅人樣本驗證，不能保證所有個案的準確性或實際覆蓋率。
+本工具以適用的香港薪俸稅規則為基礎，在已確認的合資格資料及支援範圍內，自動比較評稅及申索方案，盡可能降低合法應繳稅款。由於未有具代表性的納稅人樣本驗證，不能保證所有個案的準確性或實際覆蓋率。
 
 ### 尚未完整支援的情況
 
@@ -219,11 +219,11 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 - 2025/26 稅款寬減已計入（100%，上限 HK$3,000）；2026/27 寬減未公布，暫按 0 計。2026 年施政報告提出的合資格第二名及其後子女免稅額、額外新生子女免稅額各增至 HK$160,000 的建議，在確認立法生效前不納入。
 - 測試涵蓋官方計算例子、HKICPA 歷屆試題、獨立引擎重算、邊界個案、變異測試及瀏覽器匯出檢查；通過測試不代表所有稅務情況均獲驗證。
-- CI 以 Chromium 及 Safari 所用的 WebKit 引擎執行介面及匯出測試；真機 iPhone Safari、微信內置瀏覽器及完整安全審計仍有待驗證。
+- CI 以 Chromium 及 Safari 所用的 WebKit 引擎執行介面及匯出測試；已在微信內置瀏覽器手動試用，可以正常使用。真機 iPhone Safari 及完整安全審計仍有待驗證。
 
 ### 優先開發方向
 
-現階段以穩定 1.0 為目標，優先修正已確認的計算錯誤、介面問題及安全漏洞，暫不擴充功能。跨年度追溯評稅、極端家庭分配、離婚／分居／喪偶年度的完整夫妻評稅及特殊租約組合仍屬未來可能研究的範圍，並非已支援功能或發布承諾。
+1.0 發布後，優先修正已確認的計算錯誤、介面問題及安全漏洞，暫不擴充功能。跨年度追溯評稅、極端家庭分配、離婚／分居／喪偶年度的完整夫妻評稅及特殊租約組合仍屬未來可能研究的範圍，並非已支援功能或發布承諾。
 
 </details>
 
@@ -415,12 +415,12 @@ This project is meant to make tax rules easier to navigate, not to replace the [
 
 ### Known limitations and scope
 
-This is a public beta, not an official tax filing tool. It can help with everyday salaries tax estimates, but not every case is supported. Take particular care with cross-border income, equity awards, termination payments, relating-back, depreciation and losses, complicated household or tenancy claims, and personal assessment. Check estimated MPF, housing benefits and deductions against actual records. The IRD notice determines actual tax and payment dates.
+This is not an official tax filing tool. It can help with everyday salaries tax estimates, but not every case is supported. Take particular care with cross-border income, equity awards, termination payments, relating-back, depreciation and losses, complicated household or tenancy claims, and personal assessment. Check estimated MPF, housing benefits and deductions against actual records. The IRD notice determines actual tax and payment dates.
 
 <details>
 <summary>Detailed limitations, eligibility checks and development priorities</summary>
 
-The calculator compares assessment methods and eligible claim allocations under applicable Hong Kong salaries tax rules to minimise lawful tax within its supported scope. It remains a beta; no representative taxpayer dataset has established a coverage rate or guaranteed accuracy for every case.
+The calculator compares assessment methods and eligible claim allocations under applicable Hong Kong salaries tax rules to minimise lawful tax within its supported scope. No representative taxpayer dataset has established a coverage rate or guaranteed accuracy for every case.
 
 #### Situations not fully supported
 
@@ -449,11 +449,11 @@ The calculator compares assessment methods and eligible claim allocations under 
 
 - The 2025/26 reduction is included (100%, capped at HK$3,000). The 2026/27 reduction is not yet announced and is assumed nil. The 2026 Policy Address proposal to increase the child and additional newborn allowances to HK$160,000 each for eligible second and subsequent children is excluded pending confirmation of enactment and commencement.
 - Tests cover official worked examples, HKICPA exam-derived benchmarks, independent calculations, boundary cases, mutation checks and browser exports. Passing tests is not a guarantee of correctness for every scenario.
-- CI runs the UI and export checks in Chromium and in WebKit, Safari's engine; Safari on a real iPhone, WeChat's in-app browser and a comprehensive security audit remain to be verified.
+- CI runs the UI and export checks in Chromium and in WebKit, Safari's engine. The calculator has been tried by hand in WeChat's in-app browser and works there. Safari on a real iPhone and a comprehensive security audit remain to be verified.
 
 #### Development priorities
 
-The current goal is a stable 1.0: prioritise confirmed calculation errors, UI defects and security vulnerabilities, with feature expansion deferred. Cross-year relating-back, extreme household allocations, full couple assessment in years of divorce, separation and widowhood, and special tenancy combinations remain possible areas for future investigation, not implemented features or release commitments.
+After 1.0, the priority is fixing confirmed calculation errors, UI defects and security vulnerabilities, with feature expansion deferred. Cross-year relating-back, extreme household allocations, full couple assessment in years of divorce, separation and widowhood, and special tenancy combinations remain possible areas for future investigation, not implemented features or release commitments.
 
 </details>
 

@@ -1,7 +1,11 @@
 # 更新紀錄 / Changelog
 
-## 未發佈 / Unreleased
+## v1.0.0 · 2026-12-11
 
+首個正式版 / First stable release
+
+- 文件：頁尾同 README 版本改為 v1.0.0，README 刪走「測試版」字眼，但保留適用範圍同限制說明；README 記錄已喺微信內置瀏覽器手動試用。
+- Docs: the footer and README show v1.0.0, and the README drops the "beta" wording while keeping its scope and limitations; the README notes the calculator has been tried by hand in WeChat's in-app browser.
 - 修改：網址冇 `?lang=` 時一律以英文開啟，唔再讀取瀏覽器嘅語言設定（之前會按瀏覽器語言揀粵語、簡體或英文）。轉語言照舊一撳就得，`?lang=` 連結同分享連結不變；重新整理會返回英文，除非網址帶 `?lang=`。
 - Changed: without a `?lang=` link the page always opens in English and no longer reads the browser's language setting (it used to pick Cantonese, Simplified Chinese or English from it). The language switch, `?lang=` links and share links are unchanged; a reload returns to English unless the address has `?lang=`.
 - 新增：瀏覽器停用 JavaScript 時，頁面頂部用三種語言講明要開啟 JavaScript 先計到稅，唔會只係顯示一張冇反應嘅表格。
