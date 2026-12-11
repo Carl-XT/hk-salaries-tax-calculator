@@ -2,6 +2,12 @@
 
 ## 未發佈 / Unreleased
 
+- 新增：頁尾「分享計算器」掣，只分享官網網址同語言（`?lang=`），唔會帶任何已填資料；支援系統分享，否則複製網址。
+- Added: a "Share calculator" button in the footer. It shares only the site address and language (`?lang=`), never anything entered; it uses the system share sheet where available, otherwise copies the link.
+- 修正：緩繳提示加入稅務局例子嘅具體限期（第一期 2026 年 12 月 7 日；過咗仍可申請緩繳第二期，限期 2027 年 3 月 4 日），以稅單為準。限期集中喺 TAX RULES 嘅 `HOLDOVER_DUE`。
+- Fixed: the holdover hint gives the IRD example deadlines (first instalment 7 December 2026; after that, the second instalment can still be held over until 4 March 2027), subject to the user's own notice. The dates live in `HOLDOVER_DUE` in TAX RULES.
+- 無障礙：人數加減掣嘅讀屏標籤包括欄位名稱（例如「增加：仔女人數」），唔再只讀「−」「+」。
+- Accessibility: counter buttons name their field for screen readers (for example "Increase: Number of children") instead of just "−" and "+".
 - 修正：緩繳提示除咗符合稅務局九成測試，仲要預計稅款低過暫繳稅先出（例如 20 萬加到 20.5 萬唔會再提示）；結果面板入面嘅連結喺淺色模式睇得清；「自住比例」填 0 或超過 100 時顯示百分比提示。
 - Fixed: the holdover hint also requires the forecast tax to be below the provisional tax (a 200k to 205k raise no longer triggers it); links in the result panel are readable in light mode; the residence-share field gives a percentage message for 0 or over 100.
 - 文案：「兄弟姊妹或者傷殘」改為「我有供養兄弟姊妹，或者合資格攞傷殘津貼」，同其他兩項一樣用「我」做主語。
