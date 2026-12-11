@@ -32,6 +32,14 @@ for (const [query, expected] of [['en', 'en'], ['yue', 'zh-HK'], ['hans', 'zh-Ha
   page.window.close();
 }
 
+// With no ?lang= link the page opens in English whatever the browser's language, which it never reads.
+for (const [browser, expected] of [['zh-HK','en'],['zh-TW','en'],['zh-Hant','en'],['yue','en'],['zh-CN','en'],['zh','en'],['zh-Hans','en'],['en-US','en'],['ja-JP','en']]) {
+  const page = new JSDOM(html, {url: 'https://calculator.test/', runScripts: 'dangerously', pretendToBeVisual: true,
+    beforeParse: w => { Object.defineProperty(w.navigator, 'language', {value: browser}); Object.defineProperty(w.navigator, 'languages', {value: [browser]}); }});
+  check('Default language: browser ' + browser, 'Page startup', {lang: page.window.document.documentElement.lang}, {lang: expected});
+  page.window.close();
+}
+
 // ---------- IRD official examples, 2026-27 Budget (ird.gov.hk/eng/pdf/2026/example2627.pdf)
 const IRD='IRD 2026-27 Budget illustrative examples';
 check('IRD Ex.1  Mr Cheung, single, salary 380,000, provisional paid 10,000',IRD,
