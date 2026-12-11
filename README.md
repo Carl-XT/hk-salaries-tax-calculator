@@ -2,29 +2,25 @@
 
 Hong Kong Salaries Tax Calculator, Made Easy
 
-2020/21–2026/27 | Public Beta v0.9.0-beta · [MIT License](LICENSE)
+2020/21–2026/27 · Public Beta v0.9.0-beta · [MIT License](LICENSE)
 
-**直接使用： [粵語](https://hksalarytax.pages.dev/?lang=yue) · [簡體中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
+**直接使用：[粵語](https://hksalarytax.pages.dev/?lang=yue) · [簡體中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
 
-**[下載 HTML 離線版](https://hksalarytax.pages.dev/download)**（建議電腦使用；手機開啟本機 HTML 可能無法正常計算，建議使用線上版。）
+**[下載 HTML 離線版](https://hksalarytax.pages.dev/download)**（建議電腦使用） · [English README](#english)
 
-**離線版同樣不保存任何填寫資料：** 重新整理頁面，或關閉後重新開啟 HTML 檔案，所有先前填寫的資料及計算結果均會清空，並回到預設示例。自行匯出的 PDF／CSV 不受影響。
+**免費 · 開源 · 無廣告 · 毋須註冊 · 手機及電腦均可使用**
 
-**[私隱聲明及安全分析](#私隱聲明及安全分析)** · [Privacy & Security](#privacy-and-security) · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues) · [English README](#english)
+> **私隱優先 · Privacy first** — 稅務數字只在你的瀏覽器內計算，不主動上傳或保存。線上及離線版重新整理或正常關閉後重開，均會回到預設示例；自行匯出的 PDF／CSV 不受影響。
 
-免費 · 開源 · 無廣告 · 毋須註冊 · 手機及電腦均可使用
-
-> **私隱優先 · Privacy first** — 稅務數字只在你的瀏覽器內運算，不主動上傳、不保存填寫資料。可下載離線版，斷網使用。 [了解私隱設計](#私隱聲明及安全分析) · [Privacy & Security](#privacy-and-security)
+[私隱聲明及安全分析](#私隱聲明及安全分析) · [Privacy & Security](#privacy-and-security) · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues)
 
 ## 為甚麼做這個工具？
 
 大家好，我是 Carl，在香港從事審計工作，目前仍在考 HKICPA，並非稅務專家。
 
-一直覺得稅務局的薪俸稅計算器不太好用，介面也頗有千禧年互聯網的美感。原本只是想知道自己要交多少稅，結果還得先搞懂一堆免稅額、扣除項目和評稅方式。
+一直覺得稅務局的計算器不太好用（介面頗有千禧年互聯網的美感），於是借助 AI 做了一個自己也願意用的版本。
 
-所以索性借助 AI 做了一個自己也願意用的版本。
-
-除了算稅，我還想知道自己有哪些扣除可以申索、夫婦怎樣評稅比較慳稅（可惜我連女朋友都沒有😂），以及下一張稅單大概要交多少錢，免得收到稅單才發現沒有預留現金。
+除了算稅，我還想知道哪些項目可以扣稅、夫婦怎樣評稅比較慳稅（可惜我連女朋友都沒有😂），以及下一張稅單要預留多少錢。
 
 所有稅務數字都在自己的瀏覽器裏計算，不設收集稅務資料的後端（一來沒錢，二來不想碰大家的私隱）。
 
@@ -44,7 +40,18 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 支援粵語、簡體中文、英文，手機版及深色模式。複雜個案請先看看[適用範圍及限制](#已知問題及適用範圍)。
 
-[完整功能及支援的稅務情況](PROJECT_DETAILS.md#完整功能--full-features)
+<details>
+<summary>完整功能及支援的稅務情況</summary>
+
+- 支援 2020/21 至 2026/27 課稅年度，按各年度適用稅率、免稅額、扣除生效日期及寬減計算；全部年度集中在同一個選單，預設為 2026/27。
+- 只需輸入 4 月 1 日至翌年 3 月 31 日的全年總入息（包括多份工作、花紅等），支援強積金供款估算，以及僱主提供住所或合資格租金報銷的租值估算；可選填其他應評稅入息（例如已實現股份期權收益及合適的獨立董事袍金），不計入租值或自動 MPF 基數。
+- 家庭免稅額、年中婚姻變動的本人評稅及合資格年內結婚夫婦的全年入息比較（須確認實際合資格申索）、自動比較夫婦分開及合併評稅，並在支援範圍內尋找較省稅的合資格申索分配；傷殘父母身份不明確時，須先確認全年同住的傷殘人數。
+- 住宅租金（包括不重疊的多份租約分段、已核實扣除額及指定申索分配）、居所貸款利息（包括按本人／配偶直接輸入已核實扣除額）、自願醫保、TVC、合資格延期年金、慈善捐款、個人進修、工作開支、長者住宿照顧及合資格輔助生育服務開支等扣除。支援夫婦各自選擇額外住宅扣除、聯名自願醫保保費的法定份額，以及實際合資格租金的重新確認。
+- 就現行 2025/26 最終評稅及 2026/27 暫繳稅週期，估算下一張稅單及可能的退稅；支援獨立設定下一年度入息、免稅額及扣除，比較暫繳稅調整情境，並提供有條件的節稅建議。
+- 支援繁體粵語、簡體中文及英文介面，淺色及深色模式。
+- 匯出 PDF、CSV，或直接複製計算明細。
+
+</details>
 
 ## 使用方式
 
@@ -109,6 +116,9 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 計算器沒有跨工作階段的稅務紀錄、帳戶歷史或雲端同步功能，因此亦沒有可供維護者查閱或代為恢復的計算紀錄。若需要保存結果，請自行匯出並妥善保管。
 
+<details>
+<summary>詳細檢視：技術控制、仍然存在的風險、離線使用、自行驗證及漏洞回報（第 4–8 節）</summary>
+
 ### 4. 私隱及安全控制檢視
 
 以下是 2026 年 12 月 10 日對當時 main 分支的原始碼檢視，並非第三方安全審計。
@@ -152,10 +162,21 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 如發現疑似資料外傳或私隱漏洞，請以[電郵](mailto:carl.xutao@outlook.com)聯絡維護者，並提供不含真實個人資料的重現步驟。請勿公開敏感漏洞細節或其他人的資料。
 
+</details>
 
 ## 與稅務局官方計算器有甚麼不同？
 
-本項目着重使用體驗、即時計算、自動估算強積金、夫婦評稅比較、節稅提示及暫繳稅試算，而非取代[稅務局官方計算器](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)。[詳細比較](PROJECT_DETAILS.md#與稅務局官方計算器有甚麼不同)
+這不是要取代[稅務局官方計算器](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)，而是把稅務表格變成比較容易理解的填寫流程。官方工具仍是重要的核對依據，亦支援本項目尚未涵蓋的情況。
+
+| | 稅務局官方計算器 | 本項目 |
+| --- | --- | --- |
+| 填寫方式 | 按入息、扣除及免稅額的專業表格填寫 | 預設填全年總入息、按生活情況展開相關項目 |
+| 強積金 | 輸入符合資格的供款金額 | 自動估算，可按糧單修正 |
+| 結果 | 按表格提交計算 | 即時更新稅款、實際稅率、月均稅款及分項明細 |
+| 夫婦評稅 | 支援夫婦資料及評稅計算 | 自動比較分開及合併評稅；複雜分配可能是近似值 |
+| 稅務規劃 | 官方計算及適用的追溯評稅工具 | 暫繳稅、下年度情境試算及有條件的節稅提示 |
+| 使用體驗 | 傳統稅務表格 | 手機及桌面版、三語、深色模式、本機匯出 PDF/CSV |
+| 特殊情況與權威性 | 官方工具，包括部分本項目尚未支援的情況 | 非官方估算，不代替正式評稅或專業判斷 |
 
 ## 已知問題及適用範圍
 
@@ -221,13 +242,13 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 **Hong Kong Salaries Tax Calculator**
 
-Estimate your salaries tax and see how much to set aside for your next bill. Covers 2020/21 through 2026/27, with provisional tax planning for the current assessment cycle.
+Estimate your salaries tax, find potential deductions and plan for your next bill. Covers 2020/21–2026/27, with provisional tax planning for the current assessment cycle.
 
-**[Open calculator in English](https://hksalarytax.pages.dev/?lang=en)** · **[Privacy & Security](#privacy-and-security)**
+**[Open calculator in English](https://hksalarytax.pages.dev/?lang=en)** · **[Download offline HTML](https://hksalarytax.pages.dev/download)** (desktop recommended) · [Privacy & Security](#privacy-and-security)
 
-**[Download offline HTML](https://hksalarytax.pages.dev/download)** (Desktop recommended; local HTML may not work properly on mobile. Use the online version on mobile.)
+**Free · Open source · No ads · No account required**
 
-**The offline version also retains no entered data:** Refreshing the page or closing and reopening the HTML file clears all previous entries and calculation results and restores the sample defaults. Manually exported PDF/CSV files are unaffected.
+Your tax figures stay in your browser. Neither version saves your entries; refreshing or normally closing and reopening restores the sample defaults. Exported PDF/CSV files are unaffected.
 
 ![Example bill in HK dollars. Final tax of 21,160 less 10,000 already paid, plus provisional tax of 21,950, gives an estimated bill of 33,110.](docs/images/next-tax-bill.svg)
 
@@ -235,13 +256,13 @@ Estimate your salaries tax and see how much to set aside for your next bill. Cov
 
 ### Why did I make this?
 
-Hi, I'm Carl, an auditor in Hong Kong. I'm still working through my HKICPA exams and am not a tax specialist.
+Hi, I'm Carl, an auditor in Hong Kong, still working through my HKICPA exams and not a tax specialist.
 
-I just wanted to know how much tax I owed, but the official calculator wasn't particularly easy to use (the interface has a certain early-2000s internet charm). So I built a version I would actually want to use, with some help from AI.
+I found the official calculator difficult to use (the interface has a certain early-2000s internet charm), so I built one I would actually want to use, with some help from AI.
 
-Besides calculating tax, I wanted to see which deductions I might qualify for, whether couples could save tax by choosing a different assessment method (unfortunately, I don't even have a girlfriend 😂), and how much cash to set aside for the next bill.
+Besides calculating tax, I wanted to find potential deductions, see how married couples could save tax (unfortunately, I don't even have a girlfriend 😂), and know how much to set aside for the next bill.
 
-**Free, open source, ad-free, no account required.** The figures stay in your own browser, with no backend collecting tax data (partly because I have no budget for one, and partly because I'd rather not handle your private data).
+There is no backend collecting tax data (partly because I have no budget for one, and partly because I'd rather not handle your private data).
 
 ### What can it help you with?
 
@@ -256,13 +277,26 @@ Besides calculating tax, I wanted to see which deductions I might qualify for, w
 
 Cantonese, Simplified Chinese and English; phone and desktop layouts; light and dark modes.
 
-[Full feature list and supported tax scenarios](PROJECT_DETAILS.md#完整功能--full-features)
+<details>
+<summary>Full feature list and supported tax scenarios</summary>
+
+- Supports 2020/21 through 2026/27, applying year-specific allowances, deduction commencement dates, rates and reductions; one year selector, defaulting to 2026/27.
+- Annual income only (1 April to 31 March, including all jobs and bonuses), estimated mandatory MPF contributions, rental value estimates for employer-provided accommodation or qualifying rent reimbursement, and optional other assessable income (e.g. realised share option gains or qualifying independent director fees) excluded from rental value and automatic MPF.
+- Single and married taxpayers, individual computation for marital changes and full-year income comparison for eligible couples marrying during the year, with confirmed eligibility, family allowances, and automatic comparison of separate versus joint assessment and eligible claim allocations within the supported scope. Confirm the actual number of disabled parents living with you all year when their identity is ambiguous; complex household allocations may be approximate.
+- Domestic rent (including sequential tenancy segments, verified deduction inputs and agreed claimant allocation), home loan interest (including direct verified deductions for each spouse), VHIS (actual qualifying premiums, capped at HK$8,000 per insured person per year, subject to separate married-couple rules), TVC, qualifying deferred annuity premiums, charitable donations, self-education, employment expenses, elderly residential care and qualifying assisted reproductive service expenses. Supports individual additional housing deduction elections, statutory shares of jointly held VHIS policies, and reconfirmation of manually entered eligible rent.
+- For the current 2025/26 final assessment and 2026/27 provisional tax cycle, estimate the next bill and potential refunds; independent next-year income, allowance and deduction inputs for an adjusted provisional tax scenario, with conditional tax-saving tips.
+- Cantonese (Traditional Chinese), Simplified Chinese and English; light and dark themes; phone and desktop layouts.
+- Export to PDF or CSV (generated locally), or copy the computation details.
+
+The test suite checks published IRD examples and independently recalculates test cases. [CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml) · [Known limitations](#known-limitations-and-scope) · [Official references](#官方資料--official-references)
+
+</details>
 
 ### How to use
 
-[Open the calculator](https://hksalarytax.pages.dev/?lang=en), select the year of assessment, enter your total annual income before MPF (1 April to 31 March), and fill in applicable allowances and deductions. Export the results if you wish to keep them.
+[Open the calculator](https://hksalarytax.pages.dev/?lang=en), select the year of assessment, enter your total income for the year (1 April to 31 March), and tick the allowances and deductions that apply. Download a PDF or CSV to save your results. Alternatively, [download the offline HTML file](https://hksalarytax.pages.dev/download) and open it in a modern browser. The downloaded file is named `HK-Salaries-Tax-Calculator.html`. No Node.js, Python or server required. Device fonts are used; the calculator does not load third-party resources. The offline download and online calculator use the same HTML. After changes reach main, a [deployment check](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) compares the public page, download and repository content. Previously downloaded copies do not update automatically; download a fresh copy when needed.
 
-For offline use, download the HTML file and open it in a modern desktop browser. No installation is needed. Mobile file previews may not support calculations or exports; use the online version on mobile. Previously downloaded copies do not update automatically.
+> **Mobile note:** On iPhone/iPad and Android, we recommend opening the [online calculator](https://hksalarytax.pages.dev/?lang=en) directly in Safari or Chrome. Mobile file previews and in-app browsers may not fully execute JavaScript in local HTML files, which can prevent calculations or exports from working. For offline use, a modern desktop browser is recommended. Tax entries in the online version are likewise processed locally, without being actively uploaded or saved by the calculator.
 
 ### Privacy and security
 
@@ -315,6 +349,9 @@ Online hosting service
 
 The calculator has no cross-session tax history, account history or cloud synchronisation. The maintainer has no calculator history to retrieve or restore on your behalf. If you need a record, export it and store it securely yourself.
 
+<details>
+<summary>Details: technical review, residual risks, offline use, verifying it yourself and reporting (sections 4–8)</summary>
+
 #### 4. Technical privacy review
 
 Source-code review of the main branch on 10 December 2026; not an independent security audit.
@@ -358,10 +395,21 @@ As a maintenance principle, new features and third-party dependencies should be 
 
 To report a suspected privacy vulnerability, [email the maintainer](mailto:carl.xutao@outlook.com) with anonymised reproduction steps. Please do not publish sensitive vulnerability details or anyone's personal data.
 
+</details>
 
 ### Interface comparison
 
-The focus is ease of use, live calculations, estimated MPF, married-couple comparisons, tax-saving tips and provisional tax planning, not replacing the [official IRD calculator](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm). [Detailed comparison](PROJECT_DETAILS.md#interface-comparison)
+This project is meant to make tax rules easier to navigate, not to replace the [official IRD calculator](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm), which remains an important reference and supports some cases not covered here.
+
+| | Official IRD calculator | This project |
+| --- | --- | --- |
+| Inputs | Tax-form categories and fields | Annual income first; relevant sections expand on demand |
+| MPF | Enter eligible contributions | Estimate automatically; override from payslips |
+| Results | Submit form for computation | Live tax estimate, effective rate, monthly average and breakdown |
+| Married couples | Household inputs and assessment calculations | Compares separate and joint assessment; complex allocations may be approximate |
+| Planning | Official computation, including applicable relating-back tools | Provisional tax scenarios and conditional tax-saving tips |
+| Interface | Traditional tax form | Responsive layout, three languages, dark mode, local PDF/CSV exports |
+| Authority and special cases | Official tool, including some cases not supported here | Unofficial estimate, not a substitute for assessment or professional judgement |
 
 ### Known limitations and scope
 
@@ -427,7 +475,44 @@ Testing includes official worked examples, numerical benchmarks derived from HKI
 
 [最新 CI 紀錄 / CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml) · [發佈一致性檢查 / Deployment parity](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) · [更新紀錄 / Changelog](CHANGELOG.md) · [維護指南 / Maintenance guide](UPDATING.md) · [測試源碼 / Test suite](tests/)
 
-[歷史驗收紀錄及本機測試指令 / Historical test records and local test commands](PROJECT_DETAILS.md#測試與維護--testing--maintenance)
+<details>
+<summary>歷史驗收紀錄及本機測試指令 / Historical test records and local test commands</summary>
+
+測試腳本位於 [tests/](tests/)。歷史驗收包括 103 項回歸斷言及 2,000 次稅額比對（`1c620a8`）、1,000 次專項稅額比對及 2,450 項數值斷言（HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`），以及 1,000 次延伸案例比對及 23/23 變異偵測（HTML Git blob `2f1b0f57be74627492edd432d58f67e6fb509bcd`）。各次結果均為當時版本的驗收紀錄，詳見 [CHANGELOG.md](CHANGELOG.md) 及 [UPDATING.md](UPDATING.md)。
+
+Historical [test suite](tests/) results include 103 regression assertions and 2,000 tax comparisons (`1c620a8`), 1,000 specialised comparisons and 2,450 numerical assertions (HTML Git blob `15111afb090464545b9ed0f377ddab4a535d1b91`), and 1,000 extended comparisons with 23/23 detected mutations (HTML Git blob `2f1b0f57be74627492edd432d58f67e6fb509bcd`). These results apply to their recorded revisions; see the [changelog](CHANGELOG.md) and [maintenance guide](UPDATING.md).
+
+```sh
+npm ci --prefix tests
+python3 -m pip install --require-hashes -r tests/requirements.txt
+python3 -m playwright install chromium
+python3 tests/csp_hash.py
+node tests/regression-tests.js
+python3 tests/engine3.py 1000
+python3 tests/ui_scan.py
+python3 tests/edge_cases.py
+node tests/edge-cases.js
+python3 tests/edge_cases_extended.py
+python3 tests/mutation_check.py
+```
+
+介面及匯出測試亦需要 `pdfinfo`（poppler-utils）及適用的中日韓字型（CI 使用 fonts-noto-cjk）。
+
+UI and export testing also require `pdfinfo` (poppler-utils) and suitable CJK fonts (CI uses fonts-noto-cjk).
+
+目前測試目錄：保留 500 個專項案例；[延伸案例基準](tests/edge-cases.json) 移除 4 筆完全重複的輸入及預期答案，保留 496 種情境（兩年度共 992 次比對）。獨立引擎及變異測試共用同一 Node 執行器，介面、暫繳稅、停用欄位及匯出檢查合併至 `ui_scan.py`。歷史驗收紀錄仍按當時版本及案例數記載。
+
+All 500 specialised cases remain; the [extended frozen baseline](tests/edge-cases.json) removes four identical input/expected-result records, retaining 496 distinct cases (992 year-specific comparisons). The independent engine and mutation checks share one Node runner; UI, provisional-tax, inactive-input and export checks run through `ui_scan.py`. Historical results retain their original revisions and counts.
+
+已修正停用扣除項目後殘留錯誤輸入阻止匯出的問題；保留最後有效數值，摺疊但仍適用的欄位仍須通過驗證。HTML Git blob `d022d22f15a22d84cfaaab1547121da3d6115752` 的 Chromium 驗證：123/123 回歸斷言、兩套案例共 2,000/2,000 次稅額比對及 2,450/2,450 項專項斷言通過，並通過停用欄位及 PDF/CSV 下載測試。
+
+Fixed export blocking caused by invalid drafts in disabled fields. The last valid value is retained; collapsed but applicable inputs still require validation. Chromium verification of HTML Git blob `d022d22f15a22d84cfaaab1547121da3d6115752`: 123/123 regression assertions, 2,000/2,000 tax comparisons across both case suites, 2,450/2,450 specialised assertions, and inactive-field and PDF/CSV download checks passed.
+
+[Calculator CI](.github/workflows/ci.yml) 會在推送至 main、提出 PR 時執行測試；UI 掃描發現問題會以非零退出碼結束。main 已設強制 PR 及狀態檢查（`Tax calculator checks`），並限制強制推送、刪除及繞過；測試通過並不等同正式稅務或安全認證。
+
+[Calculator CI](.github/workflows/ci.yml) runs checks on pushes to main and pull requests; the UI scan exits nonzero when defects are reported. The main branch requires pull requests and the `Tax calculator checks` status check, and restricts force-pushes, deletion and bypass. Passing tests is not formal tax or security certification.
+
+</details>
 
 ## 官方資料 · Official references
 
