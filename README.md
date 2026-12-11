@@ -87,7 +87,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 本工具採用純前端、本機運算及資料最少化（data minimisation）的設計。你毋須註冊或登入，亦毋須提供姓名、身份證號碼、稅務編號、電郵地址或上傳稅單。你填寫的入息、強積金、婚姻及受養人資料、扣除、暫繳稅與計算結果，只用於目前頁面的計算及顯示。項目不設接收稅務資料的後端或資料庫，不會主動上傳這些資料，亦不會收集、出售或用作廣告及 AI 訓練。計算器原始碼不含廣告、分析追蹤或遙測程式。
 
-資料存在目前頁面的 JavaScript 記憶體及表格中，不會由計算器寫入瀏覽器永久儲存。按重設會清除目前的填寫資料並回到預設示例；正常重新整理或關閉後重新開啟亦由示例開始。語言及主題偏好不會寫入儲存空間（網址的 `lang` 參數只用於語言選擇）。網址沒有 `lang` 參數時，瀏覽器設為繁體中文或粵語會以粵語開啟，其他瀏覽器（包括簡體中文）以英文開啟。新版啟動時會嘗試清理同一來源內屬於本計算器的舊版儲存鍵，不會清除其他網站或無關的資料。
+資料存在目前頁面的 JavaScript 記憶體及表格中，不會由計算器寫入瀏覽器永久儲存。按重設會清除目前的填寫資料並回到預設示例；正常重新整理或關閉後重新開啟亦由示例開始。語言及主題偏好不會寫入儲存空間（網址的 `lang` 參數只用於語言選擇）。網址沒有 `lang` 參數時一律以英文開啟，計算器不會讀取瀏覽器的語言設定。新版啟動時會嘗試清理同一來源內屬於本計算器的舊版儲存鍵，不會清除其他網站或無關的資料。
 
 ### 2. 資料種類及用途
 
@@ -321,7 +321,7 @@ Tax inputs can reveal more than salary: household relationships, disability-rela
 
 **Your tax figures stay in your browser.** This calculator is designed for client-side computation and data minimisation. No account, name, HKID number, tax reference number, email address or tax bill upload is required. Income, MPF, marital and dependant information, deductions, provisional tax and results are used only to calculate and display your estimate in the current page. There is no backend or database collecting tax entries. The calculator does not actively upload, collect, sell or use them for advertising or AI training. Its source contains no advertising, analytics tracking or telemetry code.
 
-Entries are held in the current page's JavaScript memory and form fields. Reset returns the form to its sample defaults, as does a normal reload or reopening. Language and theme preferences are not written to storage (the `lang` URL parameter selects only a language). Without a `lang` parameter, browsers set to Traditional Chinese or Cantonese open in Cantonese, and all others, Simplified Chinese included, open in English. On startup, the calculator attempts to remove its own legacy storage keys on the same origin, leaving unrelated keys alone.
+Entries are held in the current page's JavaScript memory and form fields. Reset returns the form to its sample defaults, as does a normal reload or reopening. Language and theme preferences are not written to storage (the `lang` URL parameter selects only a language). Without a `lang` parameter the page always opens in English; the calculator does not read the browser's language setting. On startup, the calculator attempts to remove its own legacy storage keys on the same origin, leaving unrelated keys alone.
 
 #### 2. Data categories and purposes
 

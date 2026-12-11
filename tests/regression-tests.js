@@ -32,11 +32,10 @@ for (const [query, expected] of [['en', 'en'], ['yue', 'zh-HK'], ['hans', 'zh-Ha
   page.window.close();
 }
 
-// With no ?lang= link, Traditional Chinese browsers open in 粵語 and every other browser, Simplified included, in English.
-for (const [browser, expected] of [['zh-HK','zh-HK'],['zh-TW','zh-HK'],['zh-Hant','zh-HK'],['zh-Hant-HK','zh-HK'],['yue','zh-HK'],
-    ['zh-CN','en'],['zh','en'],['zh-Hans','en'],['zh-Hans-HK','en'],['zh-SG','en'],['en-HK','en'],['en-US','en'],['ja-JP','en']]) {
+// With no ?lang= link the page opens in English whatever the browser's language, which it never reads.
+for (const [browser, expected] of [['zh-HK','en'],['zh-TW','en'],['zh-Hant','en'],['yue','en'],['zh-CN','en'],['zh','en'],['zh-Hans','en'],['en-US','en'],['ja-JP','en']]) {
   const page = new JSDOM(html, {url: 'https://calculator.test/', runScripts: 'dangerously', pretendToBeVisual: true,
-    beforeParse: w => Object.defineProperty(w.navigator, 'language', {value: browser})});
+    beforeParse: w => { Object.defineProperty(w.navigator, 'language', {value: browser}); Object.defineProperty(w.navigator, 'languages', {value: [browser]}); }});
   check('Default language: browser ' + browser, 'Page startup', {lang: page.window.document.documentElement.lang}, {lang: expected});
   page.window.close();
 }

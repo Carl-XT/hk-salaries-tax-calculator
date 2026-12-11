@@ -2,8 +2,8 @@
 
 ## 未發佈 / Unreleased
 
-- 修改：網址冇 `?lang=` 時，瀏覽器設為簡體中文嘅用戶改為以英文開啟（之前會開簡體中文）；繁體中文或粵語瀏覽器照舊開粵語，其他照舊開英文。簡體中文仍然可以一撳切換，`?lang=hans` 連結不變。
-- Changed: without a `?lang=` link, browsers set to Simplified Chinese now open in English (previously Simplified Chinese); Traditional Chinese or Cantonese browsers still open in Cantonese and all others in English. Simplified Chinese is still one tap away, and `?lang=hans` links are unchanged.
+- 修改：網址冇 `?lang=` 時一律以英文開啟，唔再讀取瀏覽器嘅語言設定（之前會按瀏覽器語言揀粵語、簡體或英文）。轉語言照舊一撳就得，`?lang=` 連結同分享連結不變；重新整理會返回英文，除非網址帶 `?lang=`。
+- Changed: without a `?lang=` link the page always opens in English and no longer reads the browser's language setting (it used to pick Cantonese, Simplified Chinese or English from it). The language switch, `?lang=` links and share links are unchanged; a reload returns to English unless the address has `?lang=`.
 - 新增：瀏覽器停用 JavaScript 時，頁面頂部用三種語言講明要開啟 JavaScript 先計到稅，唔會只係顯示一張冇反應嘅表格。
 - Added: with JavaScript turned off, a notice at the top says in all three languages that JavaScript is needed to calculate, instead of a form that silently does nothing.
 - 修正：喺 Safari（iPhone、Mac）填完一格之後直接撳掣（例如「改返自動估算」），有時要撳兩次先有反應。原因係離開欄位時頁面重寫咗掣上嘅文字，Safari 就取消咗嗰次點擊；而家只會喺文字真係改變時先重寫。WebKit 測試發現，加咗回歸測試把關。
