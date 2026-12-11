@@ -34,6 +34,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 我今年要交多少稅？ | 輸入收入，即時查看稅款、實際稅率、月均稅款、多賺 1 萬要多交多少稅和計算明細；強積金也可以自動估算。 |
 | 我還有甚麼可以扣稅？ | 按你填寫的情況提示可能適用的扣除及估算慳稅金額，例如租金、自願醫保、TVC 和進修開支。 |
 | 結婚後怎樣評稅比較划算？ | 比較夫婦分開及合併評稅，在支援範圍內比較合資格申索方案。 |
+| 稅局是不是收多了？ | 把評稅通知書上的稅款（可加暫繳稅）填入「對照稅單」，與你填寫的資料比較，列出可能沒有批的免稅額或扣除、反推應課稅入息實額，並提示反對期限。 |
 | 下一張稅單要預留多少錢？ | 用最終稅減去已繳暫繳稅，再加上新一年度暫繳稅，也可以試算收入變動。 |
 | 可以查以前的稅嗎？ | 支援 2020/21 至 2026/27 課稅年度。 |
 | 算完可以留底嗎？ | 可以下載 PDF、CSV，或者複製計算明細。 |
@@ -175,7 +176,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 強積金 | 輸入符合資格的供款金額 | 自動估算，可按糧單修正 |
 | 結果 | 按表格提交計算 | 即時更新稅款、實際稅率、月均稅款、多賺 1 萬要多交多少稅及分項明細 |
 | 夫婦評稅 | 支援夫婦資料及評稅計算 | 自動比較分開及合併評稅；複雜分配可能是近似值 |
-| 稅務規劃 | 官方計算及適用的追溯評稅工具 | 暫繳稅、下年度情境試算及有條件的節稅提示 |
+| 稅務規劃 | 官方計算及適用的追溯評稅工具 | 暫繳稅、下年度情境試算、有條件的節稅提示及對照稅單 |
 | 使用體驗 | 傳統稅務表格 | 手機及桌面版、三語、深色模式、本機匯出 PDF/CSV |
 | 特殊情況與權威性 | 官方工具，包括部分本項目尚未支援的情況 | 非官方估算，不代替正式評稅或專業判斷 |
 
@@ -273,6 +274,7 @@ There is no backend collecting tax data (partly because I have no budget for one
 | How much tax do I owe? | Enter your income and see a live estimate, effective tax rate, monthly average, breakdown and estimated MPF. |
 | Am I missing any deductions? | See conditional tips and estimated savings for potentially applicable deductions. |
 | How should married couples be assessed? | Compare separate and joint assessment and eligible claim allocations within the supported scope. |
+| Did the IRD charge me too much? | Enter the tax on your notice of assessment (and optionally the provisional tax) under "Check your tax notice" to compare it with your entries: it lists allowances or deductions that may not have been granted, works back to net chargeable income and gives the objection deadline. |
 | How much should I set aside for my next bill? | Estimate final tax, provisional tax and the impact of a change in next-year income. |
 | Can I check earlier years? | Calculate salaries tax from 2020/21 through 2026/27. |
 | Can I keep the result? | Export PDF or CSV, or copy the computation. |
