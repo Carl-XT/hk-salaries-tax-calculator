@@ -10,8 +10,8 @@
 - Maintenance: years in page text (including the bill and Budget months) now follow `FINAL`/`PROV` in TAX RULES; deduction caps can be set per year (`cap`) so a change no longer alters past years; each year states its four feature flags. Display and results are unchanged, and tests guard all three.
 - 維護：程式碼入面嘅三語字典改為每個鍵一行，改一句譯文嘅 diff 清楚好多；`shareSync`（業權份額欄嘅顯示同檢查）由稅務計算部分搬去輸入處理部分。計算結果同頁面文字不變。
 - Maintenance: the three-language dictionaries in the script now put one key per line, so a wording change shows as a one-line diff; `shareSync` (showing and checking the ownership-share boxes) moved from the tax engine section to input handling. Results and page text are unchanged.
-- 測試：`edge_cases.py` 改經 Node（jsdom）執行，唔再需要瀏覽器；獨立引擎、延伸案例同變異測試用晒 CPU 核心並行；變異測試由 23 個增至 31 個（加 2026/27 免稅額、標準稅率同合併評稅邏輯）；CI 分成數值同瀏覽器兩個並行工作，總時間大約減半；頁面指令碼出錯時數值測試會即刻失敗。
-- Tests: `edge_cases.py` runs through Node (jsdom) and no longer needs a browser; the independent engine, extended cases and mutation check use all CPU cores; the mutation check plants 31 bugs instead of 23 (adding 2026/27 allowances, the standard rate and joint assessment logic); CI runs numerical and browser checks as two parallel jobs, roughly halving the time; a page script error now fails the numerical checks at once.
+- 測試：`edge_cases.py` 改經 Node（jsdom）執行，唔再需要瀏覽器；獨立引擎、延伸案例同變異測試用晒 CPU 核心並行；變異測試由 23 個增至 31 個（加 2026/27 免稅額、標準稅率同合併評稅邏輯）；CI 分成數值同瀏覽器兩個並行工作，由大約 3.5 分鐘減至大約 2 分鐘；頁面指令碼出錯時數值測試會即刻失敗。
+- Tests: `edge_cases.py` runs through Node (jsdom) and no longer needs a browser; the independent engine, extended cases and mutation check use all CPU cores; the mutation check plants 31 bugs instead of 23 (adding 2026/27 allowances, the standard rate and joint assessment logic); CI runs numerical and browser checks as two parallel jobs, cutting a run from about 3.5 to about 2 minutes; a page script error now fails the numerical checks at once.
 - 文件：新增 `SECURITY.md`，漏洞請經 GitHub 私密漏洞回報；README 嘅安全回報段落加上呢個途徑。
 - Docs: added `SECURITY.md`, asking for vulnerabilities to be sent through GitHub private vulnerability reporting; the README security paragraphs mention it too.
 - 無障礙：人數加減掣嘅讀屏標籤包括欄位名稱（例如「增加：仔女人數」），唔再只讀「−」「+」。
