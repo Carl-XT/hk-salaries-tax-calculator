@@ -6,6 +6,8 @@
 - Added: a "Share calculator" button in the footer. It shares only the site address and language (`?lang=`), never anything entered; it uses the system share sheet where available, otherwise copies the link.
 - 修正：緩繳提示加入稅務局例子嘅具體限期（第一期 2026 年 12 月 7 日；過咗仍可申請緩繳第二期，限期 2027 年 3 月 4 日），以稅單為準。限期集中喺 TAX RULES 嘅 `HOLDOVER_DUE`。
 - Fixed: the holdover hint gives the IRD example deadlines (first instalment 7 December 2026; after that, the second instalment can still be held over until 4 March 2027), subject to the user's own notice. The dates live in `HOLDOVER_DUE` in TAX RULES.
+- 維護：頁面文字嘅年度（包括稅單同預算案月份）改為跟 TAX RULES 嘅 `FINAL`／`PROV` 自動更新；扣除上限可以按年度設定（`cap`），唔會再一改就連舊年度一齊改；每個年度要寫明四個功能開關。顯示同計算結果不變，有測試把關。
+- Maintenance: years in page text (including the bill and Budget months) now follow `FINAL`/`PROV` in TAX RULES; deduction caps can be set per year (`cap`) so a change no longer alters past years; each year states its four feature flags. Display and results are unchanged, and tests guard all three.
 - 無障礙：人數加減掣嘅讀屏標籤包括欄位名稱（例如「增加：仔女人數」），唔再只讀「−」「+」。
 - Accessibility: counter buttons name their field for screen readers (for example "Increase: Number of children") instead of just "−" and "+".
 - 修正：緩繳提示除咗符合稅務局九成測試，仲要預計稅款低過暫繳稅先出（例如 20 萬加到 20.5 萬唔會再提示）；結果面板入面嘅連結喺淺色模式睇得清；「自住比例」填 0 或超過 100 時顯示百分比提示。
