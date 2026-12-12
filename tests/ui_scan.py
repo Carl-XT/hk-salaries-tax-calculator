@@ -65,6 +65,21 @@ async def first_use(b):
         assert await pg.locator('#incHelp, #inc_m, #inc_n, #inc_b').count() == 0
         assert await pg.locator('#mSeg button').all_text_contents() == ['Single', 'Married']
         assert await pg.evaluate("Math.abs(document.querySelector('#mSeg button:first-child').getBoundingClientRect().top-document.querySelector('#mSeg button:last-child').getBoundingClientRect().top)<1")
+        await pg.click('#mSeg [data-v="married"]')
+        await pg.fill('#inc_y_s', '25000*12')
+        await pg.locator('#inc_y_s').blur()
+        assert await pg.input_value('#inc_y') == ''
+        assert await pg.text_content('#rBig') == 'HK$ 0'
+        assert not await pg.is_visible('#rSample')
+        await pg.click('#reset')
+        assert await pg.is_visible('#rSample')
+        await pg.fill('#inc_y', '30,000 5,000+0')
+        await pg.locator('#inc_y').blur()
+        assert await pg.get_attribute('#inc_y', 'aria-invalid') == 'true'
+        assert await pg.is_disabled('#pdf')
+        await pg.fill('#inc_y', '390005.50')
+        assert await pg.text_content('#rBig') == 'HK$ 20,590'
+        assert await pg.is_enabled('#pdf')
         await pg.fill('#inc_y', '-5')
         error_id = await pg.get_attribute('#inc_y', 'aria-describedby')
         assert await pg.is_visible('#' + error_id) and 'positive' in await pg.text_content('#' + error_id)

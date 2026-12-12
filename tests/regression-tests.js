@@ -415,6 +415,42 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
 }
 
 
+// Income entry must never silently mix the demo salary into a real household.
+{
+  const enter=(id,v)=>{const el=$(id);el.value=v;fire(el,'input');fire(el,'blur');};
+  const tax=()=>$('rBig').textContent.replace(/[^\d]/g,'');
+  for(const [id,v] of [['inc_other','10000'],['inc_y_s','25000*12'],['inc_other_s','10000']]){
+    $('reset').click();
+    if(id.endsWith('_s'))doc.querySelector('#mSeg [data-v="married"]').click();
+    enter(id,v);
+    check('First real entry replaces example: '+id,'UI and report',
+      {own:$('inc_y').value,tax:tax(),sample:w.hkSheet.sheet().notes.includes('Sample figures'),blocked:$('pdf').disabled},
+      {own:'',tax:'0',sample:false,blocked:false});
+  }
+  $('reset').click();
+  enter('inc_y','390000');enter('inc_other','10000');
+  check('Explicit salary equal to demo survives other income','UI',{salary:$('inc_y').value,tax:tax()},{salary:'390,000',tax:'22290'});
+  for(const v of ['30,000 5,000+0','30000,50*12','1,,2+3','1$2+3','12,34','100,','30 000+1']){
+    const before=tax();
+    enter('inc_y',v);
+    check('Ambiguous income blocked on blur: '+v,'UI',
+      {invalid:$('inc_y').getAttribute('aria-invalid'),held:before===tax(),blocked:['pdf','csv','copy'].every(id=>$(id).disabled)},
+      {invalid:'true',held:true,blocked:true});
+  }
+  enter('inc_y',' ( HK$ 30,000 + $5,000 ) × 12 ');
+  check('Valid grouped expression recovers','UI',{salary:$('inc_y').value,blocked:$('pdf').disabled},{salary:'420,000',blocked:false});
+  $('reset').click();
+  for(const [salary,other] of [['390005.50','0'],['390000','5.50'],['390005.999','0']]){
+    const r=compute('2026/27',{incMode:'y',mar:'single',inc_y:salary,inc_other:other});
+    check('Omit income cents '+salary+' + '+other,'BIR60',{income:r.inc,tax:r.tax},{income:390005,tax:20590});
+  }
+  enter('inc_y','0.29*100');
+  check('Floating point error does not drop a whole dollar','UI',{salary:$('inc_y').value},{salary:'29'});
+  enter('inc_y','390004.75+0.75');
+  check('Drop cents after completing the sum','UI',{salary:$('inc_y').value,tax:tax()},{salary:'390,005',tax:'20590'});
+  $('reset').click();
+}
+
  // ---------- HKICPA Module 14: independently published historical exam answer benchmarks.
  // Historical rules are now part of the public calculator; test the production rule table directly.
  // Input amounts are paraphrased numerical fixtures, not reproduced examination papers.

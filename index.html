@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FaaHzdk0qdJgdQqIPK74alU5T07r7myE6BLUeqcAOhY='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DS0topPLgyiXH4dXkDyfxcqyrLb8U583Py7VxXds0pw='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hong Kong Salaries Tax Calculator, Made Easy</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#1d3461">
@@ -1951,9 +1951,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   // s.12(1) deductions (outgoings, self-education, MPF) come off this person's own income and stop at zero;
   // concessionary deductions are not floored here, so joint assessment can set them against the couple's total.
   // Every job of one person ('' = you, '_s' = spouse): the main job plus any extra jobs in st.jobs.
+  // BIR60: omit cents per income field after evaluating any sum, for both spouses.
   function jobsOf(st, x) {
     if (st.incMode === 'y') {
-      const y = Math.max(0, Math.round(num(st, 'inc_y' + x))), m = Math.floor(y / 12);
+      const y = Math.max(0, Math.floor(num(st, 'inc_y' + x))), m = Math.floor(y / 12);
       return [{ m, n: 12, b: y - 12 * m, h: (st.hb || {})['0' + x] || {} }];
     }
     return monthlyJobs(st, x);
@@ -1988,7 +1989,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const ON = k => !!st['on_' + k],
       g = k => num(st, k + x),
       J = jobsOf(st, x),
-      cash = J.reduce((t, j) => t + j.m * j.n + j.b, 0), rv = J.reduce((t,j)=>t+rentalValue(j,ON('exp')?g('d_exp'):0),0), other=g('inc_other'), inc=cash+rv+other;
+      cash = J.reduce((t, j) => t + j.m * j.n + j.b, 0), rv = J.reduce((t,j)=>t+rentalValue(j,ON('exp')?g('d_exp'):0),0), other=Math.floor(g('inc_other')), inc=cash+rv+other;
     // MPF is worked out for each job separately; the deduction cap (18,000) applies to the total below.
     const mpfA = st.incMode === 'y' && st['monthlyMpf'+x] != null ? st['monthlyMpf'+x] : J.reduce((t, j) => t + autoMpf(j.m, j.n, j.b), 0),
       mpf = st['mpfMan' + x] ? g('d_mpf') : mpfA;
@@ -2948,8 +2949,18 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const spouseRate = r.pp.useStd ? l.std : l.prog;
     return [l.sep, tx('colYou') + ' · ' + rate, tx('colSp') + ' · ' + spouseRate].join(' / ');
   }
+  // Replace only the untouched example. A user may genuinely earn exactly 390,000.
+  function acceptInput(k, value) {
+    const touched = S.touched || (S.touched = {});
+    if (/^inc_(other(_s)?|y_s)$/.test(k) && value !== '' && !touched.inc_y && S.inc_y === DEF.inc_y) {
+      S.inc_y = '';
+      if (!BAD.has($('inc_y')) && !PEND.has($('inc_y'))) $('inc_y').value = '';
+    }
+    S[k] = value;
+    touched[k] = 1;
+  }
   function incomeEntered(st) {
-    return Object.keys(st.touched || {}).some(k => /^inc_(y|other)(_s)?$/.test(k) && (!k.endsWith('_s') || st.mar==='married'));
+    return !!st.touched?.inc_y || st.inc_y !== DEF.inc_y;
   }
   // Safari (WebKit) drops a click when the text under the pointer is replaced between press and release,
   // and leaving a field re-renders before the release. Writing only what changed keeps those nodes in place.
@@ -3002,7 +3013,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     document.body.classList.toggle('stale', bad.length > 0 || pend.length > 0 || !!r.careOmitted || !!r.careAmbiguous || !!r.careLimit || !!r.home?.rent?.needsConfirmation||!!r.home?.hli?.needsConfirmation || !!r._bill?.invalid || !!r._bill?.forecast?.invalid);
     if (bad.length) $('rSub').textContent = bad.every(e => e.id.startsWith('h_share')) ? $('shareError').textContent : l.badIn;
     for (const e of bad) for (let d = e.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
-    if (pend.length && !bad.length) $('rSub').textContent = ({yue: '算式未打完，打完先會更新結果。', hans: '算式未完成，完成后才会更新结果。', en: 'Finish the sum to update the result.'})[S.lang];
+    if (pend.length && !bad.length) $('rSub').textContent = ({yue: '金額或算式未打完，打完先會更新結果。', hans: '金额或算式未完成，完成后才会更新结果。', en: 'Finish the amount or sum to update the result.'})[S.lang];
     for(const id of ['pdf','csv','copy']) $(id).disabled=bad.length>0||pend.length>0||!!r.careOmitted||!!r.careAmbiguous||!!r.careLimit||!!r.home?.rent?.needsConfirmation||!!r.home?.hli?.needsConfirmation||!!r._bill?.invalid || !!r._bill?.forecast?.invalid;
     if(r._bill?.invalid || r._bill?.forecast?.invalid) $('rSub').textContent += ' '+ft().invalid;
     if(r.careOmitted) $('rSub').textContent+=' '+careNote.omit;
@@ -3728,20 +3739,38 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   // read as 12 or 0. Leaving the field rewrites it in standard form (fIn), so the figure used is always shown.
   const okNum = v => { const t = norm(v).trim(); return t === '' || (/^(?:hk\$|\$)?\s*(?:\d[\d,]*(?:\.\d*)?|\.\d+)$/i.test(t) && !/,,|,\./.test(t)); };
   // Income fields accept a simple sum such as 35000*13 or 30000*12+50000. Parsed by hand: no eval.
+  // Match one operand at a time. Never join adjacent numbers by stripping separators.
+  const incomeNumber = /^(?:hk\$|\$)?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)\s*/i;
+  const validIncome = v => {
+    const t = norm(v).trim();
+    return !t || incomeNumber.exec(t)?.[0] === t;
+  };
   const EXPR = ['inc_y', 'inc_y_s'];
   const isExpr = v => /[+\-*/×÷()]|\d\s*x/i.test(norm(v));
-  function calc(v) { const r = calcRaw(v); return r <= 1e12 ? r : NaN; }
+  function calc(v) {
+    const r = calcRaw(v);
+    // Correct binary arithmetic just below a whole dollar (e.g. 0.29 * 100).
+    const nearest = Math.round(r);
+    const amount = Math.abs(nearest - r) <= Number.EPSILON * r ? nearest : r;
+    return amount <= 1e12 ? Math.floor(amount) : NaN;
+  }
   function calcRaw(v) {
-    const t = norm(v).replace(/hk\$|\$|,|\s/gi, '').replace(/[×xX]/g, '*').replace(/÷/g, '/');
+    const t = norm(v).replace(/[×xX]/g, '*').replace(/÷/g, '/');
     // Bounded: at most 200 characters and 20 levels of brackets, so a pasted string cannot exhaust the stack.
-    if (t.length > 200 || !/^[\d.+\-*/()]+$/.test(t)) return NaN;
+    if (t.length > 200) return NaN;
     let i = 0, depth = 0;
-    const num = () => { const m = /^\d+(?:\.\d+)?|^\.\d+/.exec(t.slice(i)); if (!m) return NaN; i += m[0].length; return +m[0]; };
-    const atom = () => { if (t[i] === '(') { if (++depth > 20) return NaN; i++; const x = sum(); if (t[i] !== ')') return NaN; i++; depth--; return x; } return num(); };
+    const num = () => {
+      const m = incomeNumber.exec(t.slice(i));
+      if (!m) return NaN;
+      i += m[0].length;
+      return Number(m[1].replace(/,/g, ''));
+    };
+    const space = () => { while (i < t.length && /\s/.test(t[i])) i++; };
+    const atom = () => { space(); if (t[i] === '(') { if (++depth > 20) return NaN; i++; const x = sum(); if (t[i] !== ')') return NaN; i++; depth--; space(); return x; } return num(); };
     const prod = () => { let x = atom(); while (t[i] === '*' || t[i] === '/') { const o = t[i++], y = atom(); x = o === '*' ? x * y : x / y; } return x; };
     const sum = () => { let x = prod(); while (t[i] === '+' || t[i] === '-') { const o = t[i++], y = prod(); x = o === '+' ? x + y : x - y; } return x; };
     const r = sum();
-    return i === t.length && Number.isFinite(r) && r >= 0 ? Math.round(r * 100) / 100 : NaN;
+    return i === t.length && Number.isFinite(r) && r >= 0 ? r : NaN;
   }
   const BAD = new Set();
   // Sums still being typed: not an error yet, but the shown result is not for this input.
@@ -3813,7 +3842,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   }
   const flag = el => {
     const parsed=Number(norm(el.value).replace(/[^\d.]/g,''));
-    const bad = !okNum(el.value) || !Number.isFinite(parsed) || parsed>1e12 || (el.id==='h_res' && norm(el.value).trim()!=='' && (parsed<=0 || parsed>100));
+    const bad = !(el.id.startsWith('inc_') ? validIncome(el.value) : okNum(el.value)) || !Number.isFinite(parsed) || parsed>1e12 || (el.id==='h_res' && norm(el.value).trim()!=='' && (parsed<=0 || parsed>100));
     const m = el.closest('.money');
     if (m) m.classList.toggle('bad', bad);
     el.setAttribute('aria-invalid', String(bad));
@@ -3830,8 +3859,17 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
           unfinished = /[+\-*/×÷x(]\s*$/i.test(t) || (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length;
         if (!Number.isFinite(r) && !unfinished) { flag(el); render(); return; }
         { const m = el.closest('.money'); if (m) m.classList.remove('bad'); el.setAttribute('aria-invalid', 'false'); BAD.delete(el); }
-        if (Number.isFinite(r)) { PEND.delete(el); S[k] = String(r); (S.touched = S.touched || {})[k] = 1; run(); }
+        if (Number.isFinite(r)) { PEND.delete(el); acceptInput(k, String(r)); run(); }
         else { PEND.add(el); render(); }
+        return;
+      }
+      // An incomplete thousands group may still be in progress. Hold the previous result until valid.
+      if (k.startsWith('inc_') && !validIncome(el.value) && /^(?:hk\$|\$)?\s*\d{1,3}(?:,\d{3})*,\d{0,2}$/i.test(norm(el.value).trim())) {
+        PEND.add(el);
+        BAD.delete(el);
+        el.closest('.money').classList.remove('bad');
+        el.setAttribute('aria-invalid', 'false');
+        render();
         return;
       }
       PEND.delete(el);
@@ -3839,7 +3877,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         render();
         return;
       }
-      S[k] = norm(el.value).replace(/[^\d.]/g, '');
+      acceptInput(k, norm(el.value).replace(/[^\d.]/g, ''));
       // Month fields are capped at 12; the residence share keeps its own 0-100 validation in flag().
       if (RAW.includes(k) && k !== 'h_res' && S[k] !== '') {
         const max = k === 'monthsEligible' ? Math.min(months(S,'h_m'), 12 - housingMonths(S)) : 12;
@@ -3848,12 +3886,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       }
       if(k==='rentEligible') S.rentConfirmedContext=rentContext(S);
       if (k === 'd_mpf') S.mpfMan = true;
-      (S.touched = S.touched || {})[k] = 1;
       if (k === 'd_mpf_s') S.mpfMan_s = true;
       run();
     });
     el.addEventListener('blur', () => {
-      PEND.delete(el);
+      if (PEND.delete(el)) flag(el);
       if (EXPR.includes(k) && isExpr(el.value) && !Number.isFinite(calc(el.value))) flag(el);
       sync();
       render();
