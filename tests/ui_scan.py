@@ -202,6 +202,32 @@ async def mobile_breakdown(b):
     finally:
         await ctx.close()
 
+async def motion_preferences(b):
+    ctx, pg, errs = await new_page(b, 393, load=False)
+    try:
+        if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
+        else: await pg.goto(URL)
+        for motion in ('no-preference', 'reduce'):
+            await pg.emulate_media(reduced_motion=motion)
+            await pg.evaluate("document.querySelector('#det').open = true")
+            await next_frame(pg)
+            enabled = motion == 'no-preference'
+            assert await pg.locator('#rTab').evaluate("el => getComputedStyle(el).animationName") == ('showDetail' if enabled else 'none')
+            assert await pg.locator('#rBar i').first.evaluate("el => parseFloat(getComputedStyle(el).transitionDuration) > 0") == enabled
+            # Width transitions require persistent bars. The displayed tax must still update synchronously.
+            result = await pg.evaluate("""() => {
+                const first = document.querySelector('#rBar i'), income = document.querySelector('#inc_y');
+                income.value = '400000';
+                income.dispatchEvent(new Event('input', {bubbles: true}));
+                return [first === document.querySelector('#rBar i'), document.querySelector('#rBig').textContent];
+            }""")
+            assert result == [True, 'HK$ 22,290'], result
+            await pg.evaluate("document.querySelector('#det').open = false")
+            await pg.fill('#inc_y', '390000')
+        assert not errs, errs
+    finally:
+        await ctx.close()
+
 async def layout_matrix(b):
     print('== Layout: 3 languages x light/dark x 4 widths, everything open')
     for lg in ['yue', 'hans', 'en']:
@@ -698,6 +724,7 @@ async def main():
         await hidden_respected(b)
         await mobile_canvas(b)
         await mobile_breakdown(b)
+        await motion_preferences(b)
         if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b)
         else: print('(layout matrix skipped)')
         await controls(b); await edge_inputs(b)
