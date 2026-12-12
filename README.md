@@ -134,7 +134,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 開發及供應鏈 | 測試依賴透過 npm lockfile 及 Python 雜湊鎖定；GitHub Actions 固定至 commit SHA，工作流程只授予 `contents: read`。Dependabot 設定停用常規版本升級，保留安全更新（須啟用倉庫的安全更新設定）。這些依賴只供開發及測試，並未載入計算器頁面。 |
 | 匯出及剪貼簿 | PDF、CSV 由瀏覽器本機生成，下載使用 Blob URL；複製功能按使用者操作寫入裝置剪貼簿，不會向項目伺服器提交計算結果。 |
 | 分享計算器 | 只分享官網網址及語言設定（`?lang=`），不包含任何已填寫的收入、家庭或稅務資料。 |
-| 可核查測試 | [tests/ui_scan.py](tests/ui_scan.py) 的 `privacy_session` 測試涵蓋清理舊鍵、保留無關鍵、偵測 Storage 寫入、檢查請求來源及重新整理／關閉重開。該測試的請求檢查容許同源請求，並非全面的資料外傳測試。可查閱 [CI 紀錄](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml)。 |
+| 可核查測試 | 每次修改都由 CI 自動執行，未通過不能合併入 main（main 即線上版本）。[tests/privacy_static.py](tests/privacy_static.py) 檢查 HTML 及 [_headers](_headers) 的 CSP 逐項維持上述限制（不容許任何外部網址、`unsafe-eval` 或 `blob:`），頁面沒有會自動載入的外部指令碼、樣式、圖片、字型或框架，指令碼亦沒有使用網絡請求、Cookie、IndexedDB、Cache Storage 或寫入 Web Storage 的介面。[tests/ui_scan.py](tests/ui_scan.py) 的 `privacy_session` 在 Chromium 及 WebKit 以線上相同的回應標頭載入頁面，填寫資料、匯出 PDF／CSV 及複製後確認：只有同源（及本機 `data:`／`blob:`）請求、請求網址及頁面網址不含填寫數字或稅款、沒有 CSP 違規、Storage 沒有寫入、沒有 Cookie／IndexedDB／Cache Storage／Service Worker，並涵蓋清理舊鍵、保留無關鍵及重新整理／關閉重開。這些測試只證明頁面本身不外傳資料；載入網頁時託管商仍會收到該次請求及 IP 位址（見第 5 節），測試亦不是全面的安全審計。可查閱 [CI 紀錄](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml)。 |
 
 ### 5. 仍然存在的私隱風險
 
@@ -156,11 +156,11 @@ Hong Kong Salaries Tax Calculator, Made Easy
 3. 重新整理、重設或關閉後重新開啟，確認不會恢復先前填寫的測試數字。
 4. 下載離線版，斷開網絡後測試計算及匯出。使用虛構資料驗證，以免在開發者工具或截圖中留下敏感內容。
 
-亦可直接查閱 [HTML 原始碼](index.html)、[安全回應標頭設定](_headers)、[私隱測試](tests/ui_scan.py)及 [提交紀錄](https://github.com/Carl-XT/hk-salaries-tax-calculator/commits/main/)。
+亦可直接查閱 [HTML 原始碼](index.html)、[安全回應標頭設定](_headers)、[私隱測試](tests/ui_scan.py)（及 [靜態檢查](tests/privacy_static.py)）及 [提交紀錄](https://github.com/Carl-XT/hk-salaries-tax-calculator/commits/main/)。
 
 ### 8. 私隱維護及漏洞回報
 
-維護原則：日後新增功能或第三方依賴時，應重新評估資料流向、儲存、網絡連線及匯出風險；如私隱行為有實質改變，應同步更新本聲明及相關測試。上述原則屬項目維護方向，並非獨立合規認證。
+維護原則：日後新增功能或第三方依賴時，應重新評估資料流向、儲存、網絡連線及匯出風險；如私隱行為有實質改變，應同步更新本聲明及相關測試。測試、範例、截圖及問題回報一律使用虛構數字；開發時（包括使用 AI 工具）不提交真實稅單或個人資料。上述原則屬項目維護方向，並非獨立合規認證。
 
 如發現疑似資料外傳或私隱漏洞，請使用 GitHub [私密漏洞回報](https://github.com/Carl-XT/hk-salaries-tax-calculator/security/advisories/new)（詳見 [SECURITY.md](SECURITY.md)），或以[電郵](mailto:carl.xutao@outlook.com)聯絡維護者，並提供不含真實個人資料的重現步驟。請勿公開敏感漏洞細節或其他人的資料。
 
@@ -370,7 +370,7 @@ Source-code review of the main branch on 10 December 2026; not an independent se
 | Development and supply chain | Test dependencies are locked using the npm lockfile and hash-pinned Python requirements. GitHub Actions are pinned to commit SHAs, and workflows use `contents: read`. Dependabot is configured to disable routine version bumps while retaining security updates (subject to the repository security-update setting). These dependencies are for development and testing only; the calculator page does not load them. |
 | Exports and clipboard | PDF and CSV are generated locally and downloaded via Blob URLs. Copying writes to the device clipboard on user action; calculation results are not submitted to a project server. |
 | Share calculator | Shares only the site address and language setting (`?lang=`); no income, family or tax figures entered are included. |
-| Inspectable tests | The `privacy_session` test in [tests/ui_scan.py](tests/ui_scan.py) covers legacy-key removal, preservation of unrelated keys, Storage writes, request origins, reload and close/reopen. Its network assertion permits same-origin requests and is not a comprehensive exfiltration test. See [CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml). |
+| Inspectable tests | CI runs these on every change, and a change cannot be merged into main (which is the live site) unless they pass. [tests/privacy_static.py](tests/privacy_static.py) checks that the CSP in the HTML and in [_headers](_headers) keeps every restriction above (no external address, `unsafe-eval` or `blob:` allowed), that the page has no external script, stylesheet, image, font or frame that would load by itself, and that the script uses no network request, cookie, IndexedDB, Cache Storage or Web Storage write API. The `privacy_session` test in [tests/ui_scan.py](tests/ui_scan.py) loads the page in Chromium and WebKit with the live response headers, fills in figures, exports PDF and CSV and copies the result, then confirms: only same-origin (and local `data:`/`blob:`) requests, no entered figure or tax amount in any request address or the page address, no CSP violations, no Storage writes, and no cookies, IndexedDB, Cache Storage or service worker; it also covers legacy-key removal, preservation of unrelated keys, reload and close/reopen. These tests show only that the page itself sends nothing; the host still receives the page request and IP address when the page is loaded (see section 5), and they are not a comprehensive security audit. See [CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml). |
 
 #### 5. Residual risks and boundaries
 
@@ -392,11 +392,11 @@ Use fictional figures and your browser's developer tools (DevTools):
 3. Reset, reload or close and reopen the page and verify that the previous test entries are not restored.
 4. Download the offline HTML, disconnect from the internet and test calculation and export. Use fictional figures to avoid exposing sensitive information in developer tools or screenshots.
 
-Inspect the [HTML source](index.html), [security header configuration](_headers), [privacy tests](tests/ui_scan.py) and [commit history](https://github.com/Carl-XT/hk-salaries-tax-calculator/commits/main/).
+Inspect the [HTML source](index.html), [security header configuration](_headers), [privacy tests](tests/ui_scan.py) (and [static checks](tests/privacy_static.py)) and [commit history](https://github.com/Carl-XT/hk-salaries-tax-calculator/commits/main/).
 
 #### 8. Privacy maintenance and vulnerability reporting
 
-As a maintenance principle, new features and third-party dependencies should be reviewed for data flows, storage, network activity and export risks. Material changes in privacy behaviour should be accompanied by updates to this statement and relevant tests. This is a project maintenance direction, not independent compliance certification.
+As a maintenance principle, new features and third-party dependencies should be reviewed for data flows, storage, network activity and export risks. Material changes in privacy behaviour should be accompanied by updates to this statement and relevant tests. Tests, examples, screenshots and issue reports use made-up figures only, and no real tax notice or personal data is shared during development, including with AI tools. This is a project maintenance direction, not independent compliance certification.
 
 To report a suspected privacy vulnerability, use GitHub's [private vulnerability reporting](https://github.com/Carl-XT/hk-salaries-tax-calculator/security/advisories/new) (see [SECURITY.md](SECURITY.md)) or [email the maintainer](mailto:carl.xutao@outlook.com), with anonymised reproduction steps. Please do not publish sensitive vulnerability details or anyone's personal data.
 

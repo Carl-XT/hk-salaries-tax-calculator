@@ -545,14 +545,27 @@ async def provisional_forecast(b):
         await ctx.close()
     print('PASS: provisional forecast, year isolation within one page, three-language exports, mobile, clear and reset')
 
+def site_headers():
+    # The live site's headers for every path (_headers "/*"), so the routed page runs under the same CSP
+    # as hksalarytax.pages.dev, on top of the page's own <meta> policy.
+    rules, path = {}, None
+    for line in (Path(__file__).resolve().parents[1] / '_headers').read_text(encoding='utf-8').splitlines():
+        if not line.strip() or line.lstrip().startswith('#'): continue
+        if not line[0].isspace(): path = line.strip(); rules.setdefault(path, {})
+        elif path and ':' in line:
+            name, value = line.strip().split(':', 1); rules[path][name.strip()] = value.strip()
+    return rules['/*']
+
 async def privacy_session(b):
-    print('== Privacy: no persistent form data')
+    print('== Privacy: no persistent form data, nothing sent elsewhere, exports stay on the device')
     html = Path(LOCAL_HTML or (Path(__file__).resolve().parents[1] / 'index.html')).read_text(encoding='utf-8')
+    headers = dict(site_headers(), **{'Content-Type': 'text/html; charset=utf-8'})
+    headers['Content-Security-Policy'] = csp_hash.SOURCE.sub(f"script-src '{csp_hash.script_hash(html)}'", headers['Content-Security-Policy'])
     ctx, pg, errs = await new_page(b, load=False)
     origin = 'https://calculator.test/'
     try:
         # A real origin with a routed local response, no external server needed.
-        await ctx.route(origin + '**', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body=html))
+        await ctx.route(origin + '**', lambda r: r.fulfill(status=200, headers=headers, body=html))
         await ctx.add_init_script("""(() => {
             if (location.origin !== "https://calculator.test") return;
             if (!localStorage.getItem('unrelated-test-key')) {
@@ -561,28 +574,59 @@ async def privacy_session(b):
                 sessionStorage.setItem('hk-salaries-tax-v4', 'old data');
             }
             window.__storageWrites = [];
+            window.__csp = [];
+            document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI));
             const original = Storage.prototype.setItem;
             Storage.prototype.setItem = function(k,v) {
                 window.__storageWrites.push(k);
                 return original.call(this,k,v);
             };
         })();""")
+        # Every request from every page of this context (downloads and new pages included).
         requests = []
-        pg.on('request', lambda req: requests.append(req.url))
+        ctx.on('request', lambda req: requests.append(req.url))
         await pg.goto(origin)
         async def clean(page):
             assert await page.evaluate("localStorage.getItem('unrelated-test-key') === 'preserve'")
             assert await page.evaluate("!Object.keys(localStorage).some(k=>k.startsWith('hk-salaries-tax-')) && !Object.keys(sessionStorage).some(k=>k.startsWith('hk-salaries-tax-'))")
             assert await page.evaluate("window.__storageWrites.length === 0")
+            assert await page.evaluate("window.__csp.length === 0"), await page.evaluate("window.__csp")
+        def same_origin_only():
+            outside = [u for u in requests if not (u.startswith(origin) or u.startswith('data:') or u.startswith('blob:'))]
+            assert not outside, 'Requests outside the page: ' + str(outside)
         await clean(pg)
         assert await pg.input_value('#inc_y') == '390,000'
         await pg.fill('#inc_y', '765432')
         await pg.locator('#inc_y').blur()
         await pg.click('#mSeg [data-v="married"]')
-        await pg.fill('#inc_y_s', '123456')
+        await pg.fill('#inc_y_s', '135792')
+        await pg.locator('#inc_y_s').blur()
         await pg.click('.tg[data-on="fk"]')
         await clean(pg)
-        assert all(url.startswith(origin) or url.startswith('data:') or url.startswith('blob:') for url in requests), requests
+        same_origin_only()
+        # Exports and copy run under the live CSP and send nothing anywhere.
+        tax = re.sub(r'\D', '', await pg.text_content('#rBig'))
+        await pg.wait_for_selector('#pdf:not(.hide)')
+        for button in ('#pdf', '#csv'):
+            async with pg.expect_download(timeout=20000) as dl:
+                await pg.click(button)
+            assert os.path.getsize(await (await dl.value).path()) > 0, button
+        await pg.click('#copy')
+        await next_frame(pg)
+        await clean(pg)
+        same_origin_only()
+        # No entered figure (or the result) in any address the page asked for or now shows.
+        secrets = ['765432', '765,432', '135792', '135,792'] + ([tax] if len(tax) >= 4 else [])
+        leaked = [(s, u) for u in requests + [pg.url] for s in secrets if s in u]
+        assert not leaked, 'Entered figures in a request or the address: ' + str(leaked)
+        # Nothing left on the device: no cookies, IndexedDB, Cache Storage, service worker or session data.
+        left = await pg.evaluate("""async () => ({
+            local: Object.keys(localStorage), session: sessionStorage.length, cookie: document.cookie,
+            idb: indexedDB.databases ? (await indexedDB.databases()).map(d => d.name) : [],
+            caches: self.caches ? await caches.keys() : [],
+            workers: navigator.serviceWorker ? (await navigator.serviceWorker.getRegistrations()).length : 0})""")
+        assert left == {'local': ['unrelated-test-key'], 'session': 0, 'cookie': '', 'idb': [], 'caches': [], 'workers': 0}, left
+        assert await ctx.cookies() == [], await ctx.cookies()
         await pg.reload()
         assert await pg.input_value('#inc_y') == '390,000'
         assert await pg.input_value('#inc_y_s') == ''
@@ -594,9 +638,12 @@ async def privacy_session(b):
         await pg.goto(origin)
         assert await pg.input_value('#inc_y') == '390,000'
         await clean(pg)
+        same_origin_only()
+        assert not errs, errs
     finally:
         await ctx.close()
-    print('PASS: legacy data removed, unrelated data retained, no writes, reload and close/reopen reset')
+    print('PASS: legacy data removed, unrelated data retained, no writes, no cookies/IndexedDB/caches, '
+          'same-origin requests only (exports included), no figures in addresses, no CSP violations under the live headers, reload and close/reopen reset')
 
 async def no_language_flash(b):
     print('== Start-up: no flash of Chinese before the language is set')

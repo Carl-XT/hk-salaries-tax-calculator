@@ -35,6 +35,8 @@ jobs:
           cache-dependency-path: tests/requirements.txt
       - name: Content Security Policy matches the inline script
         run: python tests/csp_hash.py
+      - name: Strict CSP, no external resources, no network or storage APIs
+        run: python tests/privacy_static.py
       - name: Install test dependencies
         # Locked: tests/package-lock.json and hash-pinned tests/requirements.txt (Dependabot proposes updates).
         run: |
