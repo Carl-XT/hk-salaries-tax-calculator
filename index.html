@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KIlvDHXtYQmegSrTW4zwU86on+MIoYgrRH823Bt/M9M='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lZoFOtK+lq00tenxaNIq0GIfi0tU+M/WnZVwdy9DQco='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hong Kong Salaries Tax Calculator, Made Easy</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
+<meta name="author" content="Carl XU">
 <meta name="theme-color" content="#1d3461">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hksalarytax.pages.dev/">
@@ -615,7 +616,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">意見及報錯</a>
         <a id="feedbackEmail" href="mailto:carl.xutao@outlook.com">電郵聯絡</a>
       </div>
-      <span id="releaseVersion">v1.0.0</span>
+      <span id="releaseVersion"><span data-t="authorLine">作者：Carl XU</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/blob/main/LICENSE" target="_blank" rel="noopener" data-t="licenseLine">MIT 開源</a> · v1.0.0</span>
     </div>
     <span id="shareStatus" role="status"></span>
     <span id="asOf"></span>
@@ -734,6 +735,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       pvT: '，不上传、不保存。',
       pvD: '仅供估算。',
       assessmentNote: '实际税款以税务局评税为准。',
+      authorLine: '作者：Carl XU',
+      licenseLine: 'MIT 开源',
       ftD: '隐私保护：你填写的收入、家庭及税务资料仅在自己的浏览器内计算，不会上传或由计算器保存。无需登录，无广告或追踪程序；刷新或关闭后重新打开，将恢复示例数字。PDF、CSV 和剪贴板资料由你自行保管。在线托管服务仍可能处理 IP 地址等常规访问资料。',
       offlineDownloadIntro: '如希望减少网络接触，可',
       offlineDownloadLink: '下载离线版',
@@ -966,6 +969,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       pvT: ' Nothing saved.',
       pvD: 'Estimates only.',
       assessmentNote: 'The IRD assessment is final.',
+      authorLine: 'By Carl XU',
+      licenseLine: 'MIT licensed',
       ftD: 'Privacy: Your income, family and tax details are processed entirely in your browser, without uploading or saving them in the calculator. No login, ads or tracking scripts. Reloading or reopening returns to sample figures. You are responsible for any PDF, CSV or clipboard copies. Online hosting providers may still process ordinary access data such as IP addresses.',
       offlineDownloadIntro: 'For less network exposure, ',
       offlineDownloadLink: 'download the offline version',
