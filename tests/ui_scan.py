@@ -172,6 +172,36 @@ async def mobile_canvas(b):
         finally:
             await ctx.close()
 
+async def mobile_breakdown(b):
+    ctx, pg, errs = await new_page(b, 375, height=667, load=False)
+    try:
+        if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
+        else: await pg.goto(URL)
+        await pg.wait_for_selector('#mbar:not(.away)')
+        assert await pg.is_visible('#mSample')
+        assert await pg.locator('.foot #asOf').count() == 1
+        assert (await pg.locator('#mbar').bounding_box())['height'] < 60
+        await pg.click('#det > summary')
+        await pg.locator('#rTab').evaluate("el=>el.scrollIntoView({block:'start'})")
+        await pg.wait_for_selector('#mbar.away', state='attached')
+        assert await pg.locator('#rTab .stage').count() == 3
+        assert await pg.text_content('#rTab .final td:last-child') == '20,590'
+        assert not await pg.is_visible('#rTab .bands table')
+        await pg.click('#rTab .bands summary')
+        assert await pg.is_visible('#rTab .bands table')
+        assert await pg.locator('#rTab .bands tr').count() == 5
+        await pg.fill('#inc_y', '400000')
+        assert await pg.is_visible('#rTab .bands table')
+        assert await pg.text_content('#rTab .final td:last-child') == '22,290'
+        assert not await pg.is_visible('#mSample')
+        await pg.click('#mSeg [data-v="married"]')
+        await pg.fill('#inc_y_s', '400000')
+        assert await pg.locator('#rTab .final').count() == 3
+        assert await pg.locator('#rTab .bands').count() == 2
+        assert not errs, errs
+    finally:
+        await ctx.close()
+
 async def layout_matrix(b):
     print('== Layout: 3 languages x light/dark x 4 widths, everything open')
     for lg in ['yue', 'hans', 'en']:
@@ -620,6 +650,7 @@ async def main():
         await folded_steps(b)
         await hidden_respected(b)
         await mobile_canvas(b)
+        await mobile_breakdown(b)
         if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b)
         else: print('(layout matrix skipped)')
         await controls(b); await edge_inputs(b)
