@@ -758,11 +758,25 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   $('actualReconfirm').click();
   check('Changed situation: verified figure confirmed in one click', 'UI', {staleShown, staleBlocked, after: $('pdf').disabled, hidden: $('actualReconfirm').hidden}, {staleShown: true, staleBlocked: true, after: false, hidden: true});
   $('reset').click();
-  // B4: mid-year marriage with rent opens the panel that takes the verified figure
+  // B4: year of marriage keeps the one-tenancy fields, adds months before the marriage, and blank fields raise no warning
   doc.querySelector('#mSeg [data-v="married"]').click();
   $('partMarriage').checked=true;fire($('partMarriage'),'change');
-  doc.querySelector('.tg[data-on="rent"]').click();put('d_rent','60000');
-  check('Mid-year marriage with rent opens the verified-rent panel', 'UI', {open: $('rentOther').open, blocked: $('pdf').disabled}, {open: true, blocked: true});
+  doc.querySelector('.tg[data-on="rent"]').click();
+  const lease=(i,k)=>doc.querySelector('#leaseList input[data-lease="'+i+'"][data-field="'+k+'"]'),lput=(i,k,v)=>{const e=lease(i,k);e.value=v;fire(e,'input');};
+  check('Year of marriage keeps the one-tenancy layout', 'UI', {list: !$('leaseFields').hidden, months: $('h_m').value, stepper: !$('d_rent').closest('.row').classList.contains('modeOff')&&!!doc.querySelector('.step[data-k="h_ro"] button'), signer: !$('rWhoSeg').closest('.row').classList.contains('modeOff'), pre: !$('preRow').hidden}, {list: false, months: '12', stepper: true, signer: true, pre: true});
+  check('Blank rent in the year of marriage is not a warning', 'UI', {blocked: $('pdf').disabled, stale: doc.body.classList.contains('stale')}, {blocked: false, stale: false});
+  put('d_rent','240000');
+  check('Year of marriage, months before left blank: one shared cap all year', 'IRD FAQ Q22', {blocked: $('pdf').disabled, hint: $('rentHint').textContent.includes('100,000')}, {blocked: false, hint: true});
+  put('h_pre','6');
+  $('leaseAdd').click();
+  check('Adding a tenancy carries the first one into the list', 'UI', {list: !$('leaseFields').hidden, rent: lease(0,'rent').value, pre: lease(0,'pre').value, months: lease(0,'n').value}, {list: true, rent: '240,000', pre: '6', months: '12'});
+  check('A new blank tenancy names Rent and says why', 'UI', {blocked: $('pdf').disabled, named: /Rent/.test($('mLab').textContent), reason: /no rent entered/.test($('rSub').textContent)}, {blocked: true, named: true, reason: true});
+  $('mbar').click();
+  check('Tapping the warning bar goes to the field to fix', 'UI', {field: doc.activeElement?.dataset?.field || '', row: doc.activeElement?.dataset?.lease || ''}, {field: 'rent', row: '1'});
+  lput(1,'n','6');lput(1,'rent','120000');lput(1,'pre','0');lput(0,'n','6');lput(0,'rent','120000');lput(0,'pre','6');
+  check('Year of marriage: moved at the marriage (6 months each side)', 'IRD FAQ Q22-23; hand computation 50,000 + 50,000', {blocked: $('pdf').disabled, hint: $('leaseResult').textContent.includes('100,000')}, {blocked: false, hint: true});
+  doc.querySelector('#leaseList [data-lease-del="1"]').click();
+  check('Back to one tenancy returns to the simple fields', 'UI', {list: !$('leaseFields').hidden, pre: $('h_pre').value}, {list: false, pre: '6'});
   $('reset').click();
   // C2, C3
   $('resMore').open=true;$('reset').click();
@@ -849,8 +863,10 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   $('reset').click();
   doc.querySelector('#mSeg [data-v="married"]').click();
   $('partMarriage').checked=true;fire($('partMarriage'),'change');
-  doc.querySelector('.tg[data-on="rent"]').click();put('d_rent','60000');
-  check('Opening an inner panel opens its group', 'UI', {group: $('rentOther').open}, {group: true});
+  $('d_kidlive').checked=true;fire($('d_kidlive'),'change');
+  doc.querySelector('.tg[data-on="rent"]').click();
+  put('d_rent','60000');
+  check('Opening an inner panel opens its group', 'UI', {group: $('rentOther').open, reason: /同仔女住|child at home/.test($('rSub').textContent)}, {group: true, reason: true});
   $('reset').click();
   // Sums: full-width characters, unfinished "x", messages
   $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
@@ -1379,6 +1395,45 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
   put('nbFin','');put('nbProv','');nb.open=false;fire(nb,'toggle');
   $('reset').click();
 }
+// ---------- Year of marriage: each tenancy is split at the marriage. Before it, whoever signed claims as a single person
+// with their own ceiling; after it the couple shares one (IRD FAQ on domestic rent Q22-Q23; LegCo brief on the 2022 bill, part D(d)).
+{
+  const M={mar:'married',incMode:'y',inc_y:'600000',inc_y_s:'400000',partMarriage:true,on_rent:true,leaseMode:'segments'};
+  const side=(x,k)=>Math.round((x[k]||[]).filter(o=>o.k==='rent').reduce((t,o)=>t+o.a,0));
+  const r=(leases,extra)=>{const x=compute('2025/26',st({...M,...extra,leases})),h=x.home.rent;return{total:side(x,'D')+side(x,'spD'),you:side(x,'D'),spouse:side(x,'spD'),why:h.why||'none'};};
+  const L=(n,rent,who,pre,others='0')=>({n:String(n),rent:String(rent),others,who,pre:pre==null?'':String(pre)});
+  const ex7=r([L(12,240000,'a',6),L(6,60000,'s',6)]);
+  check('Year of marriage: IRD example 7 (married 1 Oct; his tenancy 20,000 a month, hers 10,000 until 30 Sep)','IRD eg_domestic_rent example 7: 150,000 in total, each between 50,000 and 100,000',
+    {total:ex7.total,you:ex7.you>=50000&&ex7.you<=100000,spouse:ex7.spouse>=50000&&ex7.spouse<=100000,why:ex7.why},{total:150000,you:true,spouse:true,why:'none'});
+  const one=r([L(12,240000,'a',6)]);
+  check('Year of marriage: one tenancy signed by you, 6 months before','Hand computation: 50,000 single + 50,000 shared',{total:one.total,spouse:one.spouse<=50000},{total:100000,spouse:true});
+  const both=r([L(12,240000,'b',6)]);
+  check('Year of marriage: one tenancy signed by both, 6 months before','IRD example 4 (co-tenants halve the ceiling) + example 7',{total:both.total,you:both.you>=25000,spouse:both.spouse>=25000},{total:100000,you:true,spouse:true});
+  check('Year of marriage: each moved in for 4 months, then a new home together for 8','Hand computation: 33,333 + 33,333 + 66,667',
+    {total:r([L(4,80000,'a',4),L(4,40000,'s',4),L(8,200000,'b',0)]).total},{total:133333});
+  check('Year of marriage: months before the marriage left blank means one shared cap','IRD FAQ Q22',{why:r([L(12,240000,'a')]).why,total:r([L(12,240000,'a')]).total},{why:'none',total:100000});
+  check('Year of marriage: one person\'s tenancies overlap','Engine',{why:r([L(12,240000,'a',6),L(6,60000,'a',6)]).why},{why:'months'});
+  check('Year of marriage with a child at home keeps the confirmed-amount route','No IRD guidance on the additional deduction election',{why:r([L(12,240000,'a',6)],{d_kidlive:true}).why},{why:'kid'});
+  check('Without the marriage tick, the months-before field is ignored','Engine',{total:r([L(12,240000,'a',6)],{partMarriage:false}).total},{total:100000});
+}
+// ---------- Every warning names the item and says why
+{
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input')};
+  const state=()=>({stale:doc.body.classList.contains('stale'),label:$('mLab').textContent,reason:$('rSub').textContent});
+  const seen=[];
+  const expect=(name,item)=>{const s=state();seen.push(s);check('Warning names its item: '+name,'UI',{stale:s.stale,named:s.label.includes(item),reason:s.reason.length>10},{stale:true,named:true,reason:true});};
+  $('reset').click();put('inc_y','-1000');
+  expect('invalid number',doc.querySelector('label[for="inc_y"] > span').textContent.trim());
+  $('reset').click();doc.querySelector('#mSeg [data-v="married"]').click();$('partMarriage').checked=true;fire($('partMarriage'),'change');
+  doc.querySelector('.tg[data-on="hli"]').click();put('d_hli','80000');
+  expect('home loan interest in the year of marriage','Home loan interest');
+  doc.querySelector('#langSeg [data-v="yue"]').click();
+  expect('in Cantonese','供樓利息');
+  doc.querySelector('#langSeg [data-v="en"]').click();
+  check('No warning shows the old unnamed text','UI',{old:seen.some(s=>/有項目要核對|有项目要核对|needs checking/.test(s.label))},{old:false});
+  $('reset').click();
+}
+check('Warnings come from one list (the result is held back in one place only)','Source',{places:(html.match(/classList\.toggle\('stale'/g)||[]).length},{places:1});
 check('Links in the dark result panel are styled for it','CSS',{rule:/\.panel a\{color:#fff/.test(html)},{rule:true});
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});
 console.log(`\n${pass} checks passed, ${fail} failed`);

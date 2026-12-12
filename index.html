@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VtE+IuvnIMi/BbcyYvVZ3JDd/0J5PfXsES0W+GqV6Fo='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KIlvDHXtYQmegSrTW4zwU86on+MIoYgrRH823Bt/M9M='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hong Kong Salaries Tax Calculator, Made Easy</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#1d3461">
@@ -330,6 +330,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <div class="row" id="rMore"><label for="h_m"><span data-t="l_hm">今年租咗幾多個月</span><small data-t="h_hm">唔填當 12 個月；上限按月數攤分</small></label><div class="money"><input autocomplete="off" id="h_m" inputmode="decimal" placeholder="12"></div></div>
       <div class="row"><div class="lb"><span data-t="l_ro">租約上仲有幾多個其他租客？</span><small data-t="h_oth">只計租約上簽咗名嘅人，唔計你同另一半；冇就 0</small></div><div class="step" data-k="h_ro"></div></div>
       <div class="row mOnly"><div class="lb"><span data-t="l_rwho">租約由邊個簽？</span></div><div class="seg" role="group" id="rWhoSeg" style="justify-self:end"><button data-v="a" aria-pressed="true" data-t="w_a">你</button><button data-v="s" aria-pressed="false" data-t="w_s">另一半</button><button data-v="b" aria-pressed="false" data-t="w_b">兩個都係</button></div></div>
+      <div class="row" id="preRow" hidden><label for="h_pre"><span id="preLabel"></span><small id="preHint"></small></label><div class="money"><input autocomplete="off" id="h_pre" inputmode="decimal"></div></div>
       <div id="leaseFields" hidden><p class="hint" id="leaseHint"></p><div id="leaseList"></div><p id="leaseResult" class="hint"></p></div>
       <div class="row" id="leaseAddRow"><button type="button" class="chip" id="leaseAdd"></button></div>
       <div class="row"><label for="d_kidlive"><span data-t="l_kidlive">同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女一齊住</span><small data-t="h_kidlive">連續住滿 6 個月（或獲稅務局接納較短期間）；合資格上限最多加 20,000</small></label><div class="chk"><input autocomplete="off" type="checkbox" id="d_kidlive"></div></div><div class="row mOnly kidElectionRow" hidden><label for="kidElectionRent" class="kidElectionLabel"></label><select class="overlap-select" id="kidElectionRent" autocomplete="off"><option value="both"></option><option value="self"></option><option value="spouse"></option></select></div>
@@ -1866,8 +1867,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const ft = () => FORECAST[S.lang] || FORECAST.yue;
   for(const lg of ['hans','en']) Object.assign(T[lg],{forecastTitle:FORECAST[lg].title,forecastHint:FORECAST[lg].hint});
   const P2 = ['inc_y', 'inc_other', 'd_mpf', 'd_tvc', 'd_qdap', 'd_edu', 'd_exp', 'd_ars', 'd_don'];
-  const MONEY = [...P2, ...P2.map(k => k + '_s'), 'd_rent', 'rentEligible', 'monthsEligible', 'd_hli', 'h_m', 'c_paid', 'h_share', 'h_share_s', 'h_res'],
-    RAW = ['h_m', 'monthsEligible', 'h_res'];
+  const MONEY = [...P2, ...P2.map(k => k + '_s'), 'd_rent', 'rentEligible', 'monthsEligible', 'd_hli', 'h_m', 'h_pre', 'c_paid', 'h_share', 'h_share_s', 'h_res'],
+    RAW = ['h_m', 'h_pre', 'monthsEligible', 'h_res'];
   const STEPS = ['a_kid', 'a_new', 'a_kidd', 'a_p60', 'a_p60l', 'a_p60d', 'a_p55', 'a_p55l', 'a_sib', 'a_sibd', 'h_ro', 'h_ho'];
   const CHKS = ['a_dis', 'a_dis_s', 'a_sp', 'd_kidlive'];
   const FAM = ['fk', 'fp', 'fo'],
@@ -2138,22 +2139,30 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const available=12-housingMonths(st), rented=months(st,'h_m');
     return JSON.stringify([st.mar,num(st,'d_rent'),rented,Math.min(rented,available,st.monthsEligible==null||st.monthsEligible===''?12:months(st,'monthsEligible')),periods]);
   }
-  // Each sequential qualifying tenancy is capped independently (IRD domestic rent examples 3,6,7).
+  // Each sequential qualifying tenancy is capped independently (IRD domestic rent examples 3,6,7). In the year of
+  // marriage a tenancy's months before the marriage go to the spouse(s) who signed it, each as a single person with
+  // their own ceiling; the months after share the couple's one ceiling (IRD FAQ Q23; example 7). `why` names the problem.
   function segmentedRent(st,R,cap) {
-    const mar=st.mar==='married',partial=!mar&&st.marChange&&st.marChange!=='none';
-    const rows=Array.isArray(st.leases)?st.leases:[];
-    let total=0,duration=0,invalid=!rows.length;
+    const mar=st.mar==='married',partial=!mar&&st.marChange&&st.marChange!=='none',split=mar&&!!st.partMarriage;
+    const rows=Array.isArray(st.leases)?st.leases:[], pre={a:0,s:0}, preMonths={a:0,s:0};
+    let total=0,duration=0,why=rows.length?'':'blank';
     for(const row of rows){
-      const n=num(row,'n'),amount=num(row,'rent'),others=num(row,'others'),count=(mar||partial)&&row.who==='b'?2:1;
-      const claim=partial?num(row,'claim')/100:1;
-      if(!(n>0&&n<=12)||row.rent==null||row.rent===''||!Number.isInteger(others)||others<0||partial&&(row.claim==null||row.claim===''||claim<0||claim>1))invalid=true;
-      duration+=n;
-      total+=Math.min(amount,cap*n/12)*count/(count+others)*claim;
+      const n=num(row,'n'),amount=num(row,'rent'),others=num(row,'others'),who=mar||partial?row.who||'a':'a',count=who==='b'?2:1;
+      const claim=partial?num(row,'claim')/100:1, p0=split?num(row,'pre'):0, p=Math.min(p0,Math.max(n,0)), q=n-p, perMonth=n>0?amount/n:0;
+      if(row.rent==null||row.rent==='')why=why||'blank';
+      if(!(n>0&&n<=12)||p0>n||!Number.isInteger(others)||others<0)why=why||'months';
+      if(partial&&(row.claim==null||row.claim===''||claim<0||claim>1))why=why||'claim';
+      for(const x of ['a','s']) if(p>0&&(who===x||who==='b')){pre[x]+=Math.min(perMonth*p,R.cap.home*p/12)/(count+others);preMonths[x]+=p;}
+      duration+=q;
+      total+=Math.min(p>0?perMonth*q:amount,cap*q/12)*count/(count+others)*claim; // whole rent unless split, so other results stay exact
     }
-    // No double occupancy; combinations requiring different additional elections during a marital change
-    // or employer housing need the independently confirmed actual deduction instead.
-    if(duration>12.000001||housingMonths(st)>0||partial&&st.d_kidlive)invalid=true;
-    return {hh:Math.min(total,cap),segmented:true,needsConfirmation:invalid,hasEmployerHousing:false,availableMonths:12,eligibleMonths:duration,estimatedMonths:duration,estimatedRent:total};
+    // No double occupancy (before the marriage, per spouse); employer housing, or a marital change with a child at
+    // home (the additional deduction's election is not modelled), needs the independently confirmed amount instead.
+    if(duration+Math.max(preMonths.a,preMonths.s)>12.000001)why=why||'months';
+    if(housingMonths(st)>0)why=why||'housing';
+    if((partial||split)&&st.d_kidlive)why=why||'kid';
+    const post=Math.min(total,cap);
+    return {hh:post+pre.a+pre.s,split:split?{a:pre.a,s:pre.s,post}:null,segmented:true,needsConfirmation:!!why,why,hasEmployerHousing:false,availableMonths:12,eligibleMonths:duration,estimatedMonths:duration,estimatedRent:total};
   }
   function actualRentContext(st,R){return JSON.stringify([st.mar,st.marChange||'none',!!st.partMarriage,!!st.d_kidlive,st.kidElection||'both',R?.adc!==false,R?.rentEnabled!==false,housingMonths(st)]);}
   function housing(st, R) {
@@ -2169,8 +2178,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       k = w => (w === 'b' ? 2 : 1);
     let rent = null,
       hli = null;
-    if (st.on_rent && st.leaseMode==='segments') {rent=segmentedRent(st,R,cap);rent.limY=segmentedRent(st,R,ownCap).hh;rent.limS=segmentedRent(st,R,spCap).hh;}
-    else if(st.on_rent && st.leaseMode==='actual') {const n=num(st,'rentActual'),fixed=mar&&(!!st.rentFixed||!!st.partMarriage),own=num(st,'rentActualSelf'),part=mar&&!!st.partMarriage,totalCap=part?ownCap+spCap:cap,ctx=st.rentActualContext!=null&&st.rentActualContext!==actualRentContext(st,R),bad=st.rentActual==null||st.rentActual===''||n>totalCap||fixed&&(st.rentActualSelf==null||st.rentActualSelf===''||own>n||own>ownCap||n-own>spCap),stale=ctx&&!bad;rent={hh:Math.min(n,totalCap),fixedSelf:fixed?Math.min(own,n,totalCap):null,limY:Math.min(n,ownCap),limS:Math.min(n,spCap),manualActual:true,stale,needsConfirmation:bad||ctx,hasEmployerHousing:false,availableMonths:12,eligibleMonths:12,estimatedMonths:12,estimatedRent:n};}
+    if (st.on_rent && st.leaseMode==='segments') {rent=segmentedRent(st,R,cap);const x=rent.split;rent.limY=x?x.a+x.post:segmentedRent(st,R,ownCap).hh;rent.limS=x?x.s+x.post:segmentedRent(st,R,spCap).hh;}
+    else if(st.on_rent && st.leaseMode==='actual') {const n=num(st,'rentActual'),fixed=mar&&(!!st.rentFixed||!!st.partMarriage),own=num(st,'rentActualSelf'),part=mar&&!!st.partMarriage,totalCap=part?ownCap+spCap:cap,ctx=st.rentActualContext!=null&&st.rentActualContext!==actualRentContext(st,R),bad=st.rentActual==null||st.rentActual===''||n>totalCap||fixed&&(st.rentActualSelf==null||st.rentActualSelf===''||own>n||own>ownCap||n-own>spCap),stale=ctx&&!bad;rent={hh:Math.min(n,totalCap),fixedSelf:fixed?Math.min(own,n,totalCap):null,limY:Math.min(n,ownCap),limS:Math.min(n,spCap),manualActual:true,stale,needsConfirmation:bad||ctx,why:bad?'actual':'',hasEmployerHousing:false,availableMonths:12,eligibleMonths:12,estimatedMonths:12,estimatedRent:n};}
     else if (st.on_rent) {
       const T = num(st, 'd_rent'), totalKnown = st.d_rent != null && st.d_rent !== '',
         w = mar ? st.h_rwho || 'a' : 'a',
@@ -2187,6 +2196,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       rent = { hh: Math.min(eligibleRent, ceiling) * sh, limY: Math.min(eligibleRent, ownCap * rentedMonths / 12) * sh, limS: Math.min(eligibleRent, spCap * rentedMonths / 12) * sh, hasEmployerHousing: excludedMonths > 0,
         needsConfirmation: excludedMonths>0 && hasValue('rentEligible') && st.rentConfirmedContext!=null && st.rentConfirmedContext!==rentContext(st),
         availableMonths, eligibleMonths, estimatedMonths, estimatedRent };
+      // Year of marriage: the one tenancy above is split at the marriage like a tenancy in the list.
+      if(mar&&st.partMarriage&&totalKnown&&!excludedMonths&&!st.d_kidlive){rent=segmentedRent({...st,leaseMode:'segments',leases:[{n:String(rentedMonths),rent:st.d_rent,others:String(cn(st,'h_ro')),who:w,pre:st.h_pre??''}]},R,cap);const x=rent.split;rent.limY=x.a+x.post;rent.limS=x.s+x.post;}
     }
     if(st.on_hli&&st.hliDirect){
       const blank=v=>v==null||v==='',a=num(st,'hliActual'),b=mar?num(st,'hliActual_s'):0,part=mar&&st.partMarriage,limit=part?2*R.cap.home+R.cap.homeKid*(Number(electA)+Number(electS)):R.cap.home+(electA||electS?R.cap.homeKid:0),
@@ -2204,8 +2215,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         ys=Math.min(T,R.cap.home+(electS?R.cap.homeKid:0))*shares.ys;
       hli={hh:ya+ys,you:ya,sp:ys};
     }
-    if(mar&&st.partMarriage&&rent&&!rent.manualActual)rent.needsConfirmation=true;
-    if(mar&&st.partMarriage&&hli&&!hli.manualActual)hli.needsConfirmation=true;
+    // Year of marriage: rent is split per tenancy (above); interest still needs the verified figures.
+    if(mar&&st.partMarriage&&rent?.hh>0&&!rent.manualActual&&!rent.split){rent.needsConfirmation=true;rent.why=rent.why||(housingMonths(st)>0?'housing':st.d_kidlive?'kid':'marriage');}
+    if(mar&&st.partMarriage&&hli&&!hli.manualActual){hli.needsConfirmation=true;hli.why='marriage';}
     return rent || hli ? { rent, hli } : null;
   }
   // Elderly care: one claimant per elderly person; fees paid by you or your spouse both count; cap per person.
@@ -3063,6 +3075,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     }).join('');
     setHTML(tab, html);
   }
+  let CHECKS=[];
   function render() {
     housingSync();
     shareSync();
@@ -3076,7 +3089,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const rent = r.home?.rent;
     const advancedRent=S.leaseMode==='segments'||S.leaseMode==='actual';
     const exactRent = !!rent?.hasEmployerHousing;
-    for(const el of [$('d_rent').closest('.row'),$('rWhoSeg').closest('.row'),document.querySelector('.step[data-k="h_ro"]').closest('.row'),$('rMore')])el.classList.toggle('modeOff',advancedRent);
+    for(const el of [$('d_rent').closest('.row'),$('rWhoSeg').closest('.row'),document.querySelector('.step[data-k="h_ro"]').closest('.row'),$('rMore'),$('preRow')])el.classList.toggle('modeOff',advancedRent);
     $('eligibleRentFields').hidden = !exactRent;
     const rentRow = $('d_rent').closest('.row'), eligibleRow = $('rentEligible').closest('.row');
     const helpRow = exactRent ? eligibleRow : rentRow, previous = exactRent ? rentRow : eligibleRow;
@@ -3107,29 +3120,38 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const careNote=CARE_NOTES[S.lang]||CARE_NOTES.yue;
     const bad = [...BAD].filter(e => !e.closest('.modeOff'));
     const pend = [...PEND].filter(e => e.isConnected && !BAD.has(e));
-    document.body.classList.toggle('stale', bad.length > 0 || pend.length > 0 || !!r.careOmitted || !!r.careAmbiguous || !!r.careLimit || !!r.home?.rent?.needsConfirmation||!!r.home?.hli?.needsConfirmation || !!r._bill?.invalid || !!r._bill?.forecast?.invalid);
-    if (bad.length) $('rSub').textContent = bad.every(e => e.id.startsWith('h_share')) ? $('shareError').textContent : l.badIn;
-    for (const e of bad) for (let d = e.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
-    if (pend.length && !bad.length) $('rSub').textContent = ({yue: '金額或算式未打完，打完先會更新結果。', hans: '金额或算式未完成，完成后才会更新结果。', en: 'Finish the amount or sum to update the result.'})[S.lang];
-    for(const id of ['pdf','csv','copy']) $(id).disabled=bad.length>0||pend.length>0||!!r.careOmitted||!!r.careAmbiguous||!!r.careLimit||!!r.home?.rent?.needsConfirmation||!!r.home?.hli?.needsConfirmation||!!r._bill?.invalid || !!r._bill?.forecast?.invalid;
-    if(r._bill?.invalid || r._bill?.forecast?.invalid) $('rSub').textContent += ' '+ft().invalid;
-    if(r.careOmitted) $('rSub').textContent+=' '+careNote.omit;
+    // Every state that holds the result back is one entry here, naming the item and saying why: the bottom bar names
+    // the items, the result card gives the reasons, and tapping the bar goes to the first one.
+    const W=warnWords(),aw=advancedWords(),checks=[],warn=(name,why,el)=>checks.push({name,why,el});
+    const fieldName=e=>{const lab=e.closest('label')||e.closest('.row')?.querySelector('label');return (((lab?.querySelector(':scope>span:not(.money)')||lab?.firstChild)?.textContent||'').trim()||W.field)+(e.closest('.c2')?W.sp:'');};
+    if (bad.length) warn(fieldName(bad[0]), bad.every(e => e.id.startsWith('h_share')) ? $('shareError').textContent : l.badIn, bad[0]);
+    else if (pend.length) warn(fieldName(pend[0]), ({yue: '金額或算式未打完，打完先會更新結果。', hans: '金额或算式未完成，完成后才会更新结果。', en: 'Finish the amount or sum to update the result.'})[S.lang], pend[0]);
+    for (const e of bad) openUp(e);
+    const eldEl=document.querySelector('.tg[data-on="eld"]');
+    if(r.careOmitted) warn(W.care, careNote.omit, eldEl);
     else if(r.careAdjusted) $('rSub').textContent+=' '+careNote.adjust;
-    if(r.parentAmbiguous) $('rSub').textContent += ' '+$('disabledParentSplitHint').textContent;
-    else if(r.careAmbiguous) $('rSub').textContent += ' '+careAmbiguity();
+    if(r.parentAmbiguous&&!r.careAmbiguous) $('rSub').textContent += ' '+$('disabledParentSplitHint').textContent;
+    if(r.careAmbiguous) r.parentAmbiguous ? warn(W.parents, $('disabledParentSplitHint').textContent, $('a_p60ld')) : warn(W.care, careAmbiguity(), eldEl);
+    if(r.careLimit) warn(W.care, l.careLimit, eldEl);
     if(exactRent) $('rSub').textContent += ' '+rentEstimateNote();
     $('rentReconfirm').hidden=!rent?.needsConfirmation||!!rent?.segmented||!!rent?.manualActual||!!(S.mar==='married'&&S.partMarriage);
     setText($('rentReconfirm'),({yue:'住所期間或租約已改，請核對合資格租金，再按此確認',hans:'住所期间或租约已变更，请核对合资格租金，再点击确认',en:'Housing or tenancy changed. Check eligible rent, then click to confirm'})[S.lang]);
-    if(rent?.needsConfirmation&&!rent.stale) $('rSub').textContent+=' '+(S.mar==='married'&&S.partMarriage?officialWords().yearNote:rent.segmented||rent.manualActual?advancedWords().invalid:$('rentReconfirm').textContent);
     // A verified figure entered before the household situation changed: say why, and let it be confirmed in one click.
     const staleActual=!!(rent?.stale||r.home?.hli?.stale);
     const sw=({yue:['婚姻、子女或者額外扣除選擇改咗，請核對已核實金額。','數字仍然正確'],hans:['婚姻、子女或额外扣除选择已变更，请核对已核实金额。','数字仍然正确'],en:['Marital status, children or the additional-deduction election changed. Check the verified amount.','Figures still correct']})[S.lang];
     $('actualReconfirm').hidden=!staleActual; setText($('actualReconfirm'),sw[1]);
-    if(staleActual) $('rSub').textContent+=' '+sw[0];
-    // A mid-year marriage needs a verified rent or interest figure: open the panel that takes it.
-    if(S.mar==='married'&&S.partMarriage){if(rent&&!rent.manualActual)openUp($('rentManual'));if(r.home?.hli&&!r.home.hli.manualActual)openUp($('hliDirectMore'));}
+    if(rent?.needsConfirmation) warn(W.rent, rent.stale?sw[0]:aw.why[rent.why]||$('rentReconfirm').textContent, [...document.querySelectorAll('#leaseList input[data-field="rent"]')].find(e=>!e.value)||document.querySelector('.tg[data-on="rent"]'));
+    const hli=r.home?.hli;
+    if(hli?.needsConfirmation) warn(W.hli, hli.stale?sw[0]:hli.why==='marriage'?W.hliMarriage:officialWords().invalid, $('hliDirect'));
+    if(!checks.length&&(r._bill?.invalid||r._bill?.forecast?.invalid)) warn(W.bill, ft().invalid, $('rCash'));
+    // The cases the calculator cannot split need a verified figure: open the panel that takes it.
+    if(rent?.why==='kid'||rent?.why==='housing')openUp($('rentManual'));
+    if(hli?.why==='marriage')openUp($('hliDirectMore'));
+    CHECKS=checks;
+    document.body.classList.toggle('stale', checks.length>0);
+    for(const id of ['pdf','csv','copy']) $(id).disabled=checks.length>0;
+    if(checks.length) $('rSub').textContent=(checks.map(c=>c.name+W.colon+c.why).join(' ')+' '+$('rSub').textContent).trim();
     if(S.mar!=='married'&&S.on_vhis&&(S.vh||[]).some(v=>v.jointOwner==='s'&&num(v,'jointTotal')>0)) $('rSub').textContent+=' '+({yue:'只屬另一半嘅聯名醫保保費已排除。',hans:'仅属于配偶的联名医保保费已排除。',en:'Spouse-only joint VHIS premiums are excluded.'})[S.lang];
-    if(r.careLimit) $('rSub').textContent += ' '+l.careLimit;
     if(r.approx&&!bad.length) $('rSub').textContent += ' '+hx().approx;
     if(S.mar==='single'&&S.marChange&&S.marChange!=='none') $('rSub').textContent+=' '+$('marChangeHint').textContent;
     const totInc = r.inc + r.si;
@@ -3215,7 +3237,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     setHTML($('rCash'), cash);
     forecastSync();
     const needsCheck = document.body.classList.contains('stale');
-    setText($('mLab'), l.mLab(S.year) + (needsCheck ? ' · ' + ({yue: '有項目要核對', hans: '有项目要核对', en: 'needs checking'})[S.lang] : ''));
+    const names=[...new Set(CHECKS.map(c=>c.name))], ww=warnWords();
+    setText($('mLab'), l.mLab(S.year) + (needsCheck ? ' · ' + ww.label + names.slice(0,2).map(n=>n.length>28?n.slice(0,27)+'…':n).join(ww.sep) + (names.length>2?ww.more(names.length):'') : ''));
     $('mbar').classList.toggle('warn', needsCheck);
     if (typeof pdfLabel === 'function') {
       pdfLabel();
@@ -3233,7 +3256,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 
     $('hliHint').textContent = r.home && r.home.hli ? l.homeH(r.home.hli.hh) : '';
     $('hliDirectResult').textContent=r.home?.hli?.manualActual?l.homeH(r.home.hli.hh):'';
-    if(r.home?.hli?.needsConfirmation&&!r.home.hli.stale)$('rSub').textContent+=' '+officialWords().invalid;
     $('eldHint').textContent = l.cap(Y[S.year].eld);
     $('newHint').textContent = l.newH(S.year);
     $('yrRange').textContent = l.yr(S.year);
@@ -3445,9 +3467,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         claim:'你可以申索嘅比例（%）',
         del:'刪除呢份租約',
         manual:'直接填已確認嘅可扣租金',
-        manualHint:'例如稅務局已經評過，或者有公司住所、年中結婚等計算機計唔到嘅情況。剔咗就唔再用上面嘅租金計。',
+        manualHint:'例如稅務局已經評過，或者有公司住所、年中結婚兼同仔女住等計算機計唔到嘅情況。剔咗就唔再用上面嘅租金計。',
         actualLabel:'已確認嘅可扣租金（你一個人，或者兩夫婦合計）',
-        invalid:'請核對租約：時間唔可以重疊或者超過 12 個月，比例要填 0–100。有公司住所，或者年中婚姻變動兼同仔女住，請喺「特殊情況」直接填已確認嘅可扣租金。',
+        pre:'其中結婚前住咗幾多個月',preHint:'唔填當 0，即全年按兩夫婦共用一個上限計；婚前各自有自己嘅上限。',
+        splitHint:'年內結婚：每份租約填結婚前嘅月數。婚前由簽租約嘅人各自按單身計上限，婚後兩夫婦共用一個上限（稅務局例子 7）。',
+        why:{blank:'有份租約未填租金。',months:'租約月數唔啱：每份 1–12 個月，婚前月數唔可以多過嗰份租約，同一個人嘅租住時間加埋唔可以超過 12 個月。',claim:'每份租約嘅申索比例要填 0–100。',housing:'今年有公司住所，多份租約計唔到，請喺「特殊情況」直接填已確認嘅可扣租金。',kid:'婚姻有變兼同仔女住，額外扣除點分計算機計唔到，請喺「特殊情況」直接填已確認嘅可扣租金。',actual:'已確認嘅可扣租金未填或者超過上限；年內結婚要填你自己嗰份。',marriage:'年內結婚：請撳「年中搬屋？再加一份租約」逐份填，每份填婚前月數。'},
         marTitle:'年中結婚、離婚、分居或喪偶？',
         marLabel:'今年婚姻狀況有冇變？',
         marOpts:['冇變','年中結婚（只計你自己）','年中離婚','年中分居','年中喪偶'],
@@ -3471,9 +3495,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         claim:'你可以申索的比例（%）',
         del:'删除这份租约',
         manual:'直接填写已确认的可扣租金',
-        manualHint:'例如税务局已经评定，或有公司宿舍、年中结婚等计算器算不了的情况。勾选后不再用上面的租金计算。',
+        manualHint:'例如税务局已经评定，或有公司宿舍、年中结婚兼与子女同住等计算器算不了的情况。勾选后不再用上面的租金计算。',
         actualLabel:'已确认的可扣租金（你个人，或夫妻合计）',
-        invalid:'请核对租约：时间不可重叠或超过 12 个月，比例须为 0–100。有公司宿舍，或年中婚姻变动兼与子女同住，请在「特殊情况」直接填写已确认的可扣租金。',
+        pre:'其中婚前住了几个月',preHint:'不填当 0，即全年按夫妻共用一个上限计算；婚前各自有自己的上限。',
+        splitHint:'年内结婚：每份租约填写婚前的月数。婚前由签租约的人各自按单身计算上限，婚后夫妻共用一个上限（税务局例子 7）。',
+        why:{blank:'有一份租约没有填租金。',months:'租约月数不对：每份 1–12 个月，婚前月数不能多于该份租约，同一人的租住时间合计不能超过 12 个月。',claim:'每份租约的申索比例须为 0–100。',housing:'本年度有公司宿舍，多份租约无法计算，请在「特殊情况」直接填写已确认的可扣租金。',kid:'婚姻有变动并与子女同住，额外扣除如何分配计算器算不了，请在「特殊情况」直接填写已确认的可扣租金。',actual:'已确认的可扣租金未填写或超过上限；年内结婚须填写你本人的份额。',marriage:'年内结婚：请点「年中搬家？再加一份租约」逐份填写，每份填写婚前月数。'},
         marTitle:'年中结婚、离婚、分居或丧偶？',
         marLabel:'今年婚姻状况有没有变？',
         marOpts:['没有变','年中结婚（只计你自己）','年中离婚','年中分居','年中丧偶'],
@@ -3497,9 +3523,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         claim:'Share you can claim (%)',
         del:'Remove this tenancy',
         manual:'Enter a confirmed deductible amount',
-        manualHint:'For example, already assessed by the IRD, or employer housing or a mid-year marriage that the calculator cannot work out. When ticked, the rent above is not used.',
+        manualHint:'For example, already assessed by the IRD, or employer housing or a mid-year marriage with a child at home that the calculator cannot work out. When ticked, the rent above is not used.',
         actualLabel:'Confirmed deductible rent (you alone, or the couple together)',
-        invalid:'Check the tenancies: periods must not overlap or exceed 12 months, and shares must be 0–100. With employer housing, or a marital change plus a child at home, tick \'Enter a confirmed deductible amount\' under special cases.',
+        pre:'Of these, months before the marriage',preHint:'Blank means 0: the couple shares one cap all year. Before the marriage each of you has your own cap.',
+        splitHint:'Married during the year: enter each tenancy\'s months before the marriage. Before it, whoever signed claims as a single person with their own cap; after it, the couple shares one cap (IRD example 7).',
+        why:{blank:'A tenancy has no rent entered.',months:'Tenancy months do not add up: each is 1–12 months, months before the marriage cannot exceed the tenancy, and one person\'s tenancies cannot add up to more than 12 months.',claim:'Each tenancy\'s claim share must be 0–100.',housing:'With employer housing this year, several tenancies cannot be worked out: enter a confirmed deductible amount under special cases.',kid:'A marital change with a child at home: the calculator cannot split the additional deduction, so enter a confirmed deductible amount under special cases.',actual:'The confirmed deductible rent is blank or above the cap; in the year of marriage enter your own share.',marriage:'Married during the year: use “Moved this year? Add another tenancy” and enter each tenancy\'s months before the marriage.'},
         marTitle:'Married, divorced, separated or widowed during the year?',
         marLabel:'Did your marital status change this year?',
         marOpts:['No change','Married during the year (you only)','Divorced during the year','Separated during the year','Widowed during the year'],
@@ -3507,6 +3535,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         mpaHint:'Usually only if your spouse had no taxable income all year. If unsure, leave it unticked and ask the IRD.',
         marHint:'Only your own tax is worked out, with no single parent allowance in the year of the change. To include your spouse or joint assessment, choose “Married” above. Check special cases such as widowhood with the IRD.'
       }
+    })[S.lang];
+  }
+  function warnWords() {
+    return ({
+      yue:{label:'要核對：',colon:'：',sep:'、',sp:'（另一半）',field:'輸入欄',more:n=>' 等 '+n+' 項',rent:'租金',hli:'供樓利息',care:'長者住宿照顧開支',parents:'供養父母',bill:'稅單估算',
+        hliMarriage:'年內結婚嘅供樓利息，計算機未能分開婚前婚後，請喺「已知道可扣除嘅供樓利息？」填已核實扣除額。'},
+      hans:{label:'要核对：',colon:'：',sep:'、',sp:'（配偶）',field:'输入栏',more:n=>' 等 '+n+' 项',rent:'租金',hli:'房贷利息',care:'长者住宿照顾开支',parents:'供养父母',bill:'税单估算',
+        hliMarriage:'年内结婚的房贷利息，计算器无法区分婚前婚后，请在「已知道可扣除的房贷利息？」填写已核实扣除额。'},
+      en:{label:'check ',colon:': ',sep:', ',sp:' (spouse)',field:'A field',more:n=>' +'+(n-2),rent:'Rent',hli:'Home loan interest',care:'Elderly residential care',parents:'Parents',bill:'Tax bill estimate',
+        hliMarriage:'For home loan interest in the year of marriage the calculator cannot split before and after; enter the verified deduction under “Know your allowable home loan interest?”.'}
     })[S.lang];
   }
   function officialWords() {
@@ -3525,7 +3563,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         spFact:'另一半合資格攞傷殘津貼（按評稅方式計個人或受養人免稅額）',
         married:'已婚（全年或年內結婚）',
         single:'單身／分居／離婚／喪偶',
-        yearNote:'如年內結婚且合資格合併評稅，選已婚並填兩位全年入息；租金用已核實申索額分開婚前及婚後資格。'
+        yearNote:'如年內結婚且合資格合併評稅，選已婚並填兩位全年入息；租金逐份租約填婚前月數，計算機會分開婚前婚後計；供樓利息就要填已核實扣除額。'
       },
       hans: {
         spdd:'配偶合资格申索伤残受养人免税额',
@@ -3541,7 +3579,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         spFact:'配偶符合伤残津贴资格（按评税方式计个人或受养人免税额）',
         married:'已婚（全年或年内结婚）',
         single:'单身／分居／离婚／丧偶',
-        yearNote:'若年内结婚且符合合并评税资格，选已婚并填两人全年收入；租金用已核实申索额区分婚前及婚后资格。'
+        yearNote:'若年内结婚且符合合并评税资格，选已婚并填两人全年收入；租金逐份租约填写婚前月数，计算器会分开婚前婚后计算；房贷利息则须填写已核实扣除额。'
       },
       en: {
         spdd:'Spouse qualifies for disabled dependant allowance',
@@ -3557,10 +3595,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         spFact:'Spouse qualifies for Disability Allowance (personal or dependant allowance according to assessment)',
         married:'Married (full or part year)',
         single:'Single / separated / divorced / widowed',
-        yearNote:'If married during the year and eligible for joint assessment, select Married and enter both full-year incomes. Use verified rent claims to distinguish pre- and post-marriage eligibility.'
+        yearNote:'If married during the year and eligible for joint assessment, select Married and enter both full-year incomes. For rent, enter each tenancy’s months before the marriage and the calculator splits it; for home loan interest, enter the verified deduction.'
       }
     })[S.lang];
   }
+  // The tenancy entered in the fields above becomes tenancy 1 of a list.
+  function toLeases(){
+    S.leases=[{n:S.h_m==null||S.h_m===''?'12':String(S.h_m),rent:S.d_rent??'',others:String(cn(S,'h_ro')||0),who:S.mar==='married'?(S.h_rwho||'a'):'a',pre:S.h_pre??''}];
+    S.leaseMode='segments';
+  }
+  function leaseSig(){return JSON.stringify([S.lang,S.mar==='married',S.mar==='single'&&S.marChange&&S.marChange!=='none',S.mar==='married'&&!!S.partMarriage,S.leases||[]]);}
   function advancedSync(){
     const l=advancedWords(),o=officialWords(),mar=S.mar==='married',partial=!mar&&S.marChange&&S.marChange!=='none';
     $('partialSpouseDdLabel').textContent=o.spdd;$('partialSpouseDdRow').hidden=!(partial&&S.partialMpa);$('partialSpouseDd').checked=!!S.partialSpouseDd;
@@ -3582,32 +3626,29 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     $('marChange').value=S.marChange||'none';$('partialMpa').checked=!!S.partialMpa;$('partialMpaRow').hidden=!partial;
     // One tenancy uses the fields above; "+ Add another tenancy" turns them into a list of tenancies, and removing
     // down to one turns the list back. A confirmed amount (special cases) replaces both.
+    const split=mar&&!!S.partMarriage;
+    $('preRow').hidden=!split;$('preLabel').textContent=l.pre;$('preHint').textContent=l.preHint;
     const seg=S.leaseMode==='segments',actual=S.leaseMode==='actual';
-    $('leaseHint').textContent=l.hint+(partial?' '+l.partialHint:'');$('leaseAdd').textContent=seg?l.add:l.addFirst;$('rentActualLabel').textContent=l.actualLabel;
+    $('leaseHint').textContent=l.hint+(partial?' '+l.partialHint:'')+(split?' '+l.splitHint:'');$('leaseAdd').textContent=seg?l.add:l.addFirst;$('rentActualLabel').textContent=l.actualLabel;
     $('rentManualLabel').textContent=l.manual;$('rentManualHint').textContent=l.manualHint;$('rentManual').checked=actual;
     $('leaseFields').hidden=!seg;$('leaseAddRow').hidden=actual;$('rentActualRow').hidden=!actual;
     if(document.activeElement!==$('rentActual')&&!BAD.has($('rentActual'))) $('rentActual').value=S.rentActual==null||S.rentActual===''?'':fIn(S.rentActual);
     const input=(i,k,lab,v,mode)=>'<label style="display:block;margin:5px 0">'+lab+'<span class="money"><input autocomplete="off" inputmode="'+mode+'" data-lease="'+i+'" data-field="'+k+'" value="'+(v==null||v===''?'':k==='rent'?fIn(String(v).replace(/[^0-9.]/g,'')):String(v).replace(/[^0-9.]/g,''))+'"></span></label>';
     // Keep live field nodes on ordinary sync to avoid losing focus or invalid drafts.
-    const signature=JSON.stringify([S.lang,mar,partial,S.leases||[]]);
+    const signature=leaseSig();
     const list=$('leaseList');
     if(list.dataset.sig!==signature) keepDrafts(()=>{
-      list.innerHTML=(S.leases||[]).map((row,i)=>'<div class="row" style="display:block;border-bottom:1px solid var(--line);padding-block:8px"><b>'+l.lease+(i+1)+'</b>'+input(i,'n',l.months,row.n,'decimal')+input(i,'rent',l.rent,row.rent,'decimal')+input(i,'others',l.other,row.others??0,'numeric')+(mar||partial?'<label>'+l.who+'<select autocomplete="off" class="overlap-select" data-lease="'+i+'" data-field="who">'+['a','s','b'].map(v=>'<option value="'+v+'" '+((row.who||'a')===v?'selected':'')+'>'+l[v]+'</option>').join('')+'</select></label>':'')+(partial?input(i,'claim',l.claim,row.claim,'decimal'):'')+'<button class="chip" type="button" data-lease-del="'+i+'">'+l.del+'</button></div>').join('');
+      list.innerHTML=(S.leases||[]).map((row,i)=>'<div class="row" style="display:block;border-bottom:1px solid var(--line);padding-block:8px"><b>'+l.lease+(i+1)+'</b>'+input(i,'n',l.months,row.n,'decimal')+input(i,'rent',l.rent,row.rent,'decimal')+input(i,'others',l.other,row.others??0,'numeric')+(mar||partial?'<label>'+l.who+'<select autocomplete="off" class="overlap-select" data-lease="'+i+'" data-field="who">'+['a','s','b'].map(v=>'<option value="'+v+'" '+((row.who||'a')===v?'selected':'')+'>'+l[v]+'</option>').join('')+'</select></label>':'')+(partial?input(i,'claim',l.claim,row.claim,'decimal'):'')+(split?input(i,'pre',l.pre,row.pre,'decimal'):'')+'<button class="chip" type="button" data-lease-del="'+i+'">'+l.del+'</button></div>').join('');
       list.dataset.sig=signature;
     });
   }
   $('marChange').addEventListener('change',e=>{S.marChange=e.target.value;S.partialMpa=false;S.partialSpouseDd=false;sync();run();});
   $('partialMpa').addEventListener('change',e=>{S.partialMpa=e.target.checked;advancedSync();run();});
   $('partialSpouseDd').addEventListener('change',e=>{S.partialSpouseDd=e.target.checked;run();});
-  const partialYear=()=>S.mar!=='married'&&S.marChange&&S.marChange!=='none';
+  const partialYear=()=>!!S.marChange&&S.marChange!=='none';
   $('leaseAdd').addEventListener('click',()=>{
-    const who=S.mar==='married'?(S.h_rwho||'a'):'a';
-    if(S.leaseMode!=='segments'){
-      // The tenancy already entered above becomes tenancy 1.
-      S.leases=[{n:S.h_m==null||S.h_m===''?'12':String(S.h_m),rent:S.d_rent??'',others:String(cn(S,'h_ro')||0),who}];
-      S.leaseMode='segments';
-    }
-    S.leases.push({n:'',rent:'',others:'0',who});
+    if(S.leaseMode!=='segments')toLeases();
+    S.leases.push({n:'',rent:'',others:'0',who:S.mar==='married'?(S.h_rwho||'a'):'a'});
     sync();run();
   });
   $('leaseList').addEventListener('click',e=>{const b=e.target.closest('[data-lease-del]');if(!b)return;
@@ -3616,12 +3657,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     S.leases.splice(d,1);
     // Back to one tenancy: it returns to the fields above (a marital-change year keeps the list for its claim share).
     const fold=S.leases.length<=1&&!partialYear();
-    if(fold){const r=S.leases[0]||{};S.d_rent=r.rent??'';S.h_m=r.n==null||r.n===''?'12':String(r.n);S.h_ro=+r.others||0;if(S.mar==='married')S.h_rwho=r.who||'a';S.leases=[];S.leaseMode='simple';}
+    if(fold){const r=S.leases[0]||{};S.d_rent=r.rent??'';S.h_m=r.n==null||r.n===''?'12':String(r.n);S.h_ro=+r.others||0;if(S.mar==='married')S.h_rwho=r.who||'a';S.h_pre=r.pre??'';S.leases=[];S.leaseMode='simple';}
     sync();
-    for(const [i,k,v] of moved){const x=fold?{rent:$('d_rent'),n:$('h_m')}[k]:document.querySelector('#leaseList input[data-lease="'+i+'"][data-field="'+k+'"]');if(x&&x.tagName==='INPUT'){x.value=v;flag(x);}}
+    for(const [i,k,v] of moved){const x=fold?{rent:$('d_rent'),n:$('h_m'),pre:$('h_pre')}[k]:document.querySelector('#leaseList input[data-lease="'+i+'"][data-field="'+k+'"]');if(x&&x.tagName==='INPUT'){x.value=v;flag(x);}}
     run();});
   $('rentManual').addEventListener('change',e=>{S.leaseMode=e.target.checked?'actual':(S.leases?.length>1||(partialYear()&&S.leases?.length)?'segments':'simple');sync();run();});
-  $('leaseList').addEventListener('input',e=>{const el=e.target;if(el.dataset.lease==null)return;if(el.tagName==='INPUT'&&flag(el)){run();return;}S.leases[+el.dataset.lease][el.dataset.field]=el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^0-9.]/g,'');$('leaseList').dataset.sig=JSON.stringify([S.lang,S.mar==='married',S.mar==='single'&&S.marChange&&S.marChange!=='none',S.leases]);run();});
+  $('leaseList').addEventListener('input',e=>{const el=e.target;if(el.dataset.lease==null)return;if(el.tagName==='INPUT'&&flag(el)){run();return;}S.leases[+el.dataset.lease][el.dataset.field]=el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^0-9.]/g,'');$('leaseList').dataset.sig=leaseSig();run();});
   $('partMarriage').addEventListener('change',e=>{S.partMarriage=e.target.checked;advancedSync();run();});
   $('rentFixed').addEventListener('change',e=>{S.rentFixed=e.target.checked;advancedSync();run();});
   $('hliDirect').addEventListener('change',e=>{S.hliDirect=e.target.checked;advancedSync();run();});
@@ -4741,7 +4782,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitRes);
   // Return to the natural grid start on desktop (a sticky element may already be in view).
   $('mbar').addEventListener('click', () => {
-    if ($('mbar').classList.contains('warn') && !desktopResult?.matches) { $('rSub').scrollIntoView?.({behavior: scrollBehavior(), block: 'center'}); return; }
+    if ($('mbar').classList.contains('warn') && !desktopResult?.matches) { const el=CHECKS[0]?.el||$('rSub'); openUp(el); el.scrollIntoView?.({behavior: scrollBehavior(), block: 'center'}); el.focus?.({preventScroll: true}); return; }
     (desktopResult?.matches ? resultGrid : resultPanel).scrollIntoView({behavior: scrollBehavior(), block:'start'});
   });
   if ('IntersectionObserver' in window) {
