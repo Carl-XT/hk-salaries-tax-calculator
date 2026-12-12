@@ -4860,6 +4860,15 @@ body.stale #mBig{opacity:.55}
 /* No one- or two-character orphans in hints. */
 .row small,.card .hint,.tg small,.tip li{text-wrap:pretty}
 
+/* Keep the first amount visible on short phones without reducing control sizes. */
+@media screen and (max-width:420px) and (max-height:600px){
+  .top{padding-block:calc(10px + env(safe-area-inset-top,0px)) 10px}
+  .top .wrap{gap:8px}
+  .notice .wrap{padding-block:7px}
+  .main{padding-top:12px}
+  .card{padding-top:12px}
+}
+
 /* Phones: checkboxes and +/- steppers stay on the label's line; segmented choices fill the row. */
 @media(max-width:420px){
   .row:has(> .chk),.row:has(> .step){grid-template-columns:minmax(0,1fr) auto!important}
