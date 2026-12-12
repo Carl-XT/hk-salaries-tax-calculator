@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DS0topPLgyiXH4dXkDyfxcqyrLb8U583Py7VxXds0pw='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BNQueJaCn2o1nDu+dSZZDiQSgyXrzfXgAu/UWcmua34='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hong Kong Salaries Tax Calculator, Made Easy</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#1d3461">
@@ -98,6 +98,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .notice{background:var(--panel);border-bottom:1px solid var(--line)}
 .notice .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;padding-block:10px;font-size:13px;color:var(--mute)}
 .notice b{color:var(--ink);font-weight:600}
+.notice .summary{display:flex;align-items:center;gap:7px;line-height:1.5}
+.summary svg{flex:none;color:var(--ink)}
+#asOf{display:block;margin-top:8px}
 #offlineNote{padding-top:0;color:var(--ink)}
 #rAdv .advMore{margin-top:4px}
 .panel a{color:#fff;text-underline-offset:3px}@media(hover:hover){.panel a:hover{color:#ff7aa8}}#rAdv .advMore summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -113,7 +116,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #shareStatus:not(:empty){margin-top:6px}
 @media(max-width:480px){#releaseVersion{margin-inline-start:0}}
 </style>
-<div class="notice"><div class="wrap"><span><b data-t="pvH">數字唔會上傳</b><span data-t="pvT">：只喺本機計算，唔會保存。重新整理或重新開啟即清空資料，回到預設。</span></span><span data-t="pvD">結果只供參考，以稅務局評稅為準。</span><span id="asOf"></span></div><div class="wrap" id="offlineNote" hidden></div></div>
+<div class="notice"><div class="wrap"><div class="summary">
+  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="8.5" width="13" height="10" rx="2"/><path d="M6 8.5V6a4 4 0 0 1 8 0v2.5M10 12v3"/></svg>
+  <span><b data-t="pvH">本機計算</b><span data-t="pvT">，唔上傳、唔保存。</span> <span data-t="pvD">只供估算。</span></span>
+</div></div><div class="wrap" id="offlineNote" hidden></div></div>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-block:clamp(20px,3vw,36px) 48px;align-items:start}
@@ -146,11 +152,11 @@ summary .st.on{color:var(--mag);font-weight:600}
 
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,200px);gap:6px 14px;align-items:center;padding:9px 0;border-top:1px solid var(--line2)}
 .hint+.row{border-top:0}
-.row>label,.row>.lb{font-weight:400}
-.row small{display:block;color:var(--mute);font-size:12.5px;font-weight:400;line-height:1.4}
+.row>label,.row>.lb{font-size:16px;font-weight:500;line-height:1.45}
+.row small{display:block;color:var(--mute);font-size:13px;font-weight:400;line-height:1.45}
 .money{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);height:40px;padding-inline:10px}
 .money span{color:var(--mute);font-size:12.5px;margin-right:6px;white-space:nowrap}
-.money input{border:0;background:none;color:var(--ink);font:500 16px sans-serif;width:100%;text-align:right;outline:none;font-variant-numeric:tabular-nums}
+.money input{border:0;background:none;color:var(--ink);font:500 17px sans-serif;width:100%;text-align:right;outline:none;font-variant-numeric:tabular-nums}
 .money.sample input{color:var(--mute);font-weight:400}
 .money.filled{background:var(--bg);border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
 .money.filled input{font-weight:600}
@@ -418,7 +424,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .det{margin-top:14px;border-top:1px solid #ffffff26;padding-top:6px}
 .det summary{color:#fff;font-size:13.5px;font-weight:500;min-height:40px}
 .det summary::after{content:"";width:9px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg) translateY(-3px)}
-.det[open] summary::after{transform:rotate(-135deg)}
+.det[open]>summary::after{transform:rotate(-135deg)}
 
 
 .sched{width:100%;border-collapse:collapse;font-size:13px;line-height:1.45}
@@ -439,15 +445,43 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 
 
 .sched td small{color:#9fb0d6}
+/* Screen computation: milestones first, with the marginal bands available on demand. */
+#rTab{border-collapse:separate;border-spacing:0}
+#rTab th{text-align:left}
+#rTab .person{padding:18px 0 0;font-size:16px;color:#fff}
+#rTab .stage{padding:16px 0 5px;font-size:13px;color:#e2eaff;font-weight:600}
+#rTab .stage span{display:inline-block;margin-right:8px;color:#adc4f6;font:600 12px sans-serif;letter-spacing:.04em}
+#rTab td{padding:5px 0;overflow-wrap:anywhere}
+#rTab td+td{padding-left:10px}
+#rTab td small{display:block;font-size:12px;font-weight:400;color:#bdcce8}
+#rTab .tot td{border-color:#ffffff30;padding-block:7px 4px}
+#rTab .chosen td{font-weight:600;color:#fff}
+#rTab .alt td{color:#bdcce8}
+#rTab .use{display:inline-block;margin-left:5px;white-space:nowrap;color:#ff9cbd}
+#rTab .bands,#rTab .explanation{text-align:left;white-space:normal;font-family:inherit;padding:0 0 6px}
+#rTab .bands summary{justify-content:flex-start;gap:10px;font-size:13px;color:#c5d9ff}
+#rTab .bands summary::after{width:6px;height:6px;border-color:currentColor;flex:none}
+#rTab .bands details[open]>summary::after{transform:rotate(-135deg)}
+#rTab .bands table{border-left:2px solid #ffffff30}
+#rTab .bands td{padding:3px 0 3px 10px}
+#rTab .final td{padding:11px 10px;background:#11254a;border:0;border-radius:8px 0 0 8px;vertical-align:middle}
+#rTab .final td+td{border-radius:0 8px 8px 0;font-size:18px;color:#ff8bb4}
+#rTab .explanation{padding-top:8px;color:#bdcce8;font-size:12px}
 .cash{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff26}
 .cash h3{font-size:14.5px;font-weight:600;margin-bottom:4px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{font:inherit;font-size:13.5px;font-weight:500;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #ffffff40;background:none;color:#fff;cursor:pointer}
 .btn:hover{background:#ffffff14}
 .btn:disabled{opacity:.6;cursor:progress}
-.mbar .mR{display:flex;align-items:baseline;gap:10px}.mbar small{font-size:12px;opacity:.75;white-space:nowrap}
+.mbar .mR,.mbar .mInfo{display:flex;align-items:center;gap:8px}
+.mbar .mInfo{flex-wrap:wrap;gap:3px 7px;text-align:left;overflow-wrap:anywhere}
+#mSample{margin:0;padding:1px 6px}
+#mBig{overflow-wrap:anywhere;text-align:right;line-height:1.25}
+.mbar .mR{flex:none;max-width:62%}
+.mbar .mR svg{display:none;flex:none}
+.mbar small{font-size:12px;opacity:.9;white-space:nowrap}
 .mbar .num{font-weight:700}
-.mbar{border:0;font:inherit;text-align:left;cursor:pointer;transition:transform .2s,opacity .2s}.mbar.away{transform:translateY(160%);opacity:0;pointer-events:none}
+.mbar{border:0;font:inherit;text-align:left;cursor:pointer;transition:transform .2s,opacity .2s}.mbar.away{transform:translateY(160%);opacity:0;pointer-events:none;visibility:hidden}
 .mbar{display:flex;position:fixed;right:var(--pillR,24px);bottom:20px;z-index:5;align-items:center;gap:14px;background:var(--ox2);color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .vhx{font:inherit;font-size:12px;color:var(--mute);background:none;border:0;cursor:pointer;margin-left:8px;text-decoration:underline;padding:4px}
 #printArea{display:none}
@@ -460,7 +494,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 #printArea tr.tot td{font-weight:700;color:#0e1530;border-top:.6px solid #d5dae5;padding-top:3px}#printArea tr.alt td{color:#9aa2b5;font-size:9pt}#printArea tr.pay td{font-weight:700;color:#0e1530;font-size:11pt;border-top:1.2px solid #0e1530;padding-top:4px}#printArea tr.pay td+td{color:#c40e53}
 #printArea tr.note td{color:#6b7489;font-size:8.5pt;padding-top:5px}#printArea small{color:#9aa2b5;font-size:7.5pt;margin-left:5px}#printArea em{font-style:normal;color:#c40e53;font-size:7.5pt;font-weight:700;margin-left:5px}
 #printArea .pb{background:#f3f5fa;border-radius:8px;padding:8px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea .pn{color:#9aa2b5;font-size:8pt;margin-top:12px;border-top:.6px solid #d5dae5;padding-top:6px}#printArea .pn b{color:#6b7489}}
-@media(max-width:1050px){.res{position:static;max-height:none}.mbar{display:flex;position:sticky;bottom:0;right:auto;width:100%;border-radius:0;box-shadow:none;border-top:2px solid var(--mag);z-index:5;justify-content:space-between;align-items:center;gap:12px;background:var(--ox2);color:#fff;padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom,0px))}.mbar .num{font-family:sans-serif;font-size:19px;font-weight:700}}
+@media(max-width:1050px){.res{position:static;max-height:none}.mbar{display:flex;position:sticky;bottom:0;right:auto;width:100%;border-radius:0;box-shadow:none;border-top:2px solid var(--mag);z-index:5;justify-content:space-between;align-items:center;gap:12px;background:var(--ox2);color:#fff;padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom,0px))}.mbar .num{font-family:sans-serif;font-size:19px;font-weight:700}
+  .mbar{font-size:14px;gap:8px;min-height:50px}
+  .mbar .mR svg{display:block}
+  .mbar small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(max-width:360px){
+  .mbar{padding-inline:12px;font-size:13px}
+  .mbar .num{font-size:17px}
+  .mbar .mR{gap:6px}
+}
 </style>
 <aside class="res" aria-live="polite">
   <div class="panel">
@@ -574,6 +617,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <span id="releaseVersion">v1.0.0</span>
     </div>
     <span id="shareStatus" role="status"></span>
+    <span id="asOf"></span>
+    <span data-t="assessmentNote">實際稅款以稅務局評稅為準。</span>
     <p class="footPrivacy">
       <span data-t="ftD">私隱保障：你填寫嘅收入、家庭同稅務資料，只會喺自己嘅瀏覽器入面計算，唔會上傳或者由計算器保存。毋須登入，冇廣告或追蹤程式；重新整理或者關閉後再打開，會回到示例數字。PDF、CSV 同剪貼簿資料由你自行保管。線上託管服務仍可能處理 IP 位址等一般訪問資料。</span>
       <span data-t="offlineDownloadIntro">如果想減少網絡接觸，可以</span><a href="https://hksalarytax.pages.dev/download" data-t="offlineDownloadLink">下載離線版</a><span data-t="offlineDownloadEnd">，斷網使用。</span>
@@ -583,7 +628,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   </div></div>
 </footer>
 <div id="printArea"></div>
-<button type="button" class="mbar away" id="mbar"><span><span id="mLab"></span><span class="smp hide" id="mSample"></span></span><span class="mR"><span class="num" id="mBig">HK$ 0</span><small data-t="mGo">睇明細</small></span></button>
+<button type="button" class="mbar away" id="mbar"><span class="mInfo"><span id="mLab"></span><span class="smp hide" id="mSample"></span></span><span class="mR"><span class="num" id="mBig">HK$ 0</span><small data-t="mGo">睇明細</small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l5-5 5 5"/></svg></span></button>
 
 <script>
 {
@@ -684,9 +729,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   const T = {
     hans: {
       title: '香港薪俸税傻瓜式计算器',
-      pvH: '数字不会上传',
-      pvT: '：仅在本机计算，不保存资料。刷新或重新打开即清空资料，恢复默认。',
-      pvD: '结果仅供参考，以税务局评税为准。',
+      pvH: '本机计算',
+      pvT: '，不上传、不保存。',
+      pvD: '仅供估算。',
+      assessmentNote: '实际税款以税务局评税为准。',
       ftD: '隐私保护：你填写的收入、家庭及税务资料仅在自己的浏览器内计算，不会上传或由计算器保存。无需登录，无广告或追踪程序；刷新或关闭后重新打开，将恢复示例数字。PDF、CSV 和剪贴板资料由你自行保管。在线托管服务仍可能处理 IP 地址等常规访问资料。',
       offlineDownloadIntro: '如希望减少网络接触，可',
       offlineDownloadLink: '下载离线版',
@@ -915,9 +961,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     },
     en: {
       title: 'Hong Kong Salaries Tax Calculator, Made Easy',
-      pvH: 'Nothing is uploaded',
-      pvT: ': calculated on your device, never saved. Refresh or reopen to clear all entries and restore defaults.',
-      pvD: 'Estimates only; the IRD assessment is final.',
+      pvH: 'No uploads.',
+      pvT: ' Nothing saved.',
+      pvD: 'Estimates only.',
+      assessmentNote: 'The IRD assessment is final.',
       ftD: 'Privacy: Your income, family and tax details are processed entirely in your browser, without uploading or saving them in the calculator. No login, ads or tracking scripts. Reloading or reopening returns to sample figures. You are responsible for any PDF, CSV or clipboard copies. Online hosting providers may still process ordinary access data such as IP addresses.',
       offlineDownloadIntro: 'For less network exposure, ',
       offlineDownloadLink: 'download the offline version',
@@ -1106,7 +1153,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       st_mon: 'Monthly average',
       st_way: 'Method',
       advT: "Tax Planning & Payment Tips",
-      detS: 'Show full computation',
+      detS: 'Tax breakdown',
       copy: 'Copy computation',
       reset: 'Clear all inputs',
       nh0: 'Reference',
@@ -2973,6 +3020,49 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   // and leaving a field re-renders before the release. Writing only what changed keeps those nodes in place.
   const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
   const setHTML = (el, h) => { if (el.__html !== h) { el.innerHTML = h; el.__html = h; } };
+  // Group the shared report rows for the screen only. Keep the full schedule in every export.
+  function renderComputation(reports, l, showTitle) {
+    const labels = {
+      yue: ['入息及扣除', '比較稅款', '累進稅率分級明細'],
+      hans: ['收入与扣除', '税款比较', '累进税率分档明细'],
+      en: ['Income and deductions', 'Tax comparison', 'Progressive tax bands']
+    }[S.lang];
+    const tab = $('rTab');
+    const open = new Set([...tab.querySelectorAll('details[open]')].map(d => d.dataset.person));
+    const line = (o, cls) => '<tr class="'+cls+'"><td>'+esc(o.t)+
+      (o.m ? '<span class="use">'+esc(o.m)+'</span>' : '')+
+      (o.s ? '<small>'+esc(o.s)+'</small>' : '')+'</td><td>'+esc(o.a ?? '')+'</td></tr>';
+    const html = reports.map((rows, index) => {
+      const person = String(index);
+      let bands = '', step = 0;
+      let html = '<tbody>';
+      for (let i = 0; i < rows.length; i++) {
+        const o = rows[i];
+        if (o.k === 'h2') {
+          if (showTitle || reports.length > 1) html += '<tr><th class="person" colspan="2">'+esc(o.t)+'</th></tr>';
+        } else if (o.k === 'sec') {
+          if (o.t === l.sec.ded) continue;
+          const tax = o.t === l.sec.tax;
+          const title = tax ? labels[1] : o.t === l.sec.inc ? labels[0] : o.t;
+          html += '<tr><th class="stage" colspan="2"><span>0'+(++step)+'</span>'+esc(title)+'</th></tr>';
+          // Only the consecutive items before the rate comparison are progressive bands.
+          if (tax) while (rows[i+1]?.k === 'ln') bands += line(rows[++i], 'ln');
+        } else if (o.k === 'note') {
+          html += '<tr><td class="explanation" colspan="2">'+esc(o.t)+'</td></tr>';
+        } else {
+          const method = o.m || o.k === 'alt';
+          html += line(o, method ? (o.m ? 'chosen' : 'alt') : o.k === 'pay' ? 'final' : o.k);
+          if (bands && method && !(rows[i+1]?.m || rows[i+1]?.k === 'alt')) {
+            html += '<tr><td class="bands" colspan="2"><details data-person="'+person+'"'+(open.has(person)?' open':'')+'>'+
+              '<summary>'+esc(labels[2])+'</summary><table class="sched">'+bands+'</table></details></td></tr>';
+            bands = '';
+          }
+        }
+      }
+      return html+'</tbody>';
+    }).join('');
+    setHTML(tab, html);
+  }
   function render() {
     housingSync();
     shareSync();
@@ -3092,11 +3182,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     } else cmp.classList.add('hide');
     // The computation table, exports and clipboard use the same report rows.
     const report = sheet(r);
-    const rows = r.way === 'sep' ? [...report.left,...report.right,...report.bl] : report.left;
-    $('rTab').innerHTML = rows.map(o => {
-      const cls = o.k==='h2'||o.k==='sec'?'sec':o.k==='pay'?'final':o.k==='note'?'alt':o.k;
-      return '<tr class="'+cls+'"><td>'+esc(o.t)+(o.s?' <small>'+esc(o.s)+'</small>':'')+(o.m?'<span class="use">'+esc(o.m)+'</span>':'')+'</td><td>'+esc(o.a??'')+'</td></tr>';
-    }).join('');
+    const reports = r.way === 'sep' ? [report.left, report.right, report.bl] : [report.left];
+    renderComputation(reports, l, r.way === 'joint' || r.spouseOnly);
     let cash;
     if (r._bill) {
       const b = r._bill;
@@ -3161,7 +3248,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     };
     $('incomeSample').hidden = done[1];
     // Until step 1 has your income, the result is the sample's, so say so beside it.
-    ['rSample', 'mSample'].forEach(id => { setText($(id), l.smp); $(id).classList.toggle('hide', done[1]); });
+    ['rSample', 'mSample'].forEach(id => { setText($(id), id === 'mSample' ? ({yue:'示例', hans:'示例', en:'Sample'})[S.lang] : l.smp); $(id).classList.toggle('hide', done[1]); });
     setText($('st4'), done[4] ? l.ok : l.empty);
     for (const i in done) {
       setText($('sn' + i), done[i] ? '✓' : String(i));
@@ -4646,9 +4733,19 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if ($('mbar').classList.contains('warn') && !desktopResult?.matches) { $('rSub').scrollIntoView?.({behavior: 'smooth', block: 'center'}); return; }
     (desktopResult?.matches ? resultGrid : resultPanel).scrollIntoView({behavior: 'smooth', block:'start'});
   });
-  if ('IntersectionObserver' in window)
-    new IntersectionObserver(([e]) => $('mbar').classList.toggle('away', e.isIntersecting)).observe($('rBig'));
-  else $('mbar').classList.remove('away');
+  if ('IntersectionObserver' in window) {
+    // Keep the floating total clear of both the main result and its expanded breakdown.
+    const visibleResults = new Set();
+    const resultObserver = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (e.isIntersecting) visibleResults.add(e.target);
+        else visibleResults.delete(e.target);
+      }
+      $('mbar').classList.toggle('away', visibleResults.size > 0);
+    });
+    resultObserver.observe($('rBig'));
+    resultObserver.observe($('rTab'));
+  } else $('mbar').classList.remove('away');
   clamp();
   applyLang();
   sync();
@@ -4659,8 +4756,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 </script>
 <style>
 /* Responsive refinements: retain readable figures and controls at narrow widths. */
-.seg{max-width:100%;flex-wrap:wrap}.seg button{white-space:normal;overflow-wrap:anywhere}.big,.stats .num,.mbar small{white-space:normal;overflow-wrap:anywhere}.stats{gap:8px}.big{font-size:clamp(20px,2.4vw,25px)}.big b{font-size:1.9em}.row>label,.row>.lb,.tip,.adv,.sched td{overflow-wrap:anywhere}.money input{min-width:0;font-size:16px}.money span{margin-right:3px}.ctl{max-width:100%}.housing-job{padding:8px 0;border-top:1px solid var(--line2)}.housing-job summary{font-size:13px;color:var(--mute)}.housing-job select,.overlap-select{width:100%;max-width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px}.housing-job .row{grid-template-columns:minmax(0,1fr) minmax(100px,160px)}.housing-job .hint{margin:4px 0}.housing-job .hbnote{color:var(--mute);font-size:12px}.housing-job .money{width:100%}.overlap-row{grid-column:1/-1;font-size:12px}.overlap-select{margin-top:4px}.stale .btn:disabled{opacity:.45;cursor:not-allowed}#cashCard .q{margin-right:10px}
-@media(max-width:1050px){.main{grid-template-columns:minmax(0,1fr)}.res{position:static}}@media(max-width:600px){.card{padding-inline:14px}.panel{padding:16px}.row.two .money{padding-inline:6px}.stats .num{font-size:15px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.mbar .mR{flex-wrap:wrap;gap:4px}.housing-job .row{grid-template-columns:minmax(0,1fr)}}
+.seg{max-width:100%;flex-wrap:wrap}.seg button{white-space:normal;overflow-wrap:anywhere}.big,.stats .num,.mbar small{white-space:normal;overflow-wrap:anywhere}.stats{gap:8px}.big{font-size:clamp(20px,2.4vw,25px)}.big b{font-size:1.9em}.row>label,.row>.lb,.tip,.adv,.sched td{overflow-wrap:anywhere}.money input{min-width:0}.money span{margin-right:3px}.ctl{max-width:100%}.housing-job{padding:8px 0;border-top:1px solid var(--line2)}.housing-job summary{font-size:13px;color:var(--mute)}.housing-job select,.overlap-select{width:100%;max-width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px}.housing-job .row{grid-template-columns:minmax(0,1fr) minmax(100px,160px)}.housing-job .hint{margin:4px 0}.housing-job .hbnote{color:var(--mute);font-size:12px}.housing-job .money{width:100%}.overlap-row{grid-column:1/-1;font-size:12px}.overlap-select{margin-top:4px}.stale .btn:disabled{opacity:.45;cursor:not-allowed}#cashCard .q{margin-right:10px}
+@media(max-width:1050px){.main{grid-template-columns:minmax(0,1fr)}.res{position:static}}@media(max-width:600px){.card{padding-inline:14px}.panel{padding:16px}.row.two .money{padding-inline:6px}.stats .num{font-size:15px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.housing-job .row{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:360px){.card{padding-inline:10px}.step button{width:32px}.seg button{padding-inline:8px}.big{font-size:15px}.stats .num{font-size:13px}.money span{font-size:11px}.wrap{padding-inline:12px}}
 </style>
 <style>
@@ -4704,7 +4801,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .btns{gap:var(--control-gap)}.btn{border-radius:var(--control-r)}
 @media(hover:hover){.chip:not(:disabled):hover,.more>summary:hover,.vhx:hover{border-color:var(--mag);color:var(--mag)}}
 @media(max-width:420px){:root{--control-pad:10px}.more>summary{max-width:100%;text-align:left}.seg button{padding-inline:8px}.row:has(.chip)> .lb{min-width:0}.step button{width:36px;height:40px}}
-#incomeSample{display:inline;font-weight:400}@media(max-width:600px){#incomeSample{display:block}}#incomeSample[hidden]{display:none}
+#incomeSample{display:block;margin-top:2px;font-weight:400}#incomeSample[hidden]{display:none}
 .money:has(.field-error){flex-wrap:wrap;height:auto;padding-block:6px}
 .money:has(.field-error) input{flex:1;width:0}
 .money .field-error{flex-basis:100%;color:var(--ink);font-size:13px;text-align:start;line-height:1.4;margin-top:4px}
@@ -4762,6 +4859,15 @@ body.stale #mBig{opacity:.55}
 
 /* No one- or two-character orphans in hints. */
 .row small,.card .hint,.tg small,.tip li{text-wrap:pretty}
+
+/* Keep the first amount visible on short phones without reducing control sizes. */
+@media screen and (max-width:420px) and (max-height:600px){
+  .top{padding-block:calc(10px + env(safe-area-inset-top,0px)) 10px}
+  .top .wrap{gap:8px}
+  .notice .wrap{padding-block:7px}
+  .main{padding-top:12px}
+  .card{padding-top:12px}
+}
 
 /* Phones: checkboxes and +/- steppers stay on the label's line; segmented choices fill the row. */
 @media(max-width:420px){
