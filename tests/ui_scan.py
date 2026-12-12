@@ -154,6 +154,24 @@ async def hidden_respected(b):
             if shown: bad(f'hidden but displayed at {vw}px: {shown}')
         await ctx.close()
 
+async def mobile_canvas(b):
+    # Browser chrome itself needs a physical iPhone. Test the underlying canvas and scrolling here.
+    for scheme in ('light', 'dark'):
+        ctx, pg, errs = await new_page(b, 393, scheme, height=852)
+        try:
+            await next_frame(pg)
+            colors = await pg.evaluate("""() => ['html','body','header.top','main','.ref','.foot','.card']
+                .map(sel=>getComputedStyle(document.querySelector(sel)).backgroundColor)""")
+            root, body, header, main, ref, foot, card = colors
+            assert root == body == header and header != main, colors
+            assert main == ref == foot == card, colors
+            await pg.evaluate('window.scrollTo(0, window.innerHeight)')
+            await next_frame(pg)
+            assert await pg.evaluate("document.querySelector('header.top').getBoundingClientRect().bottom <= 0")
+            assert not errs, errs
+        finally:
+            await ctx.close()
+
 async def layout_matrix(b):
     print('== Layout: 3 languages x light/dark x 4 widths, everything open')
     for lg in ['yue', 'hans', 'en']:
@@ -601,6 +619,7 @@ async def main():
         await no_language_flash(b)
         await folded_steps(b)
         await hidden_respected(b)
+        await mobile_canvas(b)
         if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b)
         else: print('(layout matrix skipped)')
         await controls(b); await edge_inputs(b)

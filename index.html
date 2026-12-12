@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1f4b'/%3E%3Crect x='7' y='17' width='4' height='8' rx='1' fill='%23ffffff'/%3E%3Crect x='14' y='12' width='4' height='13' rx='1' fill='%23f7a8c4'/%3E%3Crect x='21' y='7' width='4' height='18' rx='1' fill='%23e0115f'/%3E%3C/svg%3E">
 <style>
 
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0e1530,#e8ecf6);--mute:light-dark(#56607a,#9aa6c4);--line:light-dark(#dde2ec,#1f2b52);--panel:light-dark(#f6f7fb,#0c1736);--ox2:light-dark(#1d3461,#16294f);--mag:#e0115f;--ded:light-dark(#9aa6bd,#53618a);--alw:light-dark(#cdd5e6,#2e3c68);--line2:light-dark(#edf0f5,#16214a)}
+:root{color-scheme:light dark;--masthead:#1d3461;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0e1530,#e8ecf6);--mute:light-dark(#56607a,#9aa6c4);--line:light-dark(#dde2ec,#1f2b52);--panel:light-dark(#f6f7fb,#0c1736);--ox2:light-dark(#1d3461,#16294f);--mag:#e0115f;--ded:light-dark(#9aa6bd,#53618a);--alw:light-dark(#cdd5e6,#2e3c68);--line2:light-dark(#edf0f5,#16214a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* Safari before 17.5 has no light-dark(): same palette, chosen by system setting or the theme button. */
 @supports not (color:light-dark(#fff,#000)){:root{--bg:#ffffff;--ink:#0e1530;--mute:#56607a;--line:#dde2ec;--panel:#f6f7fb;--ox2:#1d3461;--ded:#9aa6bd;--alw:#cdd5e6;--line2:#edf0f5}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070f26;--ink:#e8ecf6;--mute:#9aa6c4;--line:#1f2b52;--panel:#0c1736;--ox2:#16294f;--ded:#53618a;--alw:#2e3c68;--line2:#16214a}}:root[data-theme=dark]{--bg:#070f26;--ink:#e8ecf6;--mute:#9aa6c4;--line:#1f2b52;--panel:#0c1736;--ox2:#16294f;--ded:#53618a;--alw:#2e3c68;--line2:#16214a}}
@@ -42,7 +42,14 @@ html:not(.ready) body{visibility:hidden;animation:reveal 0s 3s forwards!importan
 <body>
 
 <style>
-.top{background:#1d3461;color:#fff;padding-block:clamp(18px,2.4vw,28px)}
+.top{background:var(--masthead);color:#fff;padding-block:clamp(18px,2.4vw,28px)}
+/* At scroll zero Safari can show the page canvas above a non-sticky header.
+   Keep the form surfaces themed and let Safari handle its normal viewport insets. */
+@media screen and (max-width:1050px){
+  html,body{background-color:var(--masthead)}
+  .top{padding-top:calc(clamp(18px,2.4vw,28px) + env(safe-area-inset-top,0px))}
+  .main,.ref,.foot{background-color:var(--bg)}
+}
 .top .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .top h1{font-size:clamp(20px,3vw,31px);font-weight:700;line-height:1.2;min-height:1.2em;overflow-wrap:break-word}
 @media(max-width:900px){.top h1{min-height:2.4em}}
