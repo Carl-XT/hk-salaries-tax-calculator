@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 新增：頁尾版本號旁邊加作者名「Carl XU」（繁體「作者：Carl XU」、簡體「作者：Carl XU」、英文「By Carl XU」），同埋 `<meta name="author">`。
+- Added: the author name "Carl XU" next to the version in the footer ("By Carl XU" in English), plus `<meta name="author">`.
 - 修正：所有「要核對」提示都寫明係邊一項同點解。手機底部欄由「有項目要核對」改為「要核對：租金」之類，結果卡逐項寫原因（例如「有份租約未填租金」「每份租約要填婚前月數」），撳底部欄會跳去要改嘅欄位。所有提示由同一張清單產生，測試會喺有提示但冇寫項目時失敗。
 - Fixed: every "needs checking" state now says which item and why. The mobile bottom bar shows e.g. "check Rent" instead of "needs checking", the result card gives each reason (such as "A tenancy has no rent entered" or "enter each tenancy's months before the marriage"), and tapping the bar goes to the field to fix. All warnings come from one list, and a test fails if a warning shows without naming its item.
 - 新增：年內結婚可以直接計租金扣除，包括搬過屋。租金照舊用單份租約嘅欄位（月數預設 12、其他租客加減掣、簽約人按鈕），剔「年內結婚」後多一格「其中結婚前住咗幾多個月」：婚前由簽租約嘅人各自按單身計上限，婚後兩夫婦共用一個上限，依據稅務局住宅租金 FAQ 第 22–23 題同例子 7。唔填當 0，即全年共用一個上限，唔會多計。年中搬屋就撳「再加一份租約」，每份各自填婚前月數。空白欄位唔會出提示。同住子女額外扣除點分配冇官方說明，所以年內結婚兼同仔女住仍然要填已確認嘅可扣租金；供樓利息亦照舊要填已核實金額。冇剔年內結婚時結果不變。
