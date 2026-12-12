@@ -154,23 +154,33 @@ async def hidden_respected(b):
             if shown: bad(f'hidden but displayed at {vw}px: {shown}')
         await ctx.close()
 
-async def mobile_canvas(b):
-    # Browser chrome itself needs a physical iPhone. Test the underlying canvas and scrolling here.
-    for scheme in ('light', 'dark'):
-        ctx, pg, errs = await new_page(b, 393, scheme, height=852)
-        try:
-            await next_frame(pg)
-            colors = await pg.evaluate("""() => ['html','body','header.top','main','.ref','.foot','.card']
-                .map(sel=>getComputedStyle(document.querySelector(sel)).backgroundColor)""")
-            root, body, header, main, ref, foot, card = colors
-            assert root == body == header and header != main, colors
-            assert main == ref == foot == card, colors
-            await pg.evaluate('window.scrollTo(0, window.innerHeight)')
-            await next_frame(pg)
-            assert await pg.evaluate("document.querySelector('header.top').getBoundingClientRect().bottom <= 0")
-            assert not errs, errs
-        finally:
-            await ctx.close()
+async def page_canvas(b):
+    # Native Safari controls its own chrome. Verify the canvas it samples and the page below.
+    for width in (393, 1050, 1051, 1440, 2048):
+        for scheme in ('light', 'dark'):
+            await check_canvas(b, width, scheme)
+
+async def check_canvas(b, width, scheme):
+    ctx, pg, errs = await new_page(b, width, scheme, height=852)
+    try:
+        await next_frame(pg)
+        colors = await pg.evaluate("""() => ['html','body','header.top','main','.ref','.foot','.card']
+            .map(sel=>getComputedStyle(document.querySelector(sel)).backgroundColor)""")
+        root, body, header, main, ref, foot, card = colors
+        assert root == body == header and header != main, colors
+        assert main == ref == foot == card, colors
+        surface = await pg.locator('.form-surface').evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            return [r.left, r.right - document.documentElement.clientWidth, getComputedStyle(el).backgroundColor];
+        }""")
+        assert surface == [0, 0, card], (width, scheme, surface)
+        assert await pg.locator('main').evaluate("el => el.offsetWidth <= 1240")
+        await pg.evaluate('window.scrollTo(0, window.innerHeight)')
+        await next_frame(pg)
+        assert await pg.evaluate("document.querySelector('header.top').getBoundingClientRect().bottom <= 0")
+        assert not errs, errs
+    finally:
+        await ctx.close()
 
 async def mobile_breakdown(b):
     ctx, pg, errs = await new_page(b, 375, height=667, load=False)
@@ -722,7 +732,7 @@ async def main():
         await no_language_flash(b)
         await folded_steps(b)
         await hidden_respected(b)
-        await mobile_canvas(b)
+        await page_canvas(b)
         await mobile_breakdown(b)
         await motion_preferences(b)
         if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b)

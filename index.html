@@ -46,10 +46,13 @@ html:not(.ready) body{visibility:hidden;animation:reveal 0s 3s forwards!importan
 .top{background:var(--masthead);color:#fff;padding-block:clamp(18px,2.4vw,28px)}
 /* At scroll zero Safari can show the page canvas above a non-sticky header.
    Keep the form surfaces themed and let Safari handle its normal viewport insets. */
-@media screen and (max-width:1050px){
+@media screen{
   html,body{background-color:var(--masthead)}
+  /* The form grid stops at 1240px. Cover the gutters on wider screens too. */
+  .form-surface,.main,.ref,.foot{background-color:var(--bg)}
+}
+@media screen and (max-width:1050px){
   .top{padding-top:calc(clamp(18px,2.4vw,28px) + env(safe-area-inset-top,0px))}
-  .main,.ref,.foot{background-color:var(--bg)}
 }
 .top .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .top h1{font-size:clamp(20px,3vw,31px);font-weight:700;line-height:1.2;min-height:1.2em;overflow-wrap:break-word}
@@ -225,6 +228,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 </style>
 <noscript><div class="notice"><div class="wrap"><span><b>要開啟 JavaScript 先可以計稅</b>：請喺瀏覽器設定開啟 JavaScript，然後重新整理。</span><span lang="zh-Hans">需要启用 JavaScript 才能计算：请在浏览器设置中启用，然后刷新页面。</span><span lang="en">JavaScript is needed to calculate tax: turn it on in your browser settings, then reload.</span></div></div></noscript>
 <div id="forecastBanner" class="notice hide"><div class="wrap" style="align-items:center;justify-content:space-between"><b id="forecastBannerText"></b><button type="button" class="chip" id="forecastBack"></button></div></div>
+<div class="form-surface">
 <main class="wrap main">
 <div class="ins">
   <section class="card" id="c1">
@@ -531,6 +535,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   </div>
 </aside>
 </main>
+</div>
 
 <style>
 .ref{border-top:1px solid var(--line);padding-block:clamp(28px,4vw,48px) 8px}
