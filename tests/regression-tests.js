@@ -861,7 +861,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   $('d_kidlive').checked=true;fire($('d_kidlive'),'change');
   doc.querySelector('.tg[data-on="rent"]').click();
   {const e=doc.querySelector('#leaseList input[data-field="rent"]'),p=doc.querySelector('#leaseList input[data-field="pre"]');e.value='60000';fire(e,'input');p.value='6';fire(p,'input');}
-  check('Opening an inner panel opens its group', 'UI', {group: $('rentOther').open, reason: /child at home/.test($('rSub').textContent)}, {group: true, reason: true});
+  check('Opening an inner panel opens its group', 'UI', {group: $('rentOther').open, reason: /同仔女住|child at home/.test($('rSub').textContent)}, {group: true, reason: true});
   $('reset').click();
   // Sums: full-width characters, unfinished "x", messages
   $('yearSelect').value='2026/27';fire($('yearSelect'),'change');

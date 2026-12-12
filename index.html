@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e/z8lg5AfxB1TcMb5MjNav1OEThh+rMoZsBWqRGZBe8='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yPpx3IQ+hIsPfSfd/XQveQe9H61rk7nxD/LrPkJKMDU='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hong Kong Salaries Tax Calculator, Made Easy</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="theme-color" content="#1d3461">
@@ -3236,7 +3236,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     forecastSync();
     const needsCheck = document.body.classList.contains('stale');
     const names=[...new Set(CHECKS.map(c=>c.name))], ww=warnWords();
-    setText($('mLab'), l.mLab(S.year) + (needsCheck ? ' · ' + ww.label + names.slice(0,2).map(n=>n.length>16?n.slice(0,15)+'…':n).join(ww.sep) + (names.length>2?ww.more(names.length):'') : ''));
+    setText($('mLab'), l.mLab(S.year) + (needsCheck ? ' · ' + ww.label + names.slice(0,2).map(n=>n.length>28?n.slice(0,27)+'…':n).join(ww.sep) + (names.length>2?ww.more(names.length):'') : ''));
     $('mbar').classList.toggle('warn', needsCheck);
     if (typeof pdfLabel === 'function') {
       pdfLabel();
