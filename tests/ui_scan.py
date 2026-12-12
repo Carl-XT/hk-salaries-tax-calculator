@@ -65,6 +65,26 @@ async def first_use(b):
         assert await pg.locator('#incHelp, #inc_m, #inc_n, #inc_b').count() == 0
         assert await pg.locator('#mSeg button').all_text_contents() == ['Single', 'Married']
         assert await pg.evaluate("Math.abs(document.querySelector('#mSeg button:first-child').getBoundingClientRect().top-document.querySelector('#mSeg button:last-child').getBoundingClientRect().top)<1")
+        # Editing a displayed amount must not leave a misplaced thousands separator.
+        income = pg.locator('#inc_y')
+        await income.click()
+        await next_frame(pg)
+        await income.press('Home')
+        await pg.keyboard.insert_text('1')
+        assert await income.input_value() == '1390000'
+        assert await income.get_attribute('aria-invalid') != 'true'
+        assert not await pg.is_visible('#rSample')
+        await income.blur()
+        assert await income.input_value() == '1,390,000'
+        await income.focus()
+        await income.press('End')
+        await pg.keyboard.insert_text('0')
+        await income.blur()
+        assert await income.input_value() == '13,900,000'
+        await income.fill('1,39,000')
+        await income.blur()
+        assert await income.get_attribute('aria-invalid') == 'true'
+        await pg.click('#reset')
         await pg.click('#mSeg [data-v="married"]')
         await pg.fill('#inc_y_s', '25000*12')
         await pg.locator('#inc_y_s').blur()

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lZoFOtK+lq00tenxaNIq0GIfi0tU+M/WnZVwdy9DQco='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AhZqW8lRWQdeA4597pF2QHQ4GJjPVOP0Jb7s1qYKIBA='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hong Kong Salaries Tax Calculator, Made Easy</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="author" content="Carl XU">
@@ -4058,8 +4058,22 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   });
   // Phone number pads have no operator keys, so the sums hint is for keyboards only.
   if (window.matchMedia?.('(pointer: coarse)')?.matches) $('exprHint').hidden = true;
-  // Sample income: the first tap selects it so typing replaces it.
-  for (const k of EXPR) $(k).addEventListener('focus', e => { if (e.target.closest('.money')?.classList.contains('sample')) setTimeout(() => e.target.select(), 0); });
+  // Grouping is display-only. Strip it before editing, never from an invalid draft or a sum.
+  document.addEventListener('focus', e => {
+    const el = e.target;
+    if (!(el instanceof HTMLInputElement) || !el.closest('.money') || BAD.has(el) || PEND.has(el)) return;
+    if (!/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(el.value)) return;
+    const raw = el.value;
+    el.value = raw.replace(/,/g, '');
+    el.select();
+  }, true);
+  // Preserve first-tap replacement of sample income.
+  for (const k of EXPR) $(k).addEventListener('focus', e => {
+    const el = e.target;
+    if (el.closest('.money')?.classList.contains('sample')) setTimeout(() => {
+      if (document.activeElement === el && el.closest('.money')?.classList.contains('sample')) el.select();
+    }, 0);
+  });
   for (const x of ['', '_s']) {
     $('d_mpf' + x).addEventListener('focus', e => {
       if (!S['mpfMan' + x]) e.target.select();
