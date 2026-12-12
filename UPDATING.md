@@ -37,6 +37,7 @@
 npm ci --prefix tests
 python3 -m pip install --require-hashes -r tests/requirements.txt
 python3 tests/csp_hash.py
+python3 tests/privacy_static.py
 node tests/regression-tests.js
 node tests/edge-cases.js
 python3 tests/edge_cases.py
@@ -61,7 +62,8 @@ UI_BROWSER=webkit python3 tests/ui_scan.py
 | `edge-cases.js` | 凍結基準及獨立引擎共用的 Node 執行器；支援 `--states states.json [index.html]`；頁面指令碼出錯即以非零退出碼結束。 |
 | `engine3.py` | 獨立 NumPy 計算及合法分配枚舉；1,000 個隨機案例按兩年度比較。 |
 | `mutation_check.py` | 臨時副本植入 31 個錯誤（稅率、上限、免稅額及分開／合併評稅等邏輯），確認測試確實能偵測數值差異。崩潰或不完整結果不是成功。 |
-| `ui_scan.py` | 三語、響應式、深淺色、停用欄位、暫繳稅、PDF/CSV/列印及私隱。 |
+| `privacy_static.py` | 不需依賴：HTML 及 `_headers` 的 CSP 逐項維持嚴格設定且兩者一致；沒有自動載入的外部資源；指令碼不用網絡、Cookie、IndexedDB 或 Storage 寫入介面。日後真的要放寬（例如加統計腳本），須先檢視再改 `POLICY` 並同步更新私隱聲明。 |
+| `ui_scan.py` | 三語、響應式、深淺色、停用欄位、暫繳稅、PDF/CSV/列印及私隱（以線上相同標頭載入；匯出及複製期間只容許同源請求、網址不含填寫數字、無 CSP 違規、不留 Cookie／IndexedDB／快取）。 |
 
 只有在獨立核對通過且明確需要更新合法預期結果時，才使用 `python3 tests/edge_cases_extended.py --write` 重建凍結基準。不得以新版程式自己的輸出作為預期答案。測試失敗或不完整須回傳非零退出碼。
 
