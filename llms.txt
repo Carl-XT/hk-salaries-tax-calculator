@@ -1,0 +1,17 @@
+# 香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator
+
+> 免費、免註冊的香港薪俸稅計算器，支援 2020/21 至 2026/27 課稅年度。所有計算只在使用者的瀏覽器內進行，不上傳、不保存。
+> A free Hong Kong salaries tax calculator for 2020/21–2026/27, with no sign-up. All calculation happens in the visitor's browser; nothing is uploaded or stored.
+
+It compares separate and joint assessment for married couples and applies allowances and deductions such as MPF, domestic rent, home loan interest, elderly residential care, dependants and donations. For the current bill it estimates the final tax for 2025/26 and the provisional tax for 2026/27. Results are estimates; the Inland Revenue Department's assessment is final.
+
+## Calculator
+
+- [Traditional Chinese](https://hksalarytax.pages.dev/)
+- [Simplified Chinese](https://hksalarytax.pages.dev/?lang=hans)
+- [English](https://hksalarytax.pages.dev/?lang=en)
+
+## More
+
+- [Source code, tests and known limitations](https://github.com/Carl-XT/hk-salaries-tax-calculator)
+- [IRD official salaries tax calculator](https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm)

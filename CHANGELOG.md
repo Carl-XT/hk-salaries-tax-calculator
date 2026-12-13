@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- 改動：網址冇 `?lang=` 時預設用繁體中文（粵語）開啟，唔再預設英文；仍然唔會讀瀏覽器語言設定。分頁標題未載入腳本前顯示中英文。
+- Changed: without a `?lang=` link the page now opens in Traditional Chinese (Cantonese) instead of English; it still never reads the browser's language setting. Before the script runs, the tab title shows both languages.
+- 新增：結果卡下面一行小字，寫資料更新日期、「已用稅務局例子核對」（連去測試說明）同稅務局計算器連結，方便對數。
+- Added: one line of small text under the result card with the data date, "Tested against IRD examples" (linking to the testing notes) and a link to the IRD calculator for cross-checking.
+- 新增：搜尋引擎同 AI 用嘅資料：三個語言版本嘅 `hreflang` 連結、每個版本嘅 canonical、`<head>` 入面一段 JSON-LD（只係資料，瀏覽器唔會執行）、`robots.txt`（所有爬蟲都可以讀）、`sitemap.xml` 同 `llms.txt`。全部唔會令頁面載入任何嘢；CSP 同私隱檢查照舊，`csp_hash.py` 同 `privacy_static.py` 只容許呢兩種標記。`rules_freshness.py` 會喺呢啲文字同稅務局計算器連結嘅年度落後時提醒。
+- Added: data for search engines and AI crawlers: `hreflang` links for the three language versions, a canonical address for each, one JSON-LD block in `<head>` (data only; browsers never run it), `robots.txt` (all crawlers allowed), `sitemap.xml` and `llms.txt`. None of them makes the page load anything; the CSP and privacy checks are unchanged apart from `csp_hash.py` and `privacy_static.py` allowing exactly these two kinds of markup. `rules_freshness.py` now reminds when the years in this text or in the IRD calculator links fall behind.
+- 修正：粵語介面填咗「股份期權收益、董事袍金等」之後，計算明細會因為腳本錯誤冇更新。
+- Fixed: in the Cantonese interface, entering share option gains or director's fees caused a script error that stopped the breakdown from updating.
 - 維護：新增每星期一次嘅提醒檢查（`tests/rules_freshness.py`、`.github/workflows/rules-freshness.yml`）。到咗 PROV 結束年份嘅 6 月 1 日仲未轉 `FINAL`／`PROV`、`HOLDOVER_DUE` 唔屬於而家嗰張稅單，或者 `DATA_AS_OF` 超過 200 日，檢查就會失敗，GitHub 會電郵通知。只喺排程同手動執行，唔會阻住 pull request。網頁不變。
 - Maintenance: a weekly reminder check (`tests/rules_freshness.py`, `.github/workflows/rules-freshness.yml`). It fails, and GitHub emails the owner, from 1 June of PROV's end year if `FINAL`/`PROV` have not been switched, when `HOLDOVER_DUE` does not belong to the current bill, or when `DATA_AS_OF` is over 200 days old. Scheduled and manual runs only, so it never blocks a pull request. The page is unchanged.
 - 重構：`marginal()` 改為由呼叫者傳入課稅年度，唔再固定讀 PROV 嘅規則。而家只有 PROV 會用到，結果不變。

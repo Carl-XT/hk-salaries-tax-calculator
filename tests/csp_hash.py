@@ -18,7 +18,12 @@ HEADERS = ROOT / "_headers"
 SOURCE = re.compile(r"script-src '(?:unsafe-inline|sha256-[A-Za-z0-9+/=]+)'")
 
 
+# The one JSON-LD block in <head> is data for search engines: browsers never run it, so the CSP needs no hash for it.
+DATA_BLOCK = re.compile(r'<script type="application/ld\+json">[^<]*</script>')
+
+
 def script_hash(html: str) -> str:
+    html = DATA_BLOCK.sub("", html, count=1)
     blocks = re.findall(r"<script>(.*?)</script>", html, re.S)
     if len(blocks) != 1 or "<script " in html:
         raise SystemExit("Expected exactly one plain <script> block in index.html")

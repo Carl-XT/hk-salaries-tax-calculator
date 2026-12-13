@@ -11,6 +11,8 @@ Checks:
      for the next year has normally been enacted by then. Switch FINAL/PROV and HOLDOVER_DUE (UPDATING.md).
   2. HOLDOVER_DUE must fall inside the bill cycle that FINAL/PROV describe (December and March of PROV's year).
   3. DATA_AS_OF older than MAX_AGE_DAYS: re-check the rates and allowances and update the date.
+  4. Text written for search engines and AI crawlers (the <head> of index.html and llms.txt) and the links to the
+     IRD calculator (st_comp_YYYY_YY) must name PROV as the latest year, and llms.txt must name FINAL.
 """
 import re
 import sys
@@ -18,6 +20,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 HTML = Path(__file__).resolve().parent.parent / "index.html"
+LLMS = HTML.parent / "llms.txt"
 MAX_AGE_DAYS = 200
 
 
@@ -48,6 +51,18 @@ def main(argv) -> int:
                         f"Switch FINAL/PROV to the next years once the Budget measures are enacted, and update HOLDOVER_DUE (UPDATING.md).")
     if not (first.year == prov_end - 1 and second.year == prov_end and first < second):
         problems.append(f"HOLDOVER_DUE ({first}, {second}) does not belong to the bill paid in January and April {prov_end}.")
+    head = html[:html.find("</head>")]
+    llms = LLMS.read_text(encoding="utf-8") if LLMS.exists() else ""
+    for name, text in (("index.html <head>", head), ("llms.txt", llms)):
+        years = re.findall(r"20\d\d/\d\d", text)
+        if years and max(years) != prov:
+            problems.append(f"{name} names {max(years)} as the latest year, not {prov}. Update its year range.")
+    if llms and final not in llms:
+        problems.append(f"llms.txt does not name {final}, the year of the current final tax.")
+    for name, text in (("index.html", html), ("llms.txt", llms)):
+        for y in sorted(set(re.findall(r"st_comp_(\d{4})_(\d{2})", text))):
+            if f"{y[0]}/{y[1]}" != prov:
+                problems.append(f"{name} links the IRD calculator for {y[0]}/{y[1]}, not {prov}. Update the st_comp_ links.")
     age = (today - as_of).days
     if age > MAX_AGE_DAYS:
         problems.append(f"DATA_AS_OF is {as_of}, {age} days ago. Re-check rates and allowances against the IRD and update it.")
