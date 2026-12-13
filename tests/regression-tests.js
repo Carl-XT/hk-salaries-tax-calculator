@@ -1509,6 +1509,21 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
   check('Next year estimate: rent with employer housing in the year of marriage marks it as needing a check','Engine',
     {bad:fc(y({mar:'married',inc_y:'600000',inc_y_s:'400000',partMarriage:true,on_rent:true,d_rent:'120000',h_m:'12',hb:{'0':{type:0.1,months:6,start:0}}})).invalid},{bad:true});
 }
+// One earner claims the rent paid by both spouses; an agreed split only applies when both claim.
+// 2025/26, rent 90,000, your agreed share 30,000. One earner on 600,000 less 18,000 MPF and 264,000 MPA:
+// NCI 600,000-18,000-264,000-90,000 = 228,000, tax 20,760 less the 3,000 reduction = 17,760.
+{
+  const amt=(r,side,k)=>(r[side]||[]).filter(o=>o.k===k).reduce((t,o)=>t+o.a,0),
+    c={mar:'married',incMode:'y',on_rent:true,leaseMode:'actual',rentActual:90000,rentFixed:true,rentActualSelf:30000},
+    one=s=>{const r=compute('2025/26',st(s));return{way:r.way,tax:r.tax,rent:amt(r,'D','rent')+amt(r,'spD','rent')};};
+  check('Only the spouse earns: the spouse claims the rent you paid too','IRD domestic rent FAQ Q3, BIR60 guide 8.5',one({...c,inc_y:0,inc_y_s:600000,d_mpf_s:18000}),{way:'mpa',tax:17760,rent:90000});
+  check('Only you earn: you claim the rent your spouse paid too','IRD domestic rent FAQ Q3, BIR60 guide 8.5',one({...c,inc_y:600000,inc_y_s:0,d_mpf:18000}),{way:'mpa',tax:17760,rent:90000});
+  check('Only you earn with an agreed share of 0: the split is not used','IRD domestic rent FAQ Q3',one({...c,inc_y:600000,inc_y_s:0,d_mpf:18000,rentActualSelf:0}),{way:'mpa',tax:17760,rent:90000});
+  // Rent paid before a mid-year marriage stays with whoever paid it: 30,000 claimed, NCI 288,000, tax 30,960-3,000.
+  check('Mid-year marriage keeps the agreed split with one earner','IRD eg_domestic_rent example 7',one({...c,inc_y:600000,inc_y_s:0,d_mpf:18000,partMarriage:true}),{way:'mpa',tax:27960,rent:30000});
+  const b=compute('2025/26',st({...c,inc_y:600000,inc_y_s:400000,d_mpf:18000,d_mpf_s:18000}));
+  check('Both earn: the agreed split still applies','IRD domestic rent FAQ Q25',{you:amt(b,'D','rent'),spouse:amt(b,'spD','rent')},{you:30000,spouse:60000});
+}
 // ---------- Every warning names the item and says why
 {
   const put=(id,v)=>{$(id).value=v;fire($(id),'input')};

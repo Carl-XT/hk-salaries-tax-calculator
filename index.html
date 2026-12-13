@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qolnWLoTkGijELCnxKNIWVY7La7kPZDGRE4KVtLWcxg='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2M1y70ezM8xMaOgqTVEWzfLN3eCfIvp2ttOWvRP9Rhk='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -2422,7 +2422,9 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       const x=mar&&me0.inc<=0&&si>0?'_s':'', earning=x?sp0:me0;
       const ars=Math.min(R.cap.ars,num(st,'d_ars')+(mar?num(st,'d_ars_s'):0))*(st.on_ars?1:0), don=Math.min(R.cap.donPct*earning.base,me0.donC+(mar?sp0.donC:0));
       const qdap=st.on_tvc?Math.min(Math.max(0,R.cap.tvc-Math.min(num(st,'d_tvc'+x),R.cap.tvc)),num(st,'d_qdap')+(mar?num(st,'d_qdap_s'):0)):0;
-      const fixedRent=H?.rent?.fixedSelf, ownRent=fixedRent==null?Math.min(rentAmt,(x?H?.rent?.limS:H?.rent?.limY)??rentAmt):(x?rentAmt-fixedRent:fixedRent);
+      // An agreed split only matters when both spouses claim. Married all year with one earner: that spouse claims the rent
+      // paid by both, up to the ceiling (IRD domestic rent FAQ Q3; BIR60 guide Part 8.5). Mid-year marriage keeps the split.
+      const fixedRent=mar&&!st.partMarriage?null:H?.rent?.fixedSelf, ownRent=fixedRent==null?Math.min(rentAmt,(x?H?.rent?.limS:H?.rent?.limY)??rentAmt):(x?rentAmt-fixedRent:fixedRent);
       const me = side(st, x, R, { qdap, rent: ownRent, hli: H?.hli?.manualActual?(x?hliS:hliY):hliY+hliS, vhis: vs, vhisC: vc, eld: Etot, ars,don });
       const partialMpa=!mar&&!!st.marChange&&st.marChange!=='none'&&!!st.partialMpa;
       const mergeDd = rows => { const out = []; let dd = null; for (const o of rows) { if (o.k !== 'dd') { out.push(o); continue; } if (!dd) { dd = { k: 'dd', n: 0, a: 0 }; out.push(dd); } dd.n += o.n ?? Math.round(o.a / R.cap.dis); dd.a += o.a; } return out; };
@@ -3576,7 +3578,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         spdd:'另一半合資格申索傷殘受養人免稅額',
         rentFixed:'按已協議申索金額計算（選填）',
         rentSelf:'本人已核實申索額',
-        rentHint:'另一半申索餘額；唔剔就繼續自動慳稅分配。',
+        rentHint:'另一半申索餘額；唔剔就繼續自動慳稅分配。只有一方有收入時，由佢申索全部租金，呢個分配唔會用到。',
         hliTitle:'已知道可扣除嘅供樓利息？',
         hliMode:'直接輸入已核實扣除額',
         hliSelf:'本人合資格扣除',
@@ -3592,7 +3594,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         spdd:'配偶合资格申索伤残受养人免税额',
         rentFixed:'按已协商申索金额计算（选填）',
         rentSelf:'本人已核实申索额',
-        rentHint:'配偶申索余额；不勾选则继续自动节税分配。',
+        rentHint:'配偶申索余额；不勾选则继续自动节税分配。只有一方有收入时，由该方申索全部租金，此分配不适用。',
         hliTitle:'已知道可扣除的房贷利息？',
         hliMode:'直接输入已核实扣除额',
         hliSelf:'本人合资格扣除',
@@ -3608,7 +3610,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         spdd:'Spouse qualifies for disabled dependant allowance',
         rentFixed:'Use agreed claim amounts (optional)',
         rentSelf:'Your verified claim',
-        rentHint:'The spouse claims the balance. Leave unchecked for automatic lawful optimisation.',
+        rentHint:'The spouse claims the balance. Leave unchecked for automatic lawful optimisation. If only one of you has income, that person claims all the rent and this split is not used.',
         hliTitle:'Know your allowable home loan interest?',
         hliMode:'Enter verified deduction directly',
         hliSelf:'Your qualifying deduction',
