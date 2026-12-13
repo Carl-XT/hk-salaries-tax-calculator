@@ -14,6 +14,14 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 [私隱聲明及安全分析](#私隱聲明及安全分析) · [Privacy & Security](#privacy-and-security) · [已知問題](#已知問題及適用範圍) · [官方資料](#官方資料--official-references) · [問題及建議](https://github.com/Carl-XT/hk-salaries-tax-calculator/issues)
 
+<p>
+<a href="docs/screenshots/desktop.png"><img src="docs/screenshots/desktop.png" height="200" alt="電腦版：填好收入及租金後的結果 / Desktop result"></a>
+<a href="docs/screenshots/mobile.png"><img src="docs/screenshots/mobile.png" height="200" alt="手機版結果 / Mobile result"></a>
+<a href="docs/screenshots/breakdown.png"><img src="docs/screenshots/breakdown.png" height="200" alt="計算明細 / Tax breakdown"></a>
+</p>
+
+<sub>截圖用虛構數字：全年收入 480,000、租金 168,000（可扣上限 100,000）。點圖看大圖。 · Screenshots use made-up figures; click to enlarge.</sub>
+
 ## 為甚麼做這個工具？
 
 大家好，我是 Carl，在香港從事審計工作，目前仍在考 HKICPA，並非稅務專家。
@@ -23,9 +31,6 @@ Hong Kong Salaries Tax Calculator, Made Easy
 除了算稅，我還想知道哪些項目可以扣稅、夫婦怎樣評稅比較慳稅（可惜我連女朋友都沒有😂），以及下一張稅單要預留多少錢。
 
 所有稅務數字都在自己的瀏覽器裏計算，不設收集稅務資料的後端（一來沒錢，二來不想碰大家的私隱）。
-
-<!-- 上傳本項目真實截圖 docs/images/project-home-2026-27.png 後，取消下一行註解即可顯示。 -->
-<!-- ![本項目介面 / Calculator screenshot](docs/images/project-home-2026-27.png) -->
 
 ## 有甚麼功能？
 
