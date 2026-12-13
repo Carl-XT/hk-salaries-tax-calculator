@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AhZqW8lRWQdeA4597pF2QHQ4GJjPVOP0Jb7s1qYKIBA='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Waecl47AHIX+j+xBAo1eXO5puaO/n8OM/1KHcbh7qro='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hong Kong Salaries Tax Calculator, Made Easy</title>
 <meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
 <meta name="author" content="Carl XU">
@@ -2675,10 +2675,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const t = compute(yr, Object.assign({}, st, {inc_other: String(num(st, 'inc_other') + MORE)})).tax;
     return Math.max(0, Math.round(t - r.tax));
   }
-  // The rate on the next dollar of net chargeable income (standard rate when that applies).
-  function marginal(p) {
+  // The rate on the next dollar of net chargeable income (standard rate when that applies), under year yr's rules.
+  function marginal(p, yr) {
     if (!p || p.gross <= 0) return 0;
-    if (p.useStd) return p.NI > RULES.stdCut && Y[PROV].standardTier !== false ? RULES.std2 : RULES.std;
+    if (p.useStd) return p.NI > RULES.stdCut && Y[yr].standardTier !== false ? RULES.std2 : RULES.std;
     const top = [...p.b].reverse().find(o => o.a > 0);
     return top ? top.t : 0;
   }
@@ -2713,7 +2713,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if (!x && base.way === 'sep' && base.p.gross === 0 && base.pp && base.pp.gross > 0) x = '_s';
     // Both taxed separately: give the tips to whichever spouse saves more from the same extra deduction.
     if (!x && base.way === 'sep' && base.p.gross > 0 && base.pp && base.pp.gross > 0) {
-      if (marginal(base.pp) > marginal(base.p)) x = '_s';
+      if (marginal(base.pp, PROV) > marginal(base.p, PROV)) x = '_s';
     }
     const dk = k => 'd_' + k + x;
     const delta = ov => Math.max(0, base.gross - compute(PROV, Object.assign({}, st27, ov)).gross);
