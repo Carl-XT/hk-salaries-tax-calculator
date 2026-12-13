@@ -6,6 +6,10 @@
 - Maintenance: a weekly reminder check (`tests/rules_freshness.py`, `.github/workflows/rules-freshness.yml`). It fails, and GitHub emails the owner, from 1 June of PROV's end year if `FINAL`/`PROV` have not been switched, when `HOLDOVER_DUE` does not belong to the current bill, or when `DATA_AS_OF` is over 200 days old. Scheduled and manual runs only, so it never blocks a pull request. The page is unchanged.
 - 重構：`marginal()` 改為由呼叫者傳入課稅年度，唔再固定讀 PROV 嘅規則。而家只有 PROV 會用到，結果不變。
 - Refactor: `marginal()` now takes the year of assessment from its caller instead of always reading PROV's rules. Only PROV uses it today, so results are unchanged.
+- 維護：整理 CSS。刪走 115 條一定會俾後面同一選擇器（同一或更闊嘅 media 條件）覆寫嘅宣告，例如舊嘅 `#yearSelect`、`.more>summary`、`.chip` 樣式；頁尾六個相連嘅 `<style>` 合併成一個，次序不變。只刪永遠唔會生效嘅宣告，用咗 `:has()`、`color-mix()` 之類新語法嘅覆寫唔計，以免舊瀏覽器失去後備樣式。網頁外觀應該完全不變。
+- Maintenance: CSS tidy-up. Removed 115 declarations that a later rule with the same selector (under the same or a wider media condition) always overrides, such as the old `#yearSelect`, `.more>summary` and `.chip` styles, and merged the six adjacent `<style>` blocks at the end of the page into one, in the same order. Only declarations that can never apply were removed; overrides using newer syntax such as `:has()` or `color-mix()` were not counted, so older browsers keep their fallbacks. The page should look exactly the same.
+- 測試：新增 `tests/style_diff.py`，喺 Chromium 同 WebKit 逐個元素（連 `::before`／`::after`）比較兩版頁面嘅 computed style，覆蓋 6 個闊度、深淺色同兩種語言。CI 喺 pull request 會同 main 比較並列出有變嘅元素；呢步只作參考，唔會令檢查失敗。
+- Tests: new `tests/style_diff.py` compares the computed style of every element (including `::before`/`::after`) between two copies of the page in Chromium and WebKit, at 6 widths, light and dark, in two languages. On pull requests CI compares against main and lists any element whose style changed; the step is informational and does not fail the checks.
 
 - 新增：頁尾版本號旁邊加作者名「Carl XU」（英文「By Carl XU」）同「MIT 開源」連去 LICENSE 檔，同埋 `<meta name="author">`。
 - Added: the author name "Carl XU" next to the version in the footer ("By Carl XU" in English) and "MIT licensed" linking to the LICENSE file, plus `<meta name="author">`.
