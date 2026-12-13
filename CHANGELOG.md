@@ -1,5 +1,10 @@
 # 更新紀錄 / Changelog
 
+## Unreleased
+
+- 新增：加到 iPhone 或 Android 主屏幕時用返計算器嘅柱狀圖標同短名「薪俸稅計算」，唔再顯示自動生成嘅「香」字。新增 `apple-touch-icon.png`、`icon-192.png`、`icon-512.png` 同 `manifest.webmanifest`；CSP 只容許同網站嘅圖片（`img-src 'self' data:`）同 manifest（`manifest-src 'self'`），冇 Service Worker，離線單一檔案照用。
+- Added: adding the page to an iPhone or Android home screen now shows the calculator's bar-chart icon and the short name "薪俸稅計算" instead of an auto-generated letter. New `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `manifest.webmanifest`; the CSP allows only same-site images (`img-src 'self' data:`) and manifest (`manifest-src 'self'`). No service worker; the offline single file still works.
+
 ## v1.1.0 · 2026-12-13
 
 - 改動：信任說明嘅資料日期直接寫喺 HTML 入面，冇執行 JavaScript 嘅搜尋引擎同 AI 爬蟲都睇到；回歸測試會檢查佢同 `DATA_AS_OF` 一致。

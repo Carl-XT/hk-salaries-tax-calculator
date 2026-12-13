@@ -1166,6 +1166,24 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   {url:/^https:\/\/hksalarytax\.pages\.dev\/[\w-]+\.png$/.test(img),png:png.slice(1,4).toString()==='PNG',size:size.join('x'),small:png.length<300000,
    w:meta('og:image:width'),h:meta('og:image:height'),card:meta('twitter:card')},
   {url:true,png:true,size:'1200x630',small:true,w:'1200',h:'630',card:'summary_large_image'});}
+// iPhone home screen: an opaque 180×180 PNG on the same site (iOS fills transparent parts with black) and a short name.
+{const head=html.slice(0,html.indexOf('</head>')),local=path.join(path.dirname(file),'apple-touch-icon.png');
+ const png=fs.existsSync(local)?fs.readFileSync(local):Buffer.alloc(0);
+ check('Home-screen icon: same-site 180×180 opaque PNG under 20 KB, short name','HTML',
+  {link:head.includes('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'),
+   name:(doc.querySelector('meta[name="apple-mobile-web-app-title"]')||{}).content,
+   png:png.slice(1,4).toString()==='PNG',size:png.length>25?[png.readUInt32BE(16),png.readUInt32BE(20)].join('x'):'',
+   opaque:png.length>25&&[0,2,3].includes(png[25])&&!png.includes(Buffer.from('tRNS')),small:png.length<20000},
+  {link:true,name:'薪俸稅計算',png:true,size:'180x180',opaque:true,small:true});}
+// Android home screen: a same-site manifest with the short name and opaque 192 and 512 PNG icons. No service worker.
+{const head=html.slice(0,html.indexOf('</head>')),dir=path.dirname(file),read=f=>fs.existsSync(path.join(dir,f))?fs.readFileSync(path.join(dir,f)):Buffer.alloc(0);
+ let man={};try{man=JSON.parse(read('manifest.webmanifest').toString('utf8'))}catch(e){}
+ const png=f=>{const b=read(f.replace(/^\//,''));return b.slice(1,4).toString()==='PNG'&&[0,2,3].includes(b[25])&&!b.includes(Buffer.from('tRNS'))?[b.readUInt32BE(16),b.readUInt32BE(20)].join('x'):'bad'};
+ check('Manifest: same-site link, short name, opaque 192 and 512 PNG icons, no service worker','HTML',
+  {link:head.includes('<link rel="manifest" href="/manifest.webmanifest">'),name:man.name,short:man.short_name,start:man.start_url,display:man.display,
+   icons:(man.icons||[]).map(i=>i.src+' '+i.sizes+' '+png(i.src)+' '+i.purpose).join('; '),sw:/serviceWorker/.test(html)},
+  {link:true,name:'薪俸稅計算',short:'薪俸稅計算',start:'/',display:'browser',
+   icons:'/icon-192.png 192x192 192x192 any; /icon-512.png 512x512 512x512 any; /icon-512.png 512x512 512x512 maskable',sw:false});}
 // Safari cancels a click when the text node under the pointer is replaced between press and release; leaving a
 // field re-renders in that gap. A re-render with nothing changed must keep the same nodes (button labels, step
 // headers, bottom bar, advice and comparison panels).
@@ -1193,7 +1211,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
    noscript:/<noscript><style>html:not\(\.ready\) body\{visibility:visible;animation:none!important\}<\/style><\/noscript>/.test(head),
    title:/<title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator<\/title>/.test(head)},
   {ready:true,hidden:true,noscript:true,title:true});}
-check('CSP: images from data: only (downloads use links, not images)','HTML',{img:/img-src data:;/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content),blob:/blob:/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content)},{img:true,blob:false});
+check('CSP: images from this site and data: only (downloads use links, not images)','HTML',{img:/img-src 'self' data:;/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content),blob:/blob:/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content)},{img:true,blob:false});
 // A marital change this year: next-year tips are withheld, but the panel says why and keeps this year's elderly tip.
 {
   const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
