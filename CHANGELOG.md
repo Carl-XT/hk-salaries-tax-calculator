@@ -1,6 +1,6 @@
 # 更新紀錄 / Changelog
 
-## Unreleased
+## v1.1.0 · 2026-12-13
 
 - 改動：信任說明嘅資料日期直接寫喺 HTML 入面，冇執行 JavaScript 嘅搜尋引擎同 AI 爬蟲都睇到；回歸測試會檢查佢同 `DATA_AS_OF` 一致。
 - Changed: the trust line's data date is now written into the HTML, so search engines and AI crawlers that do not run JavaScript can see it; a regression check keeps it equal to `DATA_AS_OF`.
