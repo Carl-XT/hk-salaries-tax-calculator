@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 修正：全年已婚而只有一方有收入時，租金由有收入嗰位申索兩個人所付嘅全部租金（上限照計），唔再用「按已協議申索金額計算」嘅分配。之前會漏咗另一半嗰份：例如租金 90,000、協議自己 30,000，只有自己有收入時只扣 30,000，只有配偶有收入時只扣 60,000，兩個情況都應該扣 90,000。依據稅務局住宅租金 FAQ 第 3 題同 BIR60 指引第 8.5 部。兩個人都有收入、或者年內結婚，結果不變。分配欄下面嘅說明多咗一句講明呢點。
+- Fixed: when married all year with only one spouse earning, that spouse now claims all the rent paid by both (subject to the ceiling) and the agreed claim amounts are not used. The other spouse's share used to be dropped: with rent of 90,000 and your agreed 30,000, only 30,000 was deducted when only you earned and only 60,000 when only your spouse earned; both should be 90,000. Per the IRD domestic rent FAQ Q3 and BIR60 guide Part 8.5. Results are unchanged when both earn or in the year of marriage. The hint under the agreed amounts now says so.
 - 維護：新增每星期一次嘅提醒檢查（`tests/rules_freshness.py`、`.github/workflows/rules-freshness.yml`）。到咗 PROV 結束年份嘅 6 月 1 日仲未轉 `FINAL`／`PROV`、`HOLDOVER_DUE` 唔屬於而家嗰張稅單，或者 `DATA_AS_OF` 超過 200 日，檢查就會失敗，GitHub 會電郵通知。只喺排程同手動執行，唔會阻住 pull request。網頁不變。
 - Maintenance: a weekly reminder check (`tests/rules_freshness.py`, `.github/workflows/rules-freshness.yml`). It fails, and GitHub emails the owner, from 1 June of PROV's end year if `FINAL`/`PROV` have not been switched, when `HOLDOVER_DUE` does not belong to the current bill, or when `DATA_AS_OF` is over 200 days old. Scheduled and manual runs only, so it never blocks a pull request. The page is unchanged.
 - 重構：`marginal()` 改為由呼叫者傳入課稅年度，唔再固定讀 PROV 嘅規則。而家只有 PROV 會用到，結果不變。
