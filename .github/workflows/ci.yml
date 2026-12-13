@@ -71,6 +71,17 @@ jobs:
           sudo apt-get install -y poppler-utils fonts-noto-cjk
       - name: Browser and export checks
         run: python tests/ui_scan.py
+      - name: Computed styles compared with main (pull requests)
+        # Lists every element whose look changed. A pure CSS clean-up should show none; a UI change lists its changes.
+        # Informational: a difference marks this step but does not fail the job.
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          git show FETCH_HEAD:index.html > "$RUNNER_TEMP/base.html"
+          python tests/style_diff.py "$RUNNER_TEMP/base.html" index.html
 
   webkit:
     # Safari's engine. Not the same as Safari on an iPhone, but catches layout and script differences from Chromium.
@@ -94,6 +105,18 @@ jobs:
         env:
           UI_BROWSER: webkit
         run: python tests/ui_scan.py
+      - name: Computed styles compared with main (pull requests)
+        # Lists every element whose look changed. A pure CSS clean-up should show none; a UI change lists its changes.
+        # Informational: a difference marks this step but does not fail the job.
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          UI_BROWSER: webkit
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          git show FETCH_HEAD:index.html > "$RUNNER_TEMP/base.html"
+          python tests/style_diff.py "$RUNNER_TEMP/base.html" index.html
 
   checks:
     name: Tax calculator checks

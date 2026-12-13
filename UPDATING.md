@@ -21,7 +21,7 @@
 2. 稅務規則以《稅務條例》及稅務局指引為準，核對生效年度及資格，不提前計入未立法措施。
    改動 `<script>` 內任何內容（包括簡體中文及英文文案）後，執行 `python3 tests/csp_hash.py --write` 更新 CSP 雜湊；未更新時 CI 會失敗並提示這條指令。在 GitHub 網頁直接改文案亦適用。
    每次重新核對稅率及免稅額（包括確認沒有變更）後，把 `index.html` 的 `DATA_AS_OF` 改為核對當日。這個日期會顯示在頁面頂部及 PDF／CSV 附註；離線版不會自動更新，用戶只能靠這個日期判斷資料是否過時。
-   每年切換 `FINAL`／`PROV` 時，按稅務局[暫繳稅緩繳 FAQ](https://www.ird.gov.hk/chi/faq/hpt.htm) 更新 `HOLDOVER_DUE` 的第一期及第二期申請限期。
+   每年切換 `FINAL`／`PROV` 時，按稅務局[暫繳稅緩繳 FAQ](https://www.ird.gov.hk/chi/faq/hpt.htm) 更新 `HOLDOVER_DUE` 的第一期及第二期申請限期。每星期執行的 `tests/rules_freshness.py`（`rules-freshness.yml`）會在 PROV 結束年份的 6 月 1 日後、`HOLDOVER_DUE` 不屬於現行稅單或 `DATA_AS_OF` 超過 200 日時失敗，作為更新提醒；它不在 pull request 上執行。
    頁面文字中的現行年度（包括稅單及預算案月份）跟隨 `FINAL`、`PROV` 及由 `PROV` 推算的 `PROV_END` 自動更新。新增文案時不要直接輸入年度：JavaScript 字串用這些常數，HTML 及 `data-t`／`data-h` 文案用 `{FINAL}`、`{PROV}`、`{PROV_END}`；回歸測試會找出直接輸入的年度。仍須人手更新的只有 `<meta>` 描述的支援年度範圍、稅務局官方計算器連結（`k6`），以及新生嬰兒免稅額等規則沿革說明。
    `Y` 的每個年度須寫明 `standardTier`、`adc`、`rentEnabled`、`arsEnabled` 四個開關，測試會檢查。扣除上限預設取 `C`；某年度起上限改變時，在該年度及其後年度加 `cap: { … }` 覆蓋，不要直接改 `C`，否則會連帶改變過往年度的結果。
 3. 保留 `window.hkTax` 的 `compute`、`Y`、`C`、`billCalc` 接口及結果格式；畫面、PDF、CSV、複製及列印共用報表資料。
@@ -60,10 +60,12 @@ UI_BROWSER=webkit python3 tests/ui_scan.py
 | `edge_cases.py` | 500 個人工構造專項案例，兩年度共 1,000 組計算；經 `edge-cases.js` 執行，不需瀏覽器。 |
 | `edge_cases_extended.py`、`edge-cases.json` | 496 個不同情境、992 個凍結年度結果；另以獨立引擎及公式核對。 |
 | `edge-cases.js` | 凍結基準及獨立引擎共用的 Node 執行器；支援 `--states states.json [index.html]`；頁面指令碼出錯即以非零退出碼結束。 |
-| `engine3.py` | 獨立 NumPy 計算及合法分配枚舉；1,000 個隨機案例按兩年度比較。 |
+| `engine3.py` | 獨立 NumPy 計算及合法分配枚舉；1,000 個隨機案例，另將其中每 4 個以表格的全年總額方式再輸入一次（共 1,250 個），按兩年度比較。 |
 | `mutation_check.py` | 臨時副本植入 31 個錯誤（稅率、上限、免稅額及分開／合併評稅等邏輯），確認測試確實能偵測數值差異。崩潰或不完整結果不是成功。 |
 | `privacy_static.py` | 不需依賴：HTML 及 `_headers` 的 CSP 逐項維持嚴格設定且兩者一致；沒有自動載入的外部資源；指令碼不用網絡、Cookie、IndexedDB 或 Storage 寫入介面。日後真的要放寬（例如加統計腳本），須先檢視再改 `POLICY` 並同步更新私隱聲明。 |
 | `ui_scan.py` | 三語、響應式、深淺色、停用欄位、暫繳稅、PDF/CSV/列印及私隱（以線上相同標頭載入；匯出及複製期間只容許同源請求、網址不含填寫數字、無 CSP 違規、不留 Cookie／IndexedDB／快取）。 |
+| `style_diff.py` | 兩版 HTML 逐個元素（連 `::before`／`::after`）比較 computed style，覆蓋 6 個闊度、深淺色及兩種語言；需 Playwright。屬性按名稱排序後才比較，有差異會再讀三次，逐項屬性相同的不計。純 CSS 整理應顯示零差異。CI 於 pull request 與 main 比較，只作參考。 |
+| `rules_freshness.py` | 不需依賴：每週檢查 `FINAL`／`PROV`、`HOLDOVER_DUE` 及 `DATA_AS_OF` 是否過期；只於排程及手動執行。 |
 
 只有在獨立核對通過且明確需要更新合法預期結果時，才使用 `python3 tests/edge_cases_extended.py --write` 重建凍結基準。不得以新版程式自己的輸出作為預期答案。測試失敗或不完整須回傳非零退出碼。
 

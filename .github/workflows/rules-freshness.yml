@@ -1,0 +1,21 @@
+name: Yearly tax data reminder
+
+# Fails (and GitHub emails the owner) when the dated tax data in index.html is due for its yearly update.
+# Weekly only, never on pull requests, so a due update does not block other merges.
+on:
+  schedule:
+    - cron: '23 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    name: Tax data is current
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check FINAL/PROV, HOLDOVER_DUE and DATA_AS_OF
+        run: python3 tests/rules_freshness.py
