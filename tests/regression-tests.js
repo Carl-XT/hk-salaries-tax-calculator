@@ -1176,13 +1176,15 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
    opaque:png.length>25&&[0,2,3].includes(png[25])&&!png.includes(Buffer.from('tRNS')),small:png.length<20000},
   {link:true,name:'薪俸稅計算',png:true,size:'180x180',opaque:true,small:true});}
 // Android home screen: a same-site manifest with the short name and opaque 192 and 512 PNG icons. No service worker.
+// The link is added by the script on the site only; a file opened from disk (as here) has none, so Safari logs no error.
 {const head=html.slice(0,html.indexOf('</head>')),dir=path.dirname(file),read=f=>fs.existsSync(path.join(dir,f))?fs.readFileSync(path.join(dir,f)):Buffer.alloc(0);
  let man={};try{man=JSON.parse(read('manifest.webmanifest').toString('utf8'))}catch(e){}
  const png=f=>{const b=read(f.replace(/^\//,''));return b.slice(1,4).toString()==='PNG'&&[0,2,3].includes(b[25])&&!b.includes(Buffer.from('tRNS'))?[b.readUInt32BE(16),b.readUInt32BE(20)].join('x'):'bad'};
- check('Manifest: same-site link, short name, opaque 192 and 512 PNG icons, no service worker','HTML',
-  {link:head.includes('<link rel="manifest" href="/manifest.webmanifest">'),name:man.name,short:man.short_name,start:man.start_url,display:man.display,
+ check('Manifest: linked on the site only, short name, opaque 192 and 512 PNG icons, no service worker','HTML',
+  {link:html.includes("if(location.hostname===ONLINE_HOST){const m=document.createElement('link');m.rel='manifest';m.href='/manifest.webmanifest';"),
+   offline:doc.querySelectorAll('link[rel="manifest"]').length,static:/<link rel="manifest"/.test(head),name:man.name,short:man.short_name,start:man.start_url,display:man.display,
    icons:(man.icons||[]).map(i=>i.src+' '+i.sizes+' '+png(i.src)+' '+i.purpose).join('; '),sw:/serviceWorker/.test(html)},
-  {link:true,name:'薪俸稅計算',short:'薪俸稅計算',start:'/',display:'browser',
+  {link:true,offline:0,static:false,name:'薪俸稅計算',short:'薪俸稅計算',start:'/',display:'browser',
    icons:'/icon-192.png 192x192 192x192 any; /icon-512.png 512x512 512x512 any; /icon-512.png 512x512 512x512 maskable',sw:false});}
 // Safari cancels a click when the text node under the pointer is replaced between press and release; leaving a
 // field re-renders in that gap. A re-render with nothing changed must keep the same nodes (button labels, step

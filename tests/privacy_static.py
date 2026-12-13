@@ -39,8 +39,8 @@ EXTERNAL_MARKUP = [
     (r"<script\b[^>]*\bsrc\s*=", "external script"),
     (r"<(?:img|iframe|frame|embed|object|source|video|audio|track|portal|input)\b[^>]*\b(?:src|srcset|data|poster)\s*=", "embedded resource"),
     # rel="alternate" hreflang links only tell search engines about the other language versions; browsers fetch nothing.
-    # The home-screen icon and manifest are files on the same site, read when the page is added to a phone's home screen.
-    (r"<link\b(?![^>]*\bhref\s*=\s*[\"']data:)(?!\s+rel=\"alternate\" hreflang=\"[\w-]+\" href=\"https://hksalarytax\.pages\.dev/(?:\?lang=(?:hans|en))?\">)(?!\s+rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon\.png\">)(?!\s+rel=\"manifest\" href=\"/manifest\.webmanifest\">)[^>]*>", "link that loads a resource"),
+    # The home-screen icon is a file on the same site, read only when the page is added to an iPhone home screen.
+    (r"<link\b(?![^>]*\bhref\s*=\s*[\"']data:)(?!\s+rel=\"alternate\" hreflang=\"[\w-]+\" href=\"https://hksalarytax\.pages\.dev/(?:\?lang=(?:hans|en))?\">)(?!\s+rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon\.png\">)[^>]*>", "link that loads a resource"),
     (r"@import\b", "CSS @import"),
     (r"url\(\s*(?![\"']?data:)", "CSS url() outside data:"),
     (r"<base\b", "<base> element"),
