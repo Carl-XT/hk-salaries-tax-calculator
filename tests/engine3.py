@@ -220,6 +220,18 @@ def rnd_case(rng):
     return c
 
 
+def to_yearly(c):
+    """The same household entered the way the form asks for it: one annual total per person.
+    The page spreads an annual total over 12 equal months (any remainder paid with one month), so
+    MPF is worked out on that pattern here too."""
+    c = json.loads(json.dumps(c))
+    for k in ('me', 'sp'):
+        e = c[k]; y = e['monthly'] * e['months'] + e['bonus'] + sum(m * n + b for m, n, b in e['extra_jobs'])
+        e.update(monthly=y // 12, months=12, bonus=y - 12 * (y // 12), extra_jobs=[], annual=y)
+    c['yearly'] = True
+    return c
+
+
 def page_state(c):
     W = {'me': 'a', 'spouse': 's', 'both': 'b'}
     st = dict(year='2025/26', mar='married' if c['married'] else 'single',
@@ -241,7 +253,9 @@ def page_state(c):
             j.update({'m' + x: str(m) if m else '', 'n' + x: str(n), 'b' + x: str(b) if b else ''})
         jobs.append(j)
     st['jobs'] = jobs
+    if c.get('yearly'): st['incMode'] = 'y'
     for e, x in ((c['me'], ''), (c['sp'], '_s')):
+        if c.get('yearly'): st[f'inc_y{x}'] = str(e['annual'])
         st.update({f'inc_m{x}': str(e['monthly']), f'inc_n{x}': str(e['months']), f'inc_b{x}': str(e['bonus']),
                    f'd_exp{x}': str(e['outgoings']), f'd_edu{x}': str(e['self_edu']), f'd_tvc{x}': str(e['tvc']),
                    f'd_ars{x}': str(e['ars']), f'd_don{x}': str(e['donation']), f'd_qdap{x}': str(e.get('qdap', 0) or ''),
@@ -253,6 +267,8 @@ if __name__ == '__main__':
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
     rng = random.Random(77026)
     cases = [rnd_case(rng) for _ in range(n)]
+    # Every fourth household again, entered as annual totals (the form's own way); the random draws above are unchanged.
+    cases += [to_yearly(c) for c in cases[::4]]
     # Usage: python3 tests/engine3.py [cases] [path/to/index.html]   (default: ../index.html; needs node + jsdom, numpy)
     here = os.path.dirname(os.path.abspath(__file__))
     page_file = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, '..', 'index.html')
@@ -277,5 +293,5 @@ if __name__ == '__main__':
             stats['page_lower' if g < t else 'page_higher'] += 1
             if shown < 10:
                 shown += 1; print(f'DIFF case {i} {yr}: page {g} ({o[yr]["way"]}) vs engine {t} ({way})\n   {json.dumps(c)[:600]}')
-    print(f'{n} cases x 2 years = {2 * n} comparisons: {stats}; ways: {ways}')
-    sys.exit(int(stats['same'] != 2*n))
+    print(f'{len(cases)} cases ({n} random + {len(cases) - n} entered as annual totals) x 2 years = {2 * len(cases)} comparisons: {stats}; ways: {ways}')
+    sys.exit(int(stats['same'] != 2 * len(cases)))

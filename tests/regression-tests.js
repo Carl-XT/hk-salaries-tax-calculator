@@ -1416,6 +1416,85 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
   check('Year of marriage with a child at home keeps the confirmed-amount route','No IRD guidance on the additional deduction election',{why:r([L(12,240000,'a',6)],{d_kidlive:true}).why},{why:'kid'});
   check('Without the marriage tick, the months-before field is ignored','Engine',{total:r([L(12,240000,'a',6)],{partMarriage:false}).total},{total:100000});
 }
+// ---------- Branches no other suite reached (coverage review, Dec 2026). Hand computations, 2025/26 rules:
+// basic 132,000, married 264,000, bands 50,000 at 2/6/10/14% then 17%, reduction 100% up to 3,000.
+{
+  const Y25='2025/26';
+  const y=(o)=>st({incMode:'y',...o});
+  // Annual income with a payslip MPF figure: 600,000 − 9,000 − 132,000 = 459,000 → 16,000 + 17% × 259,000 = 60,030 − 3,000.
+  const typed=compute(Y25,y({inc_y:'600000',mpfMan:false,monthlyMpf:9000}));
+  check('Annual income: an MPF figure carried with the income is used as is','Hand computation',{mpf:dsum(typed,'mpf'),tax:typed.tax},{mpf:9000,tax:57030});
+  // Without it, 50,000 a month gives 1,500 × 12 = 18,000: 450,000 → 58,500 − 3,000.
+  const auto=compute(Y25,y({inc_y:'600000',mpfMan:false}));
+  check('Annual income: MPF worked out from the annual figure','MPFA: 5% of income capped at 30,000 a month',{mpf:dsum(auto,'mpf'),tax:auto.tax},{mpf:18000,tax:55500});
+
+  // Home loan interest 80,000, owned by both spouses. A blank share takes an even part of what is left.
+  const own=o=>compute(Y25,y({mar:'married',inc_y:'800000',inc_y_s:'800000',on_hli:true,d_hli:'80000',h_hwho:'b',...o})).home.hli;
+  const shares=h=>({you:Math.round(h.you),sp:Math.round(h.sp)});
+  check('Ownership: only the spouse\'s share filled (30%), yours takes the rest','DIPN 35; hand computation',shares(own({h_share_s:'30'})),{you:56000,sp:24000});
+  check('Ownership: your 60% with one other owner, spouse blank takes half of the other 40%','Hand computation',shares(own({h_share:'60',h_ho:1})),{you:48000,sp:16000});
+  check('Ownership: shares over 100% fall back to equal parts','Engine',shares(own({h_share:'80',h_share_s:'40'})),{you:40000,sp:40000});
+
+  // Tenancy list problems are named, not silently accepted.
+  const seg=o=>compute(Y25,y({inc_y:'600000',on_rent:true,leaseMode:'segments',...o})).home.rent;
+  const T=(n,rent)=>({n:String(n),rent:String(rent),others:'0',who:'a',pre:''});
+  check('Tenancy list: no tenancy entered','Engine',{why:seg({leases:[]}).why,hh:seg({leases:[]}).hh},{why:'blank',hh:0});
+  check('Tenancy list: more than 12 months','Engine',{why:seg({leases:[T(13,130000)]}).why,confirm:seg({leases:[T(13,130000)]}).needsConfirmation},{why:'months',confirm:true});
+  check('Tenancy list: also provided with a place to live by the employer','IRO s.26ZA',{why:seg({leases:[T(12,120000)],hb:{'0':{type:0.1,months:6,start:0}}}).why},{why:'housing'});
+
+  // Employer housing for 6 months; total rent blank, eligible rent typed as 50,000.
+  // Income 600,000 + rental value 10% × 300,000 = 630,000 − 50,000 − 132,000 = 448,000 → 58,160 − 3,000.
+  const elig=compute(Y25,y({inc_y:'600000',on_rent:true,d_rent:'',h_m:'12',rentEligible:'50000',hb:{'0':{type:0.1,months:6,start:0}}}));
+  check('Rent: eligible rent typed while the total is blank','IRO s.26ZA; hand computation',{rent:dsum(elig,'rent'),months:elig.home.rent.eligibleMonths,tax:elig.tax},{rent:50000,months:6,tax:55160});
+
+  // Year of marriage, interest typed for each spouse: the ceiling is two single ceilings.
+  const hm=o=>compute(Y25,y({mar:'married',inc_y:'800000',inc_y_s:'800000',partMarriage:true,on_hli:true,hliDirect:true,...o})).home.hli;
+  const h1=hm({hliActual:'100000',hliActual_s:'100000'});
+  check('Year of marriage: interest typed for each spouse up to 100,000 each','IRD home loan interest FAQ (year of marriage)',{hh:h1.hh,you:h1.you,sp:h1.sp,confirm:h1.needsConfirmation},{hh:200000,you:100000,sp:100000,confirm:false});
+  check('Year of marriage: a typed figure over the ceiling asks to be checked','Engine',{confirm:hm({hliActual:'100000',hliActual_s:'100001'}).needsConfirmation},{confirm:true});
+  // One tenancy in the year of marriage while the employer also housed you: the rent needs a confirmed figure.
+  const mh=compute(Y25,y({mar:'married',inc_y:'600000',inc_y_s:'400000',partMarriage:true,on_rent:true,d_rent:'120000',h_m:'12',hb:{'0':{type:0.1,months:6,start:0}}})).home.rent;
+  check('Year of marriage: rent with employer housing names the reason','Engine',{why:mh.why,confirm:mh.needsConfirmation},{why:'housing',confirm:true});
+
+  // Joint assessment when the spouse made no donation of their own: 500,000 − 80,000 − 264,000 = 156,000
+  // → 1,000 + 3,000 + 5,000 + 840 = 9,840 − 3,000. Separately: 0 + (400,000 − 80,000 − 132,000 → 14,320 − 3,000).
+  const jd=compute(Y25,y({mar:'married',inc_y:'100000',inc_y_s:'400000',on_don:true,d_don:'80000'}));
+  check('Joint assessment: the donation moves to the joint return when the spouse gave nothing','IRO s.16D; hand computation',{way:jd.way,tax:jd.tax,sep:jd.sep,don:dsum(jd,'don')},{way:'joint',tax:6840,sep:11320,don:80000});
+
+  // Elderly care rows marked as the same parents.
+  const care=(rows,o)=>compute(Y25,st({inc_b:'900000',on_eld:true,el:rows,...o}));
+  // Two rows for one parent: one is left out and the result is flagged; the 50,000 allowance beats 40,000 of fees.
+  // 900,000 − 50,000 − 132,000 = 718,000 → 104,060 − 3,000.
+  const om=care([{a:'40000',overlap:1},{a:'40000',overlap:1}],{a_p60:1});
+  check('Elderly care: more marked rows than parents','Engine; hand computation',{omitted:!!om.careOmitted,tax:om.tax},{omitted:true,tax:101060});
+  // Eight different fees for eight parents give 256 combinations: the search stops and keeps every fee.
+  const lim=care(Array.from({length:8},(_,i)=>({a:String(10000+i*1000),overlap:1})),{a_p60:8});
+  check('Elderly care: more than 128 combinations are not searched','Engine',{limit:!!lim.careLimit,fees:dsum(lim,'eld')},{limit:true,fees:108000});
+  const amb=care([{a:'40000',overlap:1,dd:true}],{a_p60:2,a_p60l:1,a_p60d:1});
+  check('Elderly care: a disabled parent who could be either one','Engine',{ambiguous:!!amb.careAmbiguous,parent:!!amb.parentAmbiguous},{ambiguous:true,parent:true});
+  // Fees equal to the allowance are simply claimed: 900,000 − 100,000 − 132,000 = 668,000 → 95,560 − 3,000.
+  const eq=care([{a:'50000',overlap:1},{a:'50000',overlap:1}],{a_p60:2});
+  check('Elderly care: fees equal to the parent allowance are claimed without a search','Hand computation',{fees:dsum(eq,'eld'),tax:eq.tax},{fees:100000,tax:92560});
+  // Fees paid by the spouse for a disabled parent: 50,000 allowance + 75,000 disabled dependant to one spouse.
+  // 600,000 − 125,000 − 132,000 = 343,000 → 37,310; the other 468,000 → 58,560.
+  const sf=compute(Y25,st({mar:'married',inc_b:'600000',inc_b_s:'600000',on_eld:true,el:[{a:'',s:'40000',overlap:1,dd:true}],a_p60:1,a_p60d:1}));
+  check('Elderly care: fee paid by the spouse for a disabled parent','IRO s.31A; hand computation',{way:sf.way,tax:sf.tax},{way:'sep',tax:95870});
+
+  // A parent's row compared with the allowance next to another elderly person's fees, which are simply claimed:
+  // 50,000 allowance beats 40,000 of fees, plus 60,000 → 900,000 − 110,000 − 132,000 = 658,000 → 93,860 − 3,000.
+  const mix=care([{a:'40000',overlap:1},{a:'60000'}],{a_p60:1});
+  check('Elderly care: one row compared with the allowance, another simply claimed','Hand computation',{fees:dsum(mix,'eld'),tax:mix.tax},{fees:60000,tax:90860});
+  // Two care-home rows marked disabled but only one disabled parent declared.
+  check('Elderly care: more disabled care rows than disabled parents declared','Engine',
+    {ambiguous:!!care([{a:'40000',overlap:1,dd:true},{a:'45000',overlap:1,dd:true}],{a_p60:2,a_p60d:1}).careAmbiguous},{ambiguous:true});
+  // Next year's estimate is marked unusable when a housing figure there still needs confirming.
+  const now=y({inc_y:'600000'}), r0=compute(Y25,now);
+  const fc=n=>billCalc(r0,{...now,nextInputs:n}).forecast;
+  check('Next year estimate: interest in the year of marriage marks it as needing a check','Engine',
+    {bad:fc(y({mar:'married',inc_y:'600000',inc_y_s:'400000',partMarriage:true,on_hli:true,d_hli:'60000'})).invalid,good:fc(y({inc_y:'600000'})).invalid},{bad:true,good:false});
+  check('Next year estimate: rent with employer housing in the year of marriage marks it as needing a check','Engine',
+    {bad:fc(y({mar:'married',inc_y:'600000',inc_y_s:'400000',partMarriage:true,on_rent:true,d_rent:'120000',h_m:'12',hb:{'0':{type:0.1,months:6,start:0}}})).invalid},{bad:true});
+}
 // ---------- Every warning names the item and says why
 {
   const put=(id,v)=>{$(id).value=v;fire($(id),'input')};
