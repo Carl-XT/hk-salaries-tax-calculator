@@ -10,12 +10,20 @@ import csp_hash  # same folder: lets the instrumented test copy carry its own CS
 #        UI_BROWSER=webkit (after playwright install webkit) runs the same checks in Safari's engine;
 #        the browser print-to-PDF check needs Chromium and is skipped there.
 #        (needs pdfinfo from poppler-utils; CALC_URL=file:///... to test another file; SKIP_LAYOUT=1 for a quick run)
-URL = os.environ.get('CALC_URL', 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html')))
+# The page opens in Traditional Chinese without ?lang=. BASE_URL is that default; the scans below are written in
+# English, so URL asks for English and a page loaded from CALC_HTML is switched with the EN button.
+BASE_URL = os.environ.get('CALC_URL', 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html')))
+URL = BASE_URL + ('&' if '?' in BASE_URL else '?') + 'lang=en'
 LOCAL_HTML = os.environ.get('CALC_HTML')
 OUT = os.environ.get('SCAN_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scan-output')); os.makedirs(OUT, exist_ok=True)
 problems = []
 BROWSER = os.environ.get('UI_BROWSER', 'chromium')
 assert BROWSER in ('chromium', 'webkit'), BROWSER
+
+async def english(pg):
+    await pg.wait_for_selector('html.ready')
+    if await pg.evaluate("document.documentElement.lang") != 'en':
+        await pg.click('#langSeg button[data-v="en"]')
 
 def bad(msg):
     problems.append(msg); print('  PROBLEM:', msg)
@@ -35,6 +43,7 @@ async def new_page(b, vw=1280, scheme='light', *, height=900, load=True, open_st
     if load:
         if LOCAL_HTML:
             await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
+            await english(pg)
         else:
             await pg.goto(URL)
         await every_field(pg)
@@ -52,8 +61,13 @@ async def first_use(b):
     print('== First use: defaults a new visitor sees')
     ctx, pg, errs = await new_page(b, 390, height=844, load=False)
     try:
+        # A visitor with no ?lang= link sees Traditional Chinese; the rest of this check reads the English labels.
         if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
-        else: await pg.goto(URL)
+        else: await pg.goto(BASE_URL)
+        await pg.wait_for_selector('html.ready')
+        default = await pg.evaluate("({lang:document.documentElement.lang,title:document.title})")
+        if default != {'lang': 'zh-HK', 'title': '香港薪俸稅傻瓜式計算器'}: bad(f'first use: default language {default}')
+        await english(pg)
         seen = await pg.evaluate("""()=>({lang:document.documentElement.lang,
           year:document.querySelector('#yearSelect').value,
           yearly:!!document.getElementById('inc_y').offsetParent, monthly:!!document.getElementById('inc_m'),
@@ -150,7 +164,7 @@ async def page_text_checks(pg, lg, tag):
 async def folded_steps(b):
     for vw, want in ((390, False), (1280, True)):
         ctx, pg, errs = await new_page(b, vw, load=False, open_steps=False)
-        if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
+        if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded'); await english(pg)
         else: await pg.goto(URL)
         # Start-up sets the folded state before the first render, so a filled result means it has run.
         await pg.wait_for_function("document.getElementById('rBig').textContent.trim() !== 'HK$ 0'")
@@ -205,7 +219,7 @@ async def check_canvas(b, width, scheme):
 async def mobile_breakdown(b):
     ctx, pg, errs = await new_page(b, 375, height=667, load=False)
     try:
-        if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
+        if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded'); await english(pg)
         else: await pg.goto(URL)
         await pg.wait_for_selector('#mbar:not(.away)')
         assert await pg.is_visible('#mSample')
@@ -235,7 +249,7 @@ async def mobile_breakdown(b):
 async def motion_preferences(b):
     ctx, pg, errs = await new_page(b, 393, load=False)
     try:
-        if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded')
+        if LOCAL_HTML: await pg.set_content(Path(LOCAL_HTML).read_text(encoding='utf-8'), wait_until='domcontentloaded'); await english(pg)
         else: await pg.goto(URL)
         for motion in ('no-preference', 'reduce'):
             await pg.emulate_media(reduced_motion=motion)
@@ -705,18 +719,18 @@ async def no_language_flash(b):
     print('== Start-up: no flash of Chinese before the language is set')
     html = Path(LOCAL_HTML or (Path(__file__).resolve().parents[1] / 'index.html')).read_text(encoding='utf-8')
     vis = "getComputedStyle(document.body).visibility"
-    # Loaded normally: visible, marked ready, in English.
+    # Loaded normally with no ?lang=: visible, marked ready, in Traditional Chinese.
     ctx, pg, errs = await new_page(b, load=False)
     try:
-        await pg.goto(URL)
+        await pg.goto(BASE_URL)
         got = await pg.evaluate("({v:" + vis + ",ready:document.documentElement.classList.contains('ready'),lang:document.documentElement.lang,title:document.title})")
-        if got != {'v': 'visible', 'ready': True, 'lang': 'en', 'title': 'Hong Kong Salaries Tax Calculator, Made Easy'}: bad('Start-up: page after load ' + str(got))
+        if got != {'v': 'visible', 'ready': True, 'lang': 'zh-HK', 'title': '香港薪俸稅傻瓜式計算器'}: bad('Start-up: page after load ' + str(got))
     finally:
         await ctx.close()
     # Before the script has run (simulated by leaving it out): hidden, then shown after 3 seconds as a fallback,
     # also with reduced motion, whose rule turns other animations off. Served from a routed origin.
     origin = 'https://calculator.test/'
-    i, j = html.index('<script>'), html.index('</script>') + len('</script>')
+    i = html.index('<script>'); j = html.index('</script>', i) + len('</script>')  # the page script, not the JSON-LD block
     async def serve(ctx, body):
         await ctx.route(origin + '**', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body=body))
     for motion in ('no-preference', 'reduce'):

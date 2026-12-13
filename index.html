@@ -4,9 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iM3nR4QcizjxNCF1aET+LAHtnud1mFBWTy4cyH1c41Y='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Hong Kong Salaries Tax Calculator, Made Easy</title>
-<meta name="description" content="Free Hong Kong salaries tax calculator for 2020/21–2026/27. Compare separate and joint assessment, estimate allowances, deductions and your next tax bill. No registration; calculations stay in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2M1y70ezM8xMaOgqTVEWzfLN3eCfIvp2ttOWvRP9Rhk='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
+<meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
+<link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
+<link rel="alternate" hreflang="zh-Hans" href="https://hksalarytax.pages.dev/?lang=hans">
+<link rel="alternate" hreflang="en" href="https://hksalarytax.pages.dev/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://hksalarytax.pages.dev/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"香港薪俸稅傻瓜式計算器","alternateName":"Hong Kong Salaries Tax Calculator","url":"https://hksalarytax.pages.dev/","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":["zh-HK","zh-Hans","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"HKD"},"description":"免費香港薪俸稅計算器，支援 2020/21 至 2026/27 課稅年度：比較分開及合併評稅，估算免稅額、扣除項目、最終稅款及暫繳稅。數字只在瀏覽器內計算，不上傳、不保存。","author":{"@type":"Person","name":"Carl XU"},"license":"https://opensource.org/licenses/MIT"}</script>
 <meta name="author" content="Carl XU">
 <meta name="google-site-verification" content="BHiMv-8Bv8vhmuGx2y_VtJJwrzJuUIZ8AMYDXxM5nFE" />
 <meta name="theme-color" content="#1d3461">
@@ -105,6 +110,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .notice .summary{display:flex;align-items:center;gap:7px;line-height:1.5}
 .summary svg{flex:none;color:var(--ink)}
 #asOf{display:block;margin-top:8px}
+.trust{margin:14px 0 0;font-size:12px;line-height:1.6;opacity:.72}
 #offlineNote{padding-top:0;color:var(--ink)}
 #rAdv .advMore{margin-top:4px}
 .panel a{color:#fff;text-underline-offset:3px}@media(hover:hover){.panel a:hover{color:#ff7aa8}}#rAdv .advMore summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -532,6 +538,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <details class="det" id="det"><summary data-t="detS">睇計算明細</summary><table class="sched" id="rTab"></table></details>
     <details class="det nb" id="nb"><summary id="nbSum"></summary><p class="nbHint" id="nbHint"></p><div class="nbIn"><label for="nbFin" id="nbFinL"></label><div class="money"><span>HK$</span><input autocomplete="off" id="nbFin" inputmode="numeric" placeholder="0"></div><label for="nbProv" id="nbProvL"></label><div class="money"><span>HK$</span><input autocomplete="off" id="nbProv" inputmode="numeric" placeholder="0"></div></div><div id="nbOut" aria-live="polite"></div></details>
     <div class="adv"><h3 data-t="advT">慳稅及繳稅提示</h3><p class="note" id="rPast"></p><ul id="rAdv"></ul></div>
+    <p class="trust"><span id="trustAsOf"></span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator#測試與維護--testing--maintenance" target="_blank" rel="noopener" data-t="trustTest">已用稅務局例子核對</a> · <a id="trustIrd" href="https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm" target="_blank" rel="noopener" data-t="trustIrd">用稅務局計算器對數</a></p>
   </div>
 </aside>
 </main>
@@ -740,6 +747,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       pvT: '，不上传、不保存。',
       pvD: '仅供估算。',
       assessmentNote: '实际税款以税务局评税为准。',
+      trustTest: '已用税务局例子核对',
+      trustIrd: '用税务局计算器核对',
       authorLine: '作者：Carl XU',
       licenseLine: 'MIT 开源',
       ftD: '隐私保护：你填写的收入、家庭及税务资料仅在自己的浏览器内计算，不会上传或由计算器保存。无需登录，无广告或追踪程序；刷新或关闭后重新打开，将恢复示例数字。PDF、CSV 和剪贴板资料由你自行保管。在线托管服务仍可能处理 IP 地址等常规访问资料。',
@@ -974,6 +983,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       pvT: ' Nothing saved.',
       pvD: 'Estimates only.',
       assessmentNote: 'The IRD assessment is final.',
+      trustTest: 'Tested against IRD examples',
+      trustIrd: 'Cross-check with the IRD calculator',
       authorLine: 'By Carl XU',
       licenseLine: 'MIT licensed',
       ftD: 'Privacy: Your income, family and tax details are processed entirely in your browser, without uploading or saving them in the calculator. No login, ads or tracking scripts. Reloading or reopening returns to sample figures. You are responsible for any PDF, CSV or clipboard copies. Online hosting providers may still process ordinary access data such as IP addresses.',
@@ -3338,6 +3349,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     const lg = S.lang,
       dict = T[lg];
     $('asOf').textContent = asOfText(lg);
+    $('trustAsOf').textContent = (lg === 'en' ? 'Rates checked ' : lg === 'hans' ? '资料更新至 ' : '資料更新至 ') + dateText(DATA_AS_OF, lg);
+    $('trustIrd').href = lg === 'en' ? 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm' : 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm';
     $('shareCalculator').textContent = L().shareCalculator;
     $('shareStatus').textContent = '';
     // Anywhere but the live site (a saved file, or a copy hosted elsewhere) is treated as a copy that will not update.
@@ -4260,8 +4273,10 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   purgeLegacyData();
   S = clone(DEF);
   const requestedLanguage = new URLSearchParams(window.location.search).get('lang');
-  // The page reads no browser setting to pick a language: it opens in English unless a ?lang= link asks otherwise.
-  S.lang = ['en', 'yue', 'hans'].includes(requestedLanguage) ? requestedLanguage : 'en';
+  // The page reads no browser setting to pick a language: it opens in Traditional Chinese unless a ?lang= link asks otherwise.
+  S.lang = ['en', 'yue', 'hans'].includes(requestedLanguage) ? requestedLanguage : 'yue';
+  // Tell search engines which address this language version lives at (?lang=yue is the same page as /). It loads nothing.
+  {const c=document.createElement('link');c.rel='canonical';c.href='https://'+ONLINE_HOST+'/'+(S.lang==='yue'?'':'?lang='+S.lang);document.head.appendChild(c);}
   // A history-cache restore must start a new calculator session too.
   window.addEventListener('pageshow', e => {
     if (e.persisted) { window.location.reload(); return; }
@@ -4493,7 +4508,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       notesT: P.notesT,
       notes: [...P.notes.filter((n,i)=>i!==P.notes.length-1||S.year===FINAL||S.year===PROV),...(!incomeEntered(S)?[l.smp]:[]),...(r.home?.rent?.hasEmployerHousing?[rentEstimateNote()]:[]),...(S.mar==='single'&&S.marChange&&S.marChange!=='none'?[$('marChangeHint').textContent]:[]),...(r.home?.rent?.segmented?[advancedWords().hint]:[]),...(r.home?.rent?.manualActual?[advancedWords().actualLabel]:[]),...(r.home?.hli?.manualActual?[officialWords().hliTitle]:[]),...(r.careAdjusted?[(CARE_NOTES[S.lang]||CARE_NOTES.yue).adjust]:[]),...(r.careLimit?[l.careLimit]:[]),...(r.approx?[hx().approx]:[]),...(S.year===FINAL?[hx().prov,...(forecastState(S)?[ft().note]:[])]:[]),asOfText(S.lang)]
     };
-    const ir=(lab,inc,rv,other)=>[[lab,inc-(rv||0)-(other||0)],...(other?[[(T[S.lang]&&T[S.lang].otherTitle||Y0.otherTitle).replace(/（選填）|（选填）| \(optional\)/g,''),other]]:[]),...(rv?[[hx().rvLabel,rv]]:[])];
+    const ir=(lab,inc,rv,other)=>[[lab,inc-(rv||0)-(other||0)],...(other?[[(T[S.lang]&&T[S.lang].otherTitle||'其他應評稅收入').replace(/（選填）|（选填）| \(optional\)/g,''),other]]:[]),...(rv?[[hx().rvLabel,rv]]:[])];
     if (r.way === 'sep') {
       out.left = comp(P.self, ir(l.yourInc,r.inc,r.rv,r.other), r.D, r.p, r.A);
       out.right = comp(P.sp, ir(P.spInc,r.si,r.spRv,r.spOther), r.spD, r.pp, r.spA);

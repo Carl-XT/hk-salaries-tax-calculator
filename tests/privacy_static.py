@@ -6,6 +6,7 @@ tests/ui_scan.py (privacy_session) checks the same promises in a real browser.
 
     python3 tests/privacy_static.py
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -34,7 +35,8 @@ SCRIPT_SRC = re.compile(r"'sha256-[A-Za-z0-9+/]+=*'")
 EXTERNAL_MARKUP = [
     (r"<script\b[^>]*\bsrc\s*=", "external script"),
     (r"<(?:img|iframe|frame|embed|object|source|video|audio|track|portal|input)\b[^>]*\b(?:src|srcset|data|poster)\s*=", "embedded resource"),
-    (r"<link\b(?![^>]*\bhref\s*=\s*[\"']data:)[^>]*>", "link that loads a resource"),
+    # rel="alternate" hreflang links only tell search engines about the other language versions; browsers fetch nothing.
+    (r"<link\b(?![^>]*\bhref\s*=\s*[\"']data:)(?!\s+rel=\"alternate\" hreflang=\"[\w-]+\" href=\"https://hksalarytax\.pages\.dev/(?:\?lang=(?:hans|en))?\">)[^>]*>", "link that loads a resource"),
     (r"@import\b", "CSS @import"),
     (r"url\(\s*(?![\"']?data:)", "CSS url() outside data:"),
     (r"<base\b", "<base> element"),
@@ -142,6 +144,19 @@ def main():
                 continue  # the script is checked below
             line = html.count("\n", 0, m.start()) + 1
             bad(f"index.html:{line}: {what}: {m.group(0)[:100]!r}")
+
+    # The JSON-LD block must be plain data (browsers do not run it): exactly one, valid JSON, in <head>.
+    blocks = re.findall(r'<script type="application/ld\+json">([^<]*)</script>', html)
+    others = re.findall(r"<script\b(?![^>]*>)|<script\s+(?!type=\"application/ld\+json\">)[^>]*>", html)
+    if len(blocks) > 1 or others:
+        bad("index.html: only one plain <script> and one JSON-LD data block are allowed")
+    for b in blocks:
+        try:
+            json.loads(b)
+        except ValueError as e:
+            bad(f"index.html: the JSON-LD block is not valid JSON ({e})")
+    if blocks and html.find("application/ld+json") > html.find("</head>"):
+        bad("index.html: the JSON-LD block must sit in <head>")
 
     # 4. No network or storage API in the script.
     for pattern, what in FORBIDDEN_JS:

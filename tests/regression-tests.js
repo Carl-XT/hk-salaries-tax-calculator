@@ -26,14 +26,28 @@ function check(name,src,got,exp){
 }
 
 // Opening a shared link selects its language for the new page.
-for (const [query, expected] of [['en', 'en'], ['yue', 'zh-HK'], ['hans', 'zh-Hans'], ['invalid', 'en']]) {
+for (const [query, expected] of [['en', 'en'], ['yue', 'zh-HK'], ['hans', 'zh-Hans'], ['invalid', 'zh-HK']]) {
   const page = new JSDOM(html, {url: 'https://calculator.test/?lang=' + query, runScripts: 'dangerously', pretendToBeVisual: true});
   check('Language link: ' + query, 'Page startup', {lang: page.window.document.documentElement.lang}, {lang: expected});
   page.window.close();
 }
 
-// With no ?lang= link the page opens in English whatever the browser's language, which it never reads.
-for (const [browser, expected] of [['zh-HK','en'],['zh-TW','en'],['zh-Hant','en'],['yue','en'],['zh-CN','en'],['zh','en'],['zh-Hans','en'],['en-US','en'],['ja-JP','en']]) {
+// Each language version names its own address as canonical, and the trust line under the result is one short line
+// with the data date, the test record and the IRD calculator for that language.
+for (const [query, canonical, trust, ird] of [
+  ['', 'https://hksalarytax.pages.dev/', '資料更新至 2026 年 12 月 10 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=yue', 'https://hksalarytax.pages.dev/', '資料更新至 2026 年 12 月 10 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', '资料更新至 2026 年 12 月 10 日 · 已用税务局例子核对 · 用税务局计算器核对', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', 'Rates checked 10 December 2026 · Tested against IRD examples · Cross-check with the IRD calculator', 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
+  const page = new JSDOM(html, {url: 'https://calculator.test/' + query, runScripts: 'dangerously', pretendToBeVisual: true}), d = page.window.document;
+  check('Search tags and trust line: ' + (query || 'no lang'), 'Page startup',
+    {canonical: [...d.querySelectorAll('link[rel=canonical]')].map(l => l.href).join(), hreflang: d.querySelectorAll('link[rel=alternate][hreflang]').length, trust: d.querySelector('.trust').textContent.replace(/\s+/g, ' ').trim(), ird: d.getElementById('trustIrd').href},
+    {canonical, hreflang: 4, trust, ird});
+  page.window.close();
+}
+
+// With no ?lang= link the page opens in Traditional Chinese whatever the browser's language, which it never reads.
+for (const [browser, expected] of [['zh-HK','zh-HK'],['zh-TW','zh-HK'],['zh-Hant','zh-HK'],['yue','zh-HK'],['zh-CN','zh-HK'],['zh','zh-HK'],['zh-Hans','zh-HK'],['en-US','zh-HK'],['ja-JP','zh-HK']]) {
   const page = new JSDOM(html, {url: 'https://calculator.test/', runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse: w => { Object.defineProperty(w.navigator, 'language', {value: browser}); Object.defineProperty(w.navigator, 'languages', {value: [browser]}); }});
   check('Default language: browser ' + browser, 'Page startup', {lang: page.window.document.documentElement.lang}, {lang: expected});
@@ -1177,7 +1191,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
  check('No flash of the markup language before the script sets it','HTML / startup',
   {ready:doc.documentElement.classList.contains('ready'),hidden:/html:not\(\.ready\) body\{visibility:hidden;animation:reveal 0s 3s forwards!important\}/.test(head),
    noscript:/<noscript><style>html:not\(\.ready\) body\{visibility:visible;animation:none!important\}<\/style><\/noscript>/.test(head),
-   title:/<title>Hong Kong Salaries Tax Calculator, Made Easy<\/title>/.test(head)},
+   title:/<title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator<\/title>/.test(head)},
   {ready:true,hidden:true,noscript:true,title:true});}
 check('CSP: images from data: only (downloads use links, not images)','HTML',{img:/img-src data:;/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content),blob:/blob:/.test(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content)},{img:true,blob:false});
 // A marital change this year: next-year tips are withheld, but the panel says why and keeps this year's elderly tip.
@@ -1264,7 +1278,7 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
   const [,FINAL,PROV]=html.match(/const FINAL = '([^']+)',\s*PROV = '([^']+)'/), END=String(+PROV.slice(0,4)+1);
   const rulesEnd=html.indexOf('2. TEXT IN THREE LANGUAGES'), rulesStart=html.indexOf('1. TAX RULES');
   // Dated rule history and links to one year's IRD pages are kept as typed; UPDATING.md lists them.
-  const keep=[/name="description"|og:description/,/data-h="t_new"|出生年度额外一份|one extra child allowance in the year of birth/,/data-t="k6"|k6: /];
+  const keep=[/name="description"|og:description|application\/ld\+json/,/id="trustIrd"|\$\('trustIrd'\)\.href/,/data-h="t_new"|出生年度额外一份|one extra child allowance in the year of birth/,/data-t="k6"|k6: /];
   const typed=(html.slice(0,rulesStart)+html.slice(rulesEnd)).split('\n')
     .filter(l=>!keep.some(r=>r.test(l)))
     .filter(l=>l.includes(FINAL)||l.includes(PROV)||new RegExp(END+' 年|(January|February|March) '+END).test(l))
