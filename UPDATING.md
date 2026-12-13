@@ -20,7 +20,7 @@
 1. 從最新 `main` 建立分支。先確定問題及預期結果，再修改；將樣式整理、純重構及稅務規則變更分開。CSS 須保留 cascade 及 media queries 的作用。
 2. 稅務規則以《稅務條例》及稅務局指引為準，核對生效年度及資格，不提前計入未立法措施。
    改動 `<script>` 內任何內容（包括簡體中文及英文文案）後，執行 `python3 tests/csp_hash.py --write` 更新 CSP 雜湊；未更新時 CI 會失敗並提示這條指令。在 GitHub 網頁直接改文案亦適用。
-   每次重新核對稅率及免稅額（包括確認沒有變更）後，把 `index.html` 的 `DATA_AS_OF` 改為核對當日。這個日期會顯示在頁面頂部及 PDF／CSV 附註；離線版不會自動更新，用戶只能靠這個日期判斷資料是否過時。
+   每次重新核對稅率及免稅額（包括確認沒有變更）後，把 `index.html` 的 `DATA_AS_OF` 改為核對當日。這個日期會顯示在頁面頂部及 PDF／CSV 附註；離線版不會自動更新，用戶只能靠這個日期判斷資料是否過時。結果卡下面信任說明的 `<span id="trustAsOf">` 亦要同步改為同一日期（供沒有執行 JavaScript 的搜尋引擎讀取），回歸測試會檢查兩者一致。
    每年切換 `FINAL`／`PROV` 時，按稅務局[暫繳稅緩繳 FAQ](https://www.ird.gov.hk/chi/faq/hpt.htm) 更新 `HOLDOVER_DUE` 的第一期及第二期申請限期。每星期執行的 `tests/rules_freshness.py`（`rules-freshness.yml`）會在 PROV 結束年份的 6 月 1 日後、`HOLDOVER_DUE` 不屬於現行稅單或 `DATA_AS_OF` 超過 200 日時失敗，作為更新提醒；它不在 pull request 上執行。
    頁面文字中的現行年度（包括稅單及預算案月份）跟隨 `FINAL`、`PROV` 及由 `PROV` 推算的 `PROV_END` 自動更新。新增文案時不要直接輸入年度：JavaScript 字串用這些常數，HTML 及 `data-t`／`data-h` 文案用 `{FINAL}`、`{PROV}`、`{PROV_END}`；回歸測試會找出直接輸入的年度。仍須人手更新的只有 `<meta>` 描述及 JSON-LD 的支援年度範圍、`llms.txt` 的年度、稅務局官方計算器連結（`k6` 及結果下面的 `trustIrd`），以及新生嬰兒免稅額等規則沿革說明。每星期的 `tests/rules_freshness.py` 會在這些年度落後於 `PROV` 時提醒。
    `Y` 的每個年度須寫明 `standardTier`、`adc`、`rentEnabled`、`arsEnabled` 四個開關，測試會檢查。扣除上限預設取 `C`；某年度起上限改變時，在該年度及其後年度加 `cap: { … }` 覆蓋，不要直接改 `C`，否則會連帶改變過往年度的結果。

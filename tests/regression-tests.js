@@ -1273,6 +1273,12 @@ check('CSP: images from data: only (downloads use links, not images)','HTML',{im
     {same2025:after.a===before.a,lower2026:after.b<before.b,restored:compute('2026/27',s0).tax===before.b,sharedC:C.home},
     {same2025:true,lower2026:true,restored:true,sharedC:100000});
 }
+// The trust line's date is also typed into the HTML, so pages read without JavaScript (crawlers) see it. It must match DATA_AS_OF.
+{
+  const [, y, m, d] = html.match(/const DATA_AS_OF = '(\d{4})-(\d{2})-(\d{2})'/);
+  const typed = (html.match(/<span id="trustAsOf">([^<]*)<\/span>/) || [])[1];
+  check('Trust line date in the HTML matches DATA_AS_OF', 'source', {typed}, {typed: `資料更新至 ${y} 年 ${+m} 月 ${+d} 日`});
+}
 // Years in page text: written as FINAL/PROV/PROV_END, never typed, so switching years in TAX RULES updates the page.
 {
   const [,FINAL,PROV]=html.match(/const FINAL = '([^']+)',\s*PROV = '([^']+)'/), END=String(+PROV.slice(0,4)+1);

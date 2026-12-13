@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 改動：信任說明嘅資料日期直接寫喺 HTML 入面，冇執行 JavaScript 嘅搜尋引擎同 AI 爬蟲都睇到；回歸測試會檢查佢同 `DATA_AS_OF` 一致。
+- Changed: the trust line's data date is now written into the HTML, so search engines and AI crawlers that do not run JavaScript can see it; a regression check keeps it equal to `DATA_AS_OF`.
 - 修正：全年已婚而只有一方有收入時，租金由有收入嗰位申索兩個人所付嘅全部租金（上限照計），唔再用「按已協議申索金額計算」嘅分配。之前會漏咗另一半嗰份：例如租金 90,000、協議自己 30,000，只有自己有收入時只扣 30,000，只有配偶有收入時只扣 60,000，兩個情況都應該扣 90,000。依據稅務局住宅租金 FAQ 第 3 題同 BIR60 指引第 8.5 部。兩個人都有收入、或者年內結婚，結果不變。分配欄下面嘅說明多咗一句講明呢點。
 - Fixed: when married all year with only one spouse earning, that spouse now claims all the rent paid by both (subject to the ceiling) and the agreed claim amounts are not used. The other spouse's share used to be dropped: with rent of 90,000 and your agreed 30,000, only 30,000 was deducted when only you earned and only 60,000 when only your spouse earned; both should be 90,000. Per the IRD domestic rent FAQ Q3 and BIR60 guide Part 8.5. Results are unchanged when both earn or in the year of marriage. The hint under the agreed amounts now says so.
 - 改動：網址冇 `?lang=` 時預設用繁體中文（粵語）開啟，唔再預設英文；仍然唔會讀瀏覽器語言設定。分頁標題未載入腳本前顯示中英文。
