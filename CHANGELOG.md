@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 修正：喺手機同平板，稅單視窗揀「收到咗：對一對」或者答「有」時，唔再自動將游標放入金額框，所以唔會未撳框就彈出數字鍵盤；撳金額框先會出鍵盤。電腦上不變。
+- Fixed: on phones and tablets, choosing the check tab or answering Yes in the tax bill window no longer puts the cursor in an amount box, so the number keyboard only opens when you tap a box. Computers are unchanged.
 - 改動：稅單視窗重新排版成單欄，好似收據咁由上讀到落：所有內容同頂部「✕」、底部「完成」左右對齊，有冇捲動條都一樣；收入一行，金額靠右；「唔清楚／冇／有」獨立一行、三格等闊；結果改為文字行（第一期、第二期、合計），合計放大用稅款顏色，唔再用深藍色大塊；已選分頁及答案用淺灰底深色字。主頁不變。
 - Changed: the tax bill window is rebuilt as one column that reads top to bottom like a receipt. Every block lines up with Close at the top and Done at the bottom, with or without a scrollbar; income is one row with the amount on the right; Not sure / No / Yes sit on their own row as three equal cells; the result is plain rows (1st instalment, 2nd instalment, total) with the total larger in the tax colour instead of a navy block; the picked tab and answer use a pale grey fill with dark text. The main page is unchanged.
 - 改動：稅單視窗底部「下載 PDF」對準視窗正中，「重設」同「完成」位置不變。
