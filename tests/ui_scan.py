@@ -357,6 +357,8 @@ async def bill_window(b):
           const c=getComputedStyle(x).backgroundColor;x.remove();return c})(), pageInk:getComputedStyle(document.body).color,
         // Download PDF is centred on the window (when shown).
         pdfOff:(()=>{const b=document.getElementById('bdPdf');if(b.hidden)return 0;const x=b.getBoundingClientRect();return Math.abs((x.left+x.right)/2-(r.left+r.right)/2)})(),
+        // A picked tab or answer keeps the page's dark text on a pale fill, so the navy total is the one strong colour.
+        picked:[...d.querySelectorAll('.seg button[aria-pressed=true]')].filter(b=>b.getClientRects().length&&getComputedStyle(b).color!==getComputedStyle(document.body).color).map(b=>b.textContent.trim()),
         // Amount boxes match the main page: HK$ inside the box, no hint text.
         boxes:[...d.querySelectorAll('input')].filter(i=>i.placeholder||i.closest('.money')?.firstElementChild?.textContent!=='HK$').map(i=>i.id)};
     }"""
@@ -398,6 +400,7 @@ async def bill_window(b):
                             bad(f"{t}: sideways overflow page {m['page']}, window {m['sideways']}, elements {m['wide']}")
                         if m['buttons']: bad(f"{t}: buttons not fully in view {m['buttons']}")
                         if m['pdfOff'] > 1.5: bad(f"{t}: Download PDF is {m['pdfOff']:.1f}px off the window's centre")
+                        if m['picked']: bad(f"{t}: picked buttons filled dark like the total {m['picked']}")
                         if m['boxes']: bad(f"{t}: amount boxes unlike the main page {m['boxes']}")
                         if m['outerScroll'] > 1: bad(f"{t}: the whole window scrolls by {m['outerScroll']}px, so the header or footer can leave view")
                         if m['overflowY'] not in ('auto', 'scroll'): bad(f"{t}: body cannot scroll ({m['overflowY']})")
