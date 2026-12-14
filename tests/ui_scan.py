@@ -362,6 +362,26 @@ async def bill_window(b):
         // Amount boxes match the main page: HK$ inside the box, no hint text.
         boxes:[...d.querySelectorAll('input')].filter(i=>i.placeholder||i.closest('.money')?.firstElementChild?.textContent!=='HK$').map(i=>i.id)};
     }"""
+    # One left and one right edge for the whole window: every block in the body, the title and Close in the header,
+    # and Reset and Done in the footer line up within 1px, with or without a scrollbar; figures end on that right edge;
+    # the tabs and the three answers are cells of equal width.
+    edges = """() => {
+      const d=document.getElementById('billDemo'), R=e=>e.getBoundingClientRect(), near=(a,b)=>Math.abs(a-b)<=1,
+            vis=e=>!!e&&e.getClientRects().length>0&&R(e).width>0, id=e=>e.id||e.tagName.toLowerCase()+(e.className?'.'+e.className:'');
+      const L=R(document.getElementById('bdReset')).left, Rt=R(document.getElementById('bdDone')).right, bad=[];
+      if(!near(R(document.getElementById('bdTitle')).left,L))bad.push('title starts at '+R(document.getElementById('bdTitle')).left.toFixed(1));
+      if(!near(R(document.getElementById('bdClose')).right,Rt))bad.push('Close ends at '+R(document.getElementById('bdClose')).right.toFixed(1));
+      for(const e of d.querySelectorAll('.bdBody>*,#bdEst>*,#bdChk>*,#bdInputs>label,#bdPaidRow .money,#bdTotal>*,#nbOut>*'))
+        if(vis(e)){const x=R(e);if(!near(x.left,L)||!near(x.right,Rt))bad.push(id(e)+' '+x.left.toFixed(1)+'..'+x.right.toFixed(1))}
+      for(const e of d.querySelectorAll('#bdSalary,#bdTotal div>:last-child,#bdRows div>:last-child'))
+        if(vis(e)&&!near(R(e).right,Rt))bad.push('figure '+(e.id||e.textContent)+' ends at '+R(e).right.toFixed(1));
+      for(const g of ['bdTabs','bdChoices']){const el=document.getElementById(g);if(!vis(el))continue;
+        const w=[...el.children].map(c=>R(c).width);if(Math.max(...w)-Math.min(...w)>1)bad.push(g+' cells '+w.map(x=>x.toFixed(1)).join('/'))}
+      return {L,R:Rt,bad:bad.slice(0,8)};
+    }"""
+    async def lined_up(pg, t):
+        e = await pg.evaluate(edges)
+        if e['bad']: bad(f"{t}: not on the window's edges {e['L']:.1f}..{e['R']:.1f}: {e['bad']}")
     reach_end = """() => {
       const body=document.querySelector('#billDemo .bdBody'); body.scrollTop=body.scrollHeight;
       const r=body.getBoundingClientRect(), kids=[...body.querySelectorAll('*')].filter(e=>e.getClientRects().length);
@@ -381,6 +401,9 @@ async def bill_window(b):
                     for tab in ['est', 'chk']:
                         await pg.click(f'#bdTabs [data-tab="{tab}"]')
                         if tab == 'est':
+                            for c in ['u', 'n', 'y']:
+                                await pg.click(f'#bdChoices [data-paid="{c}"]')
+                                await lined_up(pg, f'{tag}/{tab}/{c}')
                             # The tallest estimate: income fields open, an amount of provisional tax paid, details open.
                             await pg.click('#bdEdit')
                             await pg.click('#bdChoices [data-paid="y"]')
@@ -388,12 +411,14 @@ async def bill_window(b):
                             await pg.evaluate("()=>{document.getElementById('bdDetails').open=true}")
                             if not await pg.is_visible('#bdTotal b'): bad(f'{tag}/{tab}: no total shown')
                         else:
+                            await lined_up(pg, f'{tag}/{tab}/empty')
                             await pg.fill('#nbFin', '36,789')
                             await pg.fill('#nbProv', '37579')
                             if not (await pg.inner_text('#nbOut')).strip(): bad(f'{tag}/{tab}: notice check shows nothing')
                         await pg.evaluate("()=>{document.querySelector('#billDemo .bdBody').scrollTop=0}")
                         m = await pg.evaluate(measure)
                         t = f'{tag}/{tab}'
+                        await lined_up(pg, t)
                         if m['left'] < -1 or m['right'] > m['W'] + 1 or m['top'] < -1 or m['bottom'] > m['H'] + 1:
                             bad(f"{t}: window leaves the screen {m['left']:.0f},{m['top']:.0f}-{m['right']:.0f},{m['bottom']:.0f} on {m['W']}x{m['H']}")
                         if m['page'] > 0 or m['sideways'] > 0 or m['wide']:

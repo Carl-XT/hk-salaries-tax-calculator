@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- 改動：稅單視窗只保留藍色總額一個重點：已選分頁及「唔清楚／冇／有」改為淺灰底深色字，收入金額改為正文大小。主頁不變。
-- Changed: in the tax bill window the navy total is now the only strong colour: the picked tab and answer use a pale grey fill with dark text, and the income figure is body-text size. The main page is unchanged.
+- 改動：稅單視窗重新排版成單欄，好似收據咁由上讀到落：所有內容同頂部「✕」、底部「完成」左右對齊，有冇捲動條都一樣；收入一行，金額靠右；「唔清楚／冇／有」獨立一行、三格等闊；結果改為文字行（第一期、第二期、合計），合計放大用稅款顏色，唔再用深藍色大塊；已選分頁及答案用淺灰底深色字。主頁不變。
+- Changed: the tax bill window is rebuilt as one column that reads top to bottom like a receipt. Every block lines up with Close at the top and Done at the bottom, with or without a scrollbar; income is one row with the amount on the right; Not sure / No / Yes sit on their own row as three equal cells; the result is plain rows (1st instalment, 2nd instalment, total) with the total larger in the tax colour instead of a navy block; the picked tab and answer use a pale grey fill with dark text. The main page is unchanged.
 - 改動：稅單視窗底部「下載 PDF」對準視窗正中，「重設」同「完成」位置不變。
 - Changed: in the tax bill window footer, Download PDF now sits on the window's centre line; Reset and Done stay where they were.
 - 改動：稅單視窗所有金額框（收入、已繳暫繳稅、對一對兩格）改成主頁樣式：框內左邊寫「HK$」，冇提示字；標題刪咗「（HK$）」。揀「有」但未填金額，照舊提示「請填已繳暫繳稅金額」。

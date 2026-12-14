@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YwfkDQIugWf/wX7UCqgzVk2ykONO+E65g08ZxzRSKTU='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eC56G7BII5jFUWcTavG8PLyUcu1CY3DlMhWLIb+jcwk='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -545,13 +545,12 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 <div class="bdBody">
 <p id="bdMsg" role="alert" hidden></p>
 <div id="bdTabs" class="seg" role="group"><button data-tab="est"></button><button data-tab="chk"></button></div>
-<div class="bdLine"><strong id="bdIncL"></strong><button id="bdEdit">修改收入</button></div>
-<div id="bdSalary"></div>
+<div class="bdLine"><strong id="bdIncL"></strong><span id="bdSalary"></span></div>
 <div id="bdInputs" hidden><label><span id="bdSelfL"></span><span class="money"><span>HK$</span><input autocomplete="off" id="bdIncome" inputmode="numeric"></span></label><label id="bdPartner"><span id="bdSpouseL"></span><span class="money"><span>HK$</span><input autocomplete="off" id="bdSpouse" inputmode="numeric"></span></label></div>
-<p id="bdNote"></p>
+<div class="bdSub"><p id="bdNote"></p><button id="bdEdit">修改收入</button></div>
 <div id="bdEst">
 <hr>
-<strong id="bdQ"></strong>
+<p id="bdQ"></p>
 <div id="bdChoices" class="seg" role="group"><button data-paid="u"></button><button data-paid="n"></button><button data-paid="y"></button></div>
 <label id="bdPaidRow" hidden><span id="bdPaidL"></span><span class="money"><span>HK$</span><input autocomplete="off" id="bdPaid" inputmode="numeric"></span></label>
 <section id="bdTotal" aria-live="polite"></section>
@@ -568,48 +567,68 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 </div>
 <footer><button class="btn" id="bdReset"></button><button class="btn" id="bdPdf"></button><button class="btn" id="bdDone"></button></footer></dialog>
 <style>
-/* Tax bill window: the main page's colours, fonts and controls, so it follows the light and dark themes. */
+/* Tax bill window: one column, read top to bottom like a receipt, in the main page's colours, fonts and controls.
+   Every block shares one left and one right edge with the header and footer content, with or without a scrollbar:
+   header, body and footer each keep the same scrollbar space on both sides, so the edges and the centre line never move. */
 body:has(#billDemo[open]){overflow:hidden}
 #billDemo{box-sizing:border-box;padding:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(500px,94vw);max-width:100%;max-height:92dvh;margin:auto;box-shadow:0 22px 80px #09183140;font:inherit;font-variant-numeric:tabular-nums}
 #billDemo[open]{display:flex;flex-direction:column}
 #billDemo::backdrop{background:#07163280;backdrop-filter:blur(4px)}
-#billDemo :is(header,.bdLine,#bdRows div,#bdTotal div){display:flex;justify-content:space-between;align-items:center;gap:var(--control-gap)}
-#billDemo header,#billDemo footer{position:static;padding:16px 24px;border-bottom:1px solid var(--line)}
-#billDemo footer{border-bottom:0;border-top:1px solid var(--line);padding-block:12px}
+#billDemo :is(header,.bdBody,footer){padding-inline:24px;scrollbar-gutter:stable both-edges}
+#billDemo :is(header,footer){flex:none;overflow:hidden}
+#billDemo header{position:static;display:flex;justify-content:space-between;align-items:center;gap:var(--control-gap);padding-block:16px;border-bottom:1px solid var(--line)}
 /* Download PDF sits on the window's centre line whatever the widths of Reset and Done. */
-#billDemo footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--control-gap)}
+#billDemo footer{position:static;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--control-gap);padding-block:12px;border-top:1px solid var(--line)}
 #bdReset{grid-column:1;justify-self:start}#bdPdf{grid-column:2;justify-self:center}#bdDone{grid-column:3;justify-self:end}
 #billDemo h2{font-size:22px;font-weight:700;margin:2px 0 0;color:var(--ink)}
 #billDemo p,#billDemo small{color:var(--mute);font-size:13.5px;margin:6px 0}
-#billDemo .bdBody{overflow:auto;overscroll-behavior:contain;padding:16px 24px}
+#billDemo .bdBody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding-block:16px 20px}
 #billDemo hr{border:0;border-top:1px solid var(--line2);margin:18px 0}
 #bdClose{flex:none;width:var(--control-h);height:var(--control-h);border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:22px/1 sans-serif;padding:0;cursor:pointer}
-#bdEdit{background:none;border:0;padding:8px 0;color:var(--ink);font:500 14px/1.4 inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-#bdSalary{font-size:15px;font-weight:500;color:var(--ink)}
-#bdTabs.seg{display:flex;width:100%;box-sizing:border-box;margin:0 0 14px}
-#bdTabs.seg button{flex:1;min-height:44px;font-size:15px}
-#bdChoices.seg{margin:10px 0 4px}
-/* In the window the navy total is the one strong colour: a picked tab or answer is pale grey with dark text. */
+/* Rows: label on the left, amount on the shared right edge. */
+#billDemo :is(.bdLine,.bdSub,#bdRows div,#bdTotal div){display:flex;justify-content:space-between;gap:12px}
+#billDemo :is(.bdLine,#bdRows div,#bdTotal div){align-items:baseline}
+#billDemo :is(#bdRows,#bdTotal) div>:last-child{white-space:nowrap;text-align:right}
+#billDemo .bdLine{font-size:15px;color:var(--ink)}
+#bdIncL,#bdSalary{font-weight:600}#bdSalary{text-align:right}
+#billDemo .bdSub{align-items:flex-start;margin-top:4px}#billDemo .bdSub p{margin:0}
+#bdEdit{flex:none;background:none;border:0;padding:0;color:var(--ink);font:500 13.5px/1.6 inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* The tabs and the three answers: full-width rows of equal cells. A pick is pale grey with dark text (Done is the window's
+   only dark fill); a pointer over an unpicked cell is a fainter tint, so it never looks like a second pick. */
+#billDemo .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;max-width:none;box-sizing:border-box}
+#billDemo .seg button{min-height:44px;min-width:0;font-size:15px;overflow-wrap:anywhere}
 #billDemo .seg button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 11%,var(--bg));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent)}
+@media(hover:hover){#billDemo .seg button[aria-pressed=false]:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
+#bdTabs{margin:0 0 18px}
+#billDemo #bdQ{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--ink)}
+#bdPaidRow:not([hidden]){display:block;margin:16px 0 0;font-size:14px;color:var(--ink)}
+#bdPaidRow .money{box-sizing:border-box;width:100%;margin-top:6px;cursor:text}
+#bdInputs label:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:var(--control-gap);margin:10px 0 0;font-size:14px;color:var(--ink)}
+#bdInputs .money{box-sizing:border-box;width:48%;flex:none;cursor:text}
 #billDemo .btn{border-color:var(--line);color:var(--ink);background:none}
 #billDemo #bdDone{background:var(--ox2);border-color:var(--ox2);color:#fff;padding-inline:24px;font-weight:600}
-@media(hover:hover){#billDemo .btn:not(:disabled):not(#bdDone):hover,#bdEdit:hover,#bdClose:hover{border-color:var(--mag);color:var(--mag)}}
-#billDemo label:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:var(--control-gap);margin:10px 0;font-size:14px}
-#billDemo label .money{box-sizing:border-box;width:48%;flex:none;cursor:text}
-#bdTotal{background:var(--ox2);color:#fff;padding:18px 20px;border-radius:14px;margin-top:18px;font-size:13.5px}
-#bdTotal b{display:block;color:#ff4d8a;font:700 34px/1.15 sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
-#bdTotal div{margin-top:7px;color:#b8c3de}
-#bdTotal div strong{color:#fff;font-weight:600}
 #billDemo .btn:disabled{opacity:.45;cursor:not-allowed}
-#bdTotal div:first-of-type{border-top:1px solid #ffffff1f;padding-top:10px}
-#bdDetails{margin-top:12px;font-size:14px}
-#bdDetails summary{display:list-item;cursor:pointer;padding:10px 0;font-weight:600}
+@media(hover:hover){#billDemo .btn:not(:disabled):not(#bdDone):hover,#bdEdit:hover,#bdClose:hover{border-color:var(--mag);color:var(--mag)}}
+/* The result: plain rows under thin rules; the total is the one emphasis, larger and in the page's tax colour, with no box. */
+#bdTotal{margin-top:20px;font-size:14px;color:var(--ink)}
+#bdTotal div{padding:10px 0;border-top:1px solid var(--line2)}
+#bdTotal div strong{font-weight:600}
+#bdTotal .bdSum{border-top-color:var(--line);padding-top:12px}
+#bdTotal .bdSum span{font-size:15px;font-weight:600}
+#bdTotal .bdSum b{font-size:24px;font-weight:700;line-height:1.2;letter-spacing:-.01em;color:light-dark(var(--mag),#ff4d8a)}
+#bdTotal .bdSum.refund b{color:var(--ink)}
+#billDemo #bdTotal p{margin:4px 0 0;font-size:13px}
+#billDemo #bdTotal .warn{margin:0;color:light-dark(#a3173f,#ff8fb3);font-weight:600}
+#bdDetails{margin-top:14px;font-size:13.5px}
+#bdDetails summary{display:list-item;cursor:pointer;padding:6px 0;color:var(--mute);font-weight:500}
 #bdRows div{padding:6px 0;border-bottom:1px solid var(--line2)}
-@media(max-width:600px){#billDemo{margin:auto auto 0;width:100%;border-width:1px 0 0;border-radius:16px 16px 0 0;max-height:95dvh}#billDemo .bdBody,#billDemo header,#billDemo footer{padding-inline:18px}#billDemo footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
-#bdMsg{background:color-mix(in srgb,var(--mag) 8%,var(--bg));color:light-dark(#a3173f,#ff8fb3)!important;border-radius:var(--control-r);padding:10px 12px!important;font-weight:600}
+#billDemo #bdBasis{font-size:12.5px;margin:10px 0 0}
+@media(max-width:600px){#billDemo{margin:auto auto 0;width:100%;border-width:1px 0 0;border-radius:16px 16px 0 0;max-height:95dvh}#billDemo :is(header,.bdBody,footer){padding-inline:18px}#billDemo footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+#bdMsg{margin:0 0 12px!important;color:light-dark(#a3173f,#ff8fb3)!important;font-weight:600}
 #billDemo.blocked .bdBody>:not(#bdMsg){display:none}
-#billDemo #bdChk label{display:block;margin:12px 0 6px;font-size:14px;color:var(--ink)}#billDemo #bdChk .money{width:100%}
-#billDemo .nbHint{color:var(--mute);font-size:13px;margin:0}#billDemo #nbOut{color:var(--ink);font-size:14px;margin-top:14px}#billDemo #nbOut .nbHead,#billDemo #nbOut li b{color:var(--ink)}#billDemo #nbOut .nbDim,#billDemo .nbT th,#billDemo .nbT caption{color:var(--mute)}#billDemo .nbT th{border-bottom-color:var(--line)}#billDemo .nbT td{border-bottom-color:var(--line2)}
+#billDemo #bdChk label{display:block;margin:14px 0 6px;font-size:14px;color:var(--ink)}#billDemo #bdChk .money{box-sizing:border-box;width:100%}
+#billDemo .nbHint{color:var(--mute);font-size:13px;margin:0}#billDemo #nbOut{color:var(--ink);font-size:14px;margin-top:16px}#billDemo #nbOut .nbHead,#billDemo #nbOut li b{color:var(--ink)}#billDemo #nbOut .nbDim,#billDemo .nbT th,#billDemo .nbT caption{color:var(--mute)}#billDemo .nbT th{border-bottom-color:var(--line)}#billDemo .nbT td{border-bottom-color:var(--line2)}
+#billDemo .nbT :is(th,td):first-child{padding-left:0}#billDemo .nbT :is(th,td):last-child{padding-right:0}
 </style>
 </div>
 
@@ -4209,6 +4228,7 @@ const BD = {
     pdfErr: 'Couldn’t export the PDF. Open the downloaded HTML in a browser and try again.'}
 };
 const dlg=$('billDemo'),fmt=n=>'HK$ '+Number(n).toLocaleString('en-US'), row=(t,v)=>'<div><span>'+t+'</span><strong>'+fmt(v)+'</strong></div>';
+const line=(s,warn)=>'<p'+(warn?' class="warn"':'')+'>'+s+'</p>';
 const tx=()=>BD[S.lang]||BD.yue;
 let state,key,choice,edit,tab='est';
 function texts(){
@@ -4239,11 +4259,13 @@ function update(){
   noticeRender({...state,year:FINAL,inc_y:a,inc_y_s:b});return
  }
  $('bdPdf').disabled=true;const box=$('bdTotal');$('bdDetails').hidden=true;
- if(![a,b,p].every(x=>/^\d{1,12}$/.test(x))){box.textContent=!p?t.needPaid:t.badNum;return}
+ if(![a,b,p].every(x=>/^\d{1,12}$/.test(x))){box.innerHTML=line(!p?t.needPaid:t.badNum,1);return}
  const st={...state,year:FINAL,inc_y:a,inc_y_s:b,c_paidK:choice,c_paid:p};
  const r=compute(FINAL,st),v=billCalc(r,st);
- if(v.invalid||r.home?.rent?.needsConfirmation||r.home?.hli?.needsConfirmation){box.textContent=t.checkDed;return}
- box.innerHTML=(v.unknown?t.totU:v.tot<0?t.refund:t.pay)+'<b>'+fmt(Math.abs(v.tot))+'</b>'+(v.unknown?t.hintU:v.i1!==null&&v.tot>0?row(t.i1,v.i1)+row(t.i2,v.i2):v.household?t.household:'');
+ if(v.invalid||r.home?.rent?.needsConfirmation||r.home?.hli?.needsConfirmation){box.innerHTML=line(t.checkDed,1);return}
+ const split=!v.unknown&&v.i1!==null&&v.tot>0;
+ box.innerHTML=(split?row(t.i1,v.i1)+row(t.i2,v.i2):'')+'<div class="bdSum'+(v.tot<0?' refund':'')+'"><span>'+(v.unknown?t.totU:v.tot<0?t.refund:t.pay)+'</span><b>'+fmt(Math.abs(v.tot))+'</b></div>'+
+  (v.unknown?line(t.hintU):!split&&v.household?line(t.household):'');
  $('bdPdf').disabled=false;$('bdDetails').hidden=false;$('bdRows').innerHTML=row(t.rFin,r.tax)+(v.unknown||!+p?'':row(t.rPaid,-Number(p)))+row(t.rProv,v.prov)
 }
 function resetSheet(){
