@@ -32,16 +32,16 @@ for (const [query, expected] of [['en', 'en'], ['yue', 'zh-HK'], ['hans', 'zh-Ha
   page.window.close();
 }
 
-// Each language version names its own address as canonical, and the trust line under the result is one short line
-// with the data date, the test record and the IRD calculator for that language.
+// Each language version names its own address as canonical, and the footer's date line carries the data date, the
+// test record and the IRD calculator for that language.
 for (const [query, canonical, trust, ird] of [
-  ['', 'https://hksalarytax.pages.dev/', '資料更新至 2026 年 12 月 10 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=yue', 'https://hksalarytax.pages.dev/', '資料更新至 2026 年 12 月 10 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', '资料更新至 2026 年 12 月 10 日 · 已用税务局例子核对 · 用税务局计算器核对', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', 'Rates checked 10 December 2026 · Tested against IRD examples · Cross-check with the IRD calculator', 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
+  ['', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 14 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=yue', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 14 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', '税率及免税额资料更新至 2026 年 12 月 14 日 · 已用税务局例子核对 · 用税务局计算器核对', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', 'Tax rates and allowances checked up to 14 December 2026 · Tested against IRD examples · Cross-check with the IRD calculator', 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
   const page = new JSDOM(html, {url: 'https://calculator.test/' + query, runScripts: 'dangerously', pretendToBeVisual: true}), d = page.window.document;
-  check('Search tags and trust line: ' + (query || 'no lang'), 'Page startup',
-    {canonical: [...d.querySelectorAll('link[rel=canonical]')].map(l => l.href).join(), hreflang: d.querySelectorAll('link[rel=alternate][hreflang]').length, trust: d.querySelector('.trust').textContent.replace(/\s+/g, ' ').trim(), ird: d.getElementById('trustIrd').href},
+  check('Search tags and footer date line: ' + (query || 'no lang'), 'Page startup',
+    {canonical: [...d.querySelectorAll('link[rel=canonical]')].map(l => l.href).join(), hreflang: d.querySelectorAll('link[rel=alternate][hreflang]').length, trust: d.getElementById('asOfLine').textContent.replace(/\s+/g, ' ').trim(), ird: d.getElementById('trustIrd').href},
     {canonical, hreflang: 4, trust, ird});
   page.window.close();
 }
@@ -753,10 +753,10 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   const seg = {mar: 'single', on_rent: true, leaseMode: 'segments', leases: [{n: '12', rent: '120000', others: 0, who: 'b'}]};
   check('Single: a lease row last set to "both" while married is not an error', 'UI state', {invalid: !!compute('2025/26', st(seg)).home.rent.needsConfirmation, rent: dsum(compute('2025/26', st(seg)), 'rent')}, {invalid: false, rent: 100000});
   $('reset').click();
-  // B3: historical year shows no 2026/27 provisional-tax text or note
+  // B3: historical year shows no 2026/27 provisional-tax text or note; its tax-bill section only offers the notice check.
   $('yearSelect').value='2022/23';fire($('yearSelect'),'change');
   const sh = w.hkSheet.sheet();
-  check('Historical year: no 2026/27 provisional text or note', 'UI', {cashHidden: $('rCash').hidden, note: (sh.notes || []).some(n => /2026\/27/.test(n))}, {cashHidden: true, note: false});
+  check('Historical year: no 2026/27 provisional text or note', 'UI', {prov: /2026\/27/.test($('rCash').textContent), check: !!$('goCheck'), estimate: !!$('goFinal'), note: (sh.notes || []).some(n => /2026\/27/.test(n))}, {prov: false, check: true, estimate: false, note: false});
   $('yearSelect').value='2025/26';fire($('yearSelect'),'change');
   check('Final year keeps the provisional-tax note', 'UI', {note: (w.hkSheet.sheet().notes || []).some(n => /2026\/27/.test(n))}, {note: true});
   $('reset').click();
@@ -827,7 +827,11 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   // 2026/27 offers the way to the next tax bill.
   $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
   $('goFinal').click();
-  check('2026/27: button switches to the 2025/26 tax bill', 'UI', {year: $('yearSelect').value, bill: /2026\/27/.test($('rCash').textContent) && /2025\/26/.test($('rCash').textContent)}, {year: '2025/26', bill: true});
+  check('2026/27: button opens the next tax bill without switching year', 'UI',
+    {year: $('yearSelect').value, open: $('billDemo').hasAttribute('open'), estimate: !$('bdEst').hidden, total: /40,390/.test($('bdTotal').textContent)},
+    {year: '2026/27', open: true, estimate: true, total: true});
+  $('bdDone').click();
+  $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
   // Historical year: legend names the compared years; empty tips block hidden.
   $('yearSelect').value='2022/23';fire($('yearSelect'),'change');
   check('Reference legend names the compared years', 'UI', {legend: /2025\/26/.test($('rtLeg').textContent) && /2022\/23/.test($('rtLeg').textContent)}, {legend: true});
@@ -1293,11 +1297,11 @@ check('CSP: images from this site and data: only (downloads use links, not image
     {same2025:after.a===before.a,lower2026:after.b<before.b,restored:compute('2026/27',s0).tax===before.b,sharedC:C.home},
     {same2025:true,lower2026:true,restored:true,sharedC:100000});
 }
-// The trust line's date is also typed into the HTML, so pages read without JavaScript (crawlers) see it. It must match DATA_AS_OF.
+// The footer's data date is also typed into the HTML, so pages read without JavaScript (crawlers) see it. It must match DATA_AS_OF.
 {
   const [, y, m, d] = html.match(/const DATA_AS_OF = '(\d{4})-(\d{2})-(\d{2})'/);
-  const typed = (html.match(/<span id="trustAsOf">([^<]*)<\/span>/) || [])[1];
-  check('Trust line date in the HTML matches DATA_AS_OF', 'source', {typed}, {typed: `資料更新至 ${y} 年 ${+m} 月 ${+d} 日`});
+  const typed = (html.match(/<span id="asOf">([^<]*)<\/span>/) || [])[1];
+  check('Footer data date in the HTML matches DATA_AS_OF', 'source', {typed}, {typed: `稅率及免稅額資料更新至 ${y} 年 ${+m} 月 ${+d} 日`});
 }
 // Years in page text: written as FINAL/PROV/PROV_END, never typed, so switching years in TAX RULES updates the page.
 {
@@ -1425,14 +1429,14 @@ check('CSP: images from this site and data: only (downloads use links, not image
   put('inc_y','489935');put('d_mpf','18000');
   doc.querySelector('.tg[data-on="fp"]').click();
   doc.querySelector('.step[data-k="a_p60"] [data-d="1"]').click();doc.querySelector('.step[data-k="a_p60l"] [data-d="1"]').click();
-  const nb=$('nb');nb.open=true;fire(nb,'toggle');
-  put('nbFin','36,789');put('nbProv','37579');
+  // The notice check lives in the tax-bill dialog's second tab and uses the dialog's figures.
+  const openCheck=()=>{($('goFinal')||$('goCheck')).click();doc.querySelector('#bdTabs [data-tab="chk"]').click();};
   const seen={};
-  for(const lg of ['yue','hans','en']){doc.querySelector('#langSeg [data-v="'+lg+'"]').click();const o=$('nbOut').textContent;seen[lg]=o.slice(0,o.indexOf('。')>0?o.indexOf('。')+1:o.indexOf('.')+1);}
-  seen.link=!!doc.querySelector('#nbOut a[href="https://www.ird.gov.hk/eng/pdf/ind_obje.pdf"]');
+  for(const lg of ['yue','hans','en']){doc.querySelector('#langSeg [data-v="'+lg+'"]').click();openCheck();put('nbFin','36,789');put('nbProv','37579');const o=$('nbOut').textContent;seen[lg]=o.slice(0,o.indexOf('。')>0?o.indexOf('。')+1:o.indexOf('.')+1);}
+  seen.link=!!doc.querySelector('#nbOut a[href="https://www.ird.gov.hk/eng/pdf/ind_obje.pdf"]');$('bdDone').click();
   check('Tax notice panel in three languages','UI',seen,
     {yue:'稅局多收咗 HK$17,001（相比你填嘅資料）。',hans:'税局多收了 HK$17,001（相比你填写的资料）。',en:'The IRD charged HK$17,001 more than your entries give.',link:true});
-  put('nbFin','');put('nbProv','');nb.open=false;fire(nb,'toggle');
+  put('nbFin','');put('nbProv','');$('bdDone').click();
   $('reset').click();
 }
 // ---------- Year of marriage: each tenancy is split at the marriage. Before it, whoever signed claims as a single person
