@@ -588,7 +588,7 @@ body:has(#billDemo[open]){overflow:hidden}
 /* Rows: label on the left, amount on the shared right edge. */
 #billDemo :is(.bdLine,.bdSub,#bdRows div,#bdTotal div){display:flex;justify-content:space-between;gap:12px}
 #billDemo :is(.bdLine,#bdRows div,#bdTotal div){align-items:baseline}
-#billDemo :is(#bdRows,#bdTotal) div>:last-child{white-space:nowrap;text-align:right}
+#billDemo :is(#bdRows,#bdTotal) div>:last-child{flex:none;white-space:nowrap;text-align:right}#billDemo :is(#bdRows,#bdTotal) div>:first-child{min-width:0}
 #billDemo .bdLine{font-size:15px;color:var(--ink)}
 #bdIncL,#bdSalary{font-weight:600}#bdSalary{text-align:right}
 #billDemo .bdSub{align-items:flex-start;margin-top:4px}#billDemo .bdSub p{margin:0}

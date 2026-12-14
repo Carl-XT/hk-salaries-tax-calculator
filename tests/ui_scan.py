@@ -381,7 +381,7 @@ async def bill_window(b):
       for(const e of d.querySelectorAll('.bdBody>*,#bdEst>*,#bdChk>*,#bdInputs>label,#bdPaidRow .money,#bdTotal>*,#nbOut>*'))
         if(vis(e)){const x=R(e);if(!near(x.left,L)||!near(x.right,Rt))bad.push(id(e)+' '+x.left.toFixed(1)+'..'+x.right.toFixed(1))}
       for(const e of d.querySelectorAll('#bdSalary,#bdTotal div>:last-child,#bdRows div>:last-child'))
-        if(vis(e)&&!near(R(e).right,Rt))bad.push('figure '+(e.id||e.textContent)+' ends at '+R(e).right.toFixed(1));
+        if(vis(e)&&(!near(R(e).right,Rt)||e.scrollWidth>e.clientWidth+1))bad.push('figure '+(e.id||e.textContent)+' ends at '+R(e).right.toFixed(1)+', text '+e.scrollWidth+'/'+e.clientWidth);
       for(const g of ['bdTabs','bdChoices']){const el=document.getElementById(g);if(!vis(el))continue;
         const w=[...el.children].map(c=>R(c).width);if(Math.max(...w)-Math.min(...w)>1)bad.push(g+' cells '+w.map(x=>x.toFixed(1)).join('/'))}
       return {L,R:Rt,bad:bad.slice(0,8)};
