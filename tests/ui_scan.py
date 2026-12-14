@@ -349,7 +349,8 @@ async def bill_window(b):
         page:document.documentElement.scrollWidth-document.documentElement.clientWidth,
         sideways:Math.max(d.scrollWidth-d.clientWidth,body.scrollWidth-body.clientWidth,foot.scrollWidth-foot.clientWidth,head.scrollWidth-head.clientWidth),
         wide, outerScroll:d.scrollHeight-d.clientHeight,
-        buttons:['#bdClose','#bdReset','#bdPdf','#bdDone'].filter(q=>!inView(q)),
+        // The PDF button belongs to the estimate tab and is hidden on the check tab.
+        buttons:['#bdClose','#bdReset','#bdPdf','#bdDone'].filter(q=>!(q==='#bdPdf'&&document.getElementById('bdPdf').hidden)&&!inView(q)),
         tall:body.scrollHeight>body.clientHeight+1, overflowY:getComputedStyle(body).overflowY,
         bottomRadius:parseFloat(cs.borderBottomLeftRadius), bg:cs.backgroundColor,
         title:getComputedStyle(document.getElementById('bdTitle')).color};

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ukyqkV3i3m9CO2AxVU8cDtbzraZIiJovH3vnDbXHiVQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A8+K/gL8opkpvhnD/YB9XOjMI+HoWqgLZFIFGZpXcn4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -1288,6 +1288,10 @@ body:has(#billDemo[open]){overflow:hidden}
     const [y, m, d] = DATA_AS_OF.split('-').map(Number);
     const en = d + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][m - 1] + ' ' + y;
     return ({ yue: '稅率及免稅額資料更新至 ' + y + ' 年 ' + m + ' 月 ' + d + ' 日', hans: '税率及免税额资料更新至 ' + y + ' 年 ' + m + ' 月 ' + d + ' 日', en: 'Tax rates and allowances checked up to ' + en })[lg] || '';
+  };
+  const dateText = (iso, lg) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return lg === 'en' ? d + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][m - 1] + ' ' + y : y + ' 年 ' + m + ' 月 ' + d + ' 日';
   };
   const ONLINE_HOST = 'hksalarytax.pages.dev';
   const offlineText = lg => ({
