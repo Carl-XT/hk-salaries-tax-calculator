@@ -329,6 +329,93 @@ async def layout_matrix(b):
                 print(f'  {tag}: overflow {ov}, tips {len(tips)}')
                 await ctx.close()
 
+BILL_SIZES = [(360, 740), (393, 852), (768, 1024), (1051, 800), (1440, 900), (1280, 600)]
+
+async def bill_window(b):
+    # The tax-bill window opened from the result card, on both tabs, at phone, tablet, laptop and short screens.
+    # It must fit the screen, keep its header and footer buttons in view, scroll its own body when the content
+    # is taller than the screen, and sit at the bottom as a sheet under 600px wide.
+    print('== Tax bill window: 2 tabs x 3 languages x light/dark x 6 sizes')
+    scrolled = 0
+    measure = """() => {
+      const d=document.getElementById('billDemo'), body=d.querySelector('.bdBody'), r=d.getBoundingClientRect(),
+            W=document.documentElement.clientWidth, H=window.innerHeight, cs=getComputedStyle(d);
+      const inView=q=>{const e=document.querySelector(q),x=e&&e.getBoundingClientRect();
+        return !!x&&x.width>0&&x.left>=r.left-1&&x.right<=r.right+1&&x.top>=-1&&x.bottom<=H+1};
+      const wide=[...d.querySelectorAll('*')].filter(e=>{if(!e.getClientRects().length)return false;
+        const x=e.getBoundingClientRect();return x.right>r.right+1||x.left<r.left-1}).slice(0,5).map(e=>e.tagName+'#'+e.id);
+      const foot=d.querySelector('footer'), head=d.querySelector('header');
+      return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,W,H,
+        page:document.documentElement.scrollWidth-document.documentElement.clientWidth,
+        sideways:Math.max(d.scrollWidth-d.clientWidth,body.scrollWidth-body.clientWidth,foot.scrollWidth-foot.clientWidth,head.scrollWidth-head.clientWidth),
+        wide, outerScroll:d.scrollHeight-d.clientHeight,
+        buttons:['#bdClose','#bdReset','#bdPdf','#bdDone'].filter(q=>!inView(q)),
+        tall:body.scrollHeight>body.clientHeight+1, overflowY:getComputedStyle(body).overflowY,
+        bottomRadius:parseFloat(cs.borderBottomLeftRadius), bg:cs.backgroundColor,
+        title:getComputedStyle(document.getElementById('bdTitle')).color};
+    }"""
+    reach_end = """() => {
+      const body=document.querySelector('#billDemo .bdBody'); body.scrollTop=body.scrollHeight;
+      const r=body.getBoundingClientRect(), kids=[...body.querySelectorAll('*')].filter(e=>e.getClientRects().length);
+      const last=Math.max(...kids.map(e=>e.getBoundingClientRect().bottom));
+      return {moved:body.scrollTop>0,last,bottom:r.bottom};
+    }"""
+    for lg in ['yue', 'hans', 'en']:
+        for scheme in ['light', 'dark']:
+            for vw, vh in BILL_SIZES:
+                ctx, pg, errs = await new_page(b, vw, scheme, height=vh)
+                tag = f'bill window {lg}/{scheme}/{vw}x{vh}'
+                try:
+                    await pg.click(f'#langSeg [data-v="{lg}"]')
+                    await pg.evaluate("()=>{const y=document.querySelector('#yearSelect');y.value='2026/27';y.dispatchEvent(new Event('change',{bubbles:true}))}")
+                    await pg.click('#goFinal')
+                    await pg.wait_for_selector('#billDemo[open]')
+                    for tab in ['est', 'chk']:
+                        await pg.click(f'#bdTabs [data-tab="{tab}"]')
+                        if tab == 'est':
+                            # The tallest estimate: income fields open, an amount of provisional tax paid, details open.
+                            await pg.click('#bdEdit')
+                            await pg.click('#bdChoices [data-paid="y"]')
+                            await pg.fill('#bdPaid', '3000')
+                            await pg.evaluate("()=>{document.getElementById('bdDetails').open=true}")
+                            if not await pg.is_visible('#bdTotal b'): bad(f'{tag}/{tab}: no total shown')
+                        else:
+                            await pg.fill('#nbFin', '36,789')
+                            await pg.fill('#nbProv', '37579')
+                            if not (await pg.inner_text('#nbOut')).strip(): bad(f'{tag}/{tab}: notice check shows nothing')
+                        await pg.evaluate("()=>{document.querySelector('#billDemo .bdBody').scrollTop=0}")
+                        m = await pg.evaluate(measure)
+                        t = f'{tag}/{tab}'
+                        if m['left'] < -1 or m['right'] > m['W'] + 1 or m['top'] < -1 or m['bottom'] > m['H'] + 1:
+                            bad(f"{t}: window leaves the screen {m['left']:.0f},{m['top']:.0f}-{m['right']:.0f},{m['bottom']:.0f} on {m['W']}x{m['H']}")
+                        if m['page'] > 0 or m['sideways'] > 0 or m['wide']:
+                            bad(f"{t}: sideways overflow page {m['page']}, window {m['sideways']}, elements {m['wide']}")
+                        if m['buttons']: bad(f"{t}: buttons not fully in view {m['buttons']}")
+                        if m['outerScroll'] > 1: bad(f"{t}: the whole window scrolls by {m['outerScroll']}px, so the header or footer can leave view")
+                        if m['overflowY'] not in ('auto', 'scroll'): bad(f"{t}: body cannot scroll ({m['overflowY']})")
+                        if m['tall']:
+                            end = await pg.evaluate(reach_end)
+                            if not end['moved'] or end['last'] > end['bottom'] + 1: bad(f'{t}: cannot scroll to the end of the window {end}')
+                            scrolled += 1
+                        if m['W'] <= 600:
+                            if abs(m['bottom'] - m['H']) > 1 or abs(m['width'] - m['W']) > 1 or m['bottomRadius'] > 0:
+                                bad(f"{t}: not a bottom sheet under 600px wide: {m['width']:.0f} wide, bottom {m['bottom']:.0f} of {m['H']}, radius {m['bottomRadius']}")
+                        elif abs(m['left'] - (m['W'] - m['right'])) > 1 or m['width'] > 501:
+                            bad(f"{t}: window not centred or wider than 500px: {m['left']:.0f}..{m['right']:.0f} of {m['W']}")
+                        # The window keeps its own light colours in the page's dark theme, so its text stays readable.
+                        if m['bg'] != 'rgb(255, 255, 255)' or m['title'] in ('rgb(255, 255, 255)',):
+                            bad(f"{t}: window colours {m['bg']} / title {m['title']}")
+                        if lg == 'yue' and (scheme == 'light' or vw == 393) or (lg == 'en' and scheme == 'light' and vw == 360):
+                            await pg.evaluate("()=>{document.querySelector('#billDemo .bdBody').scrollTop=0}")
+                            await pg.screenshot(path=f'{OUT}/bill_{lg}_{scheme}_{vw}x{vh}_{tab}.png')
+                    await pg.click('#bdDone')
+                    if await pg.evaluate("document.getElementById('billDemo').open"): bad(f'{tag}: Done did not close the window')
+                    if errs: bad(f'{tag}: errors {set(errs)}')
+                finally:
+                    await ctx.close()
+    if not scrolled: bad('bill window: no size made the window body scroll, so scrolling was never tested')
+    print(f'  checked {3 * 2 * len(BILL_SIZES) * 2} views; the body scrolled in {scrolled}')
+
 async def controls(b):
     print('== Every control once (yue, 390)')
     ctx, pg, errs = await new_page(b, 390)
@@ -769,8 +856,8 @@ async def main():
         await page_canvas(b)
         await mobile_breakdown(b)
         await motion_preferences(b)
-        if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b)
-        else: print('(layout matrix skipped)')
+        if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b); await bill_window(b)
+        else: print('(layout matrix and tax bill window skipped)')
         await controls(b); await edge_inputs(b)
         await first_use(b); await inactive_inputs(b); await provisional_forecast(b); await privacy_session(b); await exports(b)
         await b.close()

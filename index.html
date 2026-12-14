@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-glg1DlzU+kOnHY0wUpcxVfDtWcEig7ssdik2vtiFp0c='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ukyqkV3i3m9CO2AxVU8cDtbzraZIiJovH3vnDbXHiVQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -111,8 +111,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .notice b{color:var(--ink);font-weight:600}
 .notice .summary{display:flex;align-items:center;gap:7px;line-height:1.5}
 .summary svg{flex:none;color:var(--ink)}
-#asOf{display:block;margin-top:8px}
-.trust{margin:14px 0 0;font-size:12px;line-height:1.6;opacity:.72}
+#asOfLine{display:block;margin-top:8px}
 #offlineNote{padding-top:0;color:var(--ink)}
 #rAdv .advMore{margin-top:4px}
 .panel a{color:#fff;text-underline-offset:3px}@media(hover:hover){.panel a:hover{color:#ff7aa8}}#rAdv .advMore summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -539,7 +538,6 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="cash" id="rCash"></div>
     <details class="det" id="det"><summary data-t="detS">睇計算明細</summary><table class="sched" id="rTab"></table></details>
     <div class="adv"><h3 data-t="advT">慳稅及繳稅提示</h3><p class="note" id="rPast"></p><ul id="rAdv"></ul></div>
-    <p class="trust"><span id="trustAsOf">資料更新至 2026 年 12 月 10 日</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator#測試與維護--testing--maintenance" target="_blank" rel="noopener" data-t="trustTest">已用稅務局例子核對</a> · <a id="trustIrd" href="https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm" target="_blank" rel="noopener" data-t="trustIrd">用稅務局計算器對數</a></p>
   </div>
 </aside>
 </main><dialog id="billDemo" aria-labelledby="bdTitle">
@@ -693,7 +691,7 @@ body:has(#billDemo[open]){overflow:hidden}
       <span id="releaseVersion"><span data-t="authorLine">作者：Carl XU</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/blob/main/LICENSE" target="_blank" rel="noopener" data-t="licenseLine">MIT 開源</a> · v1.1.0</span>
     </div>
     <span id="shareStatus" role="status"></span>
-    <span id="asOf"></span>
+    <span id="asOfLine"><span id="asOf">稅率及免稅額資料更新至 2026 年 12 月 10 日</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator#測試與維護--testing--maintenance" target="_blank" rel="noopener" data-t="trustTest">已用稅務局例子核對</a> · <a id="trustIrd" href="https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm" target="_blank" rel="noopener" data-t="trustIrd">用稅務局計算器對數</a></span>
     <span data-t="assessmentNote">實際稅款以稅務局評稅為準。</span>
     <p class="footPrivacy">
       <span data-t="ftD">私隱保障：你填寫嘅收入、家庭同稅務資料，只會喺自己嘅瀏覽器入面計算，唔會上傳或者由計算器保存。毋須登入，冇廣告或追蹤程式；重新整理或者關閉後再打開，會回到示例數字。PDF、CSV 同剪貼簿資料由你自行保管。線上託管服務仍可能處理 IP 位址等一般訪問資料。</span>
@@ -1290,10 +1288,6 @@ body:has(#billDemo[open]){overflow:hidden}
     const [y, m, d] = DATA_AS_OF.split('-').map(Number);
     const en = d + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][m - 1] + ' ' + y;
     return ({ yue: '稅率及免稅額資料更新至 ' + y + ' 年 ' + m + ' 月 ' + d + ' 日', hans: '税率及免税额资料更新至 ' + y + ' 年 ' + m + ' 月 ' + d + ' 日', en: 'Tax rates and allowances checked up to ' + en })[lg] || '';
-  };
-  const dateText = (iso, lg) => {
-    const [y, m, d] = iso.split('-').map(Number);
-    return lg === 'en' ? d + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][m - 1] + ' ' + y : y + ' 年 ' + m + ' 月 ' + d + ' 日';
   };
   const ONLINE_HOST = 'hksalarytax.pages.dev';
   const offlineText = lg => ({
@@ -3410,7 +3404,6 @@ body:has(#billDemo[open]){overflow:hidden}
     const lg = S.lang,
       dict = T[lg];
     $('asOf').textContent = asOfText(lg);
-    $('trustAsOf').textContent = (lg === 'en' ? 'Rates checked ' : lg === 'hans' ? '资料更新至 ' : '資料更新至 ') + dateText(DATA_AS_OF, lg);
     $('trustIrd').href = lg === 'en' ? 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm' : 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm';
     $('shareCalculator').textContent = L().shareCalculator;
     $('shareStatus').textContent = '';

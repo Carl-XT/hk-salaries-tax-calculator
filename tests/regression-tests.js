@@ -32,16 +32,16 @@ for (const [query, expected] of [['en', 'en'], ['yue', 'zh-HK'], ['hans', 'zh-Ha
   page.window.close();
 }
 
-// Each language version names its own address as canonical, and the trust line under the result is one short line
-// with the data date, the test record and the IRD calculator for that language.
+// Each language version names its own address as canonical, and the footer's date line carries the data date, the
+// test record and the IRD calculator for that language.
 for (const [query, canonical, trust, ird] of [
-  ['', 'https://hksalarytax.pages.dev/', '資料更新至 2026 年 12 月 10 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=yue', 'https://hksalarytax.pages.dev/', '資料更新至 2026 年 12 月 10 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', '资料更新至 2026 年 12 月 10 日 · 已用税务局例子核对 · 用税务局计算器核对', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', 'Rates checked 10 December 2026 · Tested against IRD examples · Cross-check with the IRD calculator', 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
+  ['', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 10 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=yue', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 10 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', '税率及免税额资料更新至 2026 年 12 月 10 日 · 已用税务局例子核对 · 用税务局计算器核对', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', 'Tax rates and allowances checked up to 10 December 2026 · Tested against IRD examples · Cross-check with the IRD calculator', 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
   const page = new JSDOM(html, {url: 'https://calculator.test/' + query, runScripts: 'dangerously', pretendToBeVisual: true}), d = page.window.document;
-  check('Search tags and trust line: ' + (query || 'no lang'), 'Page startup',
-    {canonical: [...d.querySelectorAll('link[rel=canonical]')].map(l => l.href).join(), hreflang: d.querySelectorAll('link[rel=alternate][hreflang]').length, trust: d.querySelector('.trust').textContent.replace(/\s+/g, ' ').trim(), ird: d.getElementById('trustIrd').href},
+  check('Search tags and footer date line: ' + (query || 'no lang'), 'Page startup',
+    {canonical: [...d.querySelectorAll('link[rel=canonical]')].map(l => l.href).join(), hreflang: d.querySelectorAll('link[rel=alternate][hreflang]').length, trust: d.getElementById('asOfLine').textContent.replace(/\s+/g, ' ').trim(), ird: d.getElementById('trustIrd').href},
     {canonical, hreflang: 4, trust, ird});
   page.window.close();
 }
@@ -1297,11 +1297,11 @@ check('CSP: images from this site and data: only (downloads use links, not image
     {same2025:after.a===before.a,lower2026:after.b<before.b,restored:compute('2026/27',s0).tax===before.b,sharedC:C.home},
     {same2025:true,lower2026:true,restored:true,sharedC:100000});
 }
-// The trust line's date is also typed into the HTML, so pages read without JavaScript (crawlers) see it. It must match DATA_AS_OF.
+// The footer's data date is also typed into the HTML, so pages read without JavaScript (crawlers) see it. It must match DATA_AS_OF.
 {
   const [, y, m, d] = html.match(/const DATA_AS_OF = '(\d{4})-(\d{2})-(\d{2})'/);
-  const typed = (html.match(/<span id="trustAsOf">([^<]*)<\/span>/) || [])[1];
-  check('Trust line date in the HTML matches DATA_AS_OF', 'source', {typed}, {typed: `資料更新至 ${y} 年 ${+m} 月 ${+d} 日`});
+  const typed = (html.match(/<span id="asOf">([^<]*)<\/span>/) || [])[1];
+  check('Footer data date in the HTML matches DATA_AS_OF', 'source', {typed}, {typed: `稅率及免稅額資料更新至 ${y} 年 ${+m} 月 ${+d} 日`});
 }
 // Years in page text: written as FINAL/PROV/PROV_END, never typed, so switching years in TAX RULES updates the page.
 {
