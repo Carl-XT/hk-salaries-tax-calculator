@@ -352,7 +352,9 @@ async def bill_window(b):
         over:(()=>{const L=document.getElementById('bdReset').getBoundingClientRect().left,Rt=document.getElementById('bdDone').getBoundingClientRect().right;
           return [['window',d],['body',body],['footer',foot],['header',head]].filter(([,c])=>c.scrollWidth>c.clientWidth).map(([n,c])=>n+' '+c.scrollWidth+'/'+c.clientWidth)
             .concat([...d.querySelectorAll('*')].filter(e=>{if(!e.getClientRects().length)return false;const x=e.getBoundingClientRect();return x.width>0&&(x.right>Rt+1||x.left<L-1)})
-            .slice(0,6).map(e=>(e.id||e.tagName)+' '+e.getBoundingClientRect().left.toFixed(0)+'..'+e.getBoundingClientRect().right.toFixed(0)+' of '+L.toFixed(0)+'..'+Rt.toFixed(0)))})(),
+            .slice(0,6).map(e=>(e.id||e.tagName)+' '+e.getBoundingClientRect().left.toFixed(0)+'..'+e.getBoundingClientRect().right.toFixed(0)+' of '+L.toFixed(0)+'..'+Rt.toFixed(0)))
+            .concat([...body.querySelectorAll('*')].filter(e=>e.getClientRects().length&&e.scrollWidth>e.clientWidth+1&&e.clientWidth>0)
+            .slice(0,6).map(e=>'overflows itself: '+(e.id||e.tagName+'.'+e.className)+' '+e.scrollWidth+'/'+e.clientWidth+' "'+e.textContent.slice(0,40)+'"'))})(),
         wide, outerScroll:d.scrollHeight-d.clientHeight,
         // The PDF button belongs to the estimate tab and is hidden on the check tab.
         buttons:['#bdClose','#bdReset','#bdPdf','#bdDone'].filter(q=>!(q==='#bdPdf'&&document.getElementById('bdPdf').hidden)&&!inView(q)),
