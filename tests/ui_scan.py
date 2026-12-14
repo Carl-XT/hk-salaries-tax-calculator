@@ -348,6 +348,11 @@ async def bill_window(b):
       return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,W,H,
         page:document.documentElement.scrollWidth-document.documentElement.clientWidth,
         sideways:Math.max(d.scrollWidth-d.clientWidth,body.scrollWidth-body.clientWidth,foot.scrollWidth-foot.clientWidth,head.scrollWidth-head.clientWidth),
+        // Which part is too wide, and what in it reaches past the content edges given by Reset and Done.
+        over:(()=>{const L=document.getElementById('bdReset').getBoundingClientRect().left,Rt=document.getElementById('bdDone').getBoundingClientRect().right;
+          return [['window',d],['body',body],['footer',foot],['header',head]].filter(([,c])=>c.scrollWidth>c.clientWidth).map(([n,c])=>n+' '+c.scrollWidth+'/'+c.clientWidth)
+            .concat([...d.querySelectorAll('*')].filter(e=>{if(!e.getClientRects().length)return false;const x=e.getBoundingClientRect();return x.width>0&&(x.right>Rt+1||x.left<L-1)})
+            .slice(0,6).map(e=>(e.id||e.tagName)+' '+e.getBoundingClientRect().left.toFixed(0)+'..'+e.getBoundingClientRect().right.toFixed(0)+' of '+L.toFixed(0)+'..'+Rt.toFixed(0)))})(),
         wide, outerScroll:d.scrollHeight-d.clientHeight,
         // The PDF button belongs to the estimate tab and is hidden on the check tab.
         buttons:['#bdClose','#bdReset','#bdPdf','#bdDone'].filter(q=>!(q==='#bdPdf'&&document.getElementById('bdPdf').hidden)&&!inView(q)),
@@ -422,7 +427,7 @@ async def bill_window(b):
                         if m['left'] < -1 or m['right'] > m['W'] + 1 or m['top'] < -1 or m['bottom'] > m['H'] + 1:
                             bad(f"{t}: window leaves the screen {m['left']:.0f},{m['top']:.0f}-{m['right']:.0f},{m['bottom']:.0f} on {m['W']}x{m['H']}")
                         if m['page'] > 0 or m['sideways'] > 0 or m['wide']:
-                            bad(f"{t}: sideways overflow page {m['page']}, window {m['sideways']}, elements {m['wide']}")
+                            bad(f"{t}: sideways overflow page {m['page']}, window {m['sideways']}, elements {m['wide']}, inside {m['over']}")
                         if m['buttons']: bad(f"{t}: buttons not fully in view {m['buttons']}")
                         if m['pdfOff'] > 1.5: bad(f"{t}: Download PDF is {m['pdfOff']:.1f}px off the window's centre")
                         if m['picked']: bad(f"{t}: picked buttons filled dark like the total {m['picked']}")
