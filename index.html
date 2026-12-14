@@ -576,6 +576,9 @@ body:has(#billDemo[open]){overflow:hidden}
 #billDemo :is(header,footer,.bdLine,#bdRows div,#bdTotal div){display:flex;justify-content:space-between;align-items:center;gap:var(--control-gap)}
 #billDemo header,#billDemo footer{position:static;padding:16px 24px;border-bottom:1px solid var(--line)}
 #billDemo footer{border-bottom:0;border-top:1px solid var(--line);padding-block:12px}
+/* Download PDF sits on the window's centre line whatever the widths of Reset and Done. */
+#billDemo footer{display:grid;grid-template-columns:1fr auto 1fr}
+#bdReset{grid-column:1;justify-self:start}#bdPdf{grid-column:2;justify-self:center}#bdDone{grid-column:3;justify-self:end}
 #billDemo h2{font-size:22px;font-weight:700;margin:2px 0 0;color:var(--ink)}
 #billDemo p,#billDemo small{color:var(--mute);font-size:13.5px;margin:6px 0}
 #billDemo .bdBody{overflow:auto;overscroll-behavior:contain;padding:16px 24px}
