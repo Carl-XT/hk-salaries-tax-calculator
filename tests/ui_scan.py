@@ -353,7 +353,10 @@ async def bill_window(b):
         buttons:['#bdClose','#bdReset','#bdPdf','#bdDone'].filter(q=>!(q==='#bdPdf'&&document.getElementById('bdPdf').hidden)&&!inView(q)),
         tall:body.scrollHeight>body.clientHeight+1, overflowY:getComputedStyle(body).overflowY,
         bottomRadius:parseFloat(cs.borderBottomLeftRadius), bg:cs.backgroundColor, title:getComputedStyle(document.getElementById('bdTitle')).color,
-        pageBg:getComputedStyle(document.body).backgroundColor, pageInk:getComputedStyle(document.body).color};
+        pageBg:(()=>{const x=document.createElement('div');x.style.background='var(--bg)';document.body.append(x);
+          const c=getComputedStyle(x).backgroundColor;x.remove();return c})(), pageInk:getComputedStyle(document.body).color,
+        // Amount boxes match the main page: HK$ inside the box, no hint text.
+        boxes:[...d.querySelectorAll('input')].filter(i=>i.placeholder||i.closest('.money')?.firstElementChild?.textContent!=='HK$').map(i=>i.id)};
     }"""
     reach_end = """() => {
       const body=document.querySelector('#billDemo .bdBody'); body.scrollTop=body.scrollHeight;
@@ -392,6 +395,7 @@ async def bill_window(b):
                         if m['page'] > 0 or m['sideways'] > 0 or m['wide']:
                             bad(f"{t}: sideways overflow page {m['page']}, window {m['sideways']}, elements {m['wide']}")
                         if m['buttons']: bad(f"{t}: buttons not fully in view {m['buttons']}")
+                        if m['boxes']: bad(f"{t}: amount boxes unlike the main page {m['boxes']}")
                         if m['outerScroll'] > 1: bad(f"{t}: the whole window scrolls by {m['outerScroll']}px, so the header or footer can leave view")
                         if m['overflowY'] not in ('auto', 'scroll'): bad(f"{t}: body cannot scroll ({m['overflowY']})")
                         if m['tall']:

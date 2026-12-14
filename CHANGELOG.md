@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 改動：稅單視窗所有金額框（收入、已繳暫繳稅、對一對兩格）改成主頁樣式：框內左邊寫「HK$」，冇提示字；標題刪咗「（HK$）」。揀「有」但未填金額，照舊提示「請填已繳暫繳稅金額」。
+- Changed: every amount box in the tax bill window (income, provisional tax paid, and the two notice boxes) now looks like the main page's: HK$ inside the box on the left and no hint text; "(HK$)" is gone from the labels. Choosing Yes without an amount still asks for the provisional tax paid.
 - 改動：稅單視窗改用主頁嘅顏色、字體同控制項：深色模式會跟住轉；「唔清楚／冇／有」同「估一估／對一對」用主頁嘅選擇按鈕（分頁較大、橫跨整行）；「重設」「下載 PDF」「完成」同輸入框跟主頁嘅按鈕同金額框；合計區用結果欄嘅深藍同粉紅數字。視窗嘅「下載稅單 PDF」改名「下載 PDF」。版面、內容同計法不變。
 - Changed: the tax bill window now uses the main page's colours, fonts and controls, so it follows the dark theme. The "Not sure / No / Yes" choices and the two tabs use the main page's segmented buttons (the tabs larger and full width); Reset, Download PDF, Done and the amount fields match the main page's buttons and amount boxes; the total uses the result panel's navy and pink figure. The window's PDF button is now "Download PDF". Layout, content and calculations are unchanged.
 - 資料：2026 年 12 月 14 日再用稅務局網頁核對 2025/26 同 2026/27 嘅稅率、稅階、標準稅率、免稅額、扣除上限、2025/26 寬減同暫繳稅緩繳限期，全部冇變；`DATA_AS_OF` 同頁尾日期改為 2026-12-14。

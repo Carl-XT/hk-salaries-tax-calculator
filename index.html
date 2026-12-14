@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PKo9V98R4vT0TKxyjjRJQMeyzqWZCqYXoEMXh6vBptE='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YwfkDQIugWf/wX7UCqgzVk2ykONO+E65g08ZxzRSKTU='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -547,13 +547,13 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 <div id="bdTabs" class="seg" role="group"><button data-tab="est"></button><button data-tab="chk"></button></div>
 <div class="bdLine"><strong id="bdIncL"></strong><button id="bdEdit">修改收入</button></div>
 <div id="bdSalary"></div>
-<div id="bdInputs" hidden><label><span id="bdSelfL"></span><input id="bdIncome" inputmode="numeric"></label><label id="bdPartner"><span id="bdSpouseL"></span><input id="bdSpouse" inputmode="numeric"></label></div>
+<div id="bdInputs" hidden><label><span id="bdSelfL"></span><span class="money"><span>HK$</span><input autocomplete="off" id="bdIncome" inputmode="numeric"></span></label><label id="bdPartner"><span id="bdSpouseL"></span><span class="money"><span>HK$</span><input autocomplete="off" id="bdSpouse" inputmode="numeric"></span></label></div>
 <p id="bdNote"></p>
 <div id="bdEst">
 <hr>
 <strong id="bdQ"></strong>
 <div id="bdChoices" class="seg" role="group"><button data-paid="u"></button><button data-paid="n"></button><button data-paid="y"></button></div>
-<label id="bdPaidRow" hidden><span id="bdPaidL"></span><input id="bdPaid" inputmode="numeric"></label>
+<label id="bdPaidRow" hidden><span id="bdPaidL"></span><span class="money"><span>HK$</span><input autocomplete="off" id="bdPaid" inputmode="numeric"></span></label>
 <section id="bdTotal" aria-live="polite"></section>
 <details id="bdDetails"><summary id="bdDetS"></summary><div id="bdRows"></div></details>
 <p id="bdBasis"></p>
@@ -561,8 +561,8 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 <div id="bdChk" hidden>
 <hr>
 <p class="nbHint" id="nbHint"></p>
-<label for="nbFin" id="nbFinL"></label><input autocomplete="off" id="nbFin" inputmode="numeric" placeholder="0">
-<label for="nbProv" id="nbProvL"></label><input autocomplete="off" id="nbProv" inputmode="numeric" placeholder="0">
+<label for="nbFin" id="nbFinL"></label><div class="money"><span>HK$</span><input autocomplete="off" id="nbFin" inputmode="numeric"></div>
+<label for="nbProv" id="nbProvL"></label><div class="money"><span>HK$</span><input autocomplete="off" id="nbProv" inputmode="numeric"></div>
 <div id="nbOut" aria-live="polite"></div>
 </div>
 </div>
@@ -590,9 +590,7 @@ body:has(#billDemo[open]){overflow:hidden}
 #billDemo #bdDone{background:var(--ox2);border-color:var(--ox2);color:#fff;padding-inline:24px;font-weight:600}
 @media(hover:hover){#billDemo .btn:not(:disabled):not(#bdDone):hover,#bdEdit:hover,#bdClose:hover{border-color:var(--mag);color:var(--mag)}}
 #billDemo label:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:var(--control-gap);margin:10px 0;font-size:14px}
-#billDemo input{box-sizing:border-box;width:48%;height:var(--control-h);padding:0 10px;border:1px solid var(--line);border-radius:var(--control-r);background:var(--panel);color:var(--ink);font:500 17px sans-serif;text-align:right;font-variant-numeric:tabular-nums;outline:none}
-#billDemo input::placeholder{color:var(--mute);font-weight:400}
-#billDemo input:focus{border-color:var(--mag);background:var(--bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--mag) 16%,transparent)}
+#billDemo label .money{box-sizing:border-box;width:48%;flex:none;cursor:text}
 #bdTotal{background:var(--ox2);color:#fff;padding:18px 20px;border-radius:14px;margin-top:18px;font-size:13.5px}
 #bdTotal b{display:block;color:#ff4d8a;font:700 34px/1.15 sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
 #bdTotal div{margin-top:7px;color:#b8c3de}
@@ -605,7 +603,7 @@ body:has(#billDemo[open]){overflow:hidden}
 @media(max-width:600px){#billDemo{margin:auto auto 0;width:100%;border-width:1px 0 0;border-radius:16px 16px 0 0;max-height:95dvh}#billDemo .bdBody,#billDemo header,#billDemo footer{padding-inline:18px}#billDemo footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
 #bdMsg{background:color-mix(in srgb,var(--mag) 8%,var(--bg));color:light-dark(#a3173f,#ff8fb3)!important;border-radius:var(--control-r);padding:10px 12px!important;font-weight:600}
 #billDemo.blocked .bdBody>:not(#bdMsg){display:none}
-#billDemo #bdChk label{display:block;margin:12px 0 6px;font-size:14px;color:var(--ink)}#billDemo #bdChk input{width:100%}
+#billDemo #bdChk label{display:block;margin:12px 0 6px;font-size:14px;color:var(--ink)}#billDemo #bdChk .money{width:100%}
 #billDemo .nbHint{color:var(--mute);font-size:13px;margin:0}#billDemo #nbOut{color:var(--ink);font-size:14px;margin-top:14px}#billDemo #nbOut .nbHead,#billDemo #nbOut li b{color:var(--ink)}#billDemo #nbOut .nbDim,#billDemo .nbT th,#billDemo .nbT caption{color:var(--mute)}#billDemo .nbT th{border-bottom-color:var(--line)}#billDemo .nbT td{border-bottom-color:var(--line2)}
 </style>
 </div>
@@ -4178,8 +4176,8 @@ body:has(#billDemo[open]){overflow:hidden}
 {
 const BD = {
   yue: {tabEst: '未收到：估一估', tabChk: '收到咗：對一對', kickerChk: FINAL+' 年度評稅通知書', titleChk: '對照稅單', kicker: PROV_END+' 年 1 月及 4 月　·　估算預覽', title: '下一張稅單', close: '關閉', inc: FINAL+' 全年收入', edit: '修改收入', fold: '收起',
-    self: '本人收入（HK$）', spouse: '配偶收入（HK$）', q: '之前有冇交過 '+FINAL+' 暫繳稅？', u: '唔清楚', n: '冇', y: '有',
-    paidL: '已繳暫繳稅（HK$）', paidPh: '請填金額', detS: '睇計算明細', basis: '暫繳稅按上年度相同收入及扣除估算。實際金額及繳款日期以稅單為準。',
+    self: '本人收入', spouse: '配偶收入', q: '之前有冇交過 '+FINAL+' 暫繳稅？', u: '唔清楚', n: '冇', y: '有',
+    paidL: '已繳暫繳稅', detS: '睇計算明細', basis: '暫繳稅按上年度相同收入及扣除估算。實際金額及繳款日期以稅單為準。',
     reset: '重設', pdf: '下載 PDF', done: '完成', couple: '（夫婦合計）', sample: '示例金額。', note: '家庭及扣除資料沿用主頁，修改收入只影響今次估算。',
     needPaid: '請填已繳暫繳稅金額。', badNum: '請輸入有效嘅整數金額。', checkDed: '請先核對上年度嘅扣除資料。',
     totU: '稅單合計（未扣已繳暫繳稅）', refund: '預計退稅', pay: '預計今次要交', hintU: '如已交過暫繳稅，揀「有」再填金額。',
@@ -4187,8 +4185,8 @@ const BD = {
     rFin: FINAL+' 最終稅款', rPaid: '減去已繳暫繳稅', rProv: PROV+' 暫繳稅', stale: '請先核對主頁輸入。',
     pdfErr: '未能匯出 PDF，請用瀏覽器打開下載嘅 HTML 再試。'},
   hans: {tabEst: '未收到：估算一下', tabChk: '已收到：核对一下', kickerChk: FINAL+' 年度评税通知书', titleChk: '核对税单', kicker: PROV_END+' 年 1 月及 4 月　·　估算预览', title: '下一张税单', close: '关闭', inc: FINAL+' 全年收入', edit: '修改收入', fold: '收起',
-    self: '本人收入（HK$）', spouse: '配偶收入（HK$）', q: '之前有没有交过 '+FINAL+' 暂缴税？', u: '不清楚', n: '没有', y: '有',
-    paidL: '已缴暂缴税（HK$）', paidPh: '请填写金额', detS: '查看计算明细', basis: '暂缴税按上年度相同收入及扣除估算。实际金额及缴款日期以税单为准。',
+    self: '本人收入', spouse: '配偶收入', q: '之前有没有交过 '+FINAL+' 暂缴税？', u: '不清楚', n: '没有', y: '有',
+    paidL: '已缴暂缴税', detS: '查看计算明细', basis: '暂缴税按上年度相同收入及扣除估算。实际金额及缴款日期以税单为准。',
     reset: '重设', pdf: '下载 PDF', done: '完成', couple: '（夫妇合计）', sample: '示例金额。', note: '家庭及扣除资料沿用主页，修改收入只影响本次估算。',
     needPaid: '请填写已缴暂缴税金额。', badNum: '请输入有效的整数金额。', checkDed: '请先核对上年度的扣除资料。',
     totU: '税单合计（未扣已缴暂缴税）', refund: '预计退税', pay: '预计本次要交', hintU: '如已交过暂缴税，选择“有”再填写金额。',
@@ -4196,8 +4194,8 @@ const BD = {
     rFin: FINAL+' 最终税款', rPaid: '减去已缴暂缴税', rProv: PROV+' 暂缴税', stale: '请先核对主页输入。',
     pdfErr: '未能导出 PDF，请用浏览器打开下载的 HTML 再试。'},
   en: {tabEst: 'Not yet: estimate', tabChk: 'Got it: check', kickerChk: FINAL+' notice of assessment', titleChk: 'Check your tax notice', kicker: 'January and April '+PROV_END+'  ·  Estimate', title: 'Your next tax bill', close: 'Close', inc: 'Full-year income, '+FINAL, edit: 'Edit income', fold: 'Hide',
-    self: 'Your income (HK$)', spouse: 'Spouse’s income (HK$)', q: 'Have you paid provisional tax for '+FINAL+'?', u: 'Not sure', n: 'No', y: 'Yes',
-    paidL: 'Provisional tax paid (HK$)', paidPh: 'Amount', detS: 'See the breakdown', basis: 'Provisional tax assumes the same income and deductions as last year. Your tax notice has the actual amounts and due dates.',
+    self: 'Your income', spouse: 'Spouse’s income', q: 'Have you paid provisional tax for '+FINAL+'?', u: 'Not sure', n: 'No', y: 'Yes',
+    paidL: 'Provisional tax paid', detS: 'See the breakdown', basis: 'Provisional tax assumes the same income and deductions as last year. Your tax notice has the actual amounts and due dates.',
     reset: 'Reset', pdf: 'Download PDF', done: 'Done', couple: ' (couple combined)', sample: 'Sample amount. ', note: 'Family and deduction details come from the main page. Editing income here only changes this estimate.',
     needPaid: 'Enter the provisional tax you paid.', badNum: 'Enter whole-number amounts.', checkDed: 'Check last year’s deduction details on the main page first.',
     totU: 'Bill total (before provisional tax paid)', refund: 'Estimated refund', pay: 'Estimated amount due', hintU: 'If you paid provisional tax, choose Yes and enter the amount.',
@@ -4211,7 +4209,7 @@ let state,key,choice,edit,tab='est';
 function texts(){
  const t=tx();
  [['bdKicker','kicker'],['bdTitle','title'],['bdIncL','inc'],['bdSelfL','self'],['bdSpouseL','spouse'],['bdQ','q'],['bdPaidL','paidL'],['bdDetS','detS'],['bdBasis','basis'],['bdReset','reset'],['bdPdf','pdf'],['bdDone','done']].forEach(([id,k])=>{$(id).textContent=t[k]});
- $('bdClose').setAttribute('aria-label',t.close);$('bdPaid').placeholder=t.paidPh;
+ $('bdClose').setAttribute('aria-label',t.close);
  for(const el of $('bdChoices').children)el.textContent=t[el.dataset.paid];
  for(const el of $('bdTabs').children){el.textContent=t[el.dataset.tab==='est'?'tabEst':'tabChk'];el.setAttribute('aria-pressed',String(el.dataset.tab===tab))}
  if(tab==='chk'){$('bdKicker').textContent=t.kickerChk;$('bdTitle').textContent=t.titleChk}
@@ -4226,6 +4224,7 @@ function update(){
  $('bdEdit').textContent=edit?t.fold:t.edit;
  $('bdPaidRow').hidden=choice!=='y';
  for(const el of $('bdChoices').children)el.setAttribute('aria-pressed',String(el.dataset.paid===choice));
+ for(const el of dlg.querySelectorAll('.money input'))el.closest('.money').classList.toggle('filled',el.value.trim()!=='');
  const amount=id=>$(id).value.trim().replace(/[,， ]/g,'');
  const a=amount('bdIncome'),b=married?amount('bdSpouse'):'0',p=choice==='y'?amount('bdPaid'):'0';
  $('bdSalary').textContent=fmt(+a+(+b))+(married?t.couple:'');
