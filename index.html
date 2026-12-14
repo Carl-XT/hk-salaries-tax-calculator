@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eC56G7BII5jFUWcTavG8PLyUcu1CY3DlMhWLIb+jcwk='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKsJmHcIU4anabzMtnPrW/3cx4jttQ0poFpWu28NrdI='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -4285,8 +4285,10 @@ $('rCash').addEventListener('click',e=>{
  // Older browsers (and test DOMs) without showModal() still get the dialog, just not modal.
  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');dlg.querySelector('.bdBody').scrollTop=0
 });
-$('bdTabs').onclick=e=>{const v=e.target.dataset?.tab;if(v&&v!==tab){tab=v;update();dlg.querySelector('.bdBody').scrollTop=0;if(tab==='chk')$('nbFin').focus()}};
-$('bdChoices').onclick=e=>{if(e.target.dataset.paid){choice=e.target.dataset.paid;update();if(choice==='y')$('bdPaid').focus()}};
+// On phones and tablets, moving the cursor into a box opens the keyboard, so only a tap on the box itself does that.
+const autoFocus=id=>{if(!matchMedia('(hover: none) and (pointer: coarse)').matches)$(id).focus()};
+$('bdTabs').onclick=e=>{const v=e.target.dataset?.tab;if(v&&v!==tab){tab=v;update();dlg.querySelector('.bdBody').scrollTop=0;if(tab==='chk')autoFocus('nbFin')}};
+$('bdChoices').onclick=e=>{if(e.target.dataset.paid){choice=e.target.dataset.paid;update();if(choice==='y')autoFocus('bdPaid')}};
 $('bdPdf').onclick=()=>{
  update();if($('bdPdf').disabled)return;
  const t=tx(),amount=id=>$(id).value.trim().replace(/[,， ]/g,'');

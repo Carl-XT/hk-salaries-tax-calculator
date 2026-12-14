@@ -28,8 +28,9 @@ async def english(pg):
 def bad(msg):
     problems.append(msg); print('  PROBLEM:', msg)
 
-async def new_page(b, vw=1280, scheme='light', *, height=900, load=True, open_steps=True):
-    ctx = await b.new_context(viewport={'width': vw, 'height': height}, color_scheme=scheme, accept_downloads=True)
+async def new_page(b, vw=1280, scheme='light', *, height=900, load=True, open_steps=True, touch=False):
+    ctx = await b.new_context(viewport={'width': vw, 'height': height}, color_scheme=scheme, accept_downloads=True,
+                              **({'has_touch': True, 'is_mobile': True} if touch else {}))
     pg = await ctx.new_page()
     await pg.add_init_script("window.__printed=0;window.print=()=>{window.__printed++}")
     if open_steps:
@@ -888,6 +889,38 @@ async def no_language_flash(b):
         await ctx.close()
     print('PASS: visible once ready, hidden before, shown by the fallback, visible with JavaScript off')
 
+async def bill_keyboard(b):
+    # On a phone, choosing the check tab or "paid provisional tax: yes" must not put the cursor in an amount box,
+    # since that opens the keyboard before the user taps the box. On a computer the cursor still moves there.
+    print('== Tax bill window: no keyboard on phones until an amount box is tapped')
+    for touch in (True, False):
+        ctx, pg, errs = await new_page(b, 393 if touch else 1280, height=852 if touch else 900, touch=touch)
+        tag = 'bill keyboard ' + ('phone' if touch else 'computer')
+        try:
+            phone = await pg.evaluate("matchMedia('(hover: none) and (pointer: coarse)').matches")
+            if phone != touch:
+                bad(f'{tag}: the browser does not report it as a {"touch" if touch else "mouse"} device')
+                continue
+            press = pg.tap if touch else pg.click
+            await pg.evaluate("()=>{const y=document.querySelector('#yearSelect');y.value='2026/27';y.dispatchEvent(new Event('change',{bubbles:true}))}")
+            await press('#goFinal')
+            await pg.wait_for_selector('#billDemo[open]')
+            focused = "document.activeElement&&document.activeElement.id"
+            for sel, box in (('#bdTabs [data-tab="chk"]', 'nbFin'), ('#bdTabs [data-tab="est"]', None), ('#bdChoices [data-paid="y"]', 'bdPaid')):
+                await press(sel)
+                await pg.wait_for_timeout(100)
+                now = await pg.evaluate(focused)
+                if touch and await pg.evaluate("document.activeElement&&document.activeElement.tagName==='INPUT'"):
+                    bad(f'{tag}: {sel} put the cursor in #{now}, which opens the keyboard')
+                if not touch and box and now != box:
+                    bad(f'{tag}: {sel} left the cursor on #{now}, not #{box}')
+            if touch:
+                await press('#bdPaidRow .money')
+                if await pg.evaluate(focused) != 'bdPaid': bad(f'{tag}: tapping the paid amount box did not put the cursor in it')
+            if errs: bad(f'{tag}: errors {set(errs)}')
+        finally:
+            await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         options = {'executable_path': os.environ['CHROMIUM_PATH']} if BROWSER == 'chromium' and os.environ.get('CHROMIUM_PATH') else {}
@@ -901,6 +934,7 @@ async def main():
         await motion_preferences(b)
         if os.environ.get('SKIP_LAYOUT') != '1': await layout_matrix(b); await bill_window(b)
         else: print('(layout matrix and tax bill window skipped)')
+        await bill_keyboard(b)
         await controls(b); await edge_inputs(b)
         await first_use(b); await inactive_inputs(b); await provisional_forecast(b); await privacy_session(b); await exports(b)
         await b.close()
