@@ -352,8 +352,8 @@ async def bill_window(b):
         // The PDF button belongs to the estimate tab and is hidden on the check tab.
         buttons:['#bdClose','#bdReset','#bdPdf','#bdDone'].filter(q=>!(q==='#bdPdf'&&document.getElementById('bdPdf').hidden)&&!inView(q)),
         tall:body.scrollHeight>body.clientHeight+1, overflowY:getComputedStyle(body).overflowY,
-        bottomRadius:parseFloat(cs.borderBottomLeftRadius), bg:cs.backgroundColor,
-        title:getComputedStyle(document.getElementById('bdTitle')).color};
+        bottomRadius:parseFloat(cs.borderBottomLeftRadius), bg:cs.backgroundColor, title:getComputedStyle(document.getElementById('bdTitle')).color,
+        pageBg:getComputedStyle(document.body).backgroundColor, pageInk:getComputedStyle(document.body).color};
     }"""
     reach_end = """() => {
       const body=document.querySelector('#billDemo .bdBody'); body.scrollTop=body.scrollHeight;
@@ -403,9 +403,9 @@ async def bill_window(b):
                                 bad(f"{t}: not a bottom sheet under 600px wide: {m['width']:.0f} wide, bottom {m['bottom']:.0f} of {m['H']}, radius {m['bottomRadius']}")
                         elif abs(m['left'] - (m['W'] - m['right'])) > 1 or m['width'] > 501:
                             bad(f"{t}: window not centred or wider than 500px: {m['left']:.0f}..{m['right']:.0f} of {m['W']}")
-                        # The window keeps its own light colours in the page's dark theme, so its text stays readable.
-                        if m['bg'] != 'rgb(255, 255, 255)' or m['title'] in ('rgb(255, 255, 255)',):
-                            bad(f"{t}: window colours {m['bg']} / title {m['title']}")
+                        # The window uses the page's own colours, so it follows the light and dark themes.
+                        if m['bg'] != m['pageBg'] or m['title'] != m['pageInk']:
+                            bad(f"{t}: window colours {m['bg']} / title {m['title']}, page {m['pageBg']} / {m['pageInk']}")
                         if lg == 'yue' and (scheme == 'light' or vw == 393) or (lg == 'en' and scheme == 'light' and vw == 360):
                             await pg.evaluate("()=>{document.querySelector('#billDemo .bdBody').scrollTop=0}")
                             await pg.screenshot(path=f'{OUT}/bill_{lg}_{scheme}_{vw}x{vh}_{tab}.png')

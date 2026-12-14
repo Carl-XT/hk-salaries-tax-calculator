@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RSvwmSG6h+xaXjUV0azXrwhGaxWihlZQJ62P+PWVMDw='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PKo9V98R4vT0TKxyjjRJQMeyzqWZCqYXoEMXh6vBptE='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -544,7 +544,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 <header><div><small id="bdKicker"></small><h2 id="bdTitle">下一張稅單</h2></div><button id="bdClose" aria-label="關閉" autofocus>×</button></header>
 <div class="bdBody">
 <p id="bdMsg" role="alert" hidden></p>
-<div id="bdTabs" role="group"><button data-tab="est"></button><button data-tab="chk"></button></div>
+<div id="bdTabs" class="seg" role="group"><button data-tab="est"></button><button data-tab="chk"></button></div>
 <div class="bdLine"><strong id="bdIncL"></strong><button id="bdEdit">修改收入</button></div>
 <div id="bdSalary"></div>
 <div id="bdInputs" hidden><label><span id="bdSelfL"></span><input id="bdIncome" inputmode="numeric"></label><label id="bdPartner"><span id="bdSpouseL"></span><input id="bdSpouse" inputmode="numeric"></label></div>
@@ -552,7 +552,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 <div id="bdEst">
 <hr>
 <strong id="bdQ"></strong>
-<div id="bdChoices"><button data-paid="u"></button><button data-paid="n"></button><button data-paid="y"></button></div>
+<div id="bdChoices" class="seg" role="group"><button data-paid="u"></button><button data-paid="n"></button><button data-paid="y"></button></div>
 <label id="bdPaidRow" hidden><span id="bdPaidL"></span><input id="bdPaid" inputmode="numeric"></label>
 <section id="bdTotal" aria-live="polite"></section>
 <details id="bdDetails"><summary id="bdDetS"></summary><div id="bdRows"></div></details>
@@ -566,41 +566,47 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 <div id="nbOut" aria-live="polite"></div>
 </div>
 </div>
-<footer><button id="bdReset"></button><button id="bdPdf"></button><button id="bdDone"></button></footer></dialog>
+<footer><button class="btn" id="bdReset"></button><button class="btn" id="bdPdf"></button><button class="btn" id="bdDone"></button></footer></dialog>
 <style>
+/* Tax bill window: the main page's colours, fonts and controls, so it follows the light and dark themes. */
 body:has(#billDemo[open]){overflow:hidden}
-#billDemo{padding:0;background:#fff;color:#14294c;border:0;border-radius:22px;width:min(500px,94vw);max-width:100%;max-height:92dvh;margin:auto;box-shadow:0 22px 80px #09183140;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#billDemo{box-sizing:border-box;padding:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(500px,94vw);max-width:100%;max-height:92dvh;margin:auto;box-shadow:0 22px 80px #09183140;font:inherit;font-variant-numeric:tabular-nums}
 #billDemo[open]{display:flex;flex-direction:column}
 #billDemo::backdrop{background:#07163280;backdrop-filter:blur(4px)}
-#billDemo :is(header,footer,.bdLine,#bdRows div,#bdTotal div){display:flex;justify-content:space-between;align-items:center;gap:8px}
-#billDemo header,#billDemo footer{position:static;padding:16px 24px;border-bottom:1px solid #e2e8f1}
-#billDemo footer{border-top:1px solid #e2e8f1;padding-block:12px}
-#billDemo h2{font-size:24px;margin:2px 0 0;color:inherit}
-#billDemo p,#billDemo small{color:#536682;font-size:14px;margin:6px 0}
-#billDemo button{background:transparent;border:0;color:#235ca6;font:600 15px system-ui;cursor:pointer;padding:8px 0}
-#billDemo #bdClose{border-radius:50%;background:#edf2f8;width:38px;height:38px;font:24px/1 system-ui;padding:0;color:#19325c}
+#billDemo :is(header,footer,.bdLine,#bdRows div,#bdTotal div){display:flex;justify-content:space-between;align-items:center;gap:var(--control-gap)}
+#billDemo header,#billDemo footer{position:static;padding:16px 24px;border-bottom:1px solid var(--line)}
+#billDemo footer{border-bottom:0;border-top:1px solid var(--line);padding-block:12px}
+#billDemo h2{font-size:22px;font-weight:700;margin:2px 0 0;color:var(--ink)}
+#billDemo p,#billDemo small{color:var(--mute);font-size:13.5px;margin:6px 0}
 #billDemo .bdBody{overflow:auto;overscroll-behavior:contain;padding:16px 24px}
-#billDemo hr{border:0;border-top:1px solid #e1e6ee;margin:18px 0}
-#billDemo #bdPdf{border:1px solid #c0cde2;border-radius:11px;padding:11px 12px}#billDemo #bdPdf:disabled{opacity:.45}@media(max-width:450px){#billDemo #bdDone{padding:12px 14px}}#bdSalary{font-size:21px;font-weight:650}
-#bdTabs,#bdChoices{display:flex;background:#edf2f8;padding:4px;border-radius:12px;margin:12px 0}
-#bdTabs button,#bdChoices button{flex:1;border-radius:9px;min-height:40px;color:#21395d}
-#bdTabs button[aria-pressed=true],#bdChoices button[aria-pressed=true],#billDemo #bdDone{background:#162d54;color:white}
-#billDemo #bdDone{border-radius:11px;padding:12px 34px}
-#billDemo label:not([hidden]){display:flex;align-items:center;justify-content:space-between;margin:10px 0;font-size:14px}
-#billDemo input{background:white;color:#162d54;text-align:right;border:1px solid #bcc9da;border-radius:9px;width:48%;padding:10px;font:17px system-ui}
-#bdTotal{background:#1e365f;color:white;padding:18px 20px;border-radius:15px;margin-top:18px;font-size:14px}
-#bdTotal b{display:block;color:#ff709d;font-size:34px;letter-spacing:-1px;overflow-wrap:anywhere}
-#bdTotal div{margin-top:7px}
-#bdTotal div:first-of-type{border-top:1px solid #ffffff38;padding-top:10px}
-#bdDetails{margin-top:12px;font-size:15px}
-#bdDetails summary{display:list-item;cursor:pointer;padding:10px 0;font-weight:650}
-#bdRows div{padding:6px 0}
-@media(max-width:600px){#billDemo{margin:auto auto 0;width:100%;border-radius:20px 20px 0 0;max-height:95dvh}#billDemo .bdBody,#billDemo header,#billDemo footer{padding-inline:18px}#billDemo footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
-#bdMsg{background:#fff3f6;color:#a3173f!important;border-radius:10px;padding:10px 12px!important;font-weight:600}
+#billDemo hr{border:0;border-top:1px solid var(--line2);margin:18px 0}
+#bdClose{flex:none;width:var(--control-h);height:var(--control-h);border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:22px/1 sans-serif;padding:0;cursor:pointer}
+#bdEdit{background:none;border:0;padding:8px 0;color:var(--ink);font:500 14px/1.4 inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#bdSalary{font-size:21px;font-weight:650}
+#bdTabs.seg{display:flex;width:100%;box-sizing:border-box;margin:0 0 14px}
+#bdTabs.seg button{flex:1;min-height:44px;font-size:15px}
+#bdChoices.seg{margin:10px 0 4px}
+#billDemo .btn{border-color:var(--line);color:var(--ink);background:none}
+#billDemo #bdDone{background:var(--ox2);border-color:var(--ox2);color:#fff;padding-inline:24px;font-weight:600}
+@media(hover:hover){#billDemo .btn:not(:disabled):not(#bdDone):hover,#bdEdit:hover,#bdClose:hover{border-color:var(--mag);color:var(--mag)}}
+#billDemo label:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:var(--control-gap);margin:10px 0;font-size:14px}
+#billDemo input{box-sizing:border-box;width:48%;height:var(--control-h);padding:0 10px;border:1px solid var(--line);border-radius:var(--control-r);background:var(--panel);color:var(--ink);font:500 17px sans-serif;text-align:right;font-variant-numeric:tabular-nums;outline:none}
+#billDemo input::placeholder{color:var(--mute);font-weight:400}
+#billDemo input:focus{border-color:var(--mag);background:var(--bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--mag) 16%,transparent)}
+#bdTotal{background:var(--ox2);color:#fff;padding:18px 20px;border-radius:14px;margin-top:18px;font-size:13.5px}
+#bdTotal b{display:block;color:#ff4d8a;font:700 34px/1.15 sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+#bdTotal div{margin-top:7px;color:#b8c3de}
+#bdTotal div strong{color:#fff;font-weight:600}
+#billDemo .btn:disabled{opacity:.45;cursor:not-allowed}
+#bdTotal div:first-of-type{border-top:1px solid #ffffff1f;padding-top:10px}
+#bdDetails{margin-top:12px;font-size:14px}
+#bdDetails summary{display:list-item;cursor:pointer;padding:10px 0;font-weight:600}
+#bdRows div{padding:6px 0;border-bottom:1px solid var(--line2)}
+@media(max-width:600px){#billDemo{margin:auto auto 0;width:100%;border-width:1px 0 0;border-radius:16px 16px 0 0;max-height:95dvh}#billDemo .bdBody,#billDemo header,#billDemo footer{padding-inline:18px}#billDemo footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+#bdMsg{background:color-mix(in srgb,var(--mag) 8%,var(--bg));color:light-dark(#a3173f,#ff8fb3)!important;border-radius:var(--control-r);padding:10px 12px!important;font-weight:600}
 #billDemo.blocked .bdBody>:not(#bdMsg){display:none}
-#bdTabs{margin:0 0 14px}
-#billDemo #bdChk label{display:block;margin:12px 0 6px;font-size:14px;color:#14294c}#billDemo #bdChk input{width:100%;box-sizing:border-box}
-#billDemo .nbHint{color:#536682;font-size:13px;margin:0}#billDemo #nbOut{color:#3b4f6e;font-size:14px;margin-top:14px}#billDemo #nbOut .nbHead,#billDemo #nbOut li b{color:#14294c}#billDemo #nbOut .nbDim,#billDemo .nbT th,#billDemo .nbT caption{color:#6a7d99}#billDemo .nbT th{border-bottom-color:#dae1ee}#billDemo .nbT td{border-bottom-color:#edf1f7}
+#billDemo #bdChk label{display:block;margin:12px 0 6px;font-size:14px;color:var(--ink)}#billDemo #bdChk input{width:100%}
+#billDemo .nbHint{color:var(--mute);font-size:13px;margin:0}#billDemo #nbOut{color:var(--ink);font-size:14px;margin-top:14px}#billDemo #nbOut .nbHead,#billDemo #nbOut li b{color:var(--ink)}#billDemo #nbOut .nbDim,#billDemo .nbT th,#billDemo .nbT caption{color:var(--mute)}#billDemo .nbT th{border-bottom-color:var(--line)}#billDemo .nbT td{border-bottom-color:var(--line2)}
 </style>
 </div>
 
@@ -4174,7 +4180,7 @@ const BD = {
   yue: {tabEst: '未收到：估一估', tabChk: '收到咗：對一對', kickerChk: FINAL+' 年度評稅通知書', titleChk: '對照稅單', kicker: PROV_END+' 年 1 月及 4 月　·　估算預覽', title: '下一張稅單', close: '關閉', inc: FINAL+' 全年收入', edit: '修改收入', fold: '收起',
     self: '本人收入（HK$）', spouse: '配偶收入（HK$）', q: '之前有冇交過 '+FINAL+' 暫繳稅？', u: '唔清楚', n: '冇', y: '有',
     paidL: '已繳暫繳稅（HK$）', paidPh: '請填金額', detS: '睇計算明細', basis: '暫繳稅按上年度相同收入及扣除估算。實際金額及繳款日期以稅單為準。',
-    reset: '重設', pdf: '下載稅單 PDF', done: '完成', couple: '（夫婦合計）', sample: '示例金額。', note: '家庭及扣除資料沿用主頁，修改收入只影響今次估算。',
+    reset: '重設', pdf: '下載 PDF', done: '完成', couple: '（夫婦合計）', sample: '示例金額。', note: '家庭及扣除資料沿用主頁，修改收入只影響今次估算。',
     needPaid: '請填已繳暫繳稅金額。', badNum: '請輸入有效嘅整數金額。', checkDed: '請先核對上年度嘅扣除資料。',
     totU: '稅單合計（未扣已繳暫繳稅）', refund: '預計退稅', pay: '預計今次要交', hintU: '如已交過暫繳稅，揀「有」再填金額。',
     i1: '第一期 · '+PROV_END+' 年 1 月', i2: '第二期 · '+PROV_END+' 年 4 月', household: '夫婦合計，分期請參考各自稅單。',
@@ -4183,7 +4189,7 @@ const BD = {
   hans: {tabEst: '未收到：估算一下', tabChk: '已收到：核对一下', kickerChk: FINAL+' 年度评税通知书', titleChk: '核对税单', kicker: PROV_END+' 年 1 月及 4 月　·　估算预览', title: '下一张税单', close: '关闭', inc: FINAL+' 全年收入', edit: '修改收入', fold: '收起',
     self: '本人收入（HK$）', spouse: '配偶收入（HK$）', q: '之前有没有交过 '+FINAL+' 暂缴税？', u: '不清楚', n: '没有', y: '有',
     paidL: '已缴暂缴税（HK$）', paidPh: '请填写金额', detS: '查看计算明细', basis: '暂缴税按上年度相同收入及扣除估算。实际金额及缴款日期以税单为准。',
-    reset: '重设', pdf: '下载税单 PDF', done: '完成', couple: '（夫妇合计）', sample: '示例金额。', note: '家庭及扣除资料沿用主页，修改收入只影响本次估算。',
+    reset: '重设', pdf: '下载 PDF', done: '完成', couple: '（夫妇合计）', sample: '示例金额。', note: '家庭及扣除资料沿用主页，修改收入只影响本次估算。',
     needPaid: '请填写已缴暂缴税金额。', badNum: '请输入有效的整数金额。', checkDed: '请先核对上年度的扣除资料。',
     totU: '税单合计（未扣已缴暂缴税）', refund: '预计退税', pay: '预计本次要交', hintU: '如已交过暂缴税，选择“有”再填写金额。',
     i1: '第一期 · '+PROV_END+' 年 1 月', i2: '第二期 · '+PROV_END+' 年 4 月', household: '夫妇合计，分期请参考各自的税单。',
