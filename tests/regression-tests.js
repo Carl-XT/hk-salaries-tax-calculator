@@ -35,10 +35,10 @@ for (const [query, expected] of [['en', 'en'], ['yue', 'zh-HK'], ['hans', 'zh-Ha
 // Each language version names its own address as canonical, and the footer's date line carries the data date, the
 // test record and the IRD calculator for that language.
 for (const [query, canonical, trust, ird] of [
-  ['', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 10 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=yue', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 10 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', '税率及免税额资料更新至 2026 年 12 月 10 日 · 已用税务局例子核对 · 用税务局计算器核对', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', 'Tax rates and allowances checked up to 10 December 2026 · Tested against IRD examples · Cross-check with the IRD calculator', 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
+  ['', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 14 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=yue', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 14 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', '税率及免税额资料更新至 2026 年 12 月 14 日 · 已用税务局例子核对 · 用税务局计算器核对', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', 'Tax rates and allowances checked up to 14 December 2026 · Tested against IRD examples · Cross-check with the IRD calculator', 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
   const page = new JSDOM(html, {url: 'https://calculator.test/' + query, runScripts: 'dangerously', pretendToBeVisual: true}), d = page.window.document;
   check('Search tags and footer date line: ' + (query || 'no lang'), 'Page startup',
     {canonical: [...d.querySelectorAll('link[rel=canonical]')].map(l => l.href).join(), hreflang: d.querySelectorAll('link[rel=alternate][hreflang]').length, trust: d.getElementById('asOfLine').textContent.replace(/\s+/g, ' ').trim(), ird: d.getElementById('trustIrd').href},

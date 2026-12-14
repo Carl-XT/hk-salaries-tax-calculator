@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A8+K/gL8opkpvhnD/YB9XOjMI+HoWqgLZFIFGZpXcn4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RSvwmSG6h+xaXjUV0azXrwhGaxWihlZQJ62P+PWVMDw='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -691,7 +691,7 @@ body:has(#billDemo[open]){overflow:hidden}
       <span id="releaseVersion"><span data-t="authorLine">作者：Carl XU</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/blob/main/LICENSE" target="_blank" rel="noopener" data-t="licenseLine">MIT 開源</a> · v1.1.0</span>
     </div>
     <span id="shareStatus" role="status"></span>
-    <span id="asOfLine"><span id="asOf">稅率及免稅額資料更新至 2026 年 12 月 10 日</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator#測試與維護--testing--maintenance" target="_blank" rel="noopener" data-t="trustTest">已用稅務局例子核對</a> · <a id="trustIrd" href="https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm" target="_blank" rel="noopener" data-t="trustIrd">用稅務局計算器對數</a></span>
+    <span id="asOfLine"><span id="asOf">稅率及免稅額資料更新至 2026 年 12 月 14 日</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator#測試與維護--testing--maintenance" target="_blank" rel="noopener" data-t="trustTest">已用稅務局例子核對</a> · <a id="trustIrd" href="https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm" target="_blank" rel="noopener" data-t="trustIrd">用稅務局計算器對數</a></span>
     <span data-t="assessmentNote">實際稅款以稅務局評稅為準。</span>
     <p class="footPrivacy">
       <span data-t="ftD">私隱保障：你填寫嘅收入、家庭同稅務資料，只會喺自己嘅瀏覽器入面計算，唔會上傳或者由計算器保存。毋須登入，冇廣告或追蹤程式；重新整理或者關閉後再打開，會回到示例數字。PDF、CSV 同剪貼簿資料由你自行保管。線上託管服務仍可能處理 IP 位址等一般訪問資料。</span>
@@ -1283,7 +1283,7 @@ body:has(#billDemo[open]){overflow:hidden}
   const fIn = n => (+n || 0).toLocaleString('en-US', { maximumFractionDigits: 10 });
   // The date the tax rates and allowances were last checked against IRD. Update it whenever they are re-checked
   // (see UPDATING.md). A downloaded offline copy never updates itself, so the date is shown on the page and in exports.
-  const DATA_AS_OF = '2026-12-10';
+  const DATA_AS_OF = '2026-12-14';
   const asOfText = lg => {
     const [y, m, d] = DATA_AS_OF.split('-').map(Number);
     const en = d + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][m - 1] + ' ' + y;

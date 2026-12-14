@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 資料：2026 年 12 月 14 日再用稅務局網頁核對 2025/26 同 2026/27 嘅稅率、稅階、標準稅率、免稅額、扣除上限、2025/26 寬減同暫繳稅緩繳限期，全部冇變；`DATA_AS_OF` 同頁尾日期改為 2026-12-14。
+- Data: re-checked the 2025/26 and 2026/27 rates, bands, standard rate, allowances, deduction caps, the 2025/26 reduction and the provisional tax holdover deadlines against IRD pages on 14 December 2026; nothing changed. `DATA_AS_OF` and the footer date are now 2026-12-14.
 - 改動：結果卡底部嘅「資料更新至…」一行刪咗。「已用稅務局例子核對」同「用稅務局計算器對數」兩個連結搬到頁尾「稅率及免稅額資料更新至…」嗰行後面，日期只出現一次。頁尾日期照樣寫入 HTML，回歸檢查改為核對呢個日期等於 `DATA_AS_OF`。
 - Changed: the date line at the bottom of the result card is gone. Its two links, "Tested against IRD examples" and "Cross-check with the IRD calculator", now follow the footer's "Tax rates and allowances checked up to …" line, so the date appears once. The footer date is still written into the HTML, and the regression check now keeps that date equal to `DATA_AS_OF`.
 - 改動：結果卡嘅「暫繳稅」同「對照稅單」合成一個「稅單」區，一句說明加一個按鈕。按鈕打開一個稅單視窗，唔再切換年度。視窗頂部分兩頁：「未收到：估一估」按 `FINAL` 年度收入估下一張稅單（1 月同 4 月兩期），可以喺視窗內改收入、揀有冇交過暫繳稅，同下載 PDF；「收到咗：對一對」就係原來嘅對照稅單，計法不變，用視窗入面嘅收入。兩頁共用同一份資料，唔使填兩次。`FINAL` 年度保留原本嘅稅單估算表，下面加「已收到稅單？對一對」；更早年度只有對一對。視窗文字有三種語言，年份跟 `FINAL`、`PROV`、`PROV_END`，唔再用 `alert()`。
