@@ -601,10 +601,11 @@ body:has(#billDemo[open]){overflow:hidden}
 @media(hover:hover){#billDemo .seg button[aria-pressed=false]:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
 #bdTabs{margin:0 0 18px}
 #billDemo #bdQ{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--ink)}
-#bdPaidRow:not([hidden]){display:block;margin:16px 0 0;font-size:14px;color:var(--ink)}
-#bdPaidRow .money{box-sizing:border-box;width:100%;margin-top:6px;cursor:text}
-#bdInputs label:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:var(--control-gap);margin:10px 0 0;font-size:14px;color:var(--ink)}
-#bdInputs .money{box-sizing:border-box;width:48%;flex:none;cursor:text}
+/* Amount boxes: label on its own line, box the full width, as on the notice tab. */
+#bdPaidRow:not([hidden]),#bdInputs label:not([hidden]){display:block;margin:14px 0 0;font-size:14px;color:var(--ink)}
+#bdInputs label:first-child{margin-top:10px}
+:is(#bdPaidRow,#bdInputs) .money{box-sizing:border-box;width:100%;margin-top:6px;cursor:text}
+#billDemo .money input{min-width:0}
 #billDemo .btn{border-color:var(--line);color:var(--ink);background:none}
 #billDemo #bdDone{background:var(--ox2);border-color:var(--ox2);color:#fff;padding-inline:24px;font-weight:600}
 #billDemo .btn:disabled{opacity:.45;cursor:not-allowed}
