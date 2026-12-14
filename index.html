@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uB28tJw6b+uUlklVzabG+AP7f1lGQMRNopooMjL8ufA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3DnyY5vGD6cUE+++JbOR3uRKUOYu6VVEKoHvvHuSMH0='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -538,12 +538,72 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <div class="cmp hide" id="rCmp"></div>
     <div class="cash" id="rCash"></div>
     <details class="det" id="det"><summary data-t="detS">睇計算明細</summary><table class="sched" id="rTab"></table></details>
-    <details class="det nb" id="nb"><summary id="nbSum"></summary><p class="nbHint" id="nbHint"></p><div class="nbIn"><label for="nbFin" id="nbFinL"></label><div class="money"><span>HK$</span><input autocomplete="off" id="nbFin" inputmode="numeric" placeholder="0"></div><label for="nbProv" id="nbProvL"></label><div class="money"><span>HK$</span><input autocomplete="off" id="nbProv" inputmode="numeric" placeholder="0"></div></div><div id="nbOut" aria-live="polite"></div></details>
     <div class="adv"><h3 data-t="advT">慳稅及繳稅提示</h3><p class="note" id="rPast"></p><ul id="rAdv"></ul></div>
     <p class="trust"><span id="trustAsOf">資料更新至 2026 年 12 月 10 日</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator#測試與維護--testing--maintenance" target="_blank" rel="noopener" data-t="trustTest">已用稅務局例子核對</a> · <a id="trustIrd" href="https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm" target="_blank" rel="noopener" data-t="trustIrd">用稅務局計算器對數</a></p>
   </div>
 </aside>
-</main>
+</main><dialog id="billDemo" aria-labelledby="bdTitle">
+<header><div><small id="bdKicker"></small><h2 id="bdTitle">下一張稅單</h2></div><button id="bdClose" aria-label="關閉" autofocus>×</button></header>
+<div class="bdBody">
+<p id="bdMsg" role="alert" hidden></p>
+<div id="bdTabs" role="group"><button data-tab="est"></button><button data-tab="chk"></button></div>
+<div class="bdLine"><strong id="bdIncL"></strong><button id="bdEdit">修改收入</button></div>
+<div id="bdSalary"></div>
+<div id="bdInputs" hidden><label><span id="bdSelfL"></span><input id="bdIncome" inputmode="numeric"></label><label id="bdPartner"><span id="bdSpouseL"></span><input id="bdSpouse" inputmode="numeric"></label></div>
+<p id="bdNote"></p>
+<div id="bdEst">
+<hr>
+<strong id="bdQ"></strong>
+<div id="bdChoices"><button data-paid="u"></button><button data-paid="n"></button><button data-paid="y"></button></div>
+<label id="bdPaidRow" hidden><span id="bdPaidL"></span><input id="bdPaid" inputmode="numeric"></label>
+<section id="bdTotal" aria-live="polite"></section>
+<details id="bdDetails"><summary id="bdDetS"></summary><div id="bdRows"></div></details>
+<p id="bdBasis"></p>
+</div>
+<div id="bdChk" hidden>
+<hr>
+<p class="nbHint" id="nbHint"></p>
+<label for="nbFin" id="nbFinL"></label><input autocomplete="off" id="nbFin" inputmode="numeric" placeholder="0">
+<label for="nbProv" id="nbProvL"></label><input autocomplete="off" id="nbProv" inputmode="numeric" placeholder="0">
+<div id="nbOut" aria-live="polite"></div>
+</div>
+</div>
+<footer><button id="bdReset"></button><button id="bdPdf"></button><button id="bdDone"></button></footer></dialog>
+<style>
+body:has(#billDemo[open]){overflow:hidden}
+#billDemo{padding:0;background:#fff;color:#14294c;border:0;border-radius:22px;width:min(500px,94vw);max-width:100%;max-height:92dvh;margin:auto;box-shadow:0 22px 80px #09183140;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#billDemo[open]{display:flex;flex-direction:column}
+#billDemo::backdrop{background:#07163280;backdrop-filter:blur(4px)}
+#billDemo :is(header,footer,.bdLine,#bdRows div,#bdTotal div){display:flex;justify-content:space-between;align-items:center;gap:8px}
+#billDemo header,#billDemo footer{position:static;padding:16px 24px;border-bottom:1px solid #e2e8f1}
+#billDemo footer{border-top:1px solid #e2e8f1;padding-block:12px}
+#billDemo h2{font-size:24px;margin:2px 0 0;color:inherit}
+#billDemo p,#billDemo small{color:#536682;font-size:14px;margin:6px 0}
+#billDemo button{background:transparent;border:0;color:#235ca6;font:600 15px system-ui;cursor:pointer;padding:8px 0}
+#billDemo #bdClose{border-radius:50%;background:#edf2f8;width:38px;height:38px;font:24px/1 system-ui;padding:0;color:#19325c}
+#billDemo .bdBody{overflow:auto;overscroll-behavior:contain;padding:16px 24px}
+#billDemo hr{border:0;border-top:1px solid #e1e6ee;margin:18px 0}
+#billDemo #bdPdf{border:1px solid #c0cde2;border-radius:11px;padding:11px 12px}#billDemo #bdPdf:disabled{opacity:.45}@media(max-width:450px){#billDemo #bdDone{padding:12px 14px}}#bdSalary{font-size:21px;font-weight:650}
+#bdTabs,#bdChoices{display:flex;background:#edf2f8;padding:4px;border-radius:12px;margin:12px 0}
+#bdTabs button,#bdChoices button{flex:1;border-radius:9px;min-height:40px;color:#21395d}
+#bdTabs button[aria-pressed=true],#bdChoices button[aria-pressed=true],#billDemo #bdDone{background:#162d54;color:white}
+#billDemo #bdDone{border-radius:11px;padding:12px 34px}
+#billDemo label:not([hidden]){display:flex;align-items:center;justify-content:space-between;margin:10px 0;font-size:14px}
+#billDemo input{background:white;color:#162d54;text-align:right;border:1px solid #bcc9da;border-radius:9px;width:48%;padding:10px;font:17px system-ui}
+#bdTotal{background:#1e365f;color:white;padding:18px 20px;border-radius:15px;margin-top:18px;font-size:14px}
+#bdTotal b{display:block;color:#ff709d;font-size:34px;letter-spacing:-1px;overflow-wrap:anywhere}
+#bdTotal div{margin-top:7px}
+#bdTotal div:first-of-type{border-top:1px solid #ffffff38;padding-top:10px}
+#bdDetails{margin-top:12px;font-size:15px}
+#bdDetails summary{display:list-item;cursor:pointer;padding:10px 0;font-weight:650}
+#bdRows div{padding:6px 0}
+@media(max-width:600px){#billDemo{margin:auto auto 0;width:100%;border-radius:20px 20px 0 0;max-height:95dvh}#billDemo .bdBody,#billDemo header,#billDemo footer{padding-inline:18px}#billDemo footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+#bdMsg{background:#fff3f6;color:#a3173f!important;border-radius:10px;padding:10px 12px!important;font-weight:600}
+#billDemo.blocked .bdBody>:not(#bdMsg){display:none}
+#bdTabs{margin:0 0 14px}
+#billDemo #bdChk label{display:block;margin:12px 0 6px;font-size:14px;color:#14294c}#billDemo #bdChk input{width:100%;box-sizing:border-box}
+#billDemo .nbHint{color:#536682;font-size:13px;margin:0}#billDemo #nbOut{color:#3b4f6e;font-size:14px;margin-top:14px}#billDemo #nbOut .nbHead,#billDemo #nbOut li b{color:#14294c}#billDemo #nbOut .nbDim,#billDemo .nbT th,#billDemo .nbT caption{color:#6a7d99}#billDemo .nbT th{border-bottom-color:#dae1ee}#billDemo .nbT td{border-bottom-color:#edf1f7}
+</style>
 </div>
 
 <style>
@@ -3009,19 +3069,17 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     if (c.gap > 0) h += '<p class="nbDim">' + t.next + ' ' + A(NB_GUIDE, t.link) + '</p>';
     return h;
   }
-  function noticeRender() {
-    const box = $('nb');
-    if (!box) return;
+  // Draws into the tax-bill dialog. With no state it only refreshes the labels; the dialog passes its own figures.
+  function noticeRender(st) {
+    if (!$('nbOut')) return;
     const t = NB[S.lang] || NB.yue;
-    setText($('nbSum'), t.sum);
     setText($('nbFinL'), t.finL);
     setText($('nbProvL'), t.provL);
     setText($('nbHint'), t.hint);
+    if (st === undefined) return;
     const fin = nbNum($('nbFin').value), prov = nbNum($('nbProv').value);
-    setHTML($('nbOut'), box.open && fin != null ? noticeHTML(noticeCheck(S, fin, prov), t) : '');
+    setHTML($('nbOut'), st && fin != null ? noticeHTML(noticeCheck(st, fin, prov), t) : '');
   }
-  for (const id of ['nbFin', 'nbProv']) $(id).addEventListener('input', noticeRender);
-  $('nb').addEventListener('toggle', noticeRender);
 
   /* ================================================================
    6. RENDERING
@@ -3250,15 +3308,16 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       cash = '<h3>' + l.cashT + '</h3><table class="sched">' + rows.join('') + '</table>' + (b.unknown ? '<p class="sub">' + l.paidU + '</p>' : '');
     } else if (S.year === PROV)
       cash =
-        '<h3>' + l.c27T + '</h3><p style="margin:0;font-size:14px;color:#c4cde4">' + l.c27 + '</p>' +
-        '<button type="button" class="btn" id="goFinal">' + ({yue: '估 '+PROV_END+' 年 1 月嗰張稅單（切去 '+FINAL+'）', hans: '估算 '+PROV_END+' 年 1 月那张税单（切换到 '+FINAL+'）', en: 'Estimate the January '+PROV_END+' tax bill (switch to '+FINAL+')'})[S.lang] + '</button>';
-    else cash = '';
+        '<h3>' + ({yue: '稅單', hans: '税单', en: 'Tax bill'})[S.lang] + '</h3><p style="margin:0;font-size:14px;color:#c4cde4">' + l.c27 + '</p>' +
+        '<button type="button" class="btn" id="goFinal">' + ({yue: '估 '+PROV_END+' 年 1 月嗰張稅單', hans: '估算 '+PROV_END+' 年 1 月那张税单', en: 'Estimate the January '+PROV_END+' tax bill'})[S.lang] + '</button>';
+    else cash = '<h3>' + ({yue: '稅單', hans: '税单', en: 'Tax bill'})[S.lang] + '</h3><p style="margin:0;font-size:14px;color:#c4cde4">' + ({yue: '收到 '+FINAL+' 評稅通知書後，可以同計算器對一對，睇下稅局有冇多收。', hans: '收到 '+FINAL+' 评税通知书后，可以和计算器核对，看看税务局有没有多收。', en: 'When your '+FINAL+' notice of assessment arrives, check it against the calculator to see if the IRD charged too much.'})[S.lang] + '</p>' + '<button type="button" class="btn" id="goCheck">' + ({yue: '已收到稅單？對一對', hans: '已收到税单？核对一下', en: 'Got your tax notice? Check it'})[S.lang] + '</button>';
     $('rCash').hidden = !cash;
     if(r._bill) {
       cash += ('<p class="sub">'+(r._bill.household || r._bill.forecast?.household ? l.separateBills + ' ' : '')+hx().prov+'</p>');
       const q=r._bill.forecast,t=ft();
       if(q&&!q.invalid) cash += ('<table class="sched"><tr class="sec"><td colspan="2">'+t.heading+'</td></tr><tr><td>'+t.forecastTax+'</td><td>'+f(q.prov)+'</td></tr><tr class="tot"><td>'+(q.household || q.unknown ? balanceLabel(q,l) : q.tot<0?t.refund:t.scenario)+'</td><td>'+f(q.tot<0?q.refund:q.tot)+'</td></tr></table><p class="sub">'+t.note+'</p>');
     }
+    if (r._bill) cash += '<button type="button" class="btn" id="goCheck">' + ({yue: '已收到稅單？對一對', hans: '已收到税单？核对一下', en: 'Got your tax notice? Check it'})[S.lang] + '</button>';
     setHTML($('rCash'), cash);
     forecastSync();
     const needsCheck = document.body.classList.contains('stale');
@@ -4113,11 +4172,108 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
   if (/MicroMessenger|xhsdiscover|XiaoHongShu|WhatsApp|FBAN|FBAV|Instagram|Line\/|Weibo|DingTalk/i.test(navigator.userAgent)) {
     $('inAppHint').hidden = false;
   }
-  $('rCash').addEventListener('click', e => {
-    if (e.target.id !== 'goFinal') return;
-    $('yearSelect').value = FINAL; $('yearSelect').dispatchEvent(new Event('change', {bubbles: true}));
-    setTimeout(() => $('rCash').scrollIntoView?.({behavior: scrollBehavior(), block: 'center'}), 50);
-  });
+{
+const BD = {
+  yue: {tabEst: '未收到：估一估', tabChk: '收到咗：對一對', kickerChk: FINAL+' 年度評稅通知書', titleChk: '對照稅單', kicker: PROV_END+' 年 1 月及 4 月　·　估算預覽', title: '下一張稅單', close: '關閉', inc: FINAL+' 全年收入', edit: '修改收入', fold: '收起',
+    self: '本人收入（HK$）', spouse: '配偶收入（HK$）', q: '之前有冇交過 '+FINAL+' 暫繳稅？', u: '唔清楚', n: '冇', y: '有',
+    paidL: '已繳暫繳稅（HK$）', paidPh: '請填金額', detS: '睇計算明細', basis: '暫繳稅按上年度相同收入及扣除估算。實際金額及繳款日期以稅單為準。',
+    reset: '重設', pdf: '下載稅單 PDF', done: '完成', couple: '（夫婦合計）', sample: '示例金額。', note: '家庭及扣除資料沿用主頁，修改收入只影響今次估算。',
+    needPaid: '請填已繳暫繳稅金額。', badNum: '請輸入有效嘅整數金額。', checkDed: '請先核對上年度嘅扣除資料。',
+    totU: '稅單合計（未扣已繳暫繳稅）', refund: '預計退稅', pay: '預計今次要交', hintU: '如已交過暫繳稅，揀「有」再填金額。',
+    i1: '第一期 · '+PROV_END+' 年 1 月', i2: '第二期 · '+PROV_END+' 年 4 月', household: '夫婦合計，分期請參考各自稅單。',
+    rFin: FINAL+' 最終稅款', rPaid: '減去已繳暫繳稅', rProv: PROV+' 暫繳稅', stale: '請先核對主頁輸入。',
+    pdfErr: '未能匯出 PDF，請用瀏覽器打開下載嘅 HTML 再試。'},
+  hans: {tabEst: '未收到：估算一下', tabChk: '已收到：核对一下', kickerChk: FINAL+' 年度评税通知书', titleChk: '核对税单', kicker: PROV_END+' 年 1 月及 4 月　·　估算预览', title: '下一张税单', close: '关闭', inc: FINAL+' 全年收入', edit: '修改收入', fold: '收起',
+    self: '本人收入（HK$）', spouse: '配偶收入（HK$）', q: '之前有没有交过 '+FINAL+' 暂缴税？', u: '不清楚', n: '没有', y: '有',
+    paidL: '已缴暂缴税（HK$）', paidPh: '请填写金额', detS: '查看计算明细', basis: '暂缴税按上年度相同收入及扣除估算。实际金额及缴款日期以税单为准。',
+    reset: '重设', pdf: '下载税单 PDF', done: '完成', couple: '（夫妇合计）', sample: '示例金额。', note: '家庭及扣除资料沿用主页，修改收入只影响本次估算。',
+    needPaid: '请填写已缴暂缴税金额。', badNum: '请输入有效的整数金额。', checkDed: '请先核对上年度的扣除资料。',
+    totU: '税单合计（未扣已缴暂缴税）', refund: '预计退税', pay: '预计本次要交', hintU: '如已交过暂缴税，选择“有”再填写金额。',
+    i1: '第一期 · '+PROV_END+' 年 1 月', i2: '第二期 · '+PROV_END+' 年 4 月', household: '夫妇合计，分期请参考各自的税单。',
+    rFin: FINAL+' 最终税款', rPaid: '减去已缴暂缴税', rProv: PROV+' 暂缴税', stale: '请先核对主页输入。',
+    pdfErr: '未能导出 PDF，请用浏览器打开下载的 HTML 再试。'},
+  en: {tabEst: 'Not yet: estimate', tabChk: 'Got it: check', kickerChk: FINAL+' notice of assessment', titleChk: 'Check your tax notice', kicker: 'January and April '+PROV_END+'  ·  Estimate', title: 'Your next tax bill', close: 'Close', inc: 'Full-year income, '+FINAL, edit: 'Edit income', fold: 'Hide',
+    self: 'Your income (HK$)', spouse: 'Spouse’s income (HK$)', q: 'Have you paid provisional tax for '+FINAL+'?', u: 'Not sure', n: 'No', y: 'Yes',
+    paidL: 'Provisional tax paid (HK$)', paidPh: 'Amount', detS: 'See the breakdown', basis: 'Provisional tax assumes the same income and deductions as last year. Your tax notice has the actual amounts and due dates.',
+    reset: 'Reset', pdf: 'Download PDF', done: 'Done', couple: ' (couple combined)', sample: 'Sample amount. ', note: 'Family and deduction details come from the main page. Editing income here only changes this estimate.',
+    needPaid: 'Enter the provisional tax you paid.', badNum: 'Enter whole-number amounts.', checkDed: 'Check last year’s deduction details on the main page first.',
+    totU: 'Bill total (before provisional tax paid)', refund: 'Estimated refund', pay: 'Estimated amount due', hintU: 'If you paid provisional tax, choose Yes and enter the amount.',
+    i1: '1st instalment · Jan '+PROV_END, i2: '2nd instalment · Apr '+PROV_END, household: 'Couple combined. See each notice for the instalments.',
+    rFin: 'Final tax, '+FINAL, rPaid: 'Less provisional tax paid', rProv: 'Provisional tax, '+PROV, stale: 'Check the inputs on the main page first.',
+    pdfErr: 'Couldn’t export the PDF. Open the downloaded HTML in a browser and try again.'}
+};
+const dlg=$('billDemo'),fmt=n=>'HK$ '+Number(n).toLocaleString('en-US'), row=(t,v)=>'<div><span>'+t+'</span><strong>'+fmt(v)+'</strong></div>';
+const tx=()=>BD[S.lang]||BD.yue;
+let state,key,choice,edit,tab='est';
+function texts(){
+ const t=tx();
+ [['bdKicker','kicker'],['bdTitle','title'],['bdIncL','inc'],['bdSelfL','self'],['bdSpouseL','spouse'],['bdQ','q'],['bdPaidL','paidL'],['bdDetS','detS'],['bdBasis','basis'],['bdReset','reset'],['bdPdf','pdf'],['bdDone','done']].forEach(([id,k])=>{$(id).textContent=t[k]});
+ $('bdClose').setAttribute('aria-label',t.close);$('bdPaid').placeholder=t.paidPh;
+ for(const el of $('bdChoices').children)el.textContent=t[el.dataset.paid];
+ for(const el of $('bdTabs').children){el.textContent=t[el.dataset.tab==='est'?'tabEst':'tabChk'];el.setAttribute('aria-pressed',String(el.dataset.tab===tab))}
+ if(tab==='chk'){$('bdKicker').textContent=t.kickerChk;$('bdTitle').textContent=t.titleChk}
+ $('bdEst').hidden=tab!=='est';$('bdChk').hidden=tab!=='chk';$('bdPdf').hidden=tab!=='est';noticeRender();
+}
+function msg(s){$('bdMsg').textContent=s||'';$('bdMsg').hidden=!s}
+function update(){
+ const t=tx();texts();msg('');
+ const married=state.mar==='married';
+ $('bdPartner').hidden=!married;
+ $('bdInputs').hidden=!edit;$('bdSalary').hidden=edit;
+ $('bdEdit').textContent=edit?t.fold:t.edit;
+ $('bdPaidRow').hidden=choice!=='y';
+ for(const el of $('bdChoices').children)el.setAttribute('aria-pressed',String(el.dataset.paid===choice));
+ const amount=id=>$(id).value.trim().replace(/[,， ]/g,'');
+ const a=amount('bdIncome'),b=married?amount('bdSpouse'):'0',p=choice==='y'?amount('bdPaid'):'0';
+ $('bdSalary').textContent=fmt(+a+(+b))+(married?t.couple:'');
+ $('bdNote').textContent=(!incomeEntered(state)&&a===DEF.inc_y?t.sample:'')+t.note;
+ if(tab==='chk'){
+  if(![a,b].every(x=>/^\d{1,12}$/.test(x))){noticeRender(null);$('nbOut').textContent=t.badNum;return}
+  noticeRender({...state,year:FINAL,inc_y:a,inc_y_s:b});return
+ }
+ $('bdPdf').disabled=true;const box=$('bdTotal');$('bdDetails').hidden=true;
+ if(![a,b,p].every(x=>/^\d{1,12}$/.test(x))){box.textContent=!p?t.needPaid:t.badNum;return}
+ const st={...state,year:FINAL,inc_y:a,inc_y_s:b,c_paidK:choice,c_paid:p};
+ const r=compute(FINAL,st),v=billCalc(r,st);
+ if(v.invalid||r.home?.rent?.needsConfirmation||r.home?.hli?.needsConfirmation){box.textContent=t.checkDed;return}
+ box.innerHTML=(v.unknown?t.totU:v.tot<0?t.refund:t.pay)+'<b>'+fmt(Math.abs(v.tot))+'</b>'+(v.unknown?t.hintU:v.i1!==null&&v.tot>0?row(t.i1,v.i1)+row(t.i2,v.i2):v.household?t.household:'');
+ $('bdPdf').disabled=false;$('bdDetails').hidden=false;$('bdRows').innerHTML=row(t.rFin,r.tax)+(v.unknown||!+p?'':row(t.rPaid,-Number(p)))+row(t.rProv,v.prov)
+}
+function resetSheet(){
+ state=clone(S);key=JSON.stringify(S);edit=false;choice='u';
+ $('bdIncome').value=state.inc_y||'0';$('bdSpouse').value=state.inc_y_s||'0';$('bdPaid').value='';$('nbFin').value='';$('nbProv').value='';
+ $('bdDetails').open=false;update()
+}
+$('rCash').addEventListener('click',e=>{
+ if(e.target.id!=='goFinal'&&e.target.id!=='goCheck')return;
+ tab=e.target.id==='goCheck'?'chk':'est';
+ const stale=document.body.classList.contains('stale');
+ dlg.classList.toggle('blocked',stale);
+ for(const id of ['bdReset','bdPdf'])$(id).disabled=stale;
+ if(stale){texts();msg(tx().stale)}
+ else if(key!==JSON.stringify(S))resetSheet();else update();
+ // Older browsers (and test DOMs) without showModal() still get the dialog, just not modal.
+ if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');dlg.querySelector('.bdBody').scrollTop=0
+});
+$('bdTabs').onclick=e=>{const v=e.target.dataset?.tab;if(v&&v!==tab){tab=v;update();dlg.querySelector('.bdBody').scrollTop=0;if(tab==='chk')$('nbFin').focus()}};
+$('bdChoices').onclick=e=>{if(e.target.dataset.paid){choice=e.target.dataset.paid;update();if(choice==='y')$('bdPaid').focus()}};
+$('bdPdf').onclick=()=>{
+ update();if($('bdPdf').disabled)return;
+ const t=tx(),amount=id=>$(id).value.trim().replace(/[,， ]/g,'');
+ const st={...state,year:FINAL,inc_y:amount('bdIncome'),inc_y_s:state.mar==='married'?amount('bdSpouse'):'0',c_paidK:choice,c_paid:choice==='y'?amount('bdPaid'):'0'};
+ // The same PDF as the result panel's, for the final year, with the dialog's income and tax paid.
+ const saved=S;
+ try{S=st;const r=compute(FINAL,st);r._bill=billCalc(r,st);const Sh=sheet(r);
+  downloadBlob(makePdf(drawPages(Sh)),'Salaries-Tax-'+Sh.year.replace('/','-')+'.pdf')}
+ catch(err){console.error(err);msg(t.pdfErr)}
+ finally{S=saved}
+};
+$('bdReset').onclick=resetSheet;$('bdEdit').onclick=()=>{edit=!edit;update();if(edit)$('bdIncome').select()};
+dlg.addEventListener('input',update);
+const shut=()=>{if(dlg.close)dlg.close();else dlg.removeAttribute('open')};
+$('bdClose').onclick=$('bdDone').onclick=shut;
+dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)shut()}};
+}
   $('actualReconfirm').addEventListener('click',()=>{const c=actualRentContext(S,Y[S.year]);if(S.rentActualContext!=null)S.rentActualContext=c;if(S.hliActualContext!=null)S.hliActualContext=c;run();});
   $('a_p60ld').addEventListener('change',e=>{S.a_p60ld=e.target.value;run();});
   for (const k of CHKS)
@@ -4485,22 +4641,30 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       { t: document.querySelector('[data-t="st_eff"]').textContent, v: eff }
     ];
     let bill = [];
-    if (S.year === FINAL) {
-      const B = r._bill || billCalc(r);
-      bill = [row('h2', l.cashT), row('ln', B.unknown ? l.balU : l.bal, f(B.bal)), row('ln', l.prov, f(B.prov))];
+    // The tax bill section. In the final year it is this year's own bill; in the provisional year it is
+    // the next bill (the final year's tax plus this year's provisional tax), as the bill dialog estimates it.
+    const billRows = (B, top) => {
+      const o = [row('h2', l.cashT), row('ln', B.unknown ? l.balU : l.bal, f(B.bal)), row('ln', l.prov, f(B.prov))];
       const label = balanceLabel(B, l), amount = f(Math.abs(B.tot));
-      bill.push(row('tot', label, amount));
-      kpi.push({ t: strip(label).t, v: amount });
-      if (B.unknown) bill.push(row('note', l.paidU));
+      o.push(row('tot', label, amount));
+      if (top) kpi.push({ t: strip(label).t, v: amount });
+      if (B.unknown) o.push(row('note', l.paidU));
       if (B.tot > 0 && B.i1 !== null) {
         const firstDue = B.i1 > 0; // a refund can cover the 1st instalment; then the 2nd is what is due
-        bill.push(row(firstDue ? 'pay' : 'ln', l.i1, f(B.i1)), row(firstDue ? 'ln' : 'pay', l.i2, f(B.i2)));
-        const due = strip(firstDue ? l.i1 : l.i2);
-        kpi.push({ t: due.t + (due.s ? ' · ' + due.s : ''), v: f(firstDue ? B.i1 : B.i2) });
+        o.push(row(firstDue ? 'pay' : 'ln', l.i1, f(B.i1)), row(firstDue ? 'ln' : 'pay', l.i2, f(B.i2)));
+        if (top) { const due = strip(firstDue ? l.i1 : l.i2); kpi.push({ t: due.t + (due.s ? ' · ' + due.s : ''), v: f(firstDue ? B.i1 : B.i2) }); }
       }
-      if (B.household || B.forecast?.household) bill.push(row('note', l.separateBills));
+      if (B.household || B.forecast?.household) o.push(row('note', l.separateBills));
+      return o;
+    };
+    if (S.year === FINAL) {
+      const B = r._bill || billCalc(r);
+      bill = billRows(B, true);
       const q=B.forecast,t=ft();
       if(q&&!q.invalid) bill.push(row('sec',t.heading),row('ln',t.forecastTax,f(q.prov)),row('tot',q.household || q.unknown ? balanceLabel(q,l) : q.tot<0?t.refund:t.scenario,f(q.tot<0?q.refund:q.tot)));
+    } else if (S.year === PROV) {
+      const st = {...S, year: FINAL}, rF = compute(FINAL, st), B = billCalc(rF, st);
+      if (!B.invalid && !rF.home?.rent?.needsConfirmation && !rF.home?.hli?.needsConfirmation) bill = billRows(B, false);
     }
     const mt = { yue: ['單身', '已婚'], hans: ['单身', '已婚'], en: ['Single', 'Married'] }[S.lang] || ['單身', '已婚'],
       d = new Date(),
@@ -4668,7 +4832,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     x.fillStyle='#fff';x.fillRect(0,0,pg.width,pg.height);
     x.save();x.scale(px,px);x.translate(W*(1-fit)/2,0);x.scale(fit,fit);layout(W,spacing,true);x.restore();
     x.scale(px,px);x.fillStyle=NAVY;x.fillRect(0,0,W,6);
-    const P=PT[Sh.lang]||PT.yue;F(10.5,400);x.fillStyle=MUTE;x.textAlign='left';x.fillText(Sh.title+' · '+Sh.year,m.M,m.H-27);
+    const P=PT[Sh.lang]||PT.yue;F(10.5,400);x.fillStyle=MUTE;x.textAlign='left';x.fillText(Sh.title+' · '+Sh.year+' · hksalarytax.pages.dev',m.M,m.H-27);
     x.textAlign='right';x.fillText(P.page(1,1),W-m.M,m.H-27);
     return [pg];
   }
@@ -4839,10 +5003,27 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
         if (e.isIntersecting) visibleResults.add(e.target);
         else visibleResults.delete(e.target);
       }
-      $('mbar').classList.toggle('away', visibleResults.size > 0);
+      mbarAway();
     });
     resultObserver.observe($('rBig'));
     resultObserver.observe($('rTab'));
+    // Desktop: the bar only shows once the blue result panel has scrolled up past it, so it never sits on the panel.
+    let onPanel = false, queued = false;
+    function overPanel() {
+      queued = false;
+      let o = false;
+      if (desktopResult?.matches) {
+        const vh = document.documentElement.clientHeight, bar = $('mbar').offsetHeight || 56;
+        o = resultPanel.getBoundingClientRect().bottom > vh - 20 - bar - 8;
+      }
+      if (o !== onPanel) { onPanel = o; mbarAway(); }
+    }
+    const recheck = () => { if (!queued) { queued = true; requestAnimationFrame(overPanel); } };
+    window.addEventListener('scroll', recheck, {passive: true});
+    window.addEventListener('resize', recheck);
+    if ('ResizeObserver' in window) new ResizeObserver(recheck).observe(resultPanel);
+    function mbarAway() { $('mbar').classList.toggle('away', visibleResults.size > 0 || onPanel); }
+    overPanel();
   } else $('mbar').classList.remove('away');
   clamp();
   applyLang();

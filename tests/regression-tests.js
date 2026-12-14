@@ -753,10 +753,10 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   const seg = {mar: 'single', on_rent: true, leaseMode: 'segments', leases: [{n: '12', rent: '120000', others: 0, who: 'b'}]};
   check('Single: a lease row last set to "both" while married is not an error', 'UI state', {invalid: !!compute('2025/26', st(seg)).home.rent.needsConfirmation, rent: dsum(compute('2025/26', st(seg)), 'rent')}, {invalid: false, rent: 100000});
   $('reset').click();
-  // B3: historical year shows no 2026/27 provisional-tax text or note
+  // B3: historical year shows no 2026/27 provisional-tax text or note; its tax-bill section only offers the notice check.
   $('yearSelect').value='2022/23';fire($('yearSelect'),'change');
   const sh = w.hkSheet.sheet();
-  check('Historical year: no 2026/27 provisional text or note', 'UI', {cashHidden: $('rCash').hidden, note: (sh.notes || []).some(n => /2026\/27/.test(n))}, {cashHidden: true, note: false});
+  check('Historical year: no 2026/27 provisional text or note', 'UI', {prov: /2026\/27/.test($('rCash').textContent), check: !!$('goCheck'), estimate: !!$('goFinal'), note: (sh.notes || []).some(n => /2026\/27/.test(n))}, {prov: false, check: true, estimate: false, note: false});
   $('yearSelect').value='2025/26';fire($('yearSelect'),'change');
   check('Final year keeps the provisional-tax note', 'UI', {note: (w.hkSheet.sheet().notes || []).some(n => /2026\/27/.test(n))}, {note: true});
   $('reset').click();
@@ -827,7 +827,11 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   // 2026/27 offers the way to the next tax bill.
   $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
   $('goFinal').click();
-  check('2026/27: button switches to the 2025/26 tax bill', 'UI', {year: $('yearSelect').value, bill: /2026\/27/.test($('rCash').textContent) && /2025\/26/.test($('rCash').textContent)}, {year: '2025/26', bill: true});
+  check('2026/27: button opens the next tax bill without switching year', 'UI',
+    {year: $('yearSelect').value, open: $('billDemo').hasAttribute('open'), estimate: !$('bdEst').hidden, total: /40,390/.test($('bdTotal').textContent)},
+    {year: '2026/27', open: true, estimate: true, total: true});
+  $('bdDone').click();
+  $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
   // Historical year: legend names the compared years; empty tips block hidden.
   $('yearSelect').value='2022/23';fire($('yearSelect'),'change');
   check('Reference legend names the compared years', 'UI', {legend: /2025\/26/.test($('rtLeg').textContent) && /2022\/23/.test($('rtLeg').textContent)}, {legend: true});
@@ -1425,14 +1429,14 @@ check('CSP: images from this site and data: only (downloads use links, not image
   put('inc_y','489935');put('d_mpf','18000');
   doc.querySelector('.tg[data-on="fp"]').click();
   doc.querySelector('.step[data-k="a_p60"] [data-d="1"]').click();doc.querySelector('.step[data-k="a_p60l"] [data-d="1"]').click();
-  const nb=$('nb');nb.open=true;fire(nb,'toggle');
-  put('nbFin','36,789');put('nbProv','37579');
+  // The notice check lives in the tax-bill dialog's second tab and uses the dialog's figures.
+  const openCheck=()=>{($('goFinal')||$('goCheck')).click();doc.querySelector('#bdTabs [data-tab="chk"]').click();};
   const seen={};
-  for(const lg of ['yue','hans','en']){doc.querySelector('#langSeg [data-v="'+lg+'"]').click();const o=$('nbOut').textContent;seen[lg]=o.slice(0,o.indexOf('。')>0?o.indexOf('。')+1:o.indexOf('.')+1);}
-  seen.link=!!doc.querySelector('#nbOut a[href="https://www.ird.gov.hk/eng/pdf/ind_obje.pdf"]');
+  for(const lg of ['yue','hans','en']){doc.querySelector('#langSeg [data-v="'+lg+'"]').click();openCheck();put('nbFin','36,789');put('nbProv','37579');const o=$('nbOut').textContent;seen[lg]=o.slice(0,o.indexOf('。')>0?o.indexOf('。')+1:o.indexOf('.')+1);}
+  seen.link=!!doc.querySelector('#nbOut a[href="https://www.ird.gov.hk/eng/pdf/ind_obje.pdf"]');$('bdDone').click();
   check('Tax notice panel in three languages','UI',seen,
     {yue:'稅局多收咗 HK$17,001（相比你填嘅資料）。',hans:'税局多收了 HK$17,001（相比你填写的资料）。',en:'The IRD charged HK$17,001 more than your entries give.',link:true});
-  put('nbFin','');put('nbProv','');nb.open=false;fire(nb,'toggle');
+  put('nbFin','');put('nbProv','');$('bdDone').click();
   $('reset').click();
 }
 // ---------- Year of marriage: each tenancy is split at the marriage. Before it, whoever signed claims as a single person

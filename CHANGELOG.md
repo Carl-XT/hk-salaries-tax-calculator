@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- 改動：結果卡嘅「暫繳稅」同「對照稅單」合成一個「稅單」區，一句說明加一個按鈕。按鈕打開一個稅單視窗，唔再切換年度。視窗頂部分兩頁：「未收到：估一估」按 `FINAL` 年度收入估下一張稅單（1 月同 4 月兩期），可以喺視窗內改收入、揀有冇交過暫繳稅，同下載 PDF；「收到咗：對一對」就係原來嘅對照稅單，計法不變，用視窗入面嘅收入。兩頁共用同一份資料，唔使填兩次。`FINAL` 年度保留原本嘅稅單估算表，下面加「已收到稅單？對一對」；更早年度只有對一對。視窗文字有三種語言，年份跟 `FINAL`、`PROV`、`PROV_END`，唔再用 `alert()`。
+- Changed: the result card's "Provisional tax" and "Check your tax notice" sections are now one "Tax bill" section with one line and one button. The button opens a tax-bill window instead of switching the year. The window has two tabs: "Not yet: estimate" works out the next bill (January and April instalments) from `FINAL` income, with income edits, the provisional-tax-paid choice and a PDF download inside the window; "Got it: check" is the former notice check, with the same logic, using the window's income. Both tabs share the same figures, so nothing is entered twice. The `FINAL` year keeps its bill table, with a "Got your tax notice? Check it" button under it; earlier years show only the check. The window's text is in all three languages, years follow `FINAL`, `PROV` and `PROV_END`, and there is no `alert()`.
+- 改動：視窗嘅「下載稅單 PDF」用返結果卡同一個 PDF 版面，按 `FINAL` 年度同視窗入面嘅收入、已交暫繳稅計。`PROV` 年度嘅「下載 PDF」多咗下一張稅單嘅部分。PDF 頁腳加網址 hksalarytax.pages.dev。
+- Changed: the window's PDF button now builds the same PDF as the result card, for `FINAL` with the window's income and provisional tax paid. The `PROV` year's "Download PDF" now includes the next tax bill section. The PDF footer now ends with hksalarytax.pages.dev.
+- 修正：電腦版浮動「要交 HK$」條會蓋住右邊結果卡最底嘅慳稅提示。而家要等結果卡捲過咗佢嘅位置先會出現；手機版不變。
+- Fixed: on desktop the floating "HK$ due" bar could cover the last saving tip at the bottom of the result card. It now appears only once the result card has scrolled above it; phones are unchanged.
 - 新增：加到 iPhone 或 Android 主屏幕時用返計算器嘅柱狀圖標同短名「薪俸稅計算」，唔再顯示自動生成嘅「香」字。新增 `apple-touch-icon.png`、`icon-192.png`、`icon-512.png` 同 `manifest.webmanifest`；CSP 只容許同網站嘅圖片（`img-src 'self' data:`）同 manifest（`manifest-src 'self'`），冇 Service Worker，離線單一檔案照用。
 - Added: adding the page to an iPhone or Android home screen now shows the calculator's bar-chart icon and the short name "薪俸稅計算" instead of an auto-generated letter. New `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `manifest.webmanifest`; the CSP allows only same-site images (`img-src 'self' data:`) and manifest (`manifest-src 'self'`). No service worker; the offline single file still works.
 
