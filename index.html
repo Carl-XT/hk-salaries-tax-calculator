@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EkbmShcM4TEAf0Rqdg/gS7926/2MQmGtTkW+OAV6woQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MKM1rOaQj33wEgty36UOnIrAwaJTPVcTUlHSfLSA+iw='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -4249,7 +4249,7 @@ const BD = {
     paidL: 'Provisional tax paid', detS: 'See the breakdown', basis: 'Provisional tax assumes the same income and deductions as last year. Your tax notice has the actual amounts and due dates.',
     reset: 'Reset', pdf: 'Download PDF', done: 'Done', couple: ' (couple combined)', sample: 'Sample amount. ', note: 'Family and deduction details come from the main page. Editing income here only changes this estimate.',
     needPaid: 'Enter the provisional tax you paid.', badNum: 'Enter a valid amount.', noteFc: 'Uses the '+FINAL+' figures you entered, not your '+PROV+' forecast. Editing income here only changes this estimate.',
-    bornQ: 'Was the baby born on or after 1 April '+(PROV_END-1)+'?', bornN: 'How many of the newborns were born on or after 1 April '+(PROV_END-1)+'?', bornNo: 'No', bornYes: 'Yes', bornAsk: 'Choose when the baby was born to see the bill.', bornSheet: 'The tax bill is left out because the year the newborn was born is not chosen yet. Press “Estimate the January '+PROV_END+' tax bill” to choose it.', checkDed: 'Check last year’s deduction details on the main page first.',
+    bornQ: 'Was the baby born on or after 1 April '+(PROV_END-1)+'?', bornN: 'How many of the newborns were born on or after 1 April '+(PROV_END-1)+'?', bornNo: 'No', bornYes: 'Yes', bornAsk: 'Answer the newborn question to see the bill.', bornSheet: 'The tax bill is left out because the year the newborn was born is not chosen yet. Press “Estimate the January '+PROV_END+' tax bill” to choose it.', checkDed: 'Check last year’s deduction details on the main page first.',
     totU: 'Bill total (before provisional tax paid)', refund: 'Estimated refund', pay: 'Estimated amount due', hintU: 'If you paid provisional tax, choose Yes and enter the amount.',
     i1: '1st instalment · Jan '+PROV_END, i2: '2nd instalment · Apr '+PROV_END, household: 'Couple combined. See each notice for the instalments.',
     rFin: 'Final tax, '+FINAL, rPaid: 'Less provisional tax paid', rProv: 'Provisional tax, '+PROV, stale: 'Check the inputs on the main page first.',
