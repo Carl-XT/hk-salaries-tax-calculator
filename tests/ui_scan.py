@@ -379,11 +379,11 @@ async def bill_window(b):
       const L=R(document.getElementById('bdReset')).left, Rt=R(document.getElementById('bdDone')).right, bad=[];
       if(!near(R(document.getElementById('bdTitle')).left,L))bad.push('title starts at '+R(document.getElementById('bdTitle')).left.toFixed(1));
       if(!near(R(document.getElementById('bdClose')).right,Rt))bad.push('Close ends at '+R(document.getElementById('bdClose')).right.toFixed(1));
-      for(const e of d.querySelectorAll('.bdBody>*,#bdEst>*,#bdChk>*,#bdInputs>label,#bdPaidRow .money,#bdTotal>*,#nbOut>*'))
+      for(const e of d.querySelectorAll('.bdBody>*,#bdBirth>*,#bdEst>*,#bdChk>*,#bdInputs>label,#bdPaidRow .money,#bdTotal>*,#nbOut>*'))
         if(vis(e)){const x=R(e);if(!near(x.left,L)||!near(x.right,Rt))bad.push(id(e)+' '+x.left.toFixed(1)+'..'+x.right.toFixed(1))}
       for(const e of d.querySelectorAll('#bdSalary,#bdTotal div>:last-child,#bdRows div>:last-child'))
         if(vis(e)&&(!near(R(e).right,Rt)||e.scrollWidth>e.clientWidth+1))bad.push('figure '+(e.id||e.textContent)+' ends at '+R(e).right.toFixed(1)+', text '+e.scrollWidth+'/'+e.clientWidth);
-      for(const g of ['bdTabs','bdChoices']){const el=document.getElementById(g);if(!vis(el))continue;
+      for(const g of ['bdTabs','bdChoices','bdBirthA']){const el=document.getElementById(g);if(!vis(el))continue;
         const w=[...el.children].map(c=>R(c).width);if(Math.max(...w)-Math.min(...w)>1)bad.push(g+' cells '+w.map(x=>x.toFixed(1)).join('/'))}
       return {L,R:Rt,bad:bad.slice(0,8)};
     }"""
@@ -404,8 +404,13 @@ async def bill_window(b):
                 try:
                     await pg.click(f'#langSeg [data-v="{lg}"]')
                     await pg.evaluate("()=>{const y=document.querySelector('#yearSelect');y.value='2026/27';y.dispatchEvent(new Event('change',{bubbles:true}))}")
+                    # With a newborn entered, the window also asks which year the baby was born in, above both tabs' content.
+                    await pg.evaluate("()=>{for(const k of ['a_kid','a_new'])document.querySelector(`.step[data-k=\"${k}\"] [data-d=\"1\"]`).click()}")
                     await pg.click('#goFinal')
                     await pg.wait_for_selector('#billDemo[open]')
+                    if not await pg.is_visible('#bdBirthQ') or await pg.is_visible('#bdTotal b'): bad(f'{tag}: birth question missing, or a total shown before it is answered')
+                    await lined_up(pg, f'{tag}/birth question')
+                    await pg.click('#bdBirthA [data-late="0"]')
                     for tab in ['est', 'chk']:
                         await pg.click(f'#bdTabs [data-tab="{tab}"]')
                         if tab == 'est':
@@ -588,6 +593,58 @@ async def exports(b):
                 if errs: bad(f'print {lg}: errors {set(errs)}')
                 print(f'  {lg}: print rows {printed}, {pages} page(s)')
             await ctx.close()
+
+async def bill_exports(b):
+    # The bill in the exported files follows the final year's income while a forecast is being edited, and the
+    # newborn's birth year chosen in the tax-bill window.
+    print('== Tax bill in the exports: forecast editing and a newborn')
+    ctx, pg, errs = await new_page(b, 1280)
+    pg.set_default_timeout(10000)
+    async def csv():
+        async with pg.expect_download(timeout=10000) as d: await pg.click('#csv')
+        path = f'{OUT}/bill_check.csv'
+        await (await d.value).save_as(path)
+        with open(path, encoding='utf-8-sig') as f: return f.read().replace(',', '')
+    async def pdf(button):
+        async with pg.expect_download(timeout=20000) as d: await pg.click(button)
+        path = f'{OUT}/bill_check.pdf'
+        await (await d.value).save_as(path)
+        n = int(re.search(r'Pages:\s+(\d+)', subprocess.check_output(['pdfinfo', path]).decode()).group(1))
+        if n != 1: bad(f'bill exports: {button} gives {n} pages')
+    year = "y=>{const e=document.querySelector('#yearSelect');e.value=y;e.dispatchEvent(new Event('change',{bubbles:true}))}"
+    step = "k=>document.querySelector(`.step[data-k=\"${k}\"] [data-d=\"1\"]`).click()"
+    try:
+        await pg.evaluate(year, '2025/26')
+        await pg.fill('#inc_y', '600000')
+        await pg.click('#forecastMore summary')
+        await pg.click('#forecastEdit')
+        await pg.fill('#inc_y', '300000')
+        await pg.locator('#inc_y').blur()
+        if '111790' not in await csv(): bad('bill exports: forecast editing, CSV without the 2025/26-based total 111790')
+        await pdf('#pdf')
+        await pg.click('#goFinal')
+        await pdf('#bdPdf')
+        await pg.click('#bdDone')
+        await pg.click('#reset')
+        await pg.evaluate(year, '2026/27')
+        await pg.click('#mSeg button[data-v="married"]')
+        await pg.fill('#inc_y', '900000')
+        await pg.fill('#inc_y_s', '0')
+        await pg.locator('#inc_y_s').blur()
+        await pg.evaluate(step, 'a_kid')
+        await pg.evaluate(step, 'a_new')
+        for late, total in ((None, None), (0, '74900'), (1, '166700')):
+            if late is not None:
+                await pg.click('#goFinal')
+                await pg.click(f'#bdBirthA [data-late="{late}"]')
+                await pdf('#bdPdf')
+                await pg.click('#bdDone')
+            out = await csv()
+            shown = [x for x in ('74900', '166700') if x in out]
+            if shown != ([total] if total else []): bad(f'bill exports: newborn answer {late}: CSV shows {shown}, expected {total}')
+        if errs: bad(f'bill exports: errors {set(errs)}')
+    finally:
+        await ctx.close()
 
 async def inactive_inputs(b):
     print('== Inactive invalid inputs')
@@ -936,7 +993,7 @@ async def main():
         else: print('(layout matrix and tax bill window skipped)')
         await bill_keyboard(b)
         await controls(b); await edge_inputs(b)
-        await first_use(b); await inactive_inputs(b); await provisional_forecast(b); await privacy_session(b); await exports(b)
+        await first_use(b); await inactive_inputs(b); await provisional_forecast(b); await privacy_session(b); await exports(b); await bill_exports(b)
         await b.close()
     print('\nPROBLEMS:', len(problems)); [print(' -', x) for x in problems]
     return int(bool(problems))
