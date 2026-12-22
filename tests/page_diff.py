@@ -41,7 +41,7 @@ STEPS = r"""async ([mode, seed, want]) => {
   };
   const fire = (e, type) => e.dispatchEvent(new Event(type, {bubbles: true}));
   const type = (e, v) => { e.focus(); e.value = v; fire(e, 'input'); };
-  const leave = e => { fire(e, 'change'); if (document.activeElement === e) e.blur(); else e.dispatchEvent(new FocusEvent('focusout', {bubbles: true})); };
+  const leave = e => { fire(e, 'change'); if (document.activeElement === e) e.blur(); else { e.dispatchEvent(new FocusEvent('blur')); e.dispatchEvent(new FocusEvent('focusout', {bubbles: true})); } };
   const pick = (e, v) => { e.value = v; fire(e, 'input'); fire(e, 'change'); };
   const shown = e => e.isConnected && !e.disabled && !e.closest('[hidden],.hide,.modeOff') && e.getClientRects().length > 0;
   const read = async b => [...new Uint8Array(await b.arrayBuffer())].map(x => String.fromCharCode(x)).join('');
@@ -74,7 +74,7 @@ STEPS = r"""async ([mode, seed, want]) => {
     all('.tg').forEach(b => { if (b.getAttribute('aria-pressed') !== 'true') b.click(); });
     openAll();
   };
-  const GOOD = ['0', '12', '5', '50', '100', '1234.56', '39,000', '39,00', 'HK$12,345', ' 8000 ', '１２３４５', '250000', '600000', '35000*13', '5000*12', '(1000+500)*12', '100000/3', '', '7'];
+  const GOOD = ['0', '12', '5', '50', '100', '1234.56', '39,000', '39,00', 'HK$12,345', ' 8000 ', '50.0', '6.50', '011', '１２３４５', '250000', '600000', '35000*13', '5000*12', '(1000+500)*12', '100000/3', '', '7'];
   const BAD = ['-5', '1e6', '1.2.3', '1 2', '$', 'abc', '5000*', '5000*12-', '100-5000', '999999999999999', '9999999*9999999', '1,,2'];
 
   if (mode === 'years') {
