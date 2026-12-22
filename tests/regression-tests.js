@@ -35,10 +35,10 @@ for (const [query, expected] of [['en', 'en'], ['yue', 'zh-HK'], ['hans', 'zh-Ha
 // Each language version names its own address as canonical, and the footer's date line carries the data date, the
 // test record and the IRD calculator for that language.
 for (const [query, canonical, trust, ird] of [
-  ['', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 14 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=yue', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 14 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', '税率及免税额资料更新至 2026 年 12 月 14 日 · 已用税务局例子核对 · 用税务局计算器核对', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', 'Tax rates and allowances checked up to 14 December 2026 · Tested against IRD examples · Cross-check with the IRD calculator', 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
+  ['', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 22 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=yue', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 22 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', '税率及免税额资料更新至 2026 年 12 月 22 日 · 已用税务局例子核对 · 用税务局计算器核对', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', 'Tax rates and allowances checked up to 22 December 2026 · Tested against IRD examples · Cross-check with the IRD calculator', 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
   const page = new JSDOM(html, {url: 'https://calculator.test/' + query, runScripts: 'dangerously', pretendToBeVisual: true}), d = page.window.document;
   check('Search tags and footer date line: ' + (query || 'no lang'), 'Page startup',
     {canonical: [...d.querySelectorAll('link[rel=canonical]')].map(l => l.href).join(), hreflang: d.querySelectorAll('link[rel=alternate][hreflang]').length, trust: d.getElementById('asOfLine').textContent.replace(/\s+/g, ' ').trim(), ird: d.getElementById('trustIrd').href},
@@ -1438,6 +1438,94 @@ check('CSP: images from this site and data: only (downloads use links, not image
     {yue:'稅局多收咗 HK$17,001（相比你填嘅資料）。',hans:'税局多收了 HK$17,001（相比你填写的资料）。',en:'The IRD charged HK$17,001 more than your entries give.',link:true});
   put('nbFin','');put('nbProv','');$('bdDone').click();
   $('reset').click();
+}
+// ---------- The next tax bill window works from the final year's own inputs (review of Dec 2026).
+{
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input')},year=v=>{$('yearSelect').value=v;fire($('yearSelect'),'change')};
+  const click=q=>doc.querySelector(q).click(),plus=k=>click('.step[data-k="'+k+'"] [data-d="1"]');
+  const total=()=>($('bdTotal').querySelector('b')?.textContent||'none').replace(/[^\da-z]/g,''),answers=()=>[...$('bdBirthA').children].map(b=>b.textContent.trim()).join('/');
+  // The report behind the PDF, CSV, print and copy: its bill section, and the total in it.
+  const bill=()=>{const s=w.hkSheet.sheet(),rows=[...(s.left||[]),...(s.right||[]),...(s.br||[])],i=rows.findIndex(r=>r.k==='h2'&&/稅單/.test(r.t));return i<0?[]:rows.slice(i)};
+  const billTotal=()=>(bill().find(r=>r.k==='tot')?.a||'none').replace(/,/g,'');
+
+  click('#langSeg [data-v="yue"]');
+  click('#langSeg [data-v="yue"]');
+  // 1. Forecast editing: 2025/26 income 600,000, 2026/27 forecast 300,000. The January bill is on the 600,000:
+  // 600,000 − 18,000 − 132,000 = 450,000 → 58,500 − 3,000; 600,000 − 18,000 − 145,000 = 437,000 → 56,290.
+  $('reset').click();year('2025/26');put('inc_y','600000');
+  $('forecastEdit').click();put('inc_y','300000');
+  $('goFinal').click();
+  check('Next bill while editing the forecast: uses the 2025/26 income','Hand computation: 55,500 + 56,290',
+    {income:$('bdSalary').textContent.replace(/[^\d]/g,''),total:total(),says:/2025\/26/.test($('bdNote').textContent)},{income:'600000',total:'111790',says:true});
+  $('bdDone').click();
+  check('Exports while editing the forecast: the bill section uses the 2025/26 income','Hand computation',{total:billTotal()},{total:'111790'});
+  $('forecastBack').click();
+  check('The forecast and this year keep their own incomes','UI',{now:$('inc_y').value.replace(/,/g,''),forecast:!!$('forecastClear')&&!$('forecastClear').classList.contains('hide')},{now:'600000',forecast:true});
+
+  // 2. A newborn in 2026/27 may have been born in either year. Married, 900,000.
+  // Born in 2025/26: 900,000 − 18,000 − 264,000 − 260,000 = 358,000 → 42,860 − 3,000; 2026/27: − 290,000 − 280,000 = 312,000 → 35,040.
+  // Born in 2026/27: no child in the 2025/26 year: 618,000 → 87,060 − 3,000 = 84,060; 592,000 → 82,640.
+  $('reset').click();year('2026/27');click('#mSeg [data-v="married"]');put('inc_y','900000');put('inc_y_s','0');plus('a_kid');
+  $('goFinal').click();
+  check('Next bill: no birth question without a newborn','UI',{hidden:$('bdBirth').hidden},{hidden:true});
+  $('bdDone').click();plus('a_new');
+  check('Exports: no bill figure until the birth year is chosen','UI',{total:billTotal(),note:bill().some(r=>r.k==='note'&&/BB/.test(r.t))},{total:'none',note:true});
+  $('goFinal').click();
+  check('Next bill: a newborn brings up the question, with no answer assumed','UI',
+    {hidden:$('bdBirth').hidden,answers:answers(),picked:$('bdBirthA').querySelectorAll('[aria-pressed="true"]').length,total:total(),pdf:$('bdPdf').disabled},
+    {hidden:false,answers:'唔係/係',picked:0,total:'none',pdf:true});
+  click('#bdBirthA [data-late="0"]');
+  check('Next bill: born in 2025/26','Hand computation: 39,860 + 35,040',{total:total(),pdf:$('bdPdf').disabled},{total:'74900',pdf:false});
+  click('#bdBirthA [data-late="1"]');
+  check('Next bill: born on or after 1 April 2026','Hand computation: 84,060 + 82,640',{total:total(),picked:$('bdBirthA').querySelector('[aria-pressed="true"]').textContent},{total:'166700',picked:'係'});
+  click('#bdTabs [data-tab="chk"]');put('nbFin','84060');put('nbProv','82640');
+  check('Tax notice check follows the same answer','Hand computation',{match:!!$('nbOut').querySelector('.nbHead')&&!/多收/.test($('nbOut').textContent),question:$('bdBirth').hidden},{match:true,question:false});
+  click('#bdTabs [data-tab="est"]');$('bdDone').click();
+  check('Exports follow the same answer','Hand computation',{total:billTotal()},{total:'166700'});
+  check('The 2026/27 result itself still counts the newborn','Hand computation: 35,040 before any reduction',{tax:$('rBig').textContent.replace(/[^\d]/g,'')},{tax:'35040'});
+  // Two newborns, one born in each year: the 2025/26 year has one of them.
+  plus('a_kid');plus('a_new');$('goFinal').click();
+  check('A changed newborn count asks again, by number','UI',{answers:answers(),total:total()},{answers:'0/1/2',total:'none'});
+  click('#bdBirthA [data-late="1"]');
+  check('Next bill: two newborns, one born in each year','Hand computation: 39,860 + 35,040',{total:total()},{total:'74900'});
+  $('bdReset').click();
+  check('Reset clears the answer','UI',{picked:$('bdBirthA').querySelectorAll('[aria-pressed="true"]').length,total:total()},{picked:0,total:'none'});
+  click('#bdTabs [data-tab="chk"]');const waiting=$('nbOut').textContent.length>0;click('#bdBirthA [data-late="0"]');
+  check('Notice tab: says to choose first, and clears that once chosen','UI',{waiting,after:$('nbOut').textContent},{waiting:true,after:''});
+  click('#bdTabs [data-tab="est"]');$('bdDone').click();
+  // A newborn of an earlier year is an ordinary child in 2025/26: 900,000 − 18,000 − 264,000 − 130,000 = 488,000 → 64,960 − 3,000.
+  $('reset').click();year('2024/25');click('#mSeg [data-v="married"]');put('inc_y','900000');put('inc_y_s','0');plus('a_kid');plus('a_new');
+  $('goCheck').click();put('nbFin','61960');
+  check('Tax notice check from an earlier year: its newborn is an ordinary child in 2025/26','Hand computation',{match:!!$('nbOut').querySelector('.nbHead')&&!/多收/.test($('nbOut').textContent),question:$('bdBirth').hidden},{match:true,question:true});
+  $('bdDone').click();
+  for(const [lg,re] of [['hans',/1 日或之后出生/],['en',/on or after 1 April/]]){
+    $('reset').click();click('#langSeg [data-v="'+lg+'"]');year('2026/27');plus('a_kid');plus('a_new');$('goFinal').click();
+    check('Birth question: '+lg,'UI',{asked:re.test($('bdBirthQ').textContent)},{asked:true});$('bdDone').click();
+  }
+  click('#langSeg [data-v="yue"]');
+
+  // 3. Decimals: 412,345.60 counts as 412,345, as on the main page.
+  // 412,345 − 18,000 − 132,000 = 262,345 → 26,598.65 → 26,598 − 3,000; − 145,000 = 249,345 → 24,388.65 → 24,388.
+  $('reset').click();year('2026/27');put('inc_y','412345.60');
+  const main=$('rBig').textContent.replace(/[^\d]/g,'');
+  $('goFinal').click();
+  check('Next bill: an income with cents works as on the main page','Hand computation: 23,598 + 24,388',{main,total:total()},{main:'24388',total:'47986'});
+  put('bdIncome','HK$ 412,345.60');click('#bdChoices [data-paid="y"]');put('bdPaid','1,000.00');
+  check('Next bill: cents typed in the window','Hand computation: 47,986 − 1,000',{total:total()},{total:'46986'});
+  put('bdPaid','12.3.4');const badPaid=total();put('bdPaid','');const blank=$('bdTotal').textContent;put('bdPaid','0');put('bdIncome','abc');const badIncome=total();
+  check('Next bill: what is not an amount is still refused','UI',{badPaid,blank:/已繳暫繳稅/.test(blank),badIncome},{badPaid:'none',blank:true,badIncome:'none'});
+  put('bdIncome','412345.60');click('#bdTabs [data-tab="chk"]');put('nbFin','23598');put('nbProv','24388');
+  check('Tax notice check: an income with cents','Hand computation',{match:!!$('nbOut').querySelector('.nbHead')&&!/多收/.test($('nbOut').textContent)},{match:true});
+  click('#bdTabs [data-tab="est"]');$('bdDone').click();
+  $('reset').click();year('2026/27');click('#mSeg [data-v="married"]');put('inc_y','600000');put('inc_y_s','300000.50');$('goFinal').click();
+  check('Next bill: a spouse income with cents','UI',{income:$('bdSalary').textContent.replace(/[^\d]/g,''),worked:total()!=='none'},{income:'900000',worked:true});
+  $('bdDone').click();
+
+  // 4. The single parent row is for single people only.
+  $('reset').click();plus('a_kid');const row=$('a_sp').closest('.row'),single=!row.classList.contains('hide');
+  click('#mSeg [data-v="married"]');
+  check('Single parent row: shown when single with a child, hidden when married','UI',{single,married:!row.classList.contains('hide')},{single:true,married:false});
+  $('reset').click();click('#langSeg [data-v="en"]');click('#langSeg [data-v="en"]');
 }
 // ---------- Year of marriage: each tenancy is split at the marriage. Before it, whoever signed claims as a single person
 // with their own ceiling; after it the couple shares one (IRD FAQ on domestic rent Q22-Q23; LegCo brief on the 2022 bill, part D(d)).

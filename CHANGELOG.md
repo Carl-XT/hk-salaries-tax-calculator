@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- 修正：編輯 2026/27 預計資料時開稅單視窗，或者匯出報表，稅單錯用咗預計收入。而家用返 2025/26 填嘅資料計，視窗會寫明。例：今年收入 600,000、預計 300,000，稅單合計由錯嘅 14,420 改返做 111,790。
+- Fixed: while a 2026/27 forecast was being edited, the tax bill window and the exported report worked out the bill from the forecast income. They now use the figures entered for 2025/26, and the window says so. Example: income 600,000 this year and 300,000 forecast gave a bill total of 14,420; it is now 111,790.
+- 修正：喺 2026/27 填咗新生 BB，稅單一律當佢喺 2025/26 已經出世，2026 年 4 月 1 日或之後先出世嘅就會計少咗稅。而家稅單視窗會問 BB 喺邊個年度出世（多過一個就問有幾多個），揀咗先計；對稅單、PDF、CSV、列印同複製都跟同一個答案，冇填新生 BB 就唔會問。由 2024/25 或更早年度開對稅單，嗰年嘅新生 BB 喺 2025/26 亦唔再當新生。
+- Fixed: a newborn entered for 2026/27 was always treated as already born in 2025/26, which understated the bill for a baby born on or after 1 April 2026. The tax bill window now asks which year the baby was born in (or how many, if more than one) and shows a figure once answered; the notice check, PDF, CSV, print and copy follow the same answer. It is asked only when a newborn is entered. When the notice check is opened from 2024/25 or an earlier year, that year's newborn no longer counts as one in 2025/26.
+- 修正：收入、配偶收入或者已繳暫繳稅有小數（例如 412,345.60），稅單視窗會話輸入有錯。而家同主頁一樣照計，收入唔計仙位。
+- Fixed: an income, spouse income or provisional tax paid with cents (such as 412,345.60) was refused in the tax bill window. It now works as on the main page; cents of income are dropped.
+- 修正：已婚時唔再顯示「單親」一行。稅款不變。
+- Fixed: the single parent row no longer appears for married people. The tax is unchanged.
+- 改動：網頁小圖標、手機主屏幕圖標同分享預覽圖由三條柱改做銀包。
+- Changed: the browser tab icon, home-screen icons and link preview image now show a wallet instead of three bars.
+- 資料：2026 年 12 月 22 日再用稅務局網頁核對 2025/26 同 2026/27 嘅稅率、稅階、標準稅率、免稅額、扣除上限、2025/26 寬減同暫繳稅緩繳限期，全部冇變；`DATA_AS_OF` 同頁尾日期改為 2026-12-22。
+- Data: re-checked the 2025/26 and 2026/27 rates, bands, standard rate, allowances, deduction caps, the 2025/26 reduction and the provisional tax holdover deadlines against IRD pages on 22 December 2026; nothing changed. `DATA_AS_OF` and the footer date are now 2026-12-22.
 - 修正：喺手機同平板，稅單視窗揀「收到咗：對一對」或者答「有」時，唔再自動將游標放入金額框，所以唔會未撳框就彈出數字鍵盤；撳金額框先會出鍵盤。電腦上不變。
 - Fixed: on phones and tablets, choosing the check tab or answering Yes in the tax bill window no longer puts the cursor in an amount box, so the number keyboard only opens when you tap a box. Computers are unchanged.
 - 改動：稅單視窗重新排版成單欄，好似收據咁由上讀到落：所有內容同頂部「✕」、底部「完成」左右對齊，有冇捲動條都一樣；收入一行，金額靠右；「唔清楚／冇／有」獨立一行、三格等闊；結果改為文字行（第一期、第二期、合計），合計放大用稅款顏色，唔再用深藍色大塊；已選分頁及答案用淺灰底深色字。主頁不變。

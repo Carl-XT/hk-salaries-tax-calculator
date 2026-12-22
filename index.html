@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W+Ti5fk/DT1NM/F9CsblK8VksjEY/i5slfbjmX9K3nY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c0GOmWC3QT7PZyjwMtQc1lba3a2sg0L1NE6z4a2tmuw='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -24,7 +24,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1f4b'/%3E%3Crect x='7' y='17' width='4' height='8' rx='1' fill='%23ffffff'/%3E%3Crect x='14' y='12' width='4' height='13' rx='1' fill='%23f7a8c4'/%3E%3Crect x='21' y='7' width='4' height='18' rx='1' fill='%23e0115f'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23152352'/%3E%3Crect x='6.4' y='9.95' width='19.2' height='14.2' rx='2.5' fill='%23ffffff'/%3E%3Crect x='7.1' y='8.5' width='14.25' height='2.55' rx='1.25' fill='%23f0a6be'/%3E%3Crect x='17.4' y='14.2' width='9.3' height='5.75' rx='1.75' fill='%23f0a6be'/%3E%3Ccircle cx='20.95' cy='17.05' r='1.07' fill='%23d62e4e'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="薪俸稅計算">
 <style>
@@ -548,6 +548,11 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 <div class="bdLine"><strong id="bdIncL"></strong><span id="bdSalary"></span></div>
 <div id="bdInputs" hidden><label><span id="bdSelfL"></span><span class="money"><span>HK$</span><input autocomplete="off" id="bdIncome" inputmode="numeric"></span></label><label id="bdPartner"><span id="bdSpouseL"></span><span class="money"><span>HK$</span><input autocomplete="off" id="bdSpouse" inputmode="numeric"></span></label></div>
 <div class="bdSub"><p id="bdNote"></p><button id="bdEdit">修改收入</button></div>
+<div id="bdBirth" hidden>
+<hr>
+<p id="bdBirthQ"></p>
+<div id="bdBirthA" class="seg" role="group" aria-labelledby="bdBirthQ"></div>
+</div>
 <div id="bdEst">
 <hr>
 <p id="bdQ"></p>
@@ -600,7 +605,7 @@ body:has(#billDemo[open]){overflow:hidden}
 #billDemo .seg button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 11%,var(--bg));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent)}
 @media(hover:hover){#billDemo .seg button[aria-pressed=false]:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
 #bdTabs{margin:0 0 18px}
-#billDemo #bdQ{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--ink)}
+#billDemo :is(#bdQ,#bdBirthQ){margin:0 0 10px;font-size:15px;font-weight:600;color:var(--ink)}
 /* Amount boxes: label on its own line, box the full width, as on the notice tab. */
 #bdPaidRow:not([hidden]),#bdInputs label:not([hidden]){display:block;margin:14px 0 0;font-size:14px;color:var(--ink)}
 #bdInputs label:first-child{margin-top:10px}
@@ -720,7 +725,7 @@ body:has(#billDemo[open]){overflow:hidden}
       <span id="releaseVersion"><span data-t="authorLine">作者：Carl XU</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/blob/main/LICENSE" target="_blank" rel="noopener" data-t="licenseLine">MIT 開源</a> · v1.1.0</span>
     </div>
     <span id="shareStatus" role="status"></span>
-    <span id="asOfLine"><span id="asOf">稅率及免稅額資料更新至 2026 年 12 月 14 日</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator#測試與維護--testing--maintenance" target="_blank" rel="noopener" data-t="trustTest">已用稅務局例子核對</a> · <a id="trustIrd" href="https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm" target="_blank" rel="noopener" data-t="trustIrd">用稅務局計算器對數</a></span>
+    <span id="asOfLine"><span id="asOf">稅率及免稅額資料更新至 2026 年 12 月 22 日</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator#測試與維護--testing--maintenance" target="_blank" rel="noopener" data-t="trustTest">已用稅務局例子核對</a> · <a id="trustIrd" href="https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm" target="_blank" rel="noopener" data-t="trustIrd">用稅務局計算器對數</a></span>
     <span data-t="assessmentNote">實際稅款以稅務局評稅為準。</span>
     <p class="footPrivacy">
       <span data-t="ftD">私隱保障：你填寫嘅收入、家庭同稅務資料，只會喺自己嘅瀏覽器入面計算，唔會上傳或者由計算器保存。毋須登入，冇廣告或追蹤程式；重新整理或者關閉後再打開，會回到示例數字。PDF、CSV 同剪貼簿資料由你自行保管。線上託管服務仍可能處理 IP 位址等一般訪問資料。</span>
@@ -1312,7 +1317,7 @@ body:has(#billDemo[open]){overflow:hidden}
   const fIn = n => (+n || 0).toLocaleString('en-US', { maximumFractionDigits: 10 });
   // The date the tax rates and allowances were last checked against IRD. Update it whenever they are re-checked
   // (see UPDATING.md). A downloaded offline copy never updates itself, so the date is shown on the page and in exports.
-  const DATA_AS_OF = '2026-12-14';
+  const DATA_AS_OF = '2026-12-22';
   const asOfText = lg => {
     const [y, m, d] = DATA_AS_OF.split('-').map(Number);
     const en = d + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][m - 1] + ' ' + y;
@@ -2730,6 +2735,26 @@ body:has(#billDemo[open]){overflow:hidden}
   // Next tax bill: retain the prior-year-based estimate, and report an optional revised scenario separately.
   // A mid-year marriage, divorce or separation belongs to this year only: next year starts in the status at year end.
   const nextBase = s => s && Object.assign({}, s, { partMarriage: false, marChange: 'none', partialMpa: false, partialSpouseDd: false, rentActualContext: null, hliActualContext: null });
+  // Children counted as newborn in the provisional year were born in either of two tax years. One born in the provisional
+  // year itself was not yet born in the final year, so the next bill has to know how many there are.
+  const newbornsToDate = s => s.year === PROV && !s.forecastEditing && s.on_fk !== false ? Math.min(cn(s, 'a_new'), cn(s, 'a_kid')) : 0;
+  // How many were born in the provisional year; null until answered. The answer lapses when the newborn count changes.
+  function bornInProv(s) {
+    const of = newbornsToDate(s), a = s.newLate;
+    return !of ? 0 : a && a.of === of ? Math.max(0, Math.min(of, cn(a, 'n'))) : null;
+  }
+  // The final-year inputs behind the next bill, whichever year is on the page. A provisional-year forecast has its own
+  // figures, so the bill goes back to the final-year ones kept beside it.
+  function finalBase(s) {
+    if (s.forecastEditing && s.finalInputs) return {...s.finalInputs, year: FINAL, lang: s.lang, theme: s.theme};
+    if (s.year === FINAL) return s;
+    // A newborn of an earlier year is no longer one in the final year.
+    if (s.year !== PROV) return {...s, year: FINAL, a_new: 0};
+    const late = bornInProv(s) || 0, kids = cn(s, 'a_kid') - late;
+    if (!late) return {...s, year: FINAL};
+    return {...s, year: FINAL, a_kid: kids, a_new: Math.min(cn(s, 'a_new'), cn(s, 'a_kid')) - late, a_kidd: Math.min(cn(s, 'a_kidd'), kids),
+      ...(kids ? {} : {a_sp: false, d_kidlive: false})};
+  }
   function billCalc(r, st) {
     st = st || S;
     const unknown = st.c_paidK === 'u', paid = st.c_paidK === 'y' || st.c_paidK == null ? num(st, 'c_paid') : 0;
@@ -3370,7 +3395,7 @@ body:has(#billDemo[open]){overflow:hidden}
     $('eldHint').textContent = l.cap(Y[S.year].eld);
     $('newHint').textContent = l.newH(S.year);
     $('yrRange').textContent = l.yr(S.year);
-    $('a_sp').closest('.row').classList.toggle('hide', !cn(S, 'a_kid')||!!(S.marChange&&S.marChange!=='none'));
+    $('a_sp').closest('.row').classList.toggle('hide', S.mar!=='single'||!cn(S, 'a_kid')||!!(S.marChange&&S.marChange!=='none'));
     const cnt = ks => ks.filter(k => S['on_' + famOf(k)] !== false && (k!=='a_dis_s'||S.mar==='married') && (k!=='a_sp'||(S.mar==='single'&&cn(S,'a_kid')>0&&(!S.marChange||S.marChange==='none'))) && (CHKS.includes(k) ? S[k] : num(S, k) > 0)).length;
     [
       ['st2', cnt(SEC2)],
@@ -4198,13 +4223,13 @@ body:has(#billDemo[open]){overflow:hidden}
   if (/MicroMessenger|xhsdiscover|XiaoHongShu|WhatsApp|FBAN|FBAV|Instagram|Line\/|Weibo|DingTalk/i.test(navigator.userAgent)) {
     $('inAppHint').hidden = false;
   }
-{
 const BD = {
   yue: {tabEst: '未收到：估一估', tabChk: '收到咗：對一對', kickerChk: FINAL+' 年度評稅通知書', titleChk: '對照稅單', kicker: PROV_END+' 年 1 月及 4 月　·　估算預覽', title: '下一張稅單', close: '關閉', inc: FINAL+' 全年收入', edit: '修改收入', fold: '收起',
     self: '本人收入', spouse: '配偶收入', q: '之前有冇交過 '+FINAL+' 暫繳稅？', u: '唔清楚', n: '冇', y: '有',
     paidL: '已繳暫繳稅', detS: '睇計算明細', basis: '暫繳稅按上年度相同收入及扣除估算。實際金額及繳款日期以稅單為準。',
     reset: '重設', pdf: '下載 PDF', done: '完成', couple: '（夫婦合計）', sample: '示例金額。', note: '家庭及扣除資料沿用主頁，修改收入只影響今次估算。',
-    needPaid: '請填已繳暫繳稅金額。', badNum: '請輸入有效嘅整數金額。', checkDed: '請先核對上年度嘅扣除資料。',
+    needPaid: '請填已繳暫繳稅金額。', badNum: '請輸入有效嘅金額。', noteFc: '用返你填嘅 '+FINAL+' 資料計，唔係用 '+PROV+' 預計資料。修改收入只影響今次估算。',
+    bornQ: 'BB 係 '+(PROV_END-1)+' 年 4 月 1 日或之後出世？', bornN: '新生 BB 入面，有幾多個係 '+(PROV_END-1)+' 年 4 月 1 日或之後出世？', bornNo: '唔係', bornYes: '係', bornAsk: '揀咗 BB 幾時出世，先計到稅單。', bornSheet: '未揀新生 BB 喺邊個年度出世，所以未計稅單。請撳「估 '+PROV_END+' 年 1 月嗰張稅單」揀返。', checkDed: '請先核對上年度嘅扣除資料。',
     totU: '稅單合計（未扣已繳暫繳稅）', refund: '預計退稅', pay: '預計今次要交', hintU: '如已交過暫繳稅，揀「有」再填金額。',
     i1: '第一期 · '+PROV_END+' 年 1 月', i2: '第二期 · '+PROV_END+' 年 4 月', household: '夫婦合計，分期請參考各自稅單。',
     rFin: FINAL+' 最終稅款', rPaid: '減去已繳暫繳稅', rProv: PROV+' 暫繳稅', stale: '請先核對主頁輸入。',
@@ -4213,7 +4238,8 @@ const BD = {
     self: '本人收入', spouse: '配偶收入', q: '之前有没有交过 '+FINAL+' 暂缴税？', u: '不清楚', n: '没有', y: '有',
     paidL: '已缴暂缴税', detS: '查看计算明细', basis: '暂缴税按上年度相同收入及扣除估算。实际金额及缴款日期以税单为准。',
     reset: '重设', pdf: '下载 PDF', done: '完成', couple: '（夫妇合计）', sample: '示例金额。', note: '家庭及扣除资料沿用主页，修改收入只影响本次估算。',
-    needPaid: '请填写已缴暂缴税金额。', badNum: '请输入有效的整数金额。', checkDed: '请先核对上年度的扣除资料。',
+    needPaid: '请填写已缴暂缴税金额。', badNum: '请输入有效的金额。', noteFc: '按你填写的 '+FINAL+' 资料计算，不使用 '+PROV+' 预计资料。修改收入只影响本次估算。',
+    bornQ: '新生婴儿是 '+(PROV_END-1)+' 年 4 月 1 日或之后出生的吗？', bornN: '新生婴儿中，有几个是 '+(PROV_END-1)+' 年 4 月 1 日或之后出生的？', bornNo: '不是', bornYes: '是', bornAsk: '选择婴儿的出生时间后，才能计算税单。', bornSheet: '未选择新生婴儿在哪个年度出生，所以未计算税单。请点击“估算 '+PROV_END+' 年 1 月那张税单”选择。', checkDed: '请先核对上年度的扣除资料。',
     totU: '税单合计（未扣已缴暂缴税）', refund: '预计退税', pay: '预计本次要交', hintU: '如已交过暂缴税，选择“有”再填写金额。',
     i1: '第一期 · '+PROV_END+' 年 1 月', i2: '第二期 · '+PROV_END+' 年 4 月', household: '夫妇合计，分期请参考各自的税单。',
     rFin: FINAL+' 最终税款', rPaid: '减去已缴暂缴税', rProv: PROV+' 暂缴税', stale: '请先核对主页输入。',
@@ -4222,16 +4248,22 @@ const BD = {
     self: 'Your income', spouse: 'Spouse’s income', q: 'Have you paid provisional tax for '+FINAL+'?', u: 'Not sure', n: 'No', y: 'Yes',
     paidL: 'Provisional tax paid', detS: 'See the breakdown', basis: 'Provisional tax assumes the same income and deductions as last year. Your tax notice has the actual amounts and due dates.',
     reset: 'Reset', pdf: 'Download PDF', done: 'Done', couple: ' (couple combined)', sample: 'Sample amount. ', note: 'Family and deduction details come from the main page. Editing income here only changes this estimate.',
-    needPaid: 'Enter the provisional tax you paid.', badNum: 'Enter whole-number amounts.', checkDed: 'Check last year’s deduction details on the main page first.',
+    needPaid: 'Enter the provisional tax you paid.', badNum: 'Enter a valid amount.', noteFc: 'Uses the '+FINAL+' figures you entered, not your '+PROV+' forecast. Editing income here only changes this estimate.',
+    bornQ: 'Was the baby born on or after 1 April '+(PROV_END-1)+'?', bornN: 'How many of the newborns were born on or after 1 April '+(PROV_END-1)+'?', bornNo: 'No', bornYes: 'Yes', bornAsk: 'Answer the newborn question to see the bill.', bornSheet: 'The tax bill is left out because the year the newborn was born is not chosen yet. Press “Estimate the January '+PROV_END+' tax bill” to choose it.', checkDed: 'Check last year’s deduction details on the main page first.',
     totU: 'Bill total (before provisional tax paid)', refund: 'Estimated refund', pay: 'Estimated amount due', hintU: 'If you paid provisional tax, choose Yes and enter the amount.',
     i1: '1st instalment · Jan '+PROV_END, i2: '2nd instalment · Apr '+PROV_END, household: 'Couple combined. See each notice for the instalments.',
     rFin: 'Final tax, '+FINAL, rPaid: 'Less provisional tax paid', rProv: 'Provisional tax, '+PROV, stale: 'Check the inputs on the main page first.',
     pdfErr: 'Couldn’t export the PDF. Open the downloaded HTML in a browser and try again.'}
 };
-const dlg=$('billDemo'),fmt=n=>'HK$ '+Number(n).toLocaleString('en-US'), row=(t,v)=>'<div><span>'+t+'</span><strong>'+fmt(v)+'</strong></div>';
+{
+const dlg=$('billDemo'),fmt=n=>'HK$ '+f(n), row=(t,v)=>'<div><span>'+t+'</span><strong>'+fmt(v)+'</strong></div>';
 const line=(s,warn)=>'<p'+(warn?' class="warn"':'')+'>'+s+'</p>';
 const tx=()=>BD[S.lang]||BD.yue;
 let state,key,choice,edit,tab='est';
+// Amounts are read as on the main page: commas, spaces, HK$ and decimals are fine. '' is a blank and null is not an amount.
+const amount=id=>{const v=norm($(id).value).replace(/[,\s]/g,''),m=/^(?:hk\$|\$)?(\d{1,12}(?:\.\d*)?|\.\d+)$/i.exec(v);return v===''?'':m?m[1]:null};
+// Income counts in whole dollars, cents dropped, as the main page does.
+const income=id=>{const v=amount(id);return v&&String(Math.floor(+v))};
 function texts(){
  const t=tx();
  [['bdKicker','kicker'],['bdTitle','title'],['bdIncL','inc'],['bdSelfL','self'],['bdSpouseL','spouse'],['bdQ','q'],['bdPaidL','paidL'],['bdDetS','detS'],['bdBasis','basis'],['bdReset','reset'],['bdPdf','pdf'],['bdDone','done']].forEach(([id,k])=>{$(id).textContent=t[k]});
@@ -4251,16 +4283,24 @@ function update(){
  $('bdPaidRow').hidden=choice!=='y';
  for(const el of $('bdChoices').children)el.setAttribute('aria-pressed',String(el.dataset.paid===choice));
  for(const el of dlg.querySelectorAll('.money input'))el.closest('.money').classList.toggle('filled',el.value.trim()!=='');
- const amount=id=>$(id).value.trim().replace(/[,， ]/g,'');
- const a=amount('bdIncome'),b=married?amount('bdSpouse'):'0',p=choice==='y'?amount('bdPaid'):'0';
+ const a=income('bdIncome'),b=married?income('bdSpouse'):'0',p=choice==='y'?amount('bdPaid'):'0';
  $('bdSalary').textContent=fmt(+a+(+b))+(married?t.couple:'');
- $('bdNote').textContent=(!incomeEntered(state)&&a===DEF.inc_y?t.sample:'')+t.note;
+ $('bdNote').textContent=(!incomeEntered(state)&&a===DEF.inc_y?t.sample:'')+(S.forecastEditing?t.noteFc:t.note);
+ // Asked only when the newborns could have been born in either year. No answer is assumed.
+ const babies=newbornsToDate(S),late=bornInProv(S);
+ $('bdBirth').hidden=!babies;
+ if(babies){
+  setText($('bdBirthQ'),babies>1?t.bornN:t.bornQ);
+  setHTML($('bdBirthA'),Array.from({length:babies+1},(_,i)=>'<button type="button" data-late="'+i+'">'+(babies>1?i:i?t.bornYes:t.bornNo)+'</button>').join(''));
+  for(const el of $('bdBirthA').children)el.setAttribute('aria-pressed',String(late!==null&&+el.dataset.late===late))
+ }
  if(tab==='chk'){
-  if(![a,b].every(x=>/^\d{1,12}$/.test(x))){noticeRender(null);$('nbOut').textContent=t.badNum;return}
+  if(!a||!b||late===null){noticeRender(null);setHTML($('nbOut'),'<p>'+(late===null?t.bornAsk:t.badNum)+'</p>');return}
   noticeRender({...state,year:FINAL,inc_y:a,inc_y_s:b});return
  }
  $('bdPdf').disabled=true;const box=$('bdTotal');$('bdDetails').hidden=true;
- if(![a,b,p].every(x=>/^\d{1,12}$/.test(x))){box.innerHTML=line(!p?t.needPaid:t.badNum,1);return}
+ if(late===null){box.innerHTML=line(t.bornAsk);return}
+ if(!a||!b||!p){box.innerHTML=line(p===''?t.needPaid:t.badNum,1);return}
  const st={...state,year:FINAL,inc_y:a,inc_y_s:b,c_paidK:choice,c_paid:p};
  const r=compute(FINAL,st),v=billCalc(r,st);
  if(v.invalid||r.home?.rent?.needsConfirmation||r.home?.hli?.needsConfirmation){box.innerHTML=line(t.checkDed,1);return}
@@ -4270,8 +4310,8 @@ function update(){
  $('bdPdf').disabled=false;$('bdDetails').hidden=false;$('bdRows').innerHTML=row(t.rFin,r.tax)+(v.unknown||!+p?'':row(t.rPaid,-Number(p)))+row(t.rProv,v.prov)
 }
 function resetSheet(){
- state=clone(S);key=JSON.stringify(S);edit=false;choice='u';
- $('bdIncome').value=state.inc_y||'0';$('bdSpouse').value=state.inc_y_s||'0';$('bdPaid').value='';$('nbFin').value='';$('nbProv').value='';
+ state=finalBase(clone(S));key=JSON.stringify(S);edit=false;choice='u';
+ $('bdIncome').value=String(Math.floor(num(state,'inc_y')));$('bdSpouse').value=String(Math.floor(num(state,'inc_y_s')));$('bdPaid').value='';$('nbFin').value='';$('nbProv').value='';
  $('bdDetails').open=false;update()
 }
 $('rCash').addEventListener('click',e=>{
@@ -4289,10 +4329,12 @@ $('rCash').addEventListener('click',e=>{
 const autoFocus=id=>{if(!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches)$(id).focus()};
 $('bdTabs').onclick=e=>{const v=e.target.dataset?.tab;if(v&&v!==tab){tab=v;update();dlg.querySelector('.bdBody').scrollTop=0;if(tab==='chk')autoFocus('nbFin')}};
 $('bdChoices').onclick=e=>{if(e.target.dataset.paid){choice=e.target.dataset.paid;update();if(choice==='y')autoFocus('bdPaid')}};
+// The answer is kept with the page's inputs, so the main page's exports use it too.
+$('bdBirthA').onclick=e=>{const v=e.target.dataset?.late;if(v==null)return;S.newLate={n:+v,of:newbornsToDate(S)};state=finalBase(clone(S));key=JSON.stringify(S);update()};
 $('bdPdf').onclick=()=>{
  update();if($('bdPdf').disabled)return;
- const t=tx(),amount=id=>$(id).value.trim().replace(/[,， ]/g,'');
- const st={...state,year:FINAL,inc_y:amount('bdIncome'),inc_y_s:state.mar==='married'?amount('bdSpouse'):'0',c_paidK:choice,c_paid:choice==='y'?amount('bdPaid'):'0'};
+ const t=tx();
+ const st={...state,year:FINAL,inc_y:income('bdIncome'),inc_y_s:state.mar==='married'?income('bdSpouse'):'0',c_paidK:choice,c_paid:choice==='y'?amount('bdPaid'):'0'};
  // The same PDF as the result panel's, for the final year, with the dialog's income and tax paid.
  const saved=S;
  try{S=st;const r=compute(FINAL,st);r._bill=billCalc(r,st);const Sh=sheet(r);
@@ -4300,7 +4342,7 @@ $('bdPdf').onclick=()=>{
  catch(err){console.error(err);msg(t.pdfErr)}
  finally{S=saved}
 };
-$('bdReset').onclick=resetSheet;$('bdEdit').onclick=()=>{edit=!edit;update();if(edit)$('bdIncome').select()};
+$('bdReset').onclick=()=>{delete S.newLate;resetSheet()};$('bdEdit').onclick=()=>{edit=!edit;update();if(edit)$('bdIncome').select()};
 dlg.addEventListener('input',update);
 const shut=()=>{if(dlg.close)dlg.close();else dlg.removeAttribute('open')};
 $('bdClose').onclick=$('bdDone').onclick=shut;
@@ -4695,8 +4737,9 @@ dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clie
       const q=B.forecast,t=ft();
       if(q&&!q.invalid) bill.push(row('sec',t.heading),row('ln',t.forecastTax,f(q.prov)),row('tot',q.household || q.unknown ? balanceLabel(q,l) : q.tot<0?t.refund:t.scenario,f(q.tot<0?q.refund:q.tot)));
     } else if (S.year === PROV) {
-      const st = {...S, year: FINAL}, rF = compute(FINAL, st), B = billCalc(rF, st);
-      if (!B.invalid && !rF.home?.rent?.needsConfirmation && !rF.home?.hli?.needsConfirmation) bill = billRows(B, false);
+      const st = finalBase(S), rF = compute(FINAL, st), B = billCalc(rF, st);
+      if (bornInProv(S) === null) bill = [row('h2', l.cashT), row('note', (BD[S.lang] || BD.yue).bornSheet)];
+      else if (!B.invalid && !rF.home?.rent?.needsConfirmation && !rF.home?.hli?.needsConfirmation) bill = billRows(B, false);
     }
     const mt = { yue: ['單身', '已婚'], hans: ['单身', '已婚'], en: ['Single', 'Married'] }[S.lang] || ['單身', '已婚'],
       d = new Date(),
