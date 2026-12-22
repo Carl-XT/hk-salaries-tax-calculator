@@ -61,9 +61,9 @@ UI_BROWSER=webkit python3 tests/ui_scan.py
 | `regression-tests.js` | 官方及 HKICPA 數值基準、歷史年度、特殊申索、狀態及 DOM 回歸。 |
 | `edge_cases.py` | 500 個人工構造專項案例，兩年度共 1,000 組計算；經 `edge-cases.js` 執行，不需瀏覽器。 |
 | `edge_cases_extended.py`、`edge-cases.json` | 574 個不同情境、1,382 個凍結年度結果（包括舊年度、多份租約及年內結婚）；另以獨立引擎及公式核對。 |
-| `edge-cases.js` | 凍結基準及獨立引擎共用的 Node 執行器；支援 `--states states.json [index.html]`；頁面指令碼出錯即以非零退出碼結束。 |
+| `edge-cases.js` | 凍結基準及獨立引擎共用的 Node 執行器；最低稅款（`least`）逐元比較，並核對顯示的稅款等於最低稅款，或只在夫婦分開評稅時多 HK$1；支援 `--states states.json [index.html]`；頁面指令碼出錯即以非零退出碼結束。 |
 | `engine3.py` | 獨立 NumPy 計算及合法分配枚舉；1,000 個隨機案例，另將其中每 4 個以表格的全年總額方式再輸入一次（共 1,250 個），按兩年度比較。 |
-| `mutation_check.py` | 臨時副本植入 54 個錯誤（稅率、上限、免稅額及分開／合併評稅等邏輯），確認測試確實能偵測數值差異。崩潰或不完整結果不是成功。 |
+| `mutation_check.py` | 臨時副本植入 55 個錯誤（稅率、上限、免稅額及分開／合併評稅等邏輯），確認測試確實能偵測數值差異。崩潰或不完整結果不是成功。 |
 | `privacy_static.py` | 不需依賴：HTML 及 `_headers` 的 CSP 逐項維持嚴格設定且兩者一致；沒有自動載入的外部資源；指令碼不用網絡、Cookie、IndexedDB 或 Storage 寫入介面。日後真的要放寬（例如加統計腳本），須先檢視再改 `POLICY` 並同步更新私隱聲明。 |
 | `ui_scan.py` | 三語、響應式、深淺色、停用欄位、暫繳稅、PDF/CSV/列印及私隱（以線上相同標頭載入；匯出及複製期間只容許同源請求、網址不含填寫數字、無 CSP 違規、不留 Cookie／IndexedDB／快取）。 |
 | `style_diff.py` | 兩版 HTML 逐個元素（連 `::before`／`::after`）比較 computed style，覆蓋 6 個闊度、深淺色及兩種語言；需 Playwright。屬性按名稱排序後才比較，有差異會再讀三次，逐項屬性相同的不計。純 CSS 整理應顯示零差異。CI 於 pull request 與 main 比較，只作參考。 |
@@ -86,7 +86,7 @@ UI_BROWSER=webkit python3 tests/ui_scan.py
 - 居所貸款利息：實際業權比例、扣除上限及配偶提名。[IRD](https://www.ird.gov.hk/eng/tax/ind_hli_scen.htm)
 - 傷殘受養人：免稅額跟隨實際受養人；須核對同住類別、院舍重疊及配偶資格。
 - 合併評稅：標準稅率上限按第 13(2)(b) 條合計淨入息基礎計算；日後以官方高收入例子再驗證。
-- 家庭搜尋：合併等價狀態、比較稅率轉折點及附近整元分配；保留資源上限及未必全局最優的提示，不靜默宣稱最佳結果。
+- 家庭搜尋：合併等價狀態、比較稅率轉折點及附近整元分配；逐元的最低稅款保留在結果的 `least`，畫面採用整齊的分法（一人全數申索，或以整千、整百分配），最多多 HK$1，最低稅款為零時不可多收；保留資源上限及未必全局最優的提示，不靜默宣稱最佳結果。
 - 暫繳稅：正式估算與獨立下一年度試算分開，預測不代表已獲批准緩繳；保留年度輸入隔離及匯出標示。[IRD](https://www.ird.gov.hk/chi/faq/hpt.htm)
 
 ### 2027 年政策準備

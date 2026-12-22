@@ -45,6 +45,7 @@ MUTANTS = [
     ('2026/27 elderly cap 110,000 → 100,000', 'eld: 110000,', 'eld: 100000,'),
     ('Standard rate never used (progressive only)', 'gross = Math.floor(Math.min(prog, std) + 1e-6),', 'gross = Math.floor(prog + 1e-6),'),
     ('Joint assessment never chosen', 'if (pj.net < sep) {', 'if (false) {'),
+    ('Couple: the tidy split passes for the least tax', 'least: Math.min(best.cost, pj.net)', 'least: Math.min(sep, pj.net)'),
     # Earlier years
     ('Earlier years: basic allowance 132,000 → 131,000', '({basic:132000,', '({basic:131000,'),
     ('Earlier years: married allowance 264,000 → 263,000', ',married:264000,', ',married:263000,'),
