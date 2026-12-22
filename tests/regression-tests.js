@@ -1186,10 +1186,39 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
  const png=f=>{const b=read(f.replace(/^\//,''));return b.slice(1,4).toString()==='PNG'&&[0,2,3].includes(b[25])&&!b.includes(Buffer.from('tRNS'))?[b.readUInt32BE(16),b.readUInt32BE(20)].join('x'):'bad'};
  check('Manifest: linked on the site only, short name, opaque 192 and 512 PNG icons, no service worker','HTML',
   {link:html.includes("if(location.hostname===ONLINE_HOST){const m=document.createElement('link');m.rel='manifest';m.href='/manifest.webmanifest';"),
-   offline:doc.querySelectorAll('link[rel="manifest"]').length,static:/<link rel="manifest"/.test(head),name:man.name,short:man.short_name,start:man.start_url,display:man.display,
+   offline:doc.querySelectorAll('link[rel="manifest"]').length,static:/<link rel="manifest"/.test(head),name:man.name,short:man.short_name,start:man.start_url,display:man.display,over:(man.display_override||[]).join(),
    icons:(man.icons||[]).map(i=>i.src+' '+i.sizes+' '+png(i.src)+' '+i.purpose).join('; '),sw:/serviceWorker/.test(html)},
-  {link:true,offline:0,static:false,name:'薪俸稅計算',short:'薪俸稅計算',start:'/',display:'browser',
+  {link:true,offline:0,static:false,name:'薪俸稅計算',short:'薪俸稅計算',start:'/',display:'browser',over:'minimal-ui',
    icons:'/icon-192.png 192x192 192x192 any; /icon-512.png 512x512 512x512 any; /icon-512.png 512x512 512x512 maskable',sw:false});}
+// "Add to desktop": opens the browser's own prompt where there is one, and otherwise shows that browser's steps.
+{
+  const UA={
+    ios:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+    mac:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+    app:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.60',
+    android:'Mozilla/5.0 (Android 16; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0',
+    chromium:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+    other:'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0'};
+  const open=(ua,o={})=>{const p=new JSDOM(html,{url:o.url||'https://calculator.test/?lang='+(o.lang||'yue'),runScripts:'dangerously',pretendToBeVisual:true,beforeParse:w=>{
+      Object.defineProperty(w.navigator,'userAgent',{value:ua});Object.defineProperty(w.navigator,'maxTouchPoints',{value:o.touch||0});
+      if(o.standalone)Object.defineProperty(w.navigator,'standalone',{value:true});
+      if(o.mode)w.matchMedia=q=>({matches:q.includes('display-mode: '+o.mode),addEventListener(){},addListener(){}});}});
+    const d=p.window.document;return{p,b:d.getElementById('addToDesktop'),s:d.getElementById('shareStatus'),w:p.window};};
+  const want={ios:/加至主畫面/,mac:/加至 Dock/,app:/App 入面加唔到/,android:/加到主畫面/,chromium:/「安裝」/,other:/呢個瀏覽器加唔到/};
+  for(const k in UA){
+    const {p,b,s}=open(UA[k]),quiet=s.textContent==='';b.click();const shown=want[k].test(s.textContent);b.click();
+    check('Add to desktop, '+k+': steps on a press, gone on the next','Page startup',{label:b.textContent,visible:!b.hidden,quiet,shown,after:s.textContent},{label:'加到桌面',visible:true,quiet:true,shown:true,after:''});p.window.close();
+  }
+  {const {p,b,s}=open(UA.mac,{touch:5});b.click();check('Add to desktop: an iPad that reports itself as a Mac gets the iPad steps','Page startup',{ok:want.ios.test(s.textContent)},{ok:true});p.window.close();}
+  for(const [lang,label,re] of [['hans','添加到桌面',/添加到主屏幕/],['en','Add to home screen',/Add to Home Screen/]]){const {p,b,s}=open(UA.ios,{lang});b.click();
+    check('Add to desktop: '+lang,'Page startup',{label:b.textContent,steps:re.test(s.textContent)},{label,steps:true});p.window.close();}
+  {const {p,b,s,w:pw}=open(UA.chromium);let n=0;const e=new pw.Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{n++;return Promise.resolve({outcome:'dismissed'})};
+    pw.dispatchEvent(e);b.click();const first=n,text=s.textContent;b.click();
+    check('Add to desktop: the browser prompt opens once, then the steps','Page startup',{first,text,total:n,steps:want.chromium.test(s.textContent)},{first:1,text:'',total:1,steps:true});
+    pw.dispatchEvent(new pw.Event('appinstalled'));check('Add to desktop: hidden once added','Page startup',{hidden:b.hidden,text:s.textContent},{hidden:true,text:''});p.window.close();}
+  for(const [name,o] of [['from an iPhone icon',{standalone:true}],['from a desktop icon',{mode:'minimal-ui'}],['from a saved file',{url:'file:///HK-Salaries-Tax-Calculator.html'}]]){const {p,b}=open(UA.chromium,o);
+    check('Add to desktop: not shown when opened '+name,'Page startup',{hidden:b.hidden},{hidden:true});p.window.close();}
+}
 // Safari cancels a click when the text node under the pointer is replaced between press and release; leaving a
 // field re-renders in that gap. A re-render with nothing changed must keep the same nodes (button labels, step
 // headers, bottom bar, advice and comparison panels).

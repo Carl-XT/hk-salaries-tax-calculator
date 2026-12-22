@@ -4,6 +4,7 @@
   "lang": "zh-HK",
   "start_url": "/",
   "scope": "/",
+  "display_override": ["minimal-ui"],
   "display": "browser",
   "background_color": "#102a62",
   "theme_color": "#102a62",
