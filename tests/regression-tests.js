@@ -1767,6 +1767,45 @@ check('CSP: images from this site and data: only (downloads use links, not image
   check('No warning shows the old unnamed text','UI',{old:seen.some(s=>/有項目要核對|有项目要核对|needs checking/.test(s.label))},{old:false});
   $('reset').click();
 }
+// ---------- Caps in the text come from the tax rules
+{
+  const money=n=>Number(n).toLocaleString('en-US');
+  // Everything a reader can see or be shown: the page and its texts, without styles, comments and the rules themselves.
+  const text=html.replace(/<style>[\s\S]*?<\/style>/g,'').replace(/1\. TAX RULES[\s\S]*?2\. TEXT IN THREE LANGUAGES/,'')
+    .replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|\s)\/\/ .*$/gm,'');
+  const caps=[...new Set([...Object.keys(C).filter(k=>k!=='donPct').map(k=>C[k]),C.home+C.homeKid,C.vhis*2,7100,1500].map(money))];
+  const typed=t=>[...caps.filter(n=>new RegExp('(?<![\\d,])'+n+'(?![\\d,])').test(t)),...(t.includes(C.donPct*100+'%')?['donPct']:[])].join(' ')||'none';
+  check('No cap from the tax rules is typed in a sentence','Source',{typed:typed(text)},{typed:'none'});
+  check('The check above finds a typed cap, whatever is around it','Source',{plain:typed("h_edu: '上限 100,000',"),inHtml:typed('<small>Cap HK$8,000 per person</small>'),percent:typed('上限係入息嘅 35%'),other:typed('10,000 or 1,100,000')},{plain:'100,000',inHtml:'8,000',percent:'donPct',other:'none'});
+  const lang=l=>doc.querySelector('#langSeg [data-v="'+l+'"]').click(),year=y=>{$('yearSelect').value=y;fire($('yearSelect'),'change')};
+  const words=()=>{const c=doc.body.cloneNode(true);c.querySelectorAll('script,style').forEach(e=>e.remove());return c.textContent;};
+  const at=k=>doc.querySelector('[data-t="'+k+'"]').textContent.match(/\d[\d,]*\d%?|\d%?/g)?.at(-1),tip=(k,n)=>doc.querySelector('[data-h="'+k+'"]').textContent.includes(n);
+  $('reset').click();
+  for(const l of ['yue','hans','en']) for(const y of Object.keys(Y)) {
+    lang(l);year(y);
+    check('Every placeholder is filled: '+l+' '+y,'UI',{left:(words().match(/\{\w+\}/g)||['none']).join(' ')},{left:'none'});
+  }
+  for(const l of ['yue','hans','en']) {
+    lang(l);year('2025/26');
+    check('Caps shown beside the boxes: '+l,'IRD rates table',{dis:at('h_ddsub'),vhis:at('h_vhper'),tvc:at('h_tvc'),don:at('h_don'),edu:at('h_edu'),ars:at('h_ars'),kid:at('h_kidlive')},{dis:'75,000',vhis:'8,000',tvc:'60,000',don:'35%',edu:'100,000',ars:'100,000',kid:'20,000'});
+    check('Caps shown in the explanations: '+l,'IRD rates table',{mpf:tip('t_mpf','1,500')&&tip('t_mpf','18,000')&&tip('t_mpf','7,100'),sib:tip('t_sib','37,500'),dis:tip('t_dis','75,000'),vhis:tip('t_vhis','8,000'),hli:tip('t_hli','20,000'),rent:tip('t_rent','100,000')&&tip('t_rent','20,000'),tvc:tip('t_tvc','60,000'),don:tip('t_don','35%'),ars:tip('t_ars','100,000')},{mpf:true,sib:true,dis:true,vhis:true,hli:true,rent:true,tvc:true,don:true,ars:true});
+    // A cap that changes from one year shows its own figure in that year and the old one before it.
+    Y['2026/27'].cap.tvc=70000;
+    year('2026/27');const next={beside:at('h_tvc'),tip:tip('t_tvc','70,000'),old:tip('t_tvc','60,000')};
+    year('2025/26');const now={beside:at('h_tvc'),tip:tip('t_tvc','60,000'),old:tip('t_tvc','70,000')};
+    delete Y['2026/27'].cap.tvc;
+    check('A cap changed for one year reaches that year\'s text only: '+l,'UPDATING.md',{next:JSON.stringify(next),now:JSON.stringify(now)},{next:'{"beside":"70,000","tip":true,"old":false}',now:'{"beside":"60,000","tip":true,"old":false}'});
+  }
+  // The advice speaks about next year, so it shows next year's caps.
+  // TVC is used up here, so rent and VHIS are the two pieces of advice.
+  $('reset').click();year('2025/26');$('inc_y').value='600000';fire($('inc_y'),'input');
+  doc.querySelector('.tg[data-on="tvc"]').click();$('d_tvc').value='60000';fire($('d_tvc'),'input');
+  Y['2026/27'].cap.vhis=9000;Y['2026/27'].cap.home=110000;
+  for(const l of ['yue','hans','en']) { lang(l);const t=doc.querySelector('.adv').textContent;
+    check('Advice quotes next year\'s caps: '+l,'UPDATING.md',{vhis:t.includes('9,000'),rent:t.includes('110,000')&&t.includes('130,000'),filled:!/\{\w+\}/.test(t)},{vhis:true,rent:true,filled:true}); }
+  delete Y['2026/27'].cap.vhis;delete Y['2026/27'].cap.home;
+  $('reset').click();
+}
 check('Warnings come from one list (the result is held back in one place only)','Source',{places:(html.match(/classList\.toggle\('stale'/g)||[]).length},{places:1});
 check('Links in the dark result panel are styled for it','CSS',{rule:/\.panel a\{color:#fff/.test(html)},{rule:true});
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});

@@ -6,6 +6,10 @@
 - Tidied: the report behind PDF, CSV, print and copy takes its data as an argument, so the tax bill window no longer swaps the page's inputs out while it makes its PDF. Unused text, a branch for input boxes that no longer exist, and CSS that later rules always overrode are gone. The page, its figures and its exports are unchanged.
 - 整理：頁面所有金額框嘅輸入、檢查同離開處理，由六段各自嘅程式改做一段；每個框只寫明數字存喺邊、可唔可以打算式同上限。輸入行為不變。
 - Tidied: typing, checking and leaving an amount box is now one piece of code instead of six; each box only states where its figure is kept, whether it takes a sum, and its limit. The boxes behave as before.
+- 整理：說明文字入面嘅扣除上限同免稅額（三種語言）改為由稅務規則填入，按所選年度顯示；將來改上限只需要改一處。而家顯示嘅數字不變。
+- Tidied: caps and allowances quoted in the explanations, in all three languages, now come from the tax rules for the year on screen, so a changed cap is edited in one place. The figures shown today are the same.
+- 測試：回歸測試會拒絕直接寫喺文字入面嘅上限，並核對某一年改咗上限時，只有嗰年嘅文字跟住變。
+- Tests: the regression checks reject a cap typed in a sentence, and confirm that a cap changed for one year changes that year's text only.
 - 測試：新增 `tests/page_diff.py`，喺兩版頁面跑同一批步驟，比較資料、文字、錯誤提示、PDF、CSV、列印同複製內容。CI 喺 pull request 會同 main 比較；呢步只作參考。
 - Tests: new `tests/page_diff.py` runs the same steps on two copies of the page and compares inputs, text, errors, PDF, CSV, print and copied text. On pull requests CI compares against main; the step is informational.
 
