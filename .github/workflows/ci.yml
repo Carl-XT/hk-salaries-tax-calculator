@@ -82,6 +82,12 @@ jobs:
           git fetch --no-tags --depth=1 origin "$BASE_REF"
           git show FETCH_HEAD:index.html > "$RUNNER_TEMP/base.html"
           python tests/style_diff.py "$RUNNER_TEMP/base.html" index.html
+      - name: Behaviour and exports compared with main (pull requests)
+        # Same steps on both pages: inputs, text, errors, PDF, CSV, print and copied text. A tidy-up should show no difference.
+        # Informational: a difference marks this step but does not fail the job.
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: python tests/page_diff.py "$RUNNER_TEMP/base.html" index.html
 
   webkit:
     # Safari's engine. Not the same as Safari on an iPhone, but catches layout and script differences from Chromium.

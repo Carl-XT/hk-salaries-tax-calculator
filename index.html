@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p2rQbm6xlwS2boOPmS0mtNUzLL38aFpxFTecSB1Bg6g='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w1D7eNDf0WaAOGDpEy8ysRzMpH5rEq5kTqEF4wwZsBc='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -76,7 +76,7 @@ html:not(.ready) body{visibility:hidden;animation:reveal 0s 3s forwards!importan
 #yearSelect{flex:none;}
 @media(max-width:360px){.ctl{gap:6px}#langSeg button{width:34px;min-width:34px}}
 .seg{display:inline-flex;border:1px solid var(--line);padding:3px;background:var(--bg)}
-.seg button{font-size:14px;font-weight:500;border:0;background:none;color:var(--ink);cursor:pointer;}
+.seg button{border:0;background:none;color:var(--ink);cursor:pointer;}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
 .themeBtn{font-size:16px!important;padding:0 10px!important}
 .top .seg{background:#ffffff14;border-color:#ffffff33}.top .seg button{color:#dfe5f3}.top .seg button[aria-pressed=true]{background:#fff;color:#0b1f4b}
@@ -185,10 +185,8 @@ body.stale #rBig{opacity:.35}
 .note.bothOnly{font-size:12.5px;margin:0 0 6px;color:var(--mag)}
 .money.bad{border-color:#e0115f;background:color-mix(in srgb,#e0115f 8%,var(--panel))}
 
-.chip{font-size:12px;font-weight:500;margin-top:5px;cursor:pointer}
+.chip{cursor:pointer}
 .row.jobH{grid-template-columns:minmax(0,1fr);padding-top:14px;font-size:14px}.row.jobH b{font-weight:700}
-.chip.addJob{margin-top:0}
-.chip:disabled{border-color:transparent;}
 .step{display:flex;align-items:center;justify-content:flex-end;}
 .step button{border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .step output{width:2em;text-align:center;font:600 16px sans-serif}
@@ -216,7 +214,6 @@ body.stale #rBig{opacity:.35}
 body.mar .row.two{grid-template-columns:minmax(0,1fr) minmax(100px,150px) minmax(100px,150px)}
 body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .colh>.c2{display:block}
 .colh{padding:4px 0 0;font-size:12px;font-weight:500;color:var(--mute)}.colh>span{text-align:center}
-.cell .chip{margin-inline:auto}
 .row.grp{padding-bottom:2px}
 .row.t1{padding-left:14px;border-top:1px dashed var(--line2)}
 .row.t2{position:relative;padding:2px 0 10px 40px;border-top:0}
@@ -420,7 +417,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .panel{background:var(--ox2);color:#fff;border-radius:14px;padding:clamp(18px,2.2vw,26px)}
 .panel .lab{color:#b8c3de;font-size:13.5px}
 .smp{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:#ffffff26;color:#fff;font-size:11.5px;font-weight:600;white-space:nowrap}
-.big{font-family:sans-serif;font-weight:700;font-size:clamp(36px,4.6vw,50px);line-height:1;letter-spacing:-.02em;margin:8px 0 6px;font-variant-numeric:tabular-nums;}
+.big{font-family:sans-serif;font-weight:700;line-height:1;letter-spacing:-.02em;margin:8px 0 6px;font-variant-numeric:tabular-nums;}
 .big b{color:#ff4d8a;font-weight:700}
 .sub{color:#b8c3de;font-size:12.5px;min-height:1.5em}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 16px;padding:12px 0;border-block:1px solid #ffffff1f}
@@ -440,7 +437,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .sched tr.win td{color:#fff;font-weight:600}.sched td .use{font-size:11px;font-weight:600;color:#ff7aa8;margin-left:8px}
 .sched tr.lose td{color:#9fb0d6}
 .cmp .sched td{padding-left:0}
-.nb .nbHint{font-size:12px;color:#9fb0d6;margin:0 0 8px;line-height:1.5}.nbIn{display:grid;gap:4px;margin-bottom:10px}.nbIn label{font-size:12.5px;color:#c9d2e8;margin-top:4px}#nbOut{font-size:12.5px;line-height:1.55;color:#c9d2e8}#nbOut p{margin:0 0 8px}#nbOut .nbHead{font-size:14px;font-weight:600;color:#fff}#nbOut ul{margin:0 0 8px;padding-left:1.1em}#nbOut li{margin:0 0 6px}#nbOut li b{color:#fff;font-weight:600}#nbOut .nbDim{color:#9fb0d6}.nbT{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:12px;font-variant-numeric:tabular-nums}.nbT caption{text-align:left;color:#c9d2e8;padding-bottom:4px}.nbT th{color:#9fb0d6;font-weight:500;text-align:right;padding:3px 4px;border-bottom:1px solid #ffffff26}.nbT td{text-align:right;padding:3px 4px;border-bottom:1px solid #ffffff12}.nbT th:first-child,.nbT td:first-child{text-align:left}
+.nb .nbHint{font-size:12px;color:#9fb0d6;margin:0 0 8px;line-height:1.5}#nbOut{font-size:12.5px;line-height:1.55;color:#c9d2e8}#nbOut p{margin:0 0 8px}#nbOut .nbHead{font-size:14px;font-weight:600;color:#fff}#nbOut ul{margin:0 0 8px;padding-left:1.1em}#nbOut li{margin:0 0 6px}#nbOut li b{color:#fff;font-weight:600}#nbOut .nbDim{color:#9fb0d6}.nbT{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:12px;font-variant-numeric:tabular-nums}.nbT caption{text-align:left;color:#c9d2e8;padding-bottom:4px}.nbT th{color:#9fb0d6;font-weight:500;text-align:right;padding:3px 4px;border-bottom:1px solid #ffffff26}.nbT td{text-align:right;padding:3px 4px;border-bottom:1px solid #ffffff12}.nbT th:first-child,.nbT td:first-child{text-align:left}
 .det{margin-top:14px;border-top:1px solid #ffffff26;padding-top:6px}
 .det summary{color:#fff;font-size:13.5px;font-weight:500;min-height:40px}
 .det summary::after{content:"";width:9px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg) translateY(-3px)}
@@ -490,7 +487,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .cash{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff26}
 .cash h3{font-size:14.5px;font-weight:600;margin-bottom:4px}
 .btns{display:flex;flex-wrap:wrap;margin-top:14px}
-.btn{font-size:13.5px;font-weight:500;border:1px solid #ffffff40;background:none;color:#fff;cursor:pointer}
+.btn{border:1px solid #ffffff40;background:none;color:#fff;cursor:pointer}
 .btn:hover{background:#ffffff14}
 .btn:disabled{opacity:.6;cursor:progress}
 .mbar .mR,.mbar .mInfo{display:flex;align-items:center;gap:8px}
@@ -503,7 +500,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
 .mbar .num{font-weight:700}
 .mbar{border:0;font:inherit;text-align:left;cursor:pointer;transition:transform .2s,opacity .2s}.mbar.away{transform:translateY(160%);opacity:0;pointer-events:none;visibility:hidden}
 .mbar{display:flex;position:fixed;right:var(--pillR,24px);bottom:20px;z-index:5;align-items:center;gap:14px;background:var(--ox2);color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.vhx{font-size:12px;cursor:pointer;}
+.vhx{cursor:pointer;}
 #printArea{display:none}
 @media print{@page{size:A4;margin:14mm}body>*:not(#printArea){display:none!important}#printArea{display:block;color:#0e1530;font:10pt/1.4 "Noto Sans TC","Noto Sans SC",sans-serif}
 #printArea h1{font-size:18pt;margin:0}#printArea .pm{color:#6b7489;font-size:9pt;margin-top:3px}
@@ -860,7 +857,6 @@ body:has(#billDemo[open]){overflow:hidden}
       sub: '填几个数字，马上知道要交多少税，以及怎样可以少交一点税。',
       s1: '你的收入',
       s1h: "示例金额，可直接修改。",
-      job1: '第 1 份工',
       l_y: "全年收入（未扣强积金）",
       h_y: "包括工资、奖金、双薪、加班费、佣金及津贴。",
       otherTitle: '其他应评税收入（选填）',
@@ -869,7 +865,6 @@ body:has(#billDemo[open]){overflow:hidden}
       otherLabel: '股份期权收益、董事袍金等',
       otherHint: '全年总额，没有就不用填',
       t_other: '<ul><li>填写已确认须缴薪俸税、但不计入住所租值和 MPF 收入基数的全年总额，例如已实现的股份期权收益、独立非执行董事袍金（不属于提供住所的雇主或其关联公司收入）。</li><li>一般佣金、津贴、受雇董事薪酬及应计入租值的股份奖励等，请计入全年总收入；必要时手动修正 MPF 和住所一项的收入。不要重复填写。</li><li>本工具不计算期权收益、不判断豁免或分摊海外收入。</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">税务局说明 ↗</a>',
-      t_b: '<ul><li>需要报税的入息包括工资、花红、佣金、各种津贴、假期旅费，以及雇主代你支付的开支。</li><li>公司提供住所的话，要另加"租值"（一般为该份工作入息扣除开支后的 10%），请在下面「公司提供住所／报销租金」一项填写。</li><li>法定范围内的遣散费、长期服务金，以及雇主的强积金供款，一般不用课税。</li></ul>',
       l_mpf: '强积金强制性供款',
       t_mpf:
         '<ul><li>按每月工资 5% 计算，每月最多 1,500，全年最多 18,000；月入低于 7,100 不用供款。</li><li>发花红的月份按工资加花红计，同样每月最多 1,500。</li><li>自愿性供款（VC）不能扣税，要供入 TVC 账户才可以。雇主供款与你的税无关。</li><li>新入职首 30 日（及其后不完整的工资期）不用供款；自动计算按每个月都有供款估算，与工资单不同就直接修改。</li></ul>' +
@@ -955,8 +950,6 @@ body:has(#billDemo[open]){overflow:hidden}
       ih_ars: '付给持牌机构的费用',
       i_exp: '工作要我自掏腰包的开支',
       ih_exp: '例如公司要求的专业团体年费；交通、吃饭不算',
-      h_eld: '',
-      l_tvc: 'TVC 可扣税自愿供款 + 延期年金',
       h_tvc: '两项合共上限 60,000',
       t_tvc:
         '<ul><li>TVC 要供入强积金计划的"可扣税自愿性供款账户"；延期年金要是保监局认证的合资格保单。</li><li>两项合共每年上限 60,000，按 4 月 1 日至次年 3 月 31 日实际支付计算。</li><li>TVC 和强制性供款一样，一般要到 65 岁才能提取。</li></ul>' +
@@ -971,8 +964,6 @@ body:has(#billDemo[open]){overflow:hidden}
       w_b: '两人都是',
       h_oth: '只计租约上签了名的人，不计你和配偶；没有就 0',
       h_hoOth: '不计你和配偶；没有就 0',
-      l_vhis: '自愿医保 VHIS 保费',
-      h_vhis: '每位受保人上限 8,000',
       t_vhis:
         '<ul><li>只限认可产品，保单会注明 VHIS 认证。受保人可以是你、配偶，或你／配偶的子女、父母、祖父母、兄弟姐妹。</li><li>上限按每位受保人逐个计算：每位受保人每年最多扣 8,000，不能把一个人用不完的额度挪给另一个人。</li><li>两人都为同一受保人付保费，可各自申请自己支付的部分。</li></ul>' +
         A('https://www.vhis.gov.hk/en/consumer_corner/list-plans.html', '认可产品名单'),
@@ -999,26 +990,21 @@ body:has(#billDemo[open]){overflow:hidden}
         A('https://www.ird.gov.hk/chi/faq/adc.htm', '额外扣除'),
       l_kidlive: '与 2023 年 10 月 25 日或之后出生、未满 18 岁的子女同住',
       h_kidlive: '连续同住满 6 个月（或获税务局接纳较短期间）；合资格上限最多加 20,000',
-      l_edu: '个人进修',
       h_edu: '上限 100,000',
       t_edu:
         '<ul><li>为取得或维持现职或将来工作所需资格而修读的"订明课程"：学费、考试费，以及向课程主办机构购买的必需教材。</li><li>大学、大专、VTC、持续进修学院、专业团体等认可机构的课程都算；专业团体举办的资格考试费，即使没有修读课程也可以扣。专业持续进修（CPD）课程也可以。</li><li>与工作无关的兴趣班（例如烹饪、乐器）不算。</li><li>自学、自行购买参考书不算；雇主已报销的部分不能扣。</li></ul>' +
         A(GOV + 'salaries/allowances/deductions/selfeducation.htm', '官方说明') +
         A('https://www.ird.gov.hk/eng/faq/see.htm', '税务局 FAQ'),
-      l_exp: '工作支出',
       h_exp: '完全、纯粹及必须为工作而支付',
       t_exp:
         '<ul><li>法例要求"完全、纯粹及必须"为赚取这份入息而支付，门槛很严，被拒很常见。</li><li>工作必需的专业团体年费一般可扣；上下班交通、午餐、一般衣着不可扣。进修费用请填"个人进修"。</li></ul>' +
         A('https://www.ird.gov.hk/eng/pdf/pam40e.pdf', '税务局扣除指南'),
-      l_eld: '长者住宿照顾开支',
       l_elper: '每位长者的全年院费',
       elAdd: '＋ 添加长者',
       t_eld:
         '<ul><li>支付给持牌安老院的费用，对象是 60 岁或以上（或合资格领取伤残津贴）的父母或祖父母。</li><li>上限按每位长者逐个计算：照顾两位长者就有两份上限。</li><li>同一位长者只能由一人申请；你和配偶支付的院费可以合并，由其中一人申请，上限一份。计算器会选较省税的一方。</li><li>同一位长者，与供养父母免税额二选一，一般选金额较大的一项。</li></ul>' +
         A(GOV + 'salaries/allowances/deductions/elderly.htm', '官方说明'),
-      l_ars: '辅助生育服务',
       h_ars: '夫妻合计上限 100,000',
-      l_don: '慈善捐款',
       h_don: '上限为入息的 35%',
       t_don:
         '<ul><li>只限获豁免缴税的慈善机构（《税务条例》第 88 条），全年本人及配偶（如适用）合计最少 100。</li><li>上限是入息扣除工作支出后的 35%。</li></ul>' +
@@ -1077,7 +1063,6 @@ body:has(#billDemo[open]){overflow:hidden}
       k6: '税务局官方薪俸税计算器（2026/27）',
       k7: '税务局：免税额常见问题',
       k8: '税务局：辅助生育服务开支扣除',
-      nd: '每个栏位旁的"?"有条件摘要和官方链接。仅供估算，不构成税务意见。'
     },
     en: {
       title: 'Hong Kong Salaries Tax Calculator, Made Easy',
@@ -1096,7 +1081,6 @@ body:has(#billDemo[open]){overflow:hidden}
       sub: 'Enter a few numbers to see how much salaries tax you will pay, and how to pay less.',
       s1: 'Your income',
       s1h: "Example amount; edit as needed.",
-      job1: 'Job 1',
       l_y: "Annual income (before MPF)",
       h_y: "Include salary, bonuses, 13th-month pay, overtime, commission and allowances.",
       otherTitle: 'Other assessable income (optional)',
@@ -1105,7 +1089,6 @@ body:has(#billDemo[open]){overflow:hidden}
       otherLabel: 'Share option gains, director fees, etc.',
       otherHint: 'Annual total; leave blank if none',
       t_other: '<ul><li>Enter the annual total already determined to be subject to salaries tax but excluded from both rental value and MPF relevant income, e.g. realised share option gains or independent non-executive director fees not attributable to the housing-providing employer or its associated corporation.</li><li>Enter ordinary commissions, allowances, employment-related director remuneration and share awards included in rental value in your annual total income; adjust MPF and the income in the housing question manually if needed. Do not enter amounts twice.</li><li>This field does not calculate option gains, determine exemptions or apportion offshore income.</li></ul><a href="https://www.ird.gov.hk/eng/tax/ere_inc.htm" target="_blank" rel="noopener">IRD guidance ↗</a>',
-      t_b: "<ul><li>Taxable income includes salary, bonus, commission, allowances, leave pay and expenses your employer pays for you.</li><li>If your employer provides housing, a rental value (usually 10% of that job's income after expenses) is added. Use the “Housing or rent paid by your employer” question below.</li><li>Severance and long service payments within the statutory amounts, and your employer's MPF contributions, are generally not taxable.</li></ul>",
       l_mpf: 'MPF mandatory contributions',
       t_mpf:
         "<ul><li>5% of monthly pay, capped at 1,500 a month and 18,000 a year; nothing below 7,100 a month.</li><li>The bonus month counts salary plus bonus, still capped at 1,500.</li><li>Voluntary contributions (VC) are not deductible unless paid into a TVC account. Employer contributions don't affect your tax.</li><li>New employees contribute nothing for the first 30 days (and the incomplete pay period after); the estimate assumes every month, so type your payslip figure if it differs.</li></ul>" +
@@ -1193,8 +1176,6 @@ body:has(#billDemo[open]){overflow:hidden}
       ih_ars: 'Fees paid to a licensed provider',
       i_exp: 'Work costs I pay myself',
       ih_exp: 'e.g. professional body fees your job requires; not commuting or meals',
-      h_eld: '',
-      l_tvc: 'TVC + qualifying deferred annuity',
       h_tvc: 'Combined cap 60,000',
       t_tvc:
         '<ul><li>TVC must go into the tax-deductible voluntary contribution account of an MPF scheme; the annuity must be an Insurance Authority certified policy.</li><li>Combined cap of 60,000 a year, counted on what you paid from 1 April to 31 March.</li><li>Like mandatory contributions, TVC is generally locked until age 65.</li></ul>' +
@@ -1209,8 +1190,6 @@ body:has(#billDemo[open]){overflow:hidden}
       w_b: 'Both',
       h_oth: 'Only people named on the agreement, not you or your spouse; 0 if none',
       h_hoOth: 'Not counting you or your spouse; 0 if none',
-      l_vhis: 'VHIS premiums',
-      h_vhis: 'Cap 8,000 per insured person',
       t_vhis:
         "<ul><li>Certified plans only; the policy says it is VHIS certified. The insured can be you, your spouse, or your or your spouse's children, parents, grandparents or siblings.</li><li>The cap is per insured person: up to 8,000 a year each, and one person's unused cap cannot be moved to another.</li><li>If two of you pay towards the same person's premium, each claims what they paid.</li></ul>" +
         A('https://www.vhis.gov.hk/en/consumer_corner/list-plans.html', 'List of certified plans'),
@@ -1238,26 +1217,21 @@ body:has(#billDemo[open]){overflow:hidden}
         A('https://www.ird.gov.hk/eng/tax/adc.htm', 'Additional deduction'),
       l_kidlive: 'Living with a child born on or after 25 Oct 2023, under 18',
       h_kidlive: 'At least 6 continuous months (or shorter if accepted by IRD); cap up to +20,000',
-      l_edu: 'Self-education',
       h_edu: 'Cap 100,000',
       t_edu:
         '<ul><li>A prescribed course taken to gain or keep qualifications for your current or a future job: tuition, exam fees and essential materials bought from the course provider.</li><li>Courses at universities, colleges, the VTC, continuing education schools and professional bodies count. Exam fees for professional qualifying exams count even without a course, and so do CPD courses.</li><li>Hobby classes unrelated to work (cooking, music) do not.</li><li>Self-study and books you buy yourself do not; anything your employer reimbursed is excluded.</li></ul>' +
         A(GOVEN + 'salaries/allowances/deductions/selfeducation.htm', 'Official guide') +
         A('https://www.ird.gov.hk/eng/faq/see.htm', 'IRD FAQ'),
-      l_exp: 'Employment expenses',
       h_exp: 'Wholly, exclusively and necessarily for the job',
       t_exp:
         '<ul><li>The law requires spending wholly, exclusively and necessarily incurred to earn this income. The bar is high and claims are often refused.</li><li>Professional body fees your job requires are usually allowed; commuting, lunch and ordinary clothing are not. Put course fees under self-education.</li></ul>' +
         A('https://www.ird.gov.hk/eng/pdf/pam40e.pdf', 'IRD guide to deductions'),
-      l_eld: 'Elderly residential care',
       l_elper: 'Annual care-home fees for each elderly person',
       elAdd: '+ Add elderly person',
       t_eld:
         '<ul><li>Fees paid to a licensed care home for a parent or grandparent aged 60+ (or eligible for Disability Allowance).</li><li>The cap applies per elderly person: caring for two people gives two caps.</li><li>Only one person can claim for each elderly person; fees paid by you and your spouse can be combined and claimed by one of you, within one cap. The calculator picks whichever saves more tax.</li><li>For the same person, choose this or the dependent parent allowance, usually whichever is larger.</li></ul>' +
         A(GOVEN + 'salaries/allowances/deductions/elderly.htm', 'Official guide'),
-      l_ars: 'Assisted reproductive services',
       h_ars: 'Combined couple cap 100,000',
-      l_don: 'Charitable donations',
       h_don: 'Cap 35% of income',
       t_don:
         '<ul><li>Only to tax-exempt charities under section 88 of the Inland Revenue Ordinance, at least 100 in total for the year, including eligible donations by your spouse if applicable.</li><li>Capped at 35% of income after allowable employment expenses and depreciation (not self-education or MPF).</li></ul>' +
@@ -1316,7 +1290,6 @@ body:has(#billDemo[open]){overflow:hidden}
       k6: 'IRD official salaries tax calculator (2026/27)',
       k7: 'IRD: allowances FAQ',
       k8: 'IRD: assisted reproductive service expenses',
-      nd: 'The ? next to each field gives the conditions and an official link. Estimates only, not tax advice.'
     }
   };
 
@@ -1382,13 +1355,11 @@ body:has(#billDemo[open]){overflow:hidden}
       elP: n => '長者 ' + n,
       vhDel: '移除',
       filled: n => '揀咗 ' + n + ' 項',
-      req: '先改做你嘅數字',
       smp: '示例數字',
       ok: '已填',
       empty: '唔適用就跳過',
       sec: { inc: '入息', ded: '扣除', alw: '免稅額', tax: '稅款' },
       yourInc: '你全年入息',
-      spNI: m => '另一半入息淨額 <small>已扣佢嘅扣除 ' + f(m) + '</small>',
       capd: c => ' <small>填咗 ' + f(c) + '，受上限限制</small>',
       ni: '入息淨額',
       nci: '應課稅入息實額',
@@ -1398,7 +1369,6 @@ body:has(#billDemo[open]){overflow:hidden}
       stdT: '標準稅率稅款 <small>入息淨額 × 15%</small>',
       stdT2: '標準稅率稅款 <small>首 500 萬 × 15% + 餘額 × 16%</small>',
       redT: '一次性寬減',
-      spT: '另一半嘅稅 <small>分開評稅，已扣佢嘅寬減</small>',
       tot: '應繳稅款',
       al: {
         basic: '基本免稅額',
@@ -1440,7 +1410,6 @@ body:has(#billDemo[open]){overflow:hidden}
       billT: '稅單合計',
       i1: '第一期',
       i2: '第二期',
-      c27T: '暫繳稅',
       c27: PROV+' 嘅暫繳稅已經按 '+FINAL+' 入息預先收咗；年度完結後，最終稅減已交暫繳稅就係多退少補。',
       copied: '複製咗',
       copyNo: '瀏覽器唔俾複製',
@@ -1530,13 +1499,11 @@ body:has(#billDemo[open]){overflow:hidden}
       elP: n => '长者 ' + n,
       vhDel: '移除',
       filled: n => '已选 ' + n + ' 项',
-      req: '先改成你的数字',
       smp: '示例数字',
       ok: '已填',
       empty: '不适用可跳过',
       sec: { inc: '入息', ded: '扣除', alw: '免税额', tax: '税款' },
       yourInc: '你的全年入息',
-      spNI: m => '配偶入息净额 <small>已扣其扣除 ' + f(m) + '</small>',
       capd: c => ' <small>填写 ' + f(c) + '，受上限限制</small>',
       ni: '入息净额',
       nci: '应课税入息实额',
@@ -1546,7 +1513,6 @@ body:has(#billDemo[open]){overflow:hidden}
       stdT: '标准税率税款 <small>入息净额 × 15%</small>',
       stdT2: '标准税率税款 <small>首 500 万 × 15% + 余额 × 16%</small>',
       redT: '一次性减免',
-      spT: '配偶税款 <small>分开评税，已扣其减免</small>',
       tot: '应缴税款',
       al: {
         basic: '基本免税额',
@@ -1588,7 +1554,6 @@ body:has(#billDemo[open]){overflow:hidden}
       billT: '税单合计',
       i1: '第一期',
       i2: '第二期',
-      c27T: '暂缴税',
       c27: PROV+' 的暂缴税已按 '+FINAL+' 入息预先征收；年度结束后，最终税减已缴暂缴税即多退少补。',
       copied: '已复制',
       copyNo: '浏览器不允许复制',
@@ -1680,13 +1645,11 @@ body:has(#billDemo[open]){overflow:hidden}
       elP: n => 'Elderly person ' + n,
       vhDel: 'Remove',
       filled: n => n + ' selected',
-      req: 'Start here',
       smp: 'Sample figures',
       ok: 'Done',
       empty: 'Skip if not applicable',
       sec: { inc: 'Income', ded: 'Deductions', alw: 'Allowances', tax: 'Tax' },
       yourInc: 'Your annual income',
-      spNI: m => "Spouse's net income <small>after deductions of " + f(m) + '</small>',
       capd: c => ' <small>' + f(c) + ' entered, capped</small>',
       ni: 'Net income',
       nci: 'Net chargeable income',
@@ -1696,7 +1659,6 @@ body:has(#billDemo[open]){overflow:hidden}
       stdT: 'Tax at standard rate <small>net income × 15%</small>',
       stdT2: 'Tax at standard rate <small>first 5M × 15% + rest × 16%</small>',
       redT: 'One-off reduction',
-      spT: "Spouse's tax <small>separate, after their reduction</small>",
       tot: 'Tax payable',
       al: {
         basic: 'Basic allowance',
@@ -1738,7 +1700,6 @@ body:has(#billDemo[open]){overflow:hidden}
       billT: 'Total bill',
       i1: '1st instalment',
       i2: '2nd instalment',
-      c27T: 'Provisional tax',
       c27: 'Your '+PROV+' provisional tax was already charged on '+FINAL+' income; after the year ends, final tax less that amount is paid or refunded.',
       copied: 'Copied',
       copyNo: 'Copy blocked by browser',
@@ -3385,7 +3346,7 @@ body:has(#billDemo[open]){overflow:hidden}
         '<details class="det"' + (open ? ' open' : '') + '><summary>' + l.cmpT + '</summary><table class="sched">' + row(l.cSep, r.sep, r.way === 'sep') + row(l.cJnt, r.jnt, r.way === 'joint') + '</table></details>');
     } else cmp.classList.add('hide');
     // The computation table, exports and clipboard use the same report rows.
-    const report = sheet(r);
+    const report = sheet(S, r);
     const reports = r.way === 'sep' ? [report.left, report.right, report.bl] : [report.left];
     renderComputation(reports, l, r.way === 'joint' || r.spouseOnly);
     let cash;
@@ -4102,7 +4063,7 @@ body:has(#billDemo[open]){overflow:hidden}
   const PEND = new Set();
   // Invalid drafts are kept across re-rendering by field identity, so switching language or status never
   // swaps an uncorrected entry for the last valid figure.
-  const DRAFT_KEYS = ['i', 'w', 'lease', 'field', 'hbid', 'hbf', 'j', 'f'];
+  const DRAFT_KEYS = ['i', 'w', 'lease', 'field', 'hbid', 'hbf'];
   // Rows in different lists share data-i/data-w, so the list's own id is part of the key.
   const draftKey = e => e.id ? '#' + e.id : JSON.stringify([e.parentElement?.closest('[id]')?.id ?? null, ...DRAFT_KEYS.map(k => e.dataset[k] ?? null)]);
   function keepDrafts(fn) {
@@ -4158,8 +4119,6 @@ body:has(#billDemo[open]){overflow:hidden}
       const id=el.dataset.hbid,k=el.dataset.hbf,j=jobsOf(S,id.endsWith('_s')?'_s':'')[parseInt(id)];
       v=k==='months'&&j?housingDuration(j):(S.hb[id]||{})[k];
       raw=k==='months';
-    }else if(el.dataset.j!=null){
-      v=(S.jobs[+el.dataset.j]||{})[el.dataset.f];raw=el.dataset.f.startsWith('n');
     }else if(el.dataset.i!=null){
       const key=el.closest('#vhList')?'vh':'el';v=(S[key][+el.dataset.i]||{})[el.dataset.w];
     }else if(el.dataset.lease!=null){v=(S.leases[+el.dataset.lease]||{})[el.dataset.field];raw=true;
@@ -4393,13 +4352,9 @@ $('bdBirthA').onclick=e=>{const v=e.target.dataset?.late;if(v==null)return;S.new
 $('bdPdf').onclick=()=>{
  update();if($('bdPdf').disabled)return;
  const t=tx();
- const st=billState();
  // The same PDF as the result panel's, for the final year, with the dialog's income and tax paid.
- const saved=S;
- try{S=st;const r=compute(FINAL,st);r._bill=billCalc(r,st);const Sh=sheet(r);
-  downloadBlob(makePdf(drawPages(Sh)),'Salaries-Tax-'+Sh.year.replace('/','-')+'.pdf')}
+ try{savePdf(sheet(billState()))}
  catch(err){console.error(err);msg(t.pdfErr)}
- finally{S=saved}
 };
 $('bdReset').onclick=()=>{delete S.newLate;resetSheet()};$('bdEdit').onclick=()=>{edit=!edit;update();if(edit)$('bdIncome').select()};
 dlg.addEventListener('input',update);
@@ -4761,10 +4716,10 @@ dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clie
   // Export data, shared by the PDF and the print view.
   // Row kinds: h2 column title · sec section label · ln line item · tot subtotal · alt method not used
   //            · pay amount payable · note. A row may carry s (small grey text) and m (a "used" marker).
-  function sheet(r = compute(S.year, S)) {
+  function sheet(st = S, r = compute(st.year, st)) {
     const l = L(),
-      P = PT[S.lang] || PT.yue,
-      E = S.lang === 'en',
+      P = PT[st.lang] || PT.yue,
+      E = st.lang === 'en',
       CO = E ? ': ' : '：';
     const row = (k, lab, amt, m) => {
         const x = strip(lab);
@@ -4790,9 +4745,9 @@ dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clie
         if (b.a > 0) o.push(row('ln', money(b.a) + ' × ' + Math.round(b.t * 100) + '%', money(b.x)));
       });
       o.push(row(p.useStd ? 'alt' : 'tot', l.progT, money(p.prog), p.useStd ? '' : used));
-      o.push(row(p.useStd ? 'tot' : 'alt', Y[S.year].standardTier!==false && p.NI > RULES.stdCut ? l.stdT2 : l.stdT, money(p.std), p.useStd ? used : ''));
+      o.push(row(p.useStd ? 'tot' : 'alt', Y[st.year].standardTier!==false && p.NI > RULES.stdCut ? l.stdT2 : l.stdT, money(p.std), p.useStd ? used : ''));
       const raw=p.useStd?p.std:p.prog;
-      if(Math.abs(raw-p.gross)>1e-6) o.push(row('tot',({yue:'寬減前稅款（取整元）',hans:'减免前税款（取整元）',en:'Tax before reduction (whole dollars)'})[S.lang],f(p.gross)));
+      if(Math.abs(raw-p.gross)>1e-6) o.push(row('tot',({yue:'寬減前稅款（取整元）',hans:'减免前税款（取整元）',en:'Tax before reduction (whole dollars)'})[st.lang],f(p.gross)));
       if (p.rd) o.push(row('ln', l.redT, neg(p.rd)));
       o.push(row('pay', l.tot, f(p.net)));
       return o;
@@ -4801,7 +4756,7 @@ dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clie
       eff = (tot ? (r.tax / tot) * 100 : 0).toFixed(1) + '%';
     // Key figures for the band at the top: the answer first.
     const kpi = [
-      { t: l.lab(S.year, r.way === 'sep'), v: 'HK$ ' + f(r.tax), big: true },
+      { t: l.lab(st.year, r.way === 'sep'), v: 'HK$ ' + f(r.tax), big: true },
       { t: P.way, v: assessmentMethod(r, l) },
       { t: document.querySelector('[data-t="st_eff"]').textContent, v: eff }
     ];
@@ -4822,28 +4777,28 @@ dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clie
       if (B.household || B.forecast?.household) o.push(row('note', l.separateBills));
       return o;
     };
-    if (S.year === FINAL) {
-      const B = r._bill || billCalc(r);
+    if (st.year === FINAL) {
+      const B = r._bill || billCalc(r, st);
       bill = billRows(B, true);
       const q=B.forecast,t=ft();
       if(q&&!q.invalid) bill.push(row('sec',t.heading),row('ln',t.forecastTax,f(q.prov)),row('tot',q.household || q.unknown ? balanceLabel(q,l) : q.tot<0?t.refund:t.scenario,f(q.tot<0?q.refund:q.tot)));
-    } else if (S.year === PROV) {
-      const st = finalBase(S), rF = compute(FINAL, st), B = billCalc(rF, st);
-      if (bornInProv(S) === null) bill = [row('h2', l.cashT), row('note', (BD[S.lang] || BD.yue).bornSheet)];
+    } else if (st.year === PROV) {
+      const base = finalBase(st), rF = compute(FINAL, base), B = billCalc(rF, base);
+      if (bornInProv(st) === null) bill = [row('h2', l.cashT), row('note', (BD[st.lang] || BD.yue).bornSheet)];
       else if (!B.invalid && !rF.home?.rent?.needsConfirmation && !rF.home?.hli?.needsConfirmation) bill = billRows(B, false);
     }
-    const mt = { yue: ['單身', '已婚'], hans: ['单身', '已婚'], en: ['Single', 'Married'] }[S.lang] || ['單身', '已婚'],
+    const mt = { yue: ['單身', '已婚'], hans: ['单身', '已婚'], en: ['Single', 'Married'] }[st.lang] || ['單身', '已婚'],
       d = new Date(),
       ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const out = {
-      title: P.title, year:S.year, lang:S.lang,
-      meta: [P.per(S.year), P.st + CO + mt[S.mar === 'married' ? 1 : 0] + '　·　' + P.made + CO + ymd],
+      title: P.title, year:st.year, lang:st.lang,
+      meta: [P.per(st.year), P.st + CO + mt[st.mar === 'married' ? 1 : 0] + '　·　' + P.made + CO + ymd],
       kpi,
       detT: P.detT,
       notesT: P.notesT,
-      notes: [...P.notes.filter((n,i)=>i!==P.notes.length-1||S.year===FINAL||S.year===PROV),...(!incomeEntered(S)?[l.smp]:[]),...(r.home?.rent?.hasEmployerHousing?[rentEstimateNote()]:[]),...(S.mar==='single'&&S.marChange&&S.marChange!=='none'?[$('marChangeHint').textContent]:[]),...(r.home?.rent?.segmented?[advancedWords().hint]:[]),...(r.home?.rent?.manualActual?[advancedWords().actualLabel]:[]),...(r.home?.hli?.manualActual?[officialWords().hliTitle]:[]),...(r.careAdjusted?[(CARE_NOTES[S.lang]||CARE_NOTES.yue).adjust]:[]),...(r.careLimit?[l.careLimit]:[]),...(r.approx?[hx().approx]:[]),...(S.year===FINAL?[hx().prov,...(forecastState(S)?[ft().note]:[])]:[]),asOfText(S.lang)]
+      notes: [...P.notes.filter((n,i)=>i!==P.notes.length-1||st.year===FINAL||st.year===PROV),...(!incomeEntered(st)?[l.smp]:[]),...(r.home?.rent?.hasEmployerHousing?[rentEstimateNote()]:[]),...(st.mar==='single'&&st.marChange&&st.marChange!=='none'?[$('marChangeHint').textContent]:[]),...(r.home?.rent?.segmented?[advancedWords().hint]:[]),...(r.home?.rent?.manualActual?[advancedWords().actualLabel]:[]),...(r.home?.hli?.manualActual?[officialWords().hliTitle]:[]),...(r.careAdjusted?[(CARE_NOTES[st.lang]||CARE_NOTES.yue).adjust]:[]),...(r.careLimit?[l.careLimit]:[]),...(r.approx?[hx().approx]:[]),...(st.year===FINAL?[hx().prov,...(forecastState(st)?[ft().note]:[])]:[]),asOfText(st.lang)]
     };
-    const ir=(lab,inc,rv,other)=>[[lab,inc-(rv||0)-(other||0)],...(other?[[(T[S.lang]&&T[S.lang].otherTitle||'其他應評稅收入').replace(/（選填）|（选填）| \(optional\)/g,''),other]]:[]),...(rv?[[hx().rvLabel,rv]]:[])];
+    const ir=(lab,inc,rv,other)=>[[lab,inc-(rv||0)-(other||0)],...(other?[[(T[st.lang]&&T[st.lang].otherTitle||'其他應評稅收入').replace(/（選填）|（选填）| \(optional\)/g,''),other]]:[]),...(rv?[[hx().rvLabel,rv]]:[])];
     if (r.way === 'sep') {
       out.left = comp(P.self, ir(l.yourInc,r.inc,r.rv,r.other), r.D, r.p, r.A);
       out.right = comp(P.sp, ir(P.spInc,r.si,r.spRv,r.spOther), r.spD, r.pp, r.spA);
@@ -5012,6 +4967,7 @@ dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clie
     pages.forEach((p,i)=>{const n=3+i*3, im=Uint8Array.from(atob(p.toDataURL('image/jpeg',.92).split(',')[1]),c=>c.charCodeAt(0));obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im '+(n+1)+' 0 R >> >> /Contents '+(n+2)+' 0 R >>');stream(n+1,'/Type /XObject /Subtype /Image /Width '+p.width+' /Height '+p.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',im);stream(n+2,'',enc.encode('q 595.28 0 0 841.89 0 0 cm /Im Do Q'));});
     const x=size;put('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)put(String(offsets[i]).padStart(10,'0')+' 00000 n \n');put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF');return new Blob(parts,{type:'application/pdf'});
   }
+  const savePdf=Sh=>downloadBlob(makePdf(drawPages(Sh)),'Salaries-Tax-'+Sh.year.replace('/','-')+'.pdf');
   const pdfBtn = $('pdf');
   function pdfLabel() {
     const P = PT[S.lang] || PT.yue;
@@ -5024,9 +4980,7 @@ dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clie
     pdfBtn.textContent = P.busy;
     let msg = P.done;
     try {
-      const Sh=sheet(), filename='Salaries-Tax-'+Sh.year.replace('/','-')+'.pdf';
-      const pages=drawPages(Sh), blob=makePdf(pages);
-      downloadBlob(blob,filename);
+      savePdf(sheet());
     } catch (e) {
       msg = P.fail;
     }
@@ -5201,9 +5155,9 @@ dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clie
 </script>
 <style>
 /* Responsive refinements: retain readable figures and controls at narrow widths. */
-.seg{max-width:100%;flex-wrap:wrap}.seg button{overflow-wrap:anywhere}.big,.stats .num,.mbar small{white-space:normal;overflow-wrap:anywhere}.stats{gap:8px}.big{font-size:clamp(20px,2.4vw,25px)}.big b{font-size:1.9em}.row>label,.row>.lb,.tip,.adv,.sched td{overflow-wrap:anywhere}.money input{min-width:0}.money span{margin-right:3px}.ctl{max-width:100%}.housing-job{padding:8px 0;border-top:1px solid var(--line2)}.housing-job summary{font-size:13px;color:var(--mute)}.housing-job select,.overlap-select{width:100%;max-width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px}.housing-job .row{grid-template-columns:minmax(0,1fr) minmax(100px,160px)}.housing-job .hint{margin:4px 0}.housing-job .hbnote{color:var(--mute);font-size:12px}.housing-job .money{width:100%}.overlap-row{grid-column:1/-1;font-size:12px}.overlap-select{margin-top:4px}.stale .btn:disabled{opacity:.45;cursor:not-allowed}#cashCard .q{margin-right:10px}
+.seg{max-width:100%;flex-wrap:wrap}.big,.stats .num,.mbar small{white-space:normal;overflow-wrap:anywhere}.stats{gap:8px}.big{font-size:clamp(20px,2.4vw,25px)}.big b{font-size:1.9em}.row>label,.row>.lb,.tip,.adv,.sched td{overflow-wrap:anywhere}.money input{min-width:0}.money span{margin-right:3px}.ctl{max-width:100%}.housing-job{padding:8px 0;border-top:1px solid var(--line2)}.housing-job summary{font-size:13px;color:var(--mute)}.housing-job select,.overlap-select{width:100%;max-width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px}.housing-job .row{grid-template-columns:minmax(0,1fr) minmax(100px,160px)}.housing-job .hint{margin:4px 0}.housing-job .money{width:100%}.overlap-row{grid-column:1/-1;font-size:12px}.overlap-select{margin-top:4px}.stale .btn:disabled{opacity:.45;cursor:not-allowed}#cashCard .q{margin-right:10px}
 @media(max-width:1050px){.main{grid-template-columns:minmax(0,1fr)}.res{position:static}}@media(max-width:600px){.card{padding-inline:14px}.panel{padding:16px}.row.two .money{padding-inline:6px}.stats .num{font-size:15px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.housing-job .row{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:360px){.card{padding-inline:10px}.seg button{padding-inline:8px}.big{font-size:15px}.stats .num{font-size:13px}.money span{font-size:11px}.wrap{padding-inline:12px}}
+@media(max-width:360px){.card{padding-inline:10px}.big{font-size:15px}.stats .num{font-size:13px}.money span{font-size:11px}.wrap{padding-inline:12px}}
 
 #housingJobs .housing-job{padding:0;border-top:0}#housingJobs .housing-job .row{grid-template-columns:minmax(0,1fr) minmax(150px,200px)}#housingJobs .housing-job .jobH{grid-template-columns:minmax(0,1fr)}#housingJobs .hb-fields{padding-left:14px;border-left:1px solid var(--line2)}#housingJobs .hb-fields[hidden]{display:none}#housingJobs .housing-job+.housing-job{border-top:1px solid var(--line);margin-top:8px}#housingJobs .row .tip{margin-bottom:4px}
 @media(max-width:420px){#housingJobs .housing-job .row{grid-template-columns:minmax(0,1fr)}}
@@ -5215,9 +5169,6 @@ dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clie
  #mbar{display:flex;position:fixed;right:var(--pillR,24px);bottom:20px;}
 }
 @media screen and (max-width:1050px){.res{max-height:none;overflow:visible}}
-.more{padding-top:8px;margin-top:8px}
-.more>summary{font-size:12.5px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
-.more>summary::before{margin-right:0;}
 
 /* control-system-v16: one rectangular control system */
 :root{--control-h:40px;--control-r:8px;--control-font:14px;--control-pad:12px;--control-gap:8px}
@@ -5229,9 +5180,8 @@ dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clie
 .chip,.more>summary,.vhx{display:inline-flex;align-items:center;justify-content:center;gap:var(--control-gap);border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;max-width:100%;margin:0;vertical-align:middle}
 .more>summary{flex-wrap:nowrap;min-width:0;}
 .more>summary::before{font-size:13px;color:var(--mute)}
-.more[open]>summary{border-color:var(--mag);}
 .more{margin:0;padding:9px 0;border-top:1px solid var(--line2)}#housingMore{margin:0;padding:9px 0}
-.chip.addJob{margin:0}.row:has(.chip)> .lb>small{margin-top:4px}
+.row:has(.chip)> .lb>small{margin-top:4px}
 .row:has(> .chip){grid-template-columns:minmax(0,1fr);justify-items:start}
 .cell .chip{display:flex}.chip:disabled{border:0;background:none;color:var(--mute);min-height:24px;padding:2px 0;cursor:default;font-size:12.5px}
 .vhx{margin-left:8px;min-height:var(--control-h)}.row.jobH .vhx{margin-left:8px}

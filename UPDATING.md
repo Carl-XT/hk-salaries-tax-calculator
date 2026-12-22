@@ -66,6 +66,7 @@ UI_BROWSER=webkit python3 tests/ui_scan.py
 | `privacy_static.py` | 不需依賴：HTML 及 `_headers` 的 CSP 逐項維持嚴格設定且兩者一致；沒有自動載入的外部資源；指令碼不用網絡、Cookie、IndexedDB 或 Storage 寫入介面。日後真的要放寬（例如加統計腳本），須先檢視再改 `POLICY` 並同步更新私隱聲明。 |
 | `ui_scan.py` | 三語、響應式、深淺色、停用欄位、暫繳稅、PDF/CSV/列印及私隱（以線上相同標頭載入；匯出及複製期間只容許同源請求、網址不含填寫數字、無 CSP 違規、不留 Cookie／IndexedDB／快取）。 |
 | `style_diff.py` | 兩版 HTML 逐個元素（連 `::before`／`::after`）比較 computed style，覆蓋 6 個闊度、深淺色及兩種語言；需 Playwright。屬性按名稱排序後才比較，有差異會再讀三次，逐項屬性相同的不計。純 CSS 整理應顯示零差異。CI 於 pull request 與 main 比較，只作參考。 |
+| `page_diff.py` | 兩版 HTML 跑同一批步驟，逐步比較頁面資料、全部文字、輸入值、錯誤提示、PDF、CSV、列印及複製內容：三種語言、所有年度、每個金額框的正常及錯誤輸入，另加隨機操作（包括稅單視窗）；需 Playwright。純整理應顯示零差異。CI 於 pull request 與 main 比較，只作參考。 |
 | `rules_freshness.py` | 不需依賴：每週檢查 `FINAL`／`PROV`、`HOLDOVER_DUE` 及 `DATA_AS_OF` 是否過期；只於排程及手動執行。 |
 
 只有在獨立核對通過且明確需要更新合法預期結果時，才使用 `python3 tests/edge_cases_extended.py --write` 重建凍結基準。不得以新版程式自己的輸出作為預期答案。測試失敗或不完整須回傳非零退出碼。
