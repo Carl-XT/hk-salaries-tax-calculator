@@ -1583,7 +1583,9 @@ check('CSP: images from this site and data: only (downloads use links, not image
   $('reset').click();year('2025/26');put('inc_y','412345');
   const open=()=>{($('goFinal')||$('goCheck')).click();click('#bdTabs [data-tab="est"]')},paid=()=>$('bdPaid').value.replace(/,/g,'');
   open();check('Next bill: unanswered on the main page stays Not sure','UI',{picked:picked(),paid:paid(),total:total()},{picked:'u',paid:'',total:'47986'});$('bdDone').click();
-  click('#paidSeg [data-v="y"]');put('c_paid','20,000');open();
+  click('#paidSeg [data-v="y"]');open();
+  check('Next bill: Yes without an amount on the main page asks for the amount','UI',{picked:picked(),asks:/請填已繳暫繳稅金額/.test($('bdTotal').textContent),pdf:$('bdPdf').disabled},{picked:'y',asks:true,pdf:true});$('bdDone').click();
+  put('c_paid','20,000');open();
   check('Next bill: Yes and the amount carry over from the main page','Hand computation: 47,986 − 20,000',{picked:picked(),paid:paid(),shown:!$('bdPaidRow').hidden,total:total()},{picked:'y',paid:'20000',shown:true,total:'27986'});
   click('#bdChoices [data-paid="n"]');const changed=total();$('bdReset').click();
   check('Next bill: Reset goes back to the main page\'s answer','UI',{changed,picked:picked(),paid:paid(),total:total()},{changed:'47986',picked:'y',paid:'20000',total:'27986'});
