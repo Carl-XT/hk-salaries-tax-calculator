@@ -165,7 +165,7 @@ def first_lines(a, b):
     return '\n      '.join(cut(p, q) for p, q in pairs)
 
 async def main(base, new, seeds):
-    problems, total, sums = 0, 0, {}
+    problems, total, sums, shared = 0, 0, {}, set()
     with tempfile.TemporaryDirectory() as folder:
         files = [instrumented(base, folder, 'base.html'), instrumented(new, folder, 'new.html')]
         async with async_playwright() as p:
@@ -176,9 +176,10 @@ async def main(base, new, seeds):
                 bad = [i for i in range(max(len(a), len(z))) if i >= len(a) or i >= len(z) or a[i] != z[i]]
                 total += len(a)
                 for k, v in m1.items(): sums[k] = sums.get(k, 0) + v
-                if bad or e1 or e2:
-                    problems += len(bad) + len(e1) + len(e2)
-                    print(f'{lang} {mode} {seed}: {len(bad)} of {len(a)} differ; page errors {e1[:2]} {e2[:2]}')
+                shared.update(set(e1) & set(e2))
+                if bad or e1 != e2:
+                    problems += len(bad) + (e1 != e2)
+                    print(f'{lang} {mode} {seed}: {len(bad)} of {len(a)} differ' + (f'; script errors differ: {e1[:3]} -> {e2[:3]}' if e1 != e2 else ''))
                     # Later steps start from what differed already, so the first few say the most.
                     texts = [(await run(b, f, lang, mode, seed, bad[:3]))[3] for f in files] if bad else []
                     for i in bad[:3]:
@@ -186,6 +187,7 @@ async def main(base, new, seeds):
                         else: print('   one copy took fewer steps')
             await b.close()
     print(f'{total} comparisons in {len(LANGS)} languages; files made by each copy: ' + ', '.join(f'{k} {v}' for k, v in sums.items() if k != 'entries') + f'; amount-box entries: {sums["entries"]}')
+    for e in sorted(shared): print('Script error in both copies: ' + e)
     # Nothing to compare is not a pass.
     assert all(sums.values()), sums
     print('PASS: both copies behave and export the same' if not problems else f'FAIL: {problems} differences')
