@@ -1556,6 +1556,85 @@ check('CSP: images from this site and data: only (downloads use links, not image
   check('Single parent row: shown when single with a child, hidden when married','UI',{single,married:!row.classList.contains('hide')},{single:true,married:false});
   $('reset').click();click('#langSeg [data-v="en"]');click('#langSeg [data-v="en"]');
 }
+// ---------- Small fixes of v1.1.1.
+{
+  const put=(id,v)=>{const e=typeof id==='string'?$(id):id;e.value=v;fire(e,'input')},year=v=>{$('yearSelect').value=v;fire($('yearSelect'),'change')};
+  const click=q=>doc.querySelector(q).click(),digits=id=>$(id).textContent.replace(/[^\d]/g,'');
+  const total=()=>($('bdTotal').querySelector('b')?.textContent||'none').replace(/[^\da-z]/g,''),picked=()=>[...$('bdChoices').children].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.paid).join();
+  click('#langSeg [data-v="yue"]');
+
+  // 1. Notice check: what is not an amount gets the input message. 412,345 → 23,598 and 24,388, as in the block above.
+  $('reset').click();year('2026/27');put('inc_y','412345');$('goFinal').click();click('#bdTabs [data-tab="chk"]');
+  const out=()=>$('nbOut').textContent,BADNUM='請輸入有效嘅金額。',matched=()=>!!$('nbOut').querySelector('.nbHead')&&!/多收|少收/.test(out());
+  const refused={};for(const v of ['36.789.00','-23598','23598-','abc','1e5']){put('nbFin',v);refused[v]=out();}
+  check('Notice check: a malformed final tax is refused, not read as another figure','UI',refused,Object.fromEntries(Object.keys(refused).map(v=>[v,BADNUM])));
+  put('nbFin','23598');const good=matched();put('nbProv','24.388.00');const prov=out();put('nbProv','-24388');const minus=out();put('nbProv','24,388.00');
+  check('Notice check: the provisional tax box is read the same way','UI',{good,prov,minus,fixed:matched()},{good:true,prov:BADNUM,minus:BADNUM,fixed:true});
+  put('nbFin','HK$ 23,598.00');const written=matched();put('nbFin','');put('nbProv','');
+  check('Notice check: HK$, commas and cents still work, and blanks show nothing','UI',{written,blank:out()},{written:true,blank:''});
+  $('bdDone').click();
+  for(const [lg,msg] of [['hans','请输入有效的金额。'],['en','Enter a valid amount.']]){
+    click('#langSeg [data-v="'+lg+'"]');$('goFinal').click();click('#bdTabs [data-tab="chk"]');put('nbFin','36.789.00');
+    check('Notice check: the message in '+lg,'UI',{msg:out()},{msg});put('nbFin','');click('#bdTabs [data-tab="est"]');$('bdDone').click();
+  }
+  click('#langSeg [data-v="yue"]');
+
+  // 2. Provisional tax paid for 2025/26, answered on the main page, is already filled in. 47,986 − 20,000 = 27,986.
+  $('reset').click();year('2025/26');put('inc_y','412345');
+  const open=()=>{($('goFinal')||$('goCheck')).click();click('#bdTabs [data-tab="est"]')},paid=()=>$('bdPaid').value.replace(/,/g,'');
+  open();check('Next bill: unanswered on the main page stays Not sure','UI',{picked:picked(),paid:paid(),total:total()},{picked:'u',paid:'',total:'47986'});$('bdDone').click();
+  click('#paidSeg [data-v="y"]');open();
+  check('Next bill: Yes without an amount on the main page asks for the amount','UI',{picked:picked(),asks:/請填已繳暫繳稅金額/.test($('bdTotal').textContent),pdf:$('bdPdf').disabled},{picked:'y',asks:true,pdf:true});$('bdDone').click();
+  put('c_paid','20,000');open();
+  check('Next bill: Yes and the amount carry over from the main page','Hand computation: 47,986 − 20,000',{picked:picked(),paid:paid(),shown:!$('bdPaidRow').hidden,total:total()},{picked:'y',paid:'20000',shown:true,total:'27986'});
+  click('#bdChoices [data-paid="n"]');const changed=total();$('bdReset').click();
+  check('Next bill: Reset goes back to the main page\'s answer','UI',{changed,picked:picked(),paid:paid(),total:total()},{changed:'47986',picked:'y',paid:'20000',total:'27986'});
+  put('bdPaid','21000');const own=total();$('bdDone').click();
+  check('Next bill: an amount changed in the window stays in the window','UI',{own,main:$('c_paid').value.replace(/,/g,'')},{own:'26986',main:'20000'});
+  $('forecastEdit').click();put('inc_y','300000');open();
+  check('Next bill while editing the forecast: the 2025/26 payment, not the blank forecast one','Hand computation',{picked:picked(),paid:paid(),total:total()},{picked:'y',paid:'20000',total:'27986'});
+  $('bdDone').click();$('forecastBack').click();$('forecastClear').click();
+  year('2026/27');open();
+  check('Next bill from 2026/27: the 2025/26 answer still applies','Hand computation',{picked:picked(),paid:paid(),total:total()},{picked:'y',paid:'20000',total:'27986'});
+  $('bdDone').click();year('2025/26');click('#paidSeg [data-v="n"]');open();
+  check('Next bill: No carries over, without an amount','UI',{picked:picked(),paid:paid(),total:total()},{picked:'n',paid:'',total:'47986'});
+  $('bdDone').click();$('reset').click();year('2026/27');open();
+  check('Next bill: Clear all inputs clears the answer','UI',{picked:picked(),paid:paid()},{picked:'u',paid:''});$('bdDone').click();
+
+  // 3. Sums in the rent boxes. 600,000 − 18,000 − 132,000 = 450,000 before rent; 2025/26 reduction 3,000.
+  const lease=(i,k)=>doc.querySelector('#leaseList input[data-lease="'+i+'"][data-field="'+k+'"]'),note=e=>e.closest('.money').querySelector('.field-error')?.textContent||'none';
+  $('reset').click();year('2025/26');put('inc_y','600000');click('.tg[data-on="rent"]');
+  put('d_rent','5000*12');fire($('d_rent'),'blur');
+  check('Rent takes a sum: 5000*12','Hand computation: 390,000 → 48,300 − 3,000',{value:$('d_rent').value,tax:digits('rBig')},{value:'60,000',tax:'45300'});
+  put('d_rent','14000x12');fire($('d_rent'),'blur');
+  check('Rent takes a sum: 14000x12, held at the ceiling','Hand computation: 350,000 → 41,500 − 3,000',{value:$('d_rent').value,tax:digits('rBig')},{value:'168,000',tax:'38500'});
+  put('d_rent','14000*');const typing={invalid:$('d_rent').getAttribute('aria-invalid'),held:doc.body.classList.contains('stale')};fire($('d_rent'),'blur');
+  check('An unfinished rent sum: quiet while typing, flagged on leaving','UI',{...typing,left:$('d_rent').getAttribute('aria-invalid'),msg:/14000\*12/.test(note($('d_rent')))},{invalid:'false',held:true,left:'true',msg:true});
+  put('d_rent','1000-5000');
+  check('A negative rent sum is refused','UI',{invalid:$('d_rent').getAttribute('aria-invalid'),held:doc.body.classList.contains('stale')},{invalid:'true',held:true});
+  put('d_rent','60000');
+  check('A plain rent amount still works','UI',{invalid:$('d_rent').getAttribute('aria-invalid'),held:doc.body.classList.contains('stale'),tax:digits('rBig')},{invalid:'false',held:false,tax:'45300'});
+  // Two tenancies of six months: 30,000 in full and 60,000 held at 50,000. 450,000 − 80,000 = 370,000 → 44,900 − 3,000.
+  $('leaseAdd').click();put(lease(0,'n'),'6');put(lease(0,'rent'),'5000*6');fire(lease(0,'rent'),'focusout');put(lease(1,'n'),'6');put(lease(1,'rent'),'10000*6');fire(lease(1,'rent'),'focusout');
+  check('Rent in the tenancy list takes sums','Hand computation',{first:lease(0,'rent').value,second:lease(1,'rent').value,tax:digits('rBig')},{first:'30,000',second:'60,000',tax:'41900'});
+  put(lease(1,'rent'),'10000*');const quiet={invalid:lease(1,'rent').getAttribute('aria-invalid'),held:doc.body.classList.contains('stale')};fire(lease(1,'rent'),'focusout');
+  check('An unfinished sum in the list: quiet while typing, flagged on leaving','UI',{...quiet,left:lease(1,'rent').getAttribute('aria-invalid'),msg:/14000\*12/.test(note(lease(1,'rent')))},{invalid:'false',held:true,left:'true',msg:true});
+  put(lease(1,'n'),'2*3');
+  check('Months take no sums','UI',{invalid:lease(1,'n').getAttribute('aria-invalid')},{invalid:'true'});
+  // Employer housing all year with 3,000 a month paid: 600,000 + 60,000 − 36,000 − 150,000 = 474,000 → 62,580 − 3,000.
+  $('reset').click();year('2025/26');put('inc_y','600000');$('housingMore').open=true;put('hb-0-type','0.1');put('hb-0-own','3000*12');fire($('hb-0-own'),'focusout');
+  check('Rent paid for employer housing takes a sum','IRO s.9(1); hand computation',{value:$('hb-0-own').value,tax:digits('rBig')},{value:'36,000',tax:'59580'});
+  // Employer housing for six months, then own rent: 600,000 + 30,000 − 150,000 − 48,000 = 432,000 → 55,440 − 3,000.
+  put('hb-0-own','');put('hb-0-months','6');click('.tg[data-on="rent"]');put('d_rent','12000*12');put('rentEligible','8000*6');fire($('rentEligible'),'blur');
+  check('Rent for the eligible months takes a sum','IRO s.26ZA; hand computation',{value:$('rentEligible').value,tax:digits('rBig')},{value:'48,000',tax:'52440'});
+  // The "?" help says so, in each language.
+  const tips={};for(const lg of ['hans','en','yue']){click('#langSeg [data-v="'+lg+'"]');tips[lg]=/14000\*12/.test(doc.querySelector('[data-h="t_rent"]').textContent);}
+  check('The rent help mentions sums','UI copy',tips,{hans:true,en:true,yue:true});
+  $('reset').click();
+  check('The footer version is the newest one in the changelog','Release',{version:(/v\d+\.\d+\.\d+/.exec($('releaseVersion').textContent)||[])[0],readme:fs.readFileSync(path.join(__dirname,'..','README.md'),'utf8').includes('· '+(/v\d+\.\d+\.\d+/.exec($('releaseVersion').textContent)||[])[0]+' ·')},
+    {version:/^## (v\d+\.\d+\.\d+)/m.exec(fs.readFileSync(path.join(__dirname,'..','CHANGELOG.md'),'utf8'))[1],readme:true});
+  click('#langSeg [data-v="en"]');
+}
 // ---------- Year of marriage: each tenancy is split at the marriage. Before it, whoever signed claims as a single person
 // with their own ceiling; after it the couple shares one (IRD FAQ on domestic rent Q22-Q23; LegCo brief on the 2022 bill, part D(d)).
 {

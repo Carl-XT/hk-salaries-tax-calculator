@@ -45,6 +45,31 @@ MUTANTS = [
     ('2026/27 elderly cap 110,000 → 100,000', 'eld: 110000,', 'eld: 100000,'),
     ('Standard rate never used (progressive only)', 'gross = Math.floor(Math.min(prog, std) + 1e-6),', 'gross = Math.floor(prog + 1e-6),'),
     ('Joint assessment never chosen', 'if (pj.net < sep) {', 'if (false) {'),
+    # Earlier years
+    ('Earlier years: basic allowance 132,000 → 131,000', '({basic:132000,', '({basic:131000,'),
+    ('Earlier years: married allowance 264,000 → 263,000', ',married:264000,', ',married:263000,'),
+    ('Earlier years: parent allowance (60+) 50,000 → 46,000', 'p60:50000,', 'p60:46000,'),
+    ('Earlier years: elderly cap 100,000 → 92,000', 'eld:100000,red,', 'eld:92000,red,'),
+    ("2020/21 reduction cap 10,000 → 9,000", "'2020/21': oldYear(120000,10000,", "'2020/21': oldYear(120000,9000,"),
+    ("2021/22 rent deduction one year early", "'2021/22': oldYear(120000,10000,false,false,false)", "'2021/22': oldYear(120000,10000,false,false,true)"),
+    ("2022/23 reduction cap 6,000 → 3,000", "'2022/23': oldYear(120000,6000,", "'2022/23': oldYear(120000,3000,"),
+    ("2022/23 rent deduction missing", "'2022/23': oldYear(120000,6000,false,false,true)", "'2022/23': oldYear(120000,6000,false,false,false)"),
+    ("2023/24 child allowance 130,000 → 120,000", "'2023/24': oldYear(130000,", "'2023/24': oldYear(120000,"),
+    ("2023/24 16% standard rate one year early", "'2023/24': oldYear(130000,3000,false,", "'2023/24': oldYear(130000,3000,true,"),
+    ("2023/24 extra housing and assisted reproduction one year early", "'2023/24': oldYear(130000,3000,false,false,", "'2023/24': oldYear(130000,3000,false,true,"),
+    ("2024/25 reduction cap 1,500 → 3,000", "'2024/25': oldYear(130000,1500,", "'2024/25': oldYear(130000,3000,"),
+    ("2024/25 single 15% standard rate", "'2024/25': oldYear(130000,1500,true,", "'2024/25': oldYear(130000,1500,false,"),
+    ("2024/25 extra housing and assisted reproduction missing", "'2024/25': oldYear(130000,1500,true,true,", "'2024/25': oldYear(130000,1500,true,false,"),
+    # Tenancy lists and the year of marriage
+    ('Tenancy list: ceiling not pro-rated by months', 'cap*q/12)*count', 'cap)*count'),
+    ('Tenancy list: other tenants ignored', '*count/(count+others)*claim', '*claim'),
+    ('Tenancy list: only the first tenancy counts', 'rows=Array.isArray(st.leases)?st.leases:[], pre=', 'rows=Array.isArray(st.leases)?st.leases.slice(0,1):[], pre='),
+    ('Year of marriage: months before the marriage ignored', "p0=split?num(row,'pre'):0", 'p0=0'),
+    ('Year of marriage: no ceiling before the marriage', 'Math.min(perMonth*p,R.cap.home*p/12)', '(perMonth*p)'),
+    ('Year of marriage: other tenants ignored before the marriage', '/(count+others);preMonths', '/count;preMonths'),
+    ('Year of marriage: earlier rent goes to the wrong spouse', 'split?{a:pre.a,s:pre.s,post}', 'split?{a:pre.s,s:pre.a,post}'),
+    ('Year of marriage: earlier rent shared freely', 'split?{a:pre.a,s:pre.s,post}', 'split?{a:0,s:0,post:post+pre.a+pre.s}'),
+    ('Year of marriage: whole rent counted again after the marriage', 'p>0?perMonth*q:amount', 'amount'),
 ]
 
 

@@ -615,6 +615,8 @@ async def bill_exports(b):
     step = "k=>document.querySelector(`.step[data-k=\"${k}\"] [data-d=\"1\"]`).click()"
     try:
         await pg.evaluate(year, '2025/26')
+        # every_field() answers Yes to provisional tax paid without an amount, and the window would ask for it.
+        await pg.click('#paidSeg [data-v="u"]')
         await pg.fill('#inc_y', '600000')
         await pg.click('#forecastMore summary')
         await pg.click('#forecastEdit')

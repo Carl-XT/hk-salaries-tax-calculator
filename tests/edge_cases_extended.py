@@ -1,4 +1,5 @@
-"""496 distinct hard cases, each checked for 2025/26 and 2026/27 (992 comparisons).
+"""496 distinct hard cases, each checked for 2025/26 and 2026/27 (992 comparisons), plus earlier years, tenancy lists and
+the year of marriage, each checked for the years it is about (section O).
 
 Expected tax comes from the independent engine (engine3.py, written from IRD rules, brute-force
 allocation). Tax-band and standard-rate boundary cases are also checked against a closed-form
@@ -15,7 +16,7 @@ from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from engine3 import YEAR, household_tax, page_state  # noqa: E402
+from engine3 import OLD_YEAR, YEAR, household_tax, page_state  # noqa: E402
 
 CASES = []
 
@@ -27,15 +28,17 @@ def E(m=0, n=12, b=0, mpf=0, exp=0, edu=0, tvc=0, ars=0, don=0, qdap=0, jobs=())
 
 
 def add(cat, label, me=None, sp=None, married=False, kids=0, newborn=0, p60=0, p60l=0, p55=0, p55l=0, sib=0, kidd=0, p60d=0, sibd=0,
-        dis=False, spar=False, young=False, rent=None, hli=None, vhis=(), eld=()):
+        dis=False, spar=False, young=False, rent=None, hli=None, vhis=(), eld=(), years=tuple(YEAR), tenancies=None, wed=False):
     r = dict(on=False, amount=0, months=12, who='me', others=0)
     if rent: r.update(rent, on=True)
     h = dict(on=False, amount=0, who='me', others=0)
     if hli: h.update(hli, on=True)
-    CASES.append(dict(cat=cat, label=label, case=dict(
+    CASES.append(dict(cat=cat, label=label, years=years, case=dict(
         married=married, me=me or E(), sp=sp or E(), kids=kids, newborn=newborn, p60=p60, p60_live=p60l, p55=p55,
         p55_live=p55l, siblings=sib, disabled_kids=kidd, disabled_p60=p60d, disabled_sibs=sibd, disabled_self=dis, single_parent=spar, young_child=young,
         rent=r, hli=h, vhis=[tuple(v) for v in vhis], elderly=[tuple(v) for v in eld])))
+    if tenancies: CASES[-1]['case']['rent']['tenancies'] = tenancies
+    if wed: CASES[-1]['case']['wed'] = True
 
 
 # ---------------------------------------------------------------- A. tax bands, standard rate, reduction (60)
@@ -303,6 +306,47 @@ for case in CASES:
 CASES[:] = list(unique.values())
 assert len(CASES) == 496, len(CASES)
 
+# ---------------------------------------------------------------- O. earlier years, tenancy lists, year of marriage
+PAST = tuple(OLD_YEAR)
+RENT_YEARS = tuple(y for y in PAST if OLD_YEAR[y]['rent']) + tuple(YEAR)   # domestic rent deduction from 2022/23
+for nci in (0, 1, 50000, 50001, 100000, 150000, 200000, 200001, 83350, 105555, 133333, 164705, 164706, 164710, 400000):
+    add('O 舊年度稅階', f'基本免稅額後 {nci:,}', me=E(b=132000 + nci), years=PAST)
+for ni in (2021999, 2022000, 2022001, 4999999, 5000000, 5000100, 6000000):
+    add('O 舊年度標準稅率', f'入息淨額 {ni:,}', me=E(b=ni), years=PAST)
+for m in (7099, 7100, 25000, 45000):
+    add('O 舊年度強積金', f'月薪 {m:,} × 12，自動計', me=E(m=m, mpf=None), years=PAST)
+for kids, newb in ((1, 0), (1, 1), (3, 1)):
+    add('O 舊年度子女', f'單親，{kids} 名子女，新生 {newb}', me=E(b=900000), kids=kids, newborn=newb, spar=True, years=PAST)
+    add('O 舊年度子女', f'夫婦，{kids} 名子女，新生 {newb}', married=True, me=E(b=900000), sp=E(b=500000), kids=kids, newborn=newb, years=PAST)
+add('O 舊年度父母', '同住同唔同住，60 歲同 55 歲', me=E(b=900000), p60=2, p60l=1, p55=2, p55l=1, sib=1, years=PAST)
+add('O 舊年度長者院費', '院費 150,000', me=E(b=900000), eld=[(150000, 0)], years=PAST)
+add('O 舊年度輔助生育', '輔助生育 80,000', me=E(b=900000, ars=80000), years=PAST)
+add('O 舊年度租金', '租金 168,000', me=E(b=900000), rent=dict(amount=168000), years=PAST)
+add('O 舊年度租金', '租金 168,000，同年幼子女住', me=E(b=900000), kids=1, young=True, rent=dict(amount=168000), years=PAST)
+add('O 舊年度供樓利息', '利息 150,000，同年幼子女住', me=E(b=900000), kids=1, young=True, hli=dict(amount=150000), years=PAST)
+add('O 舊年度夫婦', '一方冇收入', married=True, me=E(b=700000), years=PAST)
+add('O 舊年度夫婦', '合併較平', married=True, me=E(b=500000), sp=E(b=60000), years=PAST)
+add('O 舊年度夫婦', '標準稅率', married=True, me=E(b=7000000), sp=E(b=3000000), years=PAST)
+
+
+def T(months, amount, who='me', others=0, before=0): return dict(months=months, amount=amount, who=who, others=others, before=before)
+
+
+for label, ts in (('兩份租約，一份未到上限', [T(6, 30000), T(6, 60000)]), ('一份 9 個月', [T(9, 60000)]),
+                  ('兩份都超過上限', [T(4, 80000), T(8, 200000)]), ('同一位租客分租', [T(5, 70000, others=1), T(7, 40000, others=2)]),
+                  ('兩份合共 9 個月', [T(3, 21000), T(6, 54000)])):
+    add('O 多份租約', '單身：' + label, me=E(b=900000), tenancies=ts, years=RENT_YEARS)
+for label, ts in (('你簽一份，兩人簽一份', [T(6, 90000), T(6, 40000, 'both')]), ('兩人簽，另有租客', [T(6, 90000, 'both', 1), T(6, 30000, 'spouse')])):
+    add('O 多份租約', '已婚：' + label, married=True, me=E(b=700000), sp=E(b=450000), tenancies=ts, years=RENT_YEARS)
+    add('O 多份租約', '已婚同年幼子女住：' + label, married=True, me=E(b=700000), sp=E(b=450000), kids=1, young=True, tenancies=ts, years=RENT_YEARS)
+for label, ts in (
+        ('你嘅租約，婚前 6 個月', [T(12, 240000, before=6)]), ('另一半嘅租約，婚前 3 個月', [T(12, 90000, 'spouse', before=3)]),
+        ('兩人簽，婚前 6 個月', [T(12, 240000, 'both', before=6)]), ('兩人各租，之後同住你嗰度', [T(12, 240000, before=6), T(6, 60000, 'spouse', before=6)]),
+        ('兩人各租，婚後搬新屋', [T(4, 80000, before=4), T(4, 20000, 'spouse', before=4), T(8, 200000, 'both')]),
+        ('婚前同人分租', [T(6, 150000, others=1, before=6), T(6, 48000, 'both')]), ('全部喺婚後', [T(8, 60000, 'both')])):
+    for me, sp in ((700000, 450000), (450000, 1900000), (900000, 230000), (230000, 900000)):   # the last two: one on the low bands, so whose rent it is matters
+        add('O 年中結婚', f'{label}；{me:,} 同 {sp:,}', married=True, me=E(b=me), sp=E(b=sp), tenancies=ts, wed=True, years=RENT_YEARS)
+
 
 # ---------------------------------------------------------------- closed-form cross-check for section A
 def closed_form(case, yr):
@@ -323,8 +367,8 @@ def main():
     states = [page_state(c['case']) for c in CASES]
     # The brute-force engine is the slow part; spread it over the machine's cores (results keep their order).
     with multiprocessing.Pool() as pool:
-        flat = iter(pool.starmap(household_tax, [(c['case'], yr) for c in CASES for yr in YEAR]))
-    expected = [{yr: next(flat) for yr in YEAR} for c in CASES]
+        flat = iter(pool.starmap(household_tax, [(c['case'], yr) for c in CASES for yr in c['years']]))
+    expected = [{yr: next(flat) for yr in c['years']} for c in CASES]
     bad_formula = [(c['label'], yr) for c, e in zip(CASES, expected) if c['cat'].startswith('A') for yr in YEAR
                    if abs(e[yr][0] - closed_form(c['case'], yr)) > 1e-6]
     fd, tmp = tempfile.mkstemp(suffix='.json')  # a fresh file each run, so two runs never share one
@@ -336,18 +380,18 @@ def main():
     assert len(page) == len(CASES), 'Incomplete page results'
     per = defaultdict(Counter); fails = []
     for c, e, o in zip(CASES, expected, page):
-        for yr in YEAR:
+        for yr in c['years']:
             ok = abs(o[yr]['tax'] - e[yr][0]) < 1e-6
             per[c['cat']]['ok' if ok else 'bad'] += 1
             if not ok: fails.append((c['cat'], c['label'], yr, o[yr]['tax'], e[yr][0], o[yr]['way'], e[yr][1]))
-    print(f'{len(CASES)} cases x {len(YEAR)} years = {len(CASES) * len(YEAR)} comparisons')
+    print(f'{len(CASES)} cases, {sum(len(c["years"]) for c in CASES)} comparisons')
     print(f'closed-form check of the engine on band / standard-rate cases: {"all agree" if not bad_formula else bad_formula}')
     for cat in sorted(per):
         print(f'  {cat:<14} {per[cat]["ok"]:>4} ok  {per[cat]["bad"]:>3} differ')
     for f in fails[:40]:
         print('  DIFF', f)
     print(f'TOTAL: {sum(p["ok"] for p in per.values())} agree, {len(fails)} differ')
-    records = [dict(cat=c['cat'], label=c['label'], expected={yr: int(e[yr][0]) for yr in YEAR}, state=s)
+    records = [dict(cat=c['cat'], label=c['label'], expected={yr: int(e[yr][0]) for yr in c['years']}, state=s)
                for c, s, e in zip(CASES, states, expected)]
     baseline = os.path.join(HERE, 'edge-cases.json')
     if '--write' not in sys.argv:
