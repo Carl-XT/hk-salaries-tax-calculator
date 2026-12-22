@@ -682,9 +682,13 @@ async def add_to_desktop(b):
                         bad(f'title icon {lg}/{scheme}/{vw}: {h}')
                     if vw in (393, 1280): await pg.screenshot(path=f'{OUT}/head_{lg}_{scheme}_{vw}.png')
                     await pg.locator('#addToDesktop').scroll_into_view_if_needed()
-                    m = await pg.evaluate("""()=>{const q=i=>document.getElementById(i),a=q('shareCalculator'),b=q('addToDesktop'),x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),
+                    # Buttons fade their colours for 140 ms. Share is there from the first paint and may still be fading in,
+                    # while the other starts hidden and does not fade, so compare them once both have settled.
+                    m = await pg.evaluate("""async()=>{const q=i=>document.getElementById(i),a=q('shareCalculator'),b=q('addToDesktop');
+                      await Promise.all([a,b].flatMap(e=>e.getAnimations()).map(t=>t.finished.catch(()=>0)));
+                      const x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),
                       st=e=>{const c=getComputedStyle(e);return [c.fontSize,c.color,c.backgroundColor,c.borderColor,c.borderRadius,c.paddingLeft].join('|')};
-                      return {row:Math.abs(x.top-y.top)<1,tall:Math.abs(x.height-y.height)<1,gap:y.left-x.right,right:y.right,same:st(a)===st(b),lines:y.height}}""")
+                      return {row:Math.abs(x.top-y.top)<1,tall:Math.abs(x.height-y.height)<1,gap:y.left-x.right,right:y.right,same:st(a)===st(b),styles:st(a)===st(b)?'':[st(a),st(b)],lines:y.height}}""")
                     tag = f'add to desktop {lg}/{scheme}/{vw}'
                     if not (m['row'] and m['tall'] and m['same'] and 0 < m['gap'] < 24 and m['right'] <= vw): bad(f'{tag}: not beside Share in the same style {m}')
                     await pg.click('#addToDesktop')
