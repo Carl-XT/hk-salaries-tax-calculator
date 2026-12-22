@@ -39,7 +39,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 我今年要交多少稅？ | 輸入收入，即時查看稅款、實際稅率、月均稅款、多賺 1 萬要多交多少稅和計算明細；強積金也可以自動估算。 |
 | 我還有甚麼可以扣稅？ | 按你填寫的情況提示可能適用的扣除及估算慳稅金額，例如租金、自願醫保、TVC 和進修開支。 |
 | 結婚後怎樣評稅比較划算？ | 比較夫婦分開及合併評稅，在支援範圍內比較合資格申索方案。 |
-| 稅局是不是收多了？ | 把評稅通知書上的稅款（可加暫繳稅）填入結果卡「稅單」區按鈕打開的視窗中「收到咗：對一對」一頁，與你填寫的資料比較，列出可能沒有批的免稅額或扣除、反推應課稅入息實額，並提示反對期限。 |
+| 稅局是不是收多了？ | 把評稅通知書上的稅款（可加暫繳稅）填入結果卡「稅單」區按鈕打開的視窗中「收到咗：對一對」一頁，與你填寫的資料比較，列出可能沒有批的免稅額或扣除、反推應課稅入息實額，並提示反對期限。夫婦分開評稅時兩張通知書一起填，亦會指出可能沒有選擇合併評稅，或免稅額由另一方申索。 |
 | 下一張稅單要預留多少錢？ | 用最終稅減去已繳暫繳稅，再加上新一年度暫繳稅，也可以試算收入變動。 |
 | 可以查以前的稅嗎？ | 支援 2020/21 至 2026/27 課稅年度。 |
 | 算完可以留底嗎？ | 可以下載 PDF、CSV，或者複製計算明細。 |
@@ -209,7 +209,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | 特殊及跨境入息 | 可輸入已確定的應評稅金額，但不會自動判斷股份期權、RSU、股份獎勵的納稅時點及估值，或離職補償、遣散費、長期服務金的免稅部分；亦不支援受僱來源判斷、按日數分攤、海外入息豁免及雙重課稅寬免。 |
 | 個人入息課稅 | 不支援薪俸稅、物業稅及利得稅的綜合評稅；本項目聚焦薪俸稅。 |
 | 薪俸稅虧損及折舊 | 合併評稅時，一方用不完的工作開支會抵扣另一半的入息（《稅務條例》第 12(3) 條）；但尚未支援折舊免稅額、上年度結轉虧損，以及計算可結轉至下年的虧損。個人進修開支只可扣至本人入息，不會轉移。 |
-| 同年租樓又供樓 | 租金及居所貸款利息各自按上限計算；兩者在同一年度的額外扣除會否合併封頂，稅務局指引未有說明，本工具未作合併限制，請以評稅為準。 |
+| 同年租樓又供樓 | 租金填樓宇買賣完成之前的數額，月數則填租約在該年度有效的月數（包括完成買賣後未滿約的月份），因為租金上限按租約期分攤（稅務局住宅租金 FAQ 第 38 題）。租金及居所貸款利息各自按上限計算；兩者在同一年度的額外扣除會否合併封頂，稅務局指引未有說明，本工具未作合併限制，請以評稅為準。 |
 
 ### 需要核對的估算及申索
 
@@ -217,7 +217,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | --- | --- |
 | 強積金及認可退休計劃 | 自動估算假設全年入息平均分佈於 12 個月。月中入職離職、供款假期、收入波動、免供款及 ORSO 等情況，請手動輸入實際合資格僱員供款。 |
 | 僱主提供住所及住宅租金 | 可直接輸入全年合計已確定的應評稅租值（包括零），留空則自動估算；部分年度、非平均薪金、多份工作及複雜住宿安排須核對。避免重複輸入 IR56B 已包括的租值。若同時申索住宅租金，須按實際租約及合資格期間核對；手動租金在相關資料變更後須重新確認。 |
-| 複雜家庭申索 | 自動比較合資格方案，以等價狀態合併及稅率轉折點搜尋比較申索分配；超過計算資源上限時會標示未必全局最優。傷殘身份不明、無法配對的重疊院舍申索或重疊申索組合超出搜尋上限時，結果只供預覽並暫停匯出。院舍長者同住類別與父母人數不一致時，須修正實際身份才可匯出。可按確定的非重疊申索填寫，避免重複。 |
+| 複雜家庭申索 | 自動比較合資格方案，以等價狀態合併及稅率轉折點搜尋比較申索分配；超過計算資源上限時會標示未必全局最優。夫婦可分配的扣除會取整齊的分法，稅款最多比最低稅款多 HK$1。傷殘身份不明、無法配對的重疊院舍申索或重疊申索組合超出搜尋上限時，結果只供預覽並暫停匯出。院舍長者同住類別與父母人數不一致時，須修正實際身份才可匯出。可按確定的非重疊申索填寫，避免重複。 |
 | 多份聯名自願醫保保單 | 每名受保人可使用一份聯名保單輔助欄；如有多份，先按法定份額合計合資格保費，再輸入相應受保人的金額，避免重複。 |
 | 法定申索資格及年限 | 須自行確認受養人資格、申索期限、其他納稅人的申索，以及居所貸款利息和額外住宅扣除的累計申索年限及實際書面選擇。額外住宅扣除預設在確認符合資格後按夫婦均選擇計算；如只有一方符合資格或選擇，請修改選項。當年度最低稅款不一定是跨年度最優。 |
 | 暫繳稅及稅單 | 支援獨立年度預測，但現有基準未自動處理部分年度入息的全年折算。實際評稅、已繳款項、寬減、緩繳及到期日仍以稅務局通知書為準。 |
@@ -280,7 +280,7 @@ There is no backend collecting tax data (partly because I have no budget for one
 | How much tax do I owe? | Enter your income and see a live estimate, effective tax rate, monthly average, breakdown and estimated MPF. |
 | Am I missing any deductions? | See conditional tips and estimated savings for potentially applicable deductions. |
 | How should married couples be assessed? | Compare separate and joint assessment and eligible claim allocations within the supported scope. |
-| Did the IRD charge me too much? | Enter the tax on your notice of assessment (and optionally the provisional tax) in the "Got it: check" tab of the window that the result card's "Tax bill" button opens, to compare it with your entries: it lists allowances or deductions that may not have been granted, works back to net chargeable income and gives the objection deadline. |
+| Did the IRD charge me too much? | Enter the tax on your notice of assessment (and optionally the provisional tax) in the "Got it: check" tab of the window that the result card's "Tax bill" button opens, to compare it with your entries: it lists allowances or deductions that may not have been granted, works back to net chargeable income and gives the objection deadline. A couple taxed separately enter both notices; it also says when joint assessment may not have been chosen or an allowance may have been claimed by the other spouse. |
 | How much should I set aside for my next bill? | Estimate final tax, provisional tax and the impact of a change in next-year income. |
 | Can I check earlier years? | Calculate salaries tax from 2020/21 through 2026/27. |
 | Can I keep the result? | Export PDF or CSV, or copy the computation. |
@@ -442,7 +442,7 @@ The calculator compares assessment methods and eligible claim allocations under 
 | Special and cross-border income | Enter taxable amounts already determined. The calculator does not determine taxable timing or valuation of share options, RSUs or awards; exempt portions of termination, severance or long-service payments; employment source, time apportionment, offshore exemptions or double-tax relief. |
 | Personal assessment | Combined assessment of salaries tax, property tax and profits tax is outside the current salaries-tax scope. |
 | Salaries tax losses and depreciation | Under joint assessment, one spouse's unabsorbed outgoings and expenses are set off against the other spouse's income (IRO s.12(3)). Depreciation allowances, losses brought forward and the loss to carry forward are not yet supported. Self-education is deductible only up to the payer's own income and is not transferred. |
-| Renting and then buying in the same year | Rent and home loan interest are each capped on their own. IRD guidance does not say whether their additional ceilings share one limit in the same year, so no combined cap is applied; the assessment is final. |
+| Renting and then buying in the same year | Enter the rent up to completion of the purchase, but all the months the tenancy ran in the year, including any after completion, because the rent ceiling follows the tenancy period (IRD domestic rent FAQ Q38). Rent and home loan interest are each capped on their own. IRD guidance does not say whether their additional ceilings share one limit in the same year, so no combined cap is applied; the assessment is final. |
 
 #### Estimates and eligibility to check
 
@@ -450,7 +450,7 @@ The calculator compares assessment methods and eligible claim allocations under 
 | --- | --- |
 | MPF and recognised retirement schemes | Automatic MPF estimates assume annual income spread over twelve equal months. Enter actual eligible employee contributions manually for irregular pay, contribution holidays, partial months, exemptions or ORSO. |
 | Employer-provided housing and domestic rent | Enter the combined known taxable rental value for the year (including zero), or leave blank for an estimate. Check complex housing, part-year benefits, irregular pay and multiple jobs; avoid double-counting rental value already included in IR56B income. Verify tenancy and eligible periods; reconfirm manually entered eligible rent after relevant changes. |
-| Complex household claims | Equivalent-state deduplication and tax breakpoint searches compare eligible allocations; exceptionally large searches may reach an explicit resource limit and are marked as not guaranteed globally optimal. Unresolved disability identity, unmatched care-home claims or excessive overlapping-claim combinations block exports. Resolve conflicts between care-home residence categories and parent counts before exporting; enter confirmed non-overlapping claims to avoid duplication. |
+| Complex household claims | Equivalent-state deduplication and tax breakpoint searches compare eligible allocations; exceptionally large searches may reach an explicit resource limit and are marked as not guaranteed globally optimal. Deductions a couple can share are split in round figures, for at most HK$1 more than the least tax. Unresolved disability identity, unmatched care-home claims or excessive overlapping-claim combinations block exports. Resolve conflicts between care-home residence categories and parent counts before exporting; enter confirmed non-overlapping claims to avoid duplication. |
 | Multiple jointly held VHIS policies | The optional helper models one joint policy per insured person. For multiple policies, calculate the total statutory qualifying shares for that person before entry and avoid duplication. |
 | Eligibility and claim history | Confirm dependant eligibility, deadlines, other taxpayers' claims, cumulative home loan interest and additional housing deduction limits, and actual written elections. Once eligibility is confirmed, both spouses elect by default; change the selection if only one qualifies or elects. Current-year minimisation is not lifetime optimisation. |
 | Provisional tax and tax bills | Independent next-year scenarios are supported, but the baseline does not automatically annualise part-year earnings. Actual assessments, payments, reductions, holdovers and due dates depend on the IRD notice. |

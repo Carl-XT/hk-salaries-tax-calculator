@@ -1806,6 +1806,128 @@ check('CSP: images from this site and data: only (downloads use links, not image
   delete Y['2026/27'].cap.vhis;delete Y['2026/27'].cap.home;
   $('reset').click();
 }
+// ---------- A couple's two notices, tidy claim splits, and three places where the page read or said the wrong thing (review of 22 Dec 2026).
+// Hand computations. Bands 50,000 at 2/6/10/14% then 17%. 2025/26: basic 132,000, married 264,000, child 130,000, parent 60+ 50,000, reduction up to
+// 3,000 for each notice. 2026/27: 145,000, 290,000, 140,000, 55,000, no reduction. Disabled dependant 75,000 in both. MPF 18,000 unless stated.
+{
+  const {noticeCheck}=w.hkTax;
+  const put=(id,v)=>{$(id).value=v;fire($(id),'input')},year=v=>{$('yearSelect').value=v;fire($('yearSelect'),'change')};
+  const click=q=>doc.querySelector(q).click(),plus=k=>click('.step[data-k="'+k+'"] [data-d="1"]'),lang=l=>click('#langSeg [data-v="'+l+'"]');
+  const two=(a,b,o)=>st({mar:'married',inc_b:String(a),inc_b_s:String(b),d_mpf:'18000',d_mpf_s:'18000',...o});
+  const ks=a=>a.map(x=>x.ks.map(k=>k.k+(k.to?' to '+k.to:'')+(k.amt&&k.k!=='inc'?' '+k.amt:'')).join(' + ')).join(', ')||'none';
+  const seen=c=>({base:c.base.fin,prov:c.base.prov,gap:c.gap,causes:ks(c.causes),weak:ks(c.weak)});
+
+  // 1. Each spouse has a notice of their own under separate assessment; the two are added up.
+  // 700,000 with the parent: 500,000 → 67,000 − 3,000 = 64,000; 500,000 → 350,000 → 41,500 − 3,000 = 38,500. 2026/27: 482,000 → 63,940 and 337,000 → 39,290.
+  // Parent refused: 550,000 → 72,500 and 537,000 → 73,290, both 8,500 / 9,350 more.
+  const parent=two(700000,500000,{a_p60:1});
+  let c=noticeCheck(parent,64000+38500,63940+39290);
+  check('Couple, two notices: they add up to the page\'s figure','Hand computation',{match:c.match,matchP:c.matchP},{match:true,matchP:true});
+  check('Couple, two notices: parent allowance refused','Hand computation: 111,000 and 112,580',seen(noticeCheck(parent,72500+38500,73290+39290)),
+    {base:102500,prov:103230,gap:8500,causes:'p60 50000',weak:'inc'});
+  // 800,000 and 100,000 (MPF 5,000). Joint: 900,000 − 23,000 − 264,000 = 613,000 → 86,210 − 3,000; 587,000 → 81,790.
+  // Joint assessment not chosen: 650,000 → 92,500 − 3,000 and nil; 637,000 → 90,290 and nil.
+  const joint=two(800000,100000,{d_mpf_s:'5000'});
+  c=noticeCheck(joint,83210,81790);
+  check('Couple jointly assessed: one notice, nothing for the other spouse','Hand computation',{way:c.base.a.way,match:c.match,matchP:c.matchP},{way:'joint',match:true,matchP:true});
+  check('Couple: joint assessment not chosen','Hand computation: 89,500 and 90,290',seen(noticeCheck(joint,89500,90290)),{base:83210,prov:81790,gap:6290,causes:'joint',weak:'inc'});
+  // 900,000 and 400,000, one child. With you: 620,000 → 84,400 and 250,000 → 21,500; 597,000 → 83,490 and 237,000 → 22,290.
+  // With your spouse: 750,000 → 106,500 and 120,000 → 3,000; 737,000 → 107,290 and 97,000 → 3,820. The incomes swapped, the other way round.
+  check('Couple: child allowance claimed by the spouse who saves less','Hand computation: 109,500 and 111,110',seen(noticeCheck(two(900000,400000,{a_kid:1}),109500,111110)),
+    {base:105900,prov:105780,gap:3600,causes:'kids to spouse 130000',weak:'inc'});
+  check('Couple: the same with the two incomes swapped','Hand computation',{causes:ks(noticeCheck(two(400000,900000,{a_kid:1}),109500,111110).causes)},{causes:'kids to you 130000'});
+  // Two children, one newborn, go together: 390,000 / 420,000. With you: 360,000 → 40,200 and 21,500; 317,000 → 35,890 and 22,290.
+  // With your spouse: 106,500 and nil; 107,290 and nil.
+  check('Couple: all the children move together','GovHK: all child allowances claimed by one spouse; hand computation: 106,500 and 107,290',seen(noticeCheck(two(900000,400000,{a_kid:2,a_new:1}),106500,107290)),
+    {base:61700,prov:58180,gap:44800,causes:'kids to spouse 390000',weak:'inc'});
+  // A parent who lives with them, 100,000 / 110,000. With you: 650,000 → 89,500 and 21,500. With your spouse: 106,500 and 150,000 → 6,000; 107,290 and 127,000 → 6,700.
+  check('Couple: a parent living with them claimed by the other spouse','Hand computation: 112,500 and 113,990',seen(noticeCheck(two(900000,400000,{a_p60:1,a_p60l:1}),112500,113990)),
+    {base:111000,prov:88590+22290,gap:1500,causes:'p60l to spouse 100000',weak:'inc'});
+  // A disabled parent, 50,000 + 75,000 / 55,000 + 75,000. With you: 625,000 → 85,250 and 21,500. With your spouse: 106,500 and 125,000 → 3,500; 107,290 and 107,000 → 4,700.
+  check('Couple: a disabled parent\'s extra allowance goes with the claim','IRO s.31A; hand computation: 110,000 and 111,990',seen(noticeCheck(two(900000,400000,{a_p60:1,a_p60d:1}),110000,111990)),
+    {base:106750,prov:85190+22290,gap:3250,causes:'p60 to spouse 125000',weak:'inc'});
+
+  // On the page: a box for each spouse when both earn, one box for anyone else.
+  const boxes=()=>['nbFin','nbFin_s','nbProv','nbProv_s'].filter(id=>!$(id).closest('[hidden]:not(#bdChk)')).length,out=()=>$('nbOut').textContent,open=()=>{$('goCheck').click();return boxes();};
+  lang('yue');$('reset').click();year('2025/26');put('inc_y','600000');
+  const count={single:open()};$('bdDone').click();
+  click('#mSeg [data-v="married"]');put('inc_y_s','0');count.oneEarner=open();$('bdDone').click();
+  put('inc_y','700000');put('inc_y_s','500000');click('.tg[data-on="fp"]');plus('a_p60');count.bothEarn=open();
+  put('nbFin','72500');put('nbFin_s','38500');put('bdSpouse','0');count.spouseIncomeRemoved=boxes();$('bdReset').click();count.reset=boxes();
+  check('Notice check: two boxes only when both spouses have income','UI',{...count,cleared:$('nbFin').value+$('nbFin_s').value},{single:2,oneEarner:2,bothEarn:4,spouseIncomeRemoved:2,reset:4,cleared:''});
+  $('bdDone').click();
+  const say={
+    yue:{hint:'分開評稅每人有一張評稅通知書，兩張都要填；合併評稅得一張，另一格填 0。',half:'兩格都要填先對到。唔使交稅嗰位填 0；合併評稅得一張通知書，另一格填 0。計算器計出：你 HK$64,000，另一半 HK$38,500。',
+      more:'兩格加埋，比你填嘅資料計出嚟多 HK$8,500。計算器計出：你 HK$64,000，另一半 HK$38,500。',less:'兩格加埋，比你填嘅資料計出嚟少 HK$1,000。',own:'唔一定係稅局計錯',same:'✓',caption:'你/另一半'},
+    hans:{hint:'分开评税是每人一张评税通知书，两张都要填；合并评税只有一张，另一格填 0。',half:'两格都填写后才能核对。不用交税的一方填 0；合并评税只有一张通知书，另一格填 0。计算器算出：你 HK$64,000，配偶 HK$38,500。',
+      more:'两格合计，比按你填写的资料计算多 HK$8,500。计算器算出：你 HK$64,000，配偶 HK$38,500。',less:'两格合计，比按你填写的资料计算少 HK$1,000。',own:'不一定是税务局计错',same:'✓',caption:'你/配偶'},
+    en:{hint:'Taxed separately, each of you has a notice of assessment: enter both. Joint assessment has one notice: enter 0 in the other box.',half:'Fill in both boxes to compare. Enter 0 for a spouse with no tax to pay, or in the other box if one notice covers you both.The calculator gives HK$64,000 for you and HK$38,500 for your spouse.',
+      more:'The two boxes together are HK$8,500 more than your entries give.The calculator gives HK$64,000 for you and HK$38,500 for your spouse.',less:'The two boxes together are HK$1,000 less than your entries give.',own:'without any mistake by the IRD',same:'✓',caption:'You/Spouse'}};
+  for(const l of ['yue','hans','en']){
+    lang(l);open();const t=say[l],got={hint:$('nbHint').textContent.includes(t.hint),caption:[...doc.querySelectorAll('.nbTwo')].map(e=>[...e.querySelectorAll('small')].map(x=>x.textContent).join('/')).join()===t.caption+','+t.caption,
+      named:$('nbFin_s').getAttribute('aria-label')===$('nbFinL').textContent+' · '+t.caption.split('/')[1]};
+    put('nbFin','72500');got.half=out()===t.half;
+    put('nbFin_s','38,500');got.more=out().startsWith(t.more);got.own=out().includes(t.own);
+    put('nbProv','73290');got.halfProv=out()===t.half;put('nbProv_s','39290');got.both=out().startsWith(t.more);
+    put('nbFin_s','abc');got.bad=out().length<30&&out()!==t.half;
+    put('nbProv','');put('nbProv_s','');put('nbFin','64000');put('nbFin_s','37500');got.less=out().startsWith(t.less);
+    put('nbFin_s','38500');got.same=out().startsWith(t.same);put('nbFin','');put('nbFin_s','');got.blank=out()==='';
+    check('Notice check for a couple who both earn: '+l,'Hand computation',got,Object.fromEntries(Object.keys(got).map(k=>[k,true])));$('bdDone').click();
+  }
+  // Joint assessment not chosen: named first, with the way to choose it now and the GovHK page in the same language.
+  for(const [l,re,site] of [['yue',/可能未揀合併評稅/,'/tc/'],['hans',/可能没有选择合并评税/,'/sc/'],['en',/Joint assessment possibly not chosen/,'/en/']]){
+    lang(l);$('reset').click();year('2025/26');click('#mSeg [data-v="married"]');put('inc_y','800000');put('inc_y_s','100000');open();
+    put('nbFin','89500');put('nbFin_s','0');put('nbProv','90290');put('nbProv_s','0');
+    check('Notice check: joint assessment not chosen, '+l,'IRD PAM39(e)',{first:re.test($('nbOut').querySelector('li').textContent),link:!!$('nbOut').querySelector('li a[href="https://www.gov.hk'+site+'residents/taxes/salaries/salariestax/jointassessment.htm"]')},{first:true,link:true});$('bdDone').click();
+  }
+
+  // 2. Rent, then a home bought in the same year: the ceiling follows the tenancy period, not the months before completion.
+  // IRD domestic rent FAQ Q38: 10,000 a month, tenancy all year, completion on 1 July. 30,000 is under the full 100,000.
+  const moved=n=>dsum(compute('2025/26',st({inc_b:'600000',on_rent:true,d_rent:'30000',h_m:String(n),on_hli:true,d_hli:'40000'})),'rent');
+  check('Rent then mortgage: a tenancy that ran all year, and one ended at completion','IRD domestic rent FAQ Q38; 100,000 × 3/12',{allYear:moved(12),ended:moved(3)},{allYear:30000,ended:25000});
+  for(const [l,re] of [['yue',/月數就填租約今年有效嘅月數，成交之後未完約嘅月份都計/],['hans',/月数填租约本年度有效的月数，成交之后租约未到期的月份也算/],['en',/how long the tenancy ran this tax year, including any months after completion/]]){
+    lang(l);$('reset').click();const note=doc.querySelector('[data-t="n_both"]');if(l==='yue'){click('.tg[data-on="rent"]');click('.tg[data-on="hli"]');}
+    check('Rent then mortgage: the page asks for the months of the tenancy, '+l,'IRD domestic rent FAQ Q38',{asks:re.test(note.textContent),shown:l!=='yue'||!note.classList.contains('hide')},{asks:true,shown:true});
+  }
+
+  // 3. Claims a couple can share are split tidily. The least tax to the dollar is kept as r.least.
+  const share=(r,k)=>({you:dsum({D:r.D},k),spouse:dsum({D:r.spD},k)});
+  // 300,000 and 400,000, rent 120,000 (100,000 allowed), 2026/27: 140,000 → 8,000 and 137,000 → 7,700.
+  // Claims of 1 and 99,999 leave 139,999 → 7,999.90 and 137,001 → 7,700.10: HK$1 less once the cents are dropped.
+  let r=compute('2026/27',two(300000,400000,{d_mpf:'15000',on_rent:true,d_rent:'120000'}));
+  check('Tidy split: the rent goes to one spouse, not 1 and 99,999','Hand computation',{tax:r.tax,least:r.least,...share(r,'rent')},{tax:15700,least:15699,you:0,spouse:100000});
+  // 370,900 each, VHIS 8,000: 207,900 before it. All to one spouse takes the last 100 at 14%, HK$3 more, so it is shared in whole thousands:
+  // 200,900 → 16,153 and 206,900 → 17,173. Claims of 7,899 and 101 drop 0.17 and 0.83: HK$1 less.
+  r=compute('2026/27',two(370900,370900,{on_vhis:true,vh:[{a:'8000',s:''}]}));let v=share(r,'vhis');
+  check('Tidy split: whole thousands when one spouse alone would pay HK$3 more','Hand computation',{tax:r.tax,least:r.least,whole:v.you%1000===0&&v.spouse%1000===0,shared:v.you>0&&v.spouse>0},{tax:33326,least:33325,whole:true,shared:true});
+  // 2025/26, no MPF: 91,000 and 83,350 before 8,000 of VHIS. Tax up to 3,000 is waived, so 83,333 or less is nil. All to you leaves your spouse 3,001 − 3,000.
+  r=compute('2025/26',two(223000,215350,{d_mpf:'0',d_mpf_s:'0',on_vhis:true,vh:[{a:'8000',s:''}]}));v=share(r,'vhis');
+  check('Tidy split: nil tax stays nil, shared in whole hundreds','Hand computation: 83,300 and 83,050',{tax:r.tax,least:r.least,...v},{tax:0,least:0,you:7700,spouse:300});
+  let odd=0,over=0,n=0;
+  for(const yr of ['2025/26','2026/27']) for(let a=250;a<=850;a+=50) for(let b=a;b<=850;b+=50){
+    r=compute(yr,two(a*1000,b*1000,{d_mpf:String(Math.min(18000,a*50)),d_mpf_s:String(Math.min(18000,b*50)),on_rent:true,d_rent:'120000',on_don:true,d_don:'5000'}));n++;
+    for(const k of ['rent','don']) for(const x of Object.values(share(r,k))) if(x%1000) odd++;
+    if(r.tax<r.least||r.tax>r.least+(r.least?1:0)) over++;
+  }
+  check('Tidy split: round incomes give round claims, HK$1 more at most','182 couples',{couples:n,odd,over},{couples:182,odd:0,over:0});
+
+  // 4. The TVC tip stops where chargeable income runs out. 160,000 − 8,000 − 145,000 = 7,000 → 140. 390,000 → 227,000 → 20,590; 167,000 → 11,380.
+  const tvc=inc=>{$('reset').click();year('2026/27');put('inc_y',inc);const t=[...doc.querySelectorAll('.adv li,.adv p,.adv div')].map(e=>e.textContent).find(x=>/TVC/.test(x))||'';return (t.match(/\d[\d,]{2,}|\b\d+\b/g)||[]).filter(x=>!/^(2027|2026|27|31|3|65)$/.test(x)).slice(0,2).join(' saves ');};
+  lang('yue');
+  check('TVC tip: no more than brings the tax to nil','Hand computation',{small:tvc('160000'),large:tvc('390000')},{small:'7,000 saves 140',large:'60,000 saves 9,210'});
+
+  // 5. Provisional tax "Yes" with no amount yet: not a payment of nil. 55,500 + 56,290 = 111,790.
+  const bill=()=>{const s=w.hkSheet.sheet(),rows=[...(s.left||[]),...(s.right||[]),...(s.br||[])],i=rows.findIndex(x=>x.k==='h2'&&/稅單/.test(x.t));return i<0?[]:rows.slice(i)};
+  const asks=/請填已繳暫繳稅金額/,cash=()=>{const t=$('rCash').textContent,b=bill();return{total:t.includes('111,790')?111790:t.includes('71,790')?71790:0,instalments:/第一期/.test(t),asks:asks.test(t),
+    exported:Number((b.find(x=>x.k==='tot')?.a||'0').replace(/,/g,'')),exportAsks:b.some(x=>asks.test(x.t||'')),exportInstalments:b.some(x=>/第一期/.test(x.t||''))};};
+  $('reset').click();year('2025/26');put('inc_y','600000');click('#paidSeg [data-v="y"]');
+  check('Provisional tax paid, amount blank: the total before payments, and the amount is asked for','Hand computation',cash(),{total:111790,instalments:false,asks:true,exported:111790,exportAsks:true,exportInstalments:false});
+  put('c_paid','40000');
+  check('Provisional tax paid: 40,000 typed','Hand computation: 71,790 = 57,718 + 14,072',{...cash(),first:$('rCash').textContent.includes('57,718'),second:$('rCash').textContent.includes('14,072')},{total:71790,instalments:true,asks:false,exported:71790,exportAsks:false,exportInstalments:true,first:true,second:true});
+  put('c_paid','0');
+  check('Provisional tax paid: a typed 0 is an amount','Hand computation: 111,790 = 97,718 + 14,072',{instalments:/第一期/.test($('rCash').textContent),first:$('rCash').textContent.includes('97,718'),asks:asks.test($('rCash').textContent)},{instalments:true,first:true,asks:false});
+  $('reset').click();lang('en');
+}
 check('Warnings come from one list (the result is held back in one place only)','Source',{places:(html.match(/classList\.toggle\('stale'/g)||[]).length},{places:1});
 check('Links in the dark result panel are styled for it','CSS',{rule:/\.panel a\{color:#fff/.test(html)},{rule:true});
 check('No script errors on the page','jsdom',{errors:pageErrors.length?pageErrors.join(' | '):'none'},{errors:'none'});

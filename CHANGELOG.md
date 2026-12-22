@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- 修正：夫婦分開評稅時每人各有一張評稅通知書，但「對一對」只得一格，填自己嗰張就會話稅局少收，計多咗都睇唔出。而家兩個人都有收入就每人一格，加埋先比較，並寫明計算器計出每人幾多；只填一格會提你填埋另一格。可能原因加咗「未揀合併評稅」（附補揀方法）同「免稅額由另一位申索」，以前兩樣都會寫成「收入可能多咗」。例：收入 700,000 同 500,000、供養一位 60 歲以上父母，你嗰張應該係 64,000；免稅額冇批就變 72,500，以前話少收 30,000，而家話多 8,500。
+- Fixed: a couple taxed separately have a notice of assessment each, but the notice check had one box. Entering your own notice said the IRD had charged less, even when it had charged too much. When both spouses have income there is now a box for each: the two are added up before comparing, the calculator's figure for each spouse is shown, and one box filled asks for the other. Joint assessment not chosen (with how to choose it now) and an allowance claimed by the other spouse are now possible causes; both used to be reported as higher income. Example: income of 700,000 and 500,000 with one parent aged 60 or above. Your notice should be 64,000, and 72,500 with the parent allowance refused. The check used to say 30,000 less; it now says 8,500 more.
+- 修正：同一年租樓又買樓，頁面叫人填買樓之前嘅月數，會計細咗租金上限。上限係按租約期攤分，所以成交之後未完約嘅月份都要計入月數。例（稅務局住宅租金 FAQ 第 38 題）：月租 10,000、租約全年有效、7 月 1 日成交，可以扣 30,000；照舊文字填只得 25,000。計法不變，改咗三種語言嘅說明。
+- Fixed: for renting and then buying in the same year, the page asked for the months before the purchase, which made the rent ceiling too small. The ceiling follows the tenancy period, so months after completion count while the tenancy still runs. Example (IRD domestic rent FAQ Q38): 10,000 a month, a tenancy all year and completion on 1 July gives 30,000; the old wording gave 25,000. The calculation is unchanged; the wording is corrected in all three languages.
+- 修正：夫婦可以分配嘅扣除（租金、自願醫保、捐款等）以前會分成 1 同 99,999 呢類數字，只係為咗慳仙位嗰 HK$1。而家盡量成筆由一個人申索，要分就用整千或者整百，稅款最多多 HK$1；本身唔使交稅就一定唔會多。
+- Fixed: deductions a couple can share (rent, VHIS, donations and so on) were split into figures such as 1 and 99,999, only to gain HK$1 from dropped cents. Each now goes to one spouse where possible, or is shared in whole thousands or hundreds. The tax is at most HK$1 more, and never more when it is nil.
+- 修正：可扣稅自願性供款（TVC）建議以前會叫人供多過有用嘅金額。例：收入 160,000、稅款 140，以前建議供 60,000，而家係 7,000。
+- Fixed: the TVC tip suggested paying in more than saves tax. Example: with income of 160,000 and tax of 140 it said 60,000; it now says 7,000.
+- 修正：主頁答咗「有」交過 2025/26 暫繳稅但未填金額，以前當交咗 0，分期金額會錯。而家同稅單視窗一樣會叫你填金額，未填之前只顯示未扣已繳暫繳稅嘅合計；PDF、CSV、列印同複製跟住一樣。
+- Fixed: answering Yes to 2025/26 provisional tax paid without an amount counted as a payment of nil on the main page, so the instalments were wrong. It now asks for the amount, as the tax bill window does, and until then shows only the total before that payment. PDF, CSV, print and copy follow.
+- 測試：獨立引擎照樣逐元比較最低稅款，另外核對顯示嘅稅款只可以等於最低稅款或者多 HK$1；瀏覽器測試加入夫婦對稅單嘅版面；變異測試增至 55 個錯誤。
+- Tests: the independent engines still compare the least tax to the dollar, and the tax shown must equal it or be HK$1 more. The browser scan covers the notice check for a couple, and the mutation checks plant 55 bugs.
 - 修正：開頁時表格有時會跳一下。原因係最後一段樣式排喺程式後面，頁面顯示咗先至讀到；而家移到程式前面，一顯示就係最終位置。載入後嘅畫面不變。
 - Fixed: the form sometimes jumped as the page opened, because the last block of styles came after the script and arrived once the page was already showing. It now comes before the script, so everything is in its final place from the start. The loaded page looks the same.
 - 測試：`tests/ui_scan.py` 將頁面分兩截傳送，喺程式之後停住，檢查其餘內容到齊後冇任何元素移位。

@@ -333,10 +333,11 @@ async def layout_matrix(b):
 BILL_SIZES = [(360, 740), (393, 852), (768, 1024), (1051, 800), (1440, 900), (1280, 600)]
 
 async def bill_window(b):
-    # The tax-bill window opened from the result card, on both tabs, at phone, tablet, laptop and short screens.
+    # The tax-bill window opened from the result card, on both tabs, at phone, tablet, laptop and short screens; the check tab
+    # again for a couple who both earn, with a box for each spouse.
     # It must fit the screen, keep its header and footer buttons in view, scroll its own body when the content
     # is taller than the screen, and sit at the bottom as a sheet under 600px wide.
-    print('== Tax bill window: 2 tabs x 3 languages x light/dark x 6 sizes')
+    print('== Tax bill window: 2 tabs, and the check tab for a couple, x 3 languages x light/dark x 6 sizes')
     scrolled = 0
     measure = """() => {
       const d=document.getElementById('billDemo'), body=d.querySelector('.bdBody'), r=d.getBoundingClientRect(),
@@ -385,6 +386,10 @@ async def bill_window(b):
         if(vis(e)&&(!near(R(e).right,Rt)||e.scrollWidth>e.clientWidth+1))bad.push('figure '+(e.id||e.textContent)+' ends at '+R(e).right.toFixed(1)+', text '+e.scrollWidth+'/'+e.clientWidth);
       for(const g of ['bdTabs','bdChoices','bdBirthA']){const el=document.getElementById(g);if(!vis(el))continue;
         const w=[...el.children].map(c=>R(c).width);if(Math.max(...w)-Math.min(...w)>1)bad.push(g+' cells '+w.map(x=>x.toFixed(1)).join('/'))}
+      // A couple's two boxes: side by side on one line, equally wide, each figure shown in full.
+      for(const g of d.querySelectorAll('.nbTwo')){const c=[...g.querySelectorAll('.money')].filter(vis).map(R);if(c.length<2)continue;
+        if(!near(c[0].width,c[1].width)||!near(c[0].top,c[1].top)||c[1].left-c[0].right<6)bad.push('two boxes '+c.map(x=>x.left.toFixed(1)+'..'+x.right.toFixed(1)+' at '+x.top.toFixed(1)).join(' and '))}
+      for(const e of d.querySelectorAll('#bdChk input'))if(vis(e)&&e.scrollWidth>e.clientWidth+1)bad.push(e.id+' cuts its figure '+e.scrollWidth+'/'+e.clientWidth);
       return {L,R:Rt,bad:bad.slice(0,8)};
     }"""
     async def lined_up(pg, t):
@@ -411,8 +416,14 @@ async def bill_window(b):
                     if not await pg.is_visible('#bdBirthQ') or await pg.is_visible('#bdTotal b'): bad(f'{tag}: birth question missing, or a total shown before it is answered')
                     await lined_up(pg, f'{tag}/birth question')
                     await pg.click('#bdBirthA [data-late="0"]')
-                    for tab in ['est', 'chk']:
-                        await pg.click(f'#bdTabs [data-tab="{tab}"]')
+                    for tab in ['est', 'chk', 'couple']:
+                        if tab == 'couple':
+                            await pg.click('#bdDone')
+                            await pg.click('#mSeg [data-v="married"]')
+                            await set_val(pg, '#inc_y', '1234567')
+                            await set_val(pg, '#inc_y_s', '1234567')
+                            await pg.click('#goFinal')
+                        await pg.click(f'#bdTabs [data-tab="{"est" if tab == "est" else "chk"}"]')
                         if tab == 'est':
                             for c in ['u', 'n', 'y']:
                                 await pg.click(f'#bdChoices [data-paid="{c}"]')
@@ -425,8 +436,14 @@ async def bill_window(b):
                             if not await pg.is_visible('#bdTotal b'): bad(f'{tag}/{tab}: no total shown')
                         else:
                             await lined_up(pg, f'{tag}/{tab}/empty')
+                            pair = await pg.locator('#nbFin_s, #nbProv_s').filter(visible=True).count()
+                            if pair != (2 if tab == 'couple' else 0): bad(f'{tag}/{tab}: {pair} boxes for a spouse')
                             await pg.fill('#nbFin', '36,789')
                             await pg.fill('#nbProv', '37579')
+                            if tab == 'couple':
+                                await lined_up(pg, f'{tag}/{tab}/one box filled')
+                                await pg.fill('#nbFin_s', '1,234,567')
+                                await pg.fill('#nbProv_s', '1234567')
                             if not (await pg.inner_text('#nbOut')).strip(): bad(f'{tag}/{tab}: notice check shows nothing')
                         await pg.evaluate("()=>{document.querySelector('#billDemo .bdBody').scrollTop=0}")
                         m = await pg.evaluate(measure)
@@ -463,7 +480,7 @@ async def bill_window(b):
                 finally:
                     await ctx.close()
     if not scrolled: bad('bill window: no size made the window body scroll, so scrolling was never tested')
-    print(f'  checked {3 * 2 * len(BILL_SIZES) * 2} views; the body scrolled in {scrolled}')
+    print(f'  checked {3 * 2 * len(BILL_SIZES) * 3} views; the body scrolled in {scrolled}')
 
 async def controls(b):
     print('== Every control once (yue, 390)')
