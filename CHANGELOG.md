@@ -1,5 +1,12 @@
 # 更新紀錄 / Changelog
 
+## Unreleased
+
+- 整理：PDF、CSV、列印同複製用嘅報表直接收資料嚟計，稅單視窗出 PDF 唔使再暫時換走全頁資料。清走冇用嘅文字、舊輸入框分支，同埋被後面規則蓋過嘅 CSS。畫面、數字同匯出內容不變。
+- Tidied: the report behind PDF, CSV, print and copy takes its data as an argument, so the tax bill window no longer swaps the page's inputs out while it makes its PDF. Unused text, a branch for input boxes that no longer exist, and CSS that later rules always overrode are gone. The page, its figures and its exports are unchanged.
+- 測試：新增 `tests/page_diff.py`，喺兩版頁面跑同一批步驟，比較資料、文字、錯誤提示、PDF、CSV、列印同複製內容。CI 喺 pull request 會同 main 比較；呢步只作參考。
+- Tests: new `tests/page_diff.py` runs the same steps on two copies of the page and compares inputs, text, errors, PDF, CSV, print and copied text. On pull requests CI compares against main; the step is informational.
+
 ## v1.1.1 · 2026-12-22
 
 - 修正：對一對兩個金額框打錯數字（例如 `36.789.00`、`-500`），以前會顯示「少收 HK$0」或者照錯誤數字比較，而家會話「請輸入有效嘅金額」。逗號、HK$ 同仙位照用。
