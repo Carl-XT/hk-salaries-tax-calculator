@@ -431,7 +431,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
 
 // Income entry must never silently mix the demo salary into a real household.
 {
-  const enter=(id,v)=>{const el=$(id);el.value=v;fire(el,'input');fire(el,'blur');};
+  const enter=(id,v)=>{const el=$(id);el.value=v;fire(el,'input');fire(el,'focusout');};
   const tax=()=>$('rBig').textContent.replace(/[^\d]/g,'');
   for(const [id,v] of [['inc_other','10000'],['inc_y_s','25000*12'],['inc_other_s','10000']]){
     $('reset').click();
@@ -811,7 +811,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
 // Round-3 UX
 {
   const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
-  const blur=id=>fire($(id),'blur');
+  const blur=id=>fire($(id),'focusout');
   $('reset').click();
   $('yearSelect').value='2026/27';fire($('yearSelect'),'change');
   // Sums in the income field: 35000*13 = 455,000 → 2026/27: 455,000 − 18,000 − 145,000 = 292,000 → 31,640.
@@ -861,7 +861,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
 }
 {
   const put=(id,v)=>{$(id).value=v;fire($(id),'input');};
-  const blur=id=>fire($(id),'blur');
+  const blur=id=>fire($(id),'focusout');
   $('reset').click();
   // Start month only for couples
   doc.querySelector('#housingMore summary') && ($('housingMore').open = true);
@@ -964,17 +964,17 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   $('reset').click();
   put($('inc_y'),'240000');
   doc.querySelector('.tg[data-on="edu"]').click();
-  put($('d_edu'),'0.49');fire($('d_edu'),'blur');lang('en');lang('yue');
+  put($('d_edu'),'0.49');fire($('d_edu'),'focusout');lang('en');lang('yue');
   let differs=false;for(let y=240000;y<240100&&!differs;y++)differs=compute('2026/27',st({incMode:'y',inc_y:y,on_edu:true,d_edu:'0.49'})).tax!==compute('2026/27',st({incMode:'y',inc_y:y,on_edu:true,d_edu:'0'})).tax;
   check('A cents amount is shown as entered','UI',{shown:$('d_edu').value},{shown:'0.49'});
   check('…because it is the amount used','engine',{differs},{differs:true});
   $('reset').click();
   const deep='('.repeat(5000)+'1'+')'.repeat(5000);
-  put($('inc_y'),deep);fire($('inc_y'),'blur');
+  put($('inc_y'),deep);fire($('inc_y'),'focusout');
   check('Deeply nested sum is rejected without a crash','UI',{invalid:$('inc_y').getAttribute('aria-invalid'),errors:pageErrors.length},{invalid:'true',errors:0});
-  put($('inc_y'),'('.repeat(20)+'1000'+')'.repeat(20));fire($('inc_y'),'blur');
+  put($('inc_y'),'('.repeat(20)+'1000'+')'.repeat(20));fire($('inc_y'),'focusout');
   check('20 levels of brackets still work','UI',{value:$('inc_y').value},{value:'1,000'});
-  put($('inc_y'),'1+'.repeat(150)+'1');fire($('inc_y'),'blur');
+  put($('inc_y'),'1+'.repeat(150)+'1');fire($('inc_y'),'focusout');
   check('Sums over 200 characters are rejected','UI',{invalid:$('inc_y').getAttribute('aria-invalid')},{invalid:'true'});
   $('reset').click();
 }
@@ -1079,7 +1079,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   doc.querySelector('.tg[data-on="edu"]').click();
   put($('d_edu'),'39,00');
   check('Editing a formatted figure ("39,00") is not flagged while typing','UI',{invalid:$('d_edu').getAttribute('aria-invalid'),pdf:$('pdf').disabled},{invalid:'false',pdf:false});
-  fire($('d_edu'),'blur');fire($('d_edu'),'focusout');
+  fire($('d_edu'),'focusout');
   check('…and leaving the field shows the figure used','UI',{shown:$('d_edu').value},{shown:'3,900'});
   doc.querySelector('.tg[data-on="vhis"]').click();
   const vh0=doc.querySelector('#vhList input[data-i="0"][data-w="a"]');put(vh0,'1234,5');fire(vh0,'focusout');
@@ -1096,7 +1096,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   check('2025/26: elderly saving never exceeds the tax payable','UI',{payable,within:!!m&&+m[1].replace(/,/g,'')<=payable},{payable:760,within:true});
   check('Elderly conditions fold under "申索條件同免稅額"','UI',{folded:!!$('rAdv').querySelector('details.advMore')&&!$('rAdv').querySelector('details.advMore').open},{folded:true});
   $('reset').click();
-  put($('inc_y'),'10000000000000*2');fire($('inc_y'),'blur');
+  put($('inc_y'),'10000000000000*2');fire($('inc_y'),'focusout');
   check('A sum over one trillion says so','UI',{msg:$('inc_y').closest('.money').querySelector('.field-error')?.textContent},{msg:'請填一萬億或以下嘅數字。'});
   $('reset').click();
 }
@@ -1226,7 +1226,7 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   $('reset').click();
   $('d_mpf').value='9000';fire($('d_mpf'),'input');
   const ids=['mpfChip','sn2','st2','sn3','st3','mBig','mLab','rAdv','rCmp','rCash'],before=ids.map(id=>$(id).firstChild);
-  fire($('d_mpf'),'change');fire($('d_mpf'),'blur');fire($('d_mpf'),'focusout');
+  fire($('d_mpf'),'change');fire($('d_mpf'),'focusout');
   const kept={};ids.forEach((id,k)=>kept[id]=$(id).firstChild===before[k]);
   check('Leaving a field keeps unchanged text as the same nodes (Safari click)','UI',kept,Object.fromEntries(ids.map(id=>[id,true])));
   $('mpfChip').click();
@@ -1604,11 +1604,11 @@ check('CSP: images from this site and data: only (downloads use links, not image
   // 3. Sums in the rent boxes. 600,000 − 18,000 − 132,000 = 450,000 before rent; 2025/26 reduction 3,000.
   const lease=(i,k)=>doc.querySelector('#leaseList input[data-lease="'+i+'"][data-field="'+k+'"]'),note=e=>e.closest('.money').querySelector('.field-error')?.textContent||'none';
   $('reset').click();year('2025/26');put('inc_y','600000');click('.tg[data-on="rent"]');
-  put('d_rent','5000*12');fire($('d_rent'),'blur');
+  put('d_rent','5000*12');fire($('d_rent'),'focusout');
   check('Rent takes a sum: 5000*12','Hand computation: 390,000 → 48,300 − 3,000',{value:$('d_rent').value,tax:digits('rBig')},{value:'60,000',tax:'45300'});
-  put('d_rent','14000x12');fire($('d_rent'),'blur');
+  put('d_rent','14000x12');fire($('d_rent'),'focusout');
   check('Rent takes a sum: 14000x12, held at the ceiling','Hand computation: 350,000 → 41,500 − 3,000',{value:$('d_rent').value,tax:digits('rBig')},{value:'168,000',tax:'38500'});
-  put('d_rent','14000*');const typing={invalid:$('d_rent').getAttribute('aria-invalid'),held:doc.body.classList.contains('stale')};fire($('d_rent'),'blur');
+  put('d_rent','14000*');const typing={invalid:$('d_rent').getAttribute('aria-invalid'),held:doc.body.classList.contains('stale')};fire($('d_rent'),'focusout');
   check('An unfinished rent sum: quiet while typing, flagged on leaving','UI',{...typing,left:$('d_rent').getAttribute('aria-invalid'),msg:/14000\*12/.test(note($('d_rent')))},{invalid:'false',held:true,left:'true',msg:true});
   put('d_rent','1000-5000');
   check('A negative rent sum is refused','UI',{invalid:$('d_rent').getAttribute('aria-invalid'),held:doc.body.classList.contains('stale')},{invalid:'true',held:true});
@@ -1625,7 +1625,7 @@ check('CSP: images from this site and data: only (downloads use links, not image
   $('reset').click();year('2025/26');put('inc_y','600000');$('housingMore').open=true;put('hb-0-type','0.1');put('hb-0-own','3000*12');fire($('hb-0-own'),'focusout');
   check('Rent paid for employer housing takes a sum','IRO s.9(1); hand computation',{value:$('hb-0-own').value,tax:digits('rBig')},{value:'36,000',tax:'59580'});
   // Employer housing for six months, then own rent: 600,000 + 30,000 − 150,000 − 48,000 = 432,000 → 55,440 − 3,000.
-  put('hb-0-own','');put('hb-0-months','6');click('.tg[data-on="rent"]');put('d_rent','12000*12');put('rentEligible','8000*6');fire($('rentEligible'),'blur');
+  put('hb-0-own','');put('hb-0-months','6');click('.tg[data-on="rent"]');put('d_rent','12000*12');put('rentEligible','8000*6');fire($('rentEligible'),'focusout');
   check('Rent for the eligible months takes a sum','IRO s.26ZA; hand computation',{value:$('rentEligible').value,tax:digits('rBig')},{value:'48,000',tax:'52440'});
   // The "?" help says so, in each language.
   const tips={};for(const lg of ['hans','en','yue']){click('#langSeg [data-v="'+lg+'"]');tips[lg]=/14000\*12/.test(doc.querySelector('[data-h="t_rent"]').textContent);}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w1D7eNDf0WaAOGDpEy8ysRzMpH5rEq5kTqEF4wwZsBc='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K3LuJs42Y3+iSiRp2PEoHBIpvb4aP/rwNLEqFgB5/PA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -1980,7 +1980,7 @@ body:has(#billDemo[open]){overflow:hidden}
   for(const lg of ['hans','en']) Object.assign(T[lg],{forecastTitle:FORECAST[lg].title,forecastHint:FORECAST[lg].hint});
   const P2 = ['inc_y', 'inc_other', 'd_mpf', 'd_tvc', 'd_qdap', 'd_edu', 'd_exp', 'd_ars', 'd_don'];
   const MONEY = [...P2, ...P2.map(k => k + '_s'), 'd_rent', 'rentEligible', 'monthsEligible', 'd_hli', 'h_m', 'h_pre', 'c_paid', 'h_share', 'h_share_s', 'h_res'],
-    RAW = ['h_m', 'h_pre', 'monthsEligible', 'h_res'];
+    RAW = ['h_m', 'h_pre', 'monthsEligible', 'h_res', 'h_share', 'h_share_s'];
   const STEPS = ['a_kid', 'a_new', 'a_kidd', 'a_p60', 'a_p60l', 'a_p60d', 'a_p55', 'a_p55l', 'a_sib', 'a_sibd', 'h_ro', 'h_ho'];
   const CHKS = ['a_dis', 'a_dis_s', 'a_sp', 'd_kidlive'];
   const FAM = ['fk', 'fp', 'fo'],
@@ -3151,13 +3151,12 @@ body:has(#billDemo[open]){overflow:hidden}
     return [l.sep, tx('colYou') + ' · ' + rate, tx('colSp') + ' · ' + spouseRate].join(' / ');
   }
   // Replace only the untouched example. A user may genuinely earn exactly 390,000.
-  function acceptInput(k, value) {
+  function touch(k, value) {
     const touched = S.touched || (S.touched = {});
     if (/^inc_(other(_s)?|y_s)$/.test(k) && value !== '' && !touched.inc_y && S.inc_y === DEF.inc_y) {
       S.inc_y = '';
       if (!BAD.has($('inc_y')) && !PEND.has($('inc_y'))) $('inc_y').value = '';
     }
-    S[k] = value;
     touched[k] = 1;
   }
   function incomeEntered(st) {
@@ -3531,7 +3530,7 @@ body:has(#billDemo[open]){overflow:hidden}
         el.value =
           x === '' || x == null
             ? ''
-            : (RAW.includes(k)||k.startsWith('h_share'))
+            : RAW.includes(k)
               ? x
               : fIn(parseFloat(String(x).replace(/[^\d.]/g, '')) || 0);
       }
@@ -3800,13 +3799,10 @@ body:has(#billDemo[open]){overflow:hidden}
     for(const [i,k,v] of moved){const x=fold?{rent:$('d_rent'),n:$('h_m'),pre:$('h_pre')}[k]:document.querySelector('#leaseList input[data-lease="'+i+'"][data-field="'+k+'"]');if(x&&x.tagName==='INPUT'){x.value=v;flag(x);}}
     run();});
   $('rentManual').addEventListener('change',e=>{S.leaseMode=e.target.checked?'actual':(S.leases?.length>1||(partialYear()&&S.leases?.length)?'segments':'simple');sync();run();});
-  $('leaseList').addEventListener('input',e=>{const el=e.target;if(el.dataset.lease==null)return;const set=v=>{S.leases[+el.dataset.lease][el.dataset.field]=v;$('leaseList').dataset.sig=leaseSig();run();};if(typeSum(el,set))return;if(el.tagName==='INPUT'&&flag(el)){run();return;}set(el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^0-9.]/g,''));});
-  $('leaseList').addEventListener('focusout',e=>leaveSum(e.target));
+  $('leaseList').addEventListener('input',e=>{const el=e.target;if(el.tagName!=='SELECT')return;S.leases[+el.dataset.lease][el.dataset.field]=el.value;$('leaseList').dataset.sig=leaseSig();run();});
   $('partMarriage').addEventListener('change',e=>{S.partMarriage=e.target.checked;advancedSync();run();});
   $('rentFixed').addEventListener('change',e=>{S.rentFixed=e.target.checked;advancedSync();run();});
   $('hliDirect').addEventListener('change',e=>{S.hliDirect=e.target.checked;advancedSync();run();});
-  for(const id of ['rentActualSelf','hliActual','hliActual_s'])$(id).addEventListener('input',e=>{if(flag(e.target)){run();return;}S[id]=norm(e.target.value).replace(/[^0-9.]/g,'');if(id.startsWith('hli'))S.hliActualContext=actualRentContext(S,Y[S.year]);else S.rentActualContext=actualRentContext(S,Y[S.year]);run();});
-  $('rentActual').addEventListener('input',e=>{if(flag(e.target)){run();return;}S.rentActual=norm(e.target.value).replace(/[^0-9.]/g,'');S.rentActualContext=actualRentContext(S,Y[S.year]);run();});
   function run() {
     render();
   }
@@ -3825,7 +3821,7 @@ body:has(#billDemo[open]){overflow:hidden}
     if(S.hliDirect){$('shareError').hidden=true;for(const k of ['h_share','h_share_s'])clearInvalidDraft($(k));return;}
     const o=ownership(S);$('shareA').hidden=!o.a;$('shareS').hidden=!o.b;
     $('shareError').hidden=!S.on_hli||o.valid;
-    for(const k of ['h_share','h_share_s']){const e=$(k);if(!S.on_hli||(k==='h_share'?!o.a:!o.b)){clearInvalidDraft(e);continue;} if(!o.valid){BAD.add(e);e.closest('.money').classList.add('bad');e.setAttribute('aria-invalid','true');}else if(okNum(e.value)&&Number(norm(e.value).replace(/[^\d.]/g,''))<=100){BAD.delete(e);e.removeAttribute('aria-invalid');e.closest('.money').classList.remove('bad');}}
+    for(const k of ['h_share','h_share_s']){const e=$(k);if(!S.on_hli||(k==='h_share'?!o.a:!o.b)){clearInvalidDraft(e);continue;} if(!o.valid){mark(e,true);}else if(okNum(e.value)&&Number(digits(e.value))<=100){BAD.delete(e);e.removeAttribute('aria-invalid');e.closest('.money').classList.remove('bad');}}
   }
   const disabilityChoices = () => ({yue:['未確認','係','唔係'],hans:['未确认','是','否'],en:['Not specified','Yes','No']})[S.lang] || ['Not specified','Yes','No'];
   function jointVhisFields(r,i) {
@@ -3940,19 +3936,12 @@ body:has(#billDemo[open]){overflow:hidden}
   }
   $('housingJobs').addEventListener('input', e => {
     const el = e.target, k = el.dataset.hbf, id = el.dataset.hbid;
-    if (!k) return;
-    if (typeSum(el, v => { (S.hb[id] || (S.hb[id] = {}))[k] = v; housingSync(); run(); })) return;
-    if (el.tagName === 'INPUT' && flag(el)) return render();
+    if (!k || el.tagName !== 'SELECT') return;
     const b = S.hb[id] || (S.hb[id] = {}), job = el.closest('.housing-job');
-    b[k] = el.tagName === 'SELECT' ? el.value : norm(el.value).replace(/[^\d.]/g, '');
+    b[k] = el.value;
     if (k === 'type') {
       job.querySelector('.hb-fields').hidden = !+b.type;
       job.querySelector('.hb-rv').hidden = +b.type !== 0.1;
-    }
-    if (k === 'knownValue') job.querySelector('.hb-estimate').hidden = hasKnownRentalValue(b);
-    if (k === 'months' && b[k] !== '') {
-      const employment = jobsOf(S, id.endsWith('_s') ? '_s' : '')[parseInt(id)];
-      b[k] = String(Math.min(employment.n, Math.max(0, Math.round(+b[k] || 0))));
     }
     housingSync();
     run();
@@ -3964,7 +3953,6 @@ body:has(#billDemo[open]){overflow:hidden}
       if(k==='months')el.value=String(housingDuration(j));
     }
   }
-  $('housingJobs').addEventListener('focusout',e=>{const el=e.target,k=el.dataset.hbf;leaveSum(el);if(!k||el.tagName!=='INPUT'||el.getAttribute('aria-invalid')==='true')return;const v=(S.hb[el.dataset.hbid]||{})[k];if(k==='months')housingSync(true);else el.value=v==null||v===''?'':fIn(+v||0);markFields();});
   function vhSync() {
     listSync('vh');
     listSync('el');
@@ -3978,15 +3966,7 @@ body:has(#billDemo[open]){overflow:hidden}
       if(el.dataset.jf!=null){S[key][+el.dataset.jf].jointOwner=el.value;run();return;}
       if(el.dataset.ov!=null){S[key][+el.dataset.ov].overlap=+el.value;run();return;}
       if(el.dataset.dd!=null){const row=S[key][+el.dataset.dd];if(el.value==='')delete row.dd;else row.dd=el.value==='y';run();return;}
-      if (el.dataset.i == null) return;
-      if (flag(el)) {
-        render();
-        return;
-      }
-      S[key][+el.dataset.i][el.dataset.w] = norm(el.value).replace(/[^\d.]/g, '');
-      run();
     });
-    box.addEventListener('focusout', () => listSync(key));
     box.addEventListener('click', e => {
       const b = e.target.closest('[data-del]');
       if (!b) return;
@@ -4029,9 +4009,9 @@ body:has(#billDemo[open]){overflow:hidden}
     return !t || incomeNumber.exec(t)?.[0] === t;
   };
   const EXPR = ['inc_y', 'inc_y_s'];
-  // Rent is known by the month, so each box for rent paid takes a sum as well: the tenancy, its eligible months, every
-  // tenancy in the list, and the rent paid for employer housing.
-  const takesSum = el => EXPR.includes(el.id) || el.id === 'd_rent' || el.id === 'rentEligible' || el.dataset.field === 'rent' || el.dataset.hbf === 'own';
+  // The figure typed, without HK$, commas and spaces.
+  const digits = v => norm(v).replace(/[^\d.]/g, '');
+  const takesSum = el => !!amountBox(el)?.sum;
   const isExpr = v => /[+\-*/×÷()]|\d\s*x/i.test(norm(v));
   function calc(v) {
     const r = calcRaw(v);
@@ -4104,7 +4084,7 @@ body:has(#billDemo[open]){overflow:hidden}
         el.id === 'h_res' ? ({yue: '請填大過 0、最多 100 嘅百分比，例如 50。', hans: '请输入大于 0、最多 100 的百分比，例如 50。', en: 'Enter a percentage above 0 and up to 100, for example 50.'})[S.lang] :
         takesSum(el) && isExpr(el.value) && calcRaw(el.value) > 1e12 ? L().numberLimit :
         takesSum(el) && isExpr(el.value) && !/^\s*-[\d.,\s]*$/.test(norm(el.value)) ? ({yue: '算式未打完或者結果係負數，例如 ' + eg + '。', hans: '算式未完成或结果为负数，例如 ' + eg + '。', en: 'Finish the sum; the result must not be negative, e.g. ' + eg + '.'})[S.lang] :
-        Number(norm(el.value).replace(/[^\d.]/g,'')) > 1e12 ? L().numberLimit : L().numberError;
+        Number(digits(el.value)) > 1e12 ? L().numberLimit : L().numberError;
       if (note.textContent !== msg) note.textContent = msg;
     }
   }
@@ -4114,86 +4094,83 @@ body:has(#billDemo[open]){overflow:hidden}
     el.removeAttribute('aria-invalid');
     el.closest('.money')?.classList.remove('bad');
     if(!wasBad || !el.isConnected) return;
-    let v, raw=false;
-    if(el.dataset.hbf){
-      const id=el.dataset.hbid,k=el.dataset.hbf,j=jobsOf(S,id.endsWith('_s')?'_s':'')[parseInt(id)];
-      v=k==='months'&&j?housingDuration(j):(S.hb[id]||{})[k];
-      raw=k==='months';
-    }else if(el.dataset.i!=null){
-      const key=el.closest('#vhList')?'vh':'el';v=(S[key][+el.dataset.i]||{})[el.dataset.w];
-    }else if(el.dataset.lease!=null){v=(S.leases[+el.dataset.lease]||{})[el.dataset.field];raw=true;
-    }else{v=S[el.id];raw=RAW.includes(el.id)||el.id.startsWith('h_share');}
+    const {row, key, raw, shown} = amountBox(el) || {}, v = shown?.() ?? row?.[key];
     el.value=v==null||v===''?'':raw?String(v):fIn(+v||0);
   }
-  const flag = el => {
-    const parsed=Number(norm(el.value).replace(/[^\d.]/g,''));
-    const bad = !(el.id.startsWith('inc_') ? validIncome(el.value) : okNum(el.value)) || !Number.isFinite(parsed) || parsed>1e12 || (el.id==='h_res' && norm(el.value).trim()!=='' && (parsed<=0 || parsed>100));
-    const m = el.closest('.money');
-    if (m) m.classList.toggle('bad', bad);
+  const mark = (el, bad) => {
+    el.closest('.money')?.classList.toggle('bad', bad);
     el.setAttribute('aria-invalid', String(bad));
     if (bad) BAD.add(el);
     else BAD.delete(el);
     return bad;
   };
-  // A sum being typed: use it once it parses; an unfinished one is only checked on leaving the field.
-  // Returns false when the box holds no sum, so the caller reads it as a plain amount.
-  function typeSum(el, accept) {
-    if (!takesSum(el) || !isExpr(el.value)) { PEND.delete(el); return false; }
-    const r = calc(el.value), t = norm(el.value),
-      unfinished = /[+\-*/×÷x(]\s*$/i.test(t) || (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length;
-    if (!Number.isFinite(r) && !unfinished) { flag(el); render(); return true; }
-    el.closest('.money')?.classList.remove('bad');
-    el.setAttribute('aria-invalid', 'false');
-    BAD.delete(el);
-    if (Number.isFinite(r)) { PEND.delete(el); accept(String(r)); }
-    else { PEND.add(el); render(); }
-    return true;
+  const flag = el => {
+    const parsed=Number(digits(el.value));
+    return mark(el, !(el.id.startsWith('inc_') ? validIncome(el.value) : okNum(el.value)) || !Number.isFinite(parsed) || parsed>1e12 || (el.id==='h_res' && norm(el.value).trim()!=='' && (parsed<=0 || parsed>100)));
+  };
+
+  // Every amount box on the page: where its figure is kept (row[key]), whether it takes a sum, its limit, and what else a
+  // new figure changes. The two listeners below do the typing, checking and leaving for all of them.
+  // Rent is known by the month, so each box for rent paid takes a sum as well: the tenancy, its eligible months, every
+  // tenancy in the list, and the rent paid for employer housing.
+  function amountBox(el) {
+    const k = el.id, {hbf, hbid, i, w, lease, field} = el.dataset;
+    if (el.tagName !== 'INPUT') return null;
+    if (hbf) {
+      const row = S.hb[hbid] || (S.hb[hbid] = {}), job = jobsOf(S, hbid.endsWith('_s') ? '_s' : '')[parseInt(hbid)], monthly = hbf === 'months';
+      return {row, key: hbf, sum: hbf === 'own', ...(monthly && {raw: true, whole: true, max: job?.n, shown: () => job && housingDuration(job)}),
+        stored: () => {
+          if (hbf === 'knownValue') el.closest('.housing-job').querySelector('.hb-estimate').hidden = hasKnownRentalValue(row);
+          housingSync();
+        },
+        left: () => { if (monthly) { housingSync(true); markFields(); } }};
+    }
+    if (i != null) return {row: S[el.closest('#vhList') ? 'vh' : 'el'][+i], key: w};
+    if (lease != null) return {row: S.leases[+lease], key: field, sum: field === 'rent', raw: true, stored: () => { $('leaseList').dataset.sig = leaseSig(); }};
+    const context = {rentActual: 'rentActualContext', rentActualSelf: 'rentActualContext', hliActual: 'hliActualContext', hliActual_s: 'hliActualContext'}[k];
+    if (context) return {row: S, key: k, stored: () => { S[context] = actualRentContext(S, Y[S.year]); }};
+    if (!MONEY.includes(k)) return null;
+    return {row: S, key: k, sum: EXPR.includes(k) || k === 'd_rent' || k === 'rentEligible', raw: RAW.includes(k),
+      // Months may be part months. Percentages are checked in flag() instead of being cut to a limit.
+      max: k === 'monthsEligible' ? Math.min(months(S, 'h_m'), 12 - housingMonths(S)) : k === 'h_m' || k === 'h_pre' ? 12 : undefined,
+      stored: v => {
+        touch(k, v);
+        if (k === 'rentEligible') S.rentConfirmedContext = rentContext(S);
+        if (k === 'd_mpf') S.mpfMan = true;
+        if (k === 'd_mpf_s') S.mpfMan_s = true;
+      },
+      left: () => { sync(); render(); }};
   }
-  // Leaving the box: an unfinished entry becomes an error, a finished sum is replaced by its result.
-  function leaveSum(el) {
-    if (PEND.delete(el)) { flag(el); render(); }
-    else if (takesSum(el) && isExpr(el.value) && !BAD.has(el)) el.value = fIn(calc(el.value));
-  }
-  for (const k of MONEY) {
-    const el = $(k);
-    el.addEventListener('input', () => {
-      if (typeSum(el, v => { acceptInput(k, v); if (k === 'rentEligible') S.rentConfirmedContext = rentContext(S); run(); })) return;
-      // An incomplete thousands group may still be in progress. Hold the previous result until valid.
-      if (k.startsWith('inc_') && !validIncome(el.value) && /^(?:hk\$|\$)?\s*\d{1,3}(?:,\d{3})*,\d{0,2}$/i.test(norm(el.value).trim())) {
-        PEND.add(el);
-        BAD.delete(el);
-        el.closest('.money').classList.remove('bad');
-        el.setAttribute('aria-invalid', 'false');
-        render();
-        return;
-      }
-      if (flag(el)) {
-        render();
-        return;
-      }
-      acceptInput(k, norm(el.value).replace(/[^\d.]/g, ''));
-      // Month fields are capped at 12; the residence share keeps its own 0-100 validation in flag().
-      if (RAW.includes(k) && k !== 'h_res' && S[k] !== '') {
-        const max = k === 'monthsEligible' ? Math.min(months(S,'h_m'), 12 - housingMonths(S)) : 12;
-        const v = parseFloat(S[k]) || 0, part = RAW.includes(k); // months worked may be part months
-        S[k] = String(Math.min(max, part ? Math.round(v * 100) / 100 : Math.round(v)));
-      }
-      if(k==='rentEligible') S.rentConfirmedContext=rentContext(S);
-      if (k === 'd_mpf') S.mpfMan = true;
-      if (k === 'd_mpf_s') S.mpfMan_s = true;
-      run();
-    });
-    el.addEventListener('blur', () => {
-      leaveSum(el);
-      sync();
-      render();
-    });
-  }
-  // Any valid figure is shown in standard form once the field is left (lists, tenancies, confirmed amounts too).
+  document.addEventListener('input', e => {
+    const el = e.target, box = amountBox(el);
+    if (!box) return;
+    PEND.delete(el);
+    // Still being typed: not an error yet, but the shown result is held until the entry is complete.
+    const wait = () => { mark(el, false); PEND.add(el); render(); };
+    let v = digits(el.value);
+    if (box.sum && isExpr(el.value)) {
+      const r = calc(el.value), t = norm(el.value);
+      if (Number.isFinite(r)) { mark(el, false); v = String(r); }
+      else if (/[+\-*/×÷x(]\s*$/i.test(t) || (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length) return wait();
+      else { flag(el); return render(); }
+    }
+    // An incomplete thousands group in an income box.
+    else if (el.id.startsWith('inc_') && !validIncome(el.value) && /^(?:hk\$|\$)?\s*\d{1,3}(?:,\d{3})*,\d{0,2}$/i.test(norm(el.value).trim())) return wait();
+    else if (flag(el)) return render();
+    if (box.max != null && v !== '') v = String(Math.min(box.max, box.whole ? Math.round(+v) : Math.round(v * 100) / 100));
+    box.row[box.key] = v;
+    box.stored?.(v);
+    run();
+  });
   document.addEventListener('focusout', e => {
-    const el = e.target;
+    const el = e.target, box = amountBox(el);
+    // An unfinished entry becomes an error, a finished sum is replaced by its result.
+    if (PEND.delete(el)) { flag(el); render(); }
+    else if (box?.sum && isExpr(el.value) && !BAD.has(el)) el.value = fIn(calc(el.value));
+    box?.left?.();
+    // Any valid figure is shown in standard form, the tax bill window's boxes included.
     if (el.tagName !== 'INPUT' || el.type === 'checkbox' || !el.closest('.money') || BAD.has(el) || el.value.trim() === '' || isExpr(el.value) || !okNum(el.value)) return;
-    const v = Number(norm(el.value).replace(/[^\d.]/g, ''));
+    const v = Number(digits(el.value));
     if (Number.isFinite(v)) el.value = fIn(v);
   });
   // Phone number pads have no operator keys, so the sums hint is for keyboards only.
