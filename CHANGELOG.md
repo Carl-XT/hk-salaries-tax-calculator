@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- 修正：開頁時表格有時會跳一下。原因係最後一段樣式排喺程式後面，頁面顯示咗先至讀到；而家移到程式前面，一顯示就係最終位置。載入後嘅畫面不變。
+- Fixed: the form sometimes jumped as the page opened, because the last block of styles came after the script and arrived once the page was already showing. It now comes before the script, so everything is in its final place from the start. The loaded page looks the same.
+- 測試：`tests/ui_scan.py` 將頁面分兩截傳送，喺程式之後停住，檢查其餘內容到齊後冇任何元素移位。
+- Tests: `tests/ui_scan.py` sends the page in two pieces, held right after the script, and checks that nothing moves when the rest arrives.
 - 整理：PDF、CSV、列印同複製用嘅報表直接收資料嚟計，稅單視窗出 PDF 唔使再暫時換走全頁資料。清走冇用嘅文字、舊輸入框分支，同埋被後面規則蓋過嘅 CSS。畫面、數字同匯出內容不變。
 - Tidied: the report behind PDF, CSV, print and copy takes its data as an argument, so the tax bill window no longer swaps the page's inputs out while it makes its PDF. Unused text, a branch for input boxes that no longer exist, and CSS that later rules always overrode are gone. The page, its figures and its exports are unchanged.
 - 整理：頁面所有金額框嘅輸入、檢查同離開處理，由六段各自嘅程式改做一段；每個框只寫明數字存喺邊、可唔可以打算式同上限。輸入行為不變。

@@ -1027,6 +1027,70 @@ async def no_language_flash(b):
         await ctx.close()
     print('PASS: visible once ready, hidden before, shown by the fallback, visible with JavaScript off')
 
+async def no_opening_jump(b):
+    # The page shows itself at the end of its script. Any style that arrives after that moves the form while the
+    # reader is looking at it. So the page is sent in two pieces, held right after the script, and every element
+    # must already be where it is once the rest has arrived.
+    print('== Start-up: nothing moves once the page shows')
+    html = Path(LOCAL_HTML or (Path(__file__).resolve().parents[1] / 'index.html')).read_text(encoding='utf-8')
+    i = html.index('<script>'); j = html.index('</script>', i) + len('</script>')
+    k = html.rindex('<style>', 0, i); e = html.index('</style>', k) + len('</style>')
+    # The same page with its last style block after the script: the check has to notice that one.
+    late = html[:k] + html[e:j] + html[k:e] + html[j:]
+    boxes = """async () => {
+      await new Promise(r => setTimeout(r, 500));
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return [...document.querySelectorAll('body *')].filter(x => !/^(STYLE|SCRIPT|NOSCRIPT)$/.test(x.tagName)).map(x => {
+        const r = x.getBoundingClientRect();
+        return [x.tagName.toLowerCase() + (x.id ? '#' + x.id : '') + [...x.classList].map(c => '.' + c).join(''), r.x, r.y, r.width, r.height];
+      });
+    }"""
+    async def moved(body, touch):
+        rest = asyncio.Event()
+        async def answer(reader, writer):
+            try:
+                path = (await reader.readuntil(b'\r\n\r\n')).split()[1]
+                if path != b'/':
+                    writer.write(b'HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n')
+                else:
+                    cut = body.index('</script>', body.index('<script>')) + len('</script>')
+                    writer.write(b'HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n' + body[:cut].encode())
+                    await writer.drain()
+                    await rest.wait()
+                    writer.write(body[cut:].encode())
+                await writer.drain()
+            except (ConnectionError, asyncio.IncompleteReadError):
+                pass
+            finally:
+                writer.close()
+        server = await asyncio.start_server(answer, '127.0.0.1', 0)
+        ctx, pg, errs = await new_page(b, 393 if touch else 1280, height=852 if touch else 900, load=False, open_steps=False, touch=touch)
+        try:
+            await pg.add_init_script("""window.__shift = null;
+              if (window.PerformanceObserver && (PerformanceObserver.supportedEntryTypes || []).includes('layout-shift')) {
+                window.__shift = 0;
+                new PerformanceObserver(l => { for (const x of l.getEntries()) window.__shift += x.value; }).observe({type: 'layout-shift', buffered: true});
+              }""")
+            await pg.goto(f'http://127.0.0.1:{server.sockets[0].getsockname()[1]}/', wait_until='commit')
+            await pg.wait_for_selector('html.ready')
+            before = await pg.evaluate(boxes)
+            rest.set()
+            await pg.wait_for_load_state('load')
+            after = await pg.evaluate(boxes)
+            assert [x[0].split('.')[0] for x in before] == [x[0].split('.')[0] for x in after], 'different elements'
+            return [x[0] for x, y in zip(before, after) if any(abs(m - n) > 1 for m, n in zip(x[1:], y[1:]))], await pg.evaluate('window.__shift')
+        finally:
+            rest.set()
+            await ctx.close()
+            server.close()
+    for touch in (True, False):
+        tag = 'phone' if touch else 'computer'
+        now, shift = await moved(html, touch)
+        was, late_shift = await moved(late, touch)
+        print(f'  {tag}: {len(now)} elements move, layout shift {shift}; with the last styles after the script: {len(was)} move, layout shift {late_shift}')
+        if now or (shift or 0) > 0.01: bad(f'Start-up ({tag}): {len(now)} elements move after the page shows (layout shift {shift}): ' + ', '.join(now[:8]))
+        if not was: bad(f'Start-up ({tag}): the check does not notice styles that arrive after the script')
+
 async def bill_keyboard(b):
     # On a phone, choosing the check tab or "paid provisional tax: yes" must not put the cursor in an amount box,
     # since that opens the keyboard before the user taps the box. On a computer the cursor still moves there.
@@ -1065,6 +1129,7 @@ async def main():
         print('Browser:', BROWSER)
         b = await getattr(p, BROWSER).launch(**options)
         await no_language_flash(b)
+        await no_opening_jump(b)
         await folded_steps(b)
         await hidden_respected(b)
         await page_canvas(b)
