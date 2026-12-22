@@ -1,7 +1,17 @@
 # 更新紀錄 / Changelog
 
-## Unreleased
+## v1.1.1 · 2026-12-22
 
+- 修正：對一對兩個金額框打錯數字（例如 `36.789.00`、`-500`），以前會顯示「少收 HK$0」或者照錯誤數字比較，而家會話「請輸入有效嘅金額」。逗號、HK$ 同仙位照用。
+- Fixed: a malformed amount in the two notice-check boxes (such as `36.789.00` or `-500`) was compared as some other figure, or showed "HK$0 less". It now asks for a valid amount. Commas, HK$ and cents still work.
+- 修正：主頁已經答咗有冇交過 2025/26 暫繳稅，稅單視窗唔使再答一次，會帶入答案同金額；「重設」會返去主頁嘅答案。編輯 2026/27 預計資料時亦用返 2025/26 嘅答案。
+- Fixed: when the provisional tax question for 2025/26 is already answered on the main page, the tax bill window starts from that answer and amount, and Reset returns to it. The same applies while a 2026/27 forecast is being edited.
+- 改動：租金可以打算式，同收入一樣，例如 `14000*12`。適用於租金、合資格月份租金、多份租約每份嘅租金，同埋公司住所自己俾嘅租。
+- Changed: rent takes sums the way income does, such as `14000*12`: the rent box, rent for the eligible months, each tenancy in the list, and rent you paid for employer housing.
+- 整理：稅單視窗嘅估算、對一對同 PDF 用同一個函數整理 2025/26 資料；收入同租金共用同一個算式處理。
+- Tidied: the tax bill window's estimate, notice check and PDF take their 2025/26 figures from one function, and income and rent share one sum handler.
+- 測試：獨立引擎加入 2020/21 至 2024/25、多份租約同年內結婚，凍結基準多 78 個情境、390 次比對，全部一致；變異測試由 31 個錯誤加到 54 個，全部捉到。
+- Tests: the independent engine now covers 2020/21 to 2024/25, tenancy lists and the year of marriage, adding 78 cases and 390 comparisons to the frozen baseline, all in agreement. Mutation checks go from 31 planted bugs to 54, all caught.
 - 新增：頁面左上角標題前面加銀包圖標，同網站圖標一樣，但唔要深藍色底；頁首高度不變。
 - Added: the wallet from the site icon now sits before the title at the top left, without its navy tile. The header is no taller.
 - 新增：頁尾「分享計算器」旁邊加「加到桌面」。Chrome、Edge 等會直接彈出安裝提示；iPhone、Mac Safari、Firefox 同 App 內置瀏覽器冇呢個功能，撳咗會顯示嗰個瀏覽器嘅步驟，再撳一次收返。由圖標打開或者離線檔案唔會顯示呢個按鈕。冇用 Service Worker，每次打開都係最新版本。

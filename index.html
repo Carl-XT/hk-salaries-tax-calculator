@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UM/EZRVTZsEPgL6Xdhedi3Ql+Fv+xoE1uYDaYvQxhlQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p2rQbm6xlwS2boOPmS0mtNUzLL38aFpxFTecSB1Bg6g='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -201,6 +201,8 @@ body.stale #rBig{opacity:.35}
 .q[aria-expanded=true]{background:var(--ox2);border-color:var(--ox2);color:#fff}
 .tip{grid-column:1/-1;background:var(--panel);border-left:2px solid var(--mag);border-radius:3px 8px 8px 3px;padding:10px 14px;font-size:13.5px;line-height:1.6}
 .tip ul{margin:0 0 6px;padding-left:1.2em}.tip li{margin:3px 0}
+/* Phone number pads have no operator keys, so the note on sums is for keyboards only. */
+@media(pointer:coarse){.sumTip{display:none}}
 .tip a{color:var(--ink);font-weight:500;text-underline-offset:3px;margin-right:12px}
 .hide,.modeOff{display:none!important}
 #mSeg{display:inline-flex;max-width:100%;flex-wrap:nowrap;justify-content:flex-end;justify-self:end!important}
@@ -343,7 +345,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       </div>
       <p class="note bothOnly" data-t="n_both">你兩樣都剔咗：租金只計未買樓之前嘅月份，請填買樓前合資格嘅租金同月數。</p>
       <div class="row"><label for="d_rent"><span data-t="l_rentamt">今年成份租約嘅租金</span><button type="button" class="q" aria-label="?" aria-expanded="false">?</button><small id="rentHint"></small></label><div class="money"><span>HK$</span><input autocomplete="off" id="d_rent" inputmode="numeric"></div>
-        <div class="tip" hidden data-h="t_rent"><ul><li>填成份租約喺課稅年度內嘅租金，唔係你嗰份；上限會按租客人數同月數自動攤分。</li><li>要有書面兼打咗釐印嘅租約，單位係你嘅主要居所。上限 100,000 按租咗嘅月數同租客人數攤分；夫婦同住只計一份上限，可以協議點分，呢度會揀最慳稅嘅分法。</li><li>以下期間嘅租金唔扣得：你或者另一半持有香港住宅物業、住公屋、向屋企人或者自己控制嘅公司租、僱主提供或者資助住屋。</li><li>年中買樓搬入：租金只計買樓之前嘅月份，之後計供樓利息，兩樣可以同一年扣。</li><li>額外 20,000 只限同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女連續同住最少 6 個月（稅務局局長可以接納較短期間）；租金同供樓利息嘅額外扣除加埋，一世最多用 19 個課稅年度。</li></ul><a href="https://www.ird.gov.hk/eng/tax/budget/eg_domestic_rent.htm" target="_blank" rel="noopener">租金計算例子 ↗</a><a href="https://www.ird.gov.hk/eng/tax/eg_ahli.htm" target="_blank" rel="noopener">年中由租轉供例子 ↗</a><a href="https://www.ird.gov.hk/chi/faq/adc.htm" target="_blank" rel="noopener">額外扣除 ↗</a></div></div>
+        <div class="tip" hidden data-h="t_rent"><ul><li>填成份租約喺課稅年度內嘅租金，唔係你嗰份；上限會按租客人數同月數自動攤分。<span class="sumTip">可以打算式，例如 14000*12。</span></li><li>要有書面兼打咗釐印嘅租約，單位係你嘅主要居所。上限 100,000 按租咗嘅月數同租客人數攤分；夫婦同住只計一份上限，可以協議點分，呢度會揀最慳稅嘅分法。</li><li>以下期間嘅租金唔扣得：你或者另一半持有香港住宅物業、住公屋、向屋企人或者自己控制嘅公司租、僱主提供或者資助住屋。</li><li>年中買樓搬入：租金只計買樓之前嘅月份，之後計供樓利息，兩樣可以同一年扣。</li><li>額外 20,000 只限同 2023 年 10 月 25 日或之後出世、未滿 18 歲嘅仔女連續同住最少 6 個月（稅務局局長可以接納較短期間）；租金同供樓利息嘅額外扣除加埋，一世最多用 19 個課稅年度。</li></ul><a href="https://www.ird.gov.hk/eng/tax/budget/eg_domestic_rent.htm" target="_blank" rel="noopener">租金計算例子 ↗</a><a href="https://www.ird.gov.hk/eng/tax/eg_ahli.htm" target="_blank" rel="noopener">年中由租轉供例子 ↗</a><a href="https://www.ird.gov.hk/chi/faq/adc.htm" target="_blank" rel="noopener">額外扣除 ↗</a></div></div>
       <div class="row" id="rMore"><label for="h_m"><span data-t="l_hm">今年租咗幾多個月</span><small data-t="h_hm">唔填當 12 個月；上限按月數攤分</small></label><div class="money"><input autocomplete="off" id="h_m" inputmode="decimal" placeholder="12"></div></div>
       <div class="row"><div class="lb"><span data-t="l_ro">租約上仲有幾多個其他租客？</span><small data-t="h_oth">只計租約上簽咗名嘅人，唔計你同另一半；冇就 0</small></div><div class="step" data-k="h_ro"></div></div>
       <div class="row mOnly"><div class="lb"><span data-t="l_rwho">租約由邊個簽？</span></div><div class="seg" role="group" id="rWhoSeg" style="justify-self:end"><button data-v="a" aria-pressed="true" data-t="w_a">你</button><button data-v="s" aria-pressed="false" data-t="w_s">另一半</button><button data-v="b" aria-pressed="false" data-t="w_b">兩個都係</button></div></div>
@@ -728,7 +730,7 @@ body:has(#billDemo[open]){overflow:hidden}
         <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">意見及報錯</a>
         <a id="feedbackEmail" href="mailto:carl.xutao@outlook.com">電郵聯絡</a>
       </div>
-      <span id="releaseVersion"><span data-t="authorLine">作者：Carl XU</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/blob/main/LICENSE" target="_blank" rel="noopener" data-t="licenseLine">MIT 開源</a> · v1.1.0</span>
+      <span id="releaseVersion"><span data-t="authorLine">作者：Carl XU</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/blob/main/LICENSE" target="_blank" rel="noopener" data-t="licenseLine">MIT 開源</a> · v1.1.1</span>
     </div>
     <span id="shareStatus" role="status"></span>
     <span id="asOfLine"><span id="asOf">稅率及免稅額資料更新至 2026 年 12 月 22 日</span> · <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator#測試與維護--testing--maintenance" target="_blank" rel="noopener" data-t="trustTest">已用稅務局例子核對</a> · <a id="trustIrd" href="https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm" target="_blank" rel="noopener" data-t="trustIrd">用稅務局計算器對數</a></span>
@@ -991,7 +993,7 @@ body:has(#billDemo[open]){overflow:hidden}
         A('https://www.ird.gov.hk/eng/tax/eg_ahli.htm', '年中由租房转供房例子') +
         A('https://www.ird.gov.hk/chi/faq/adc.htm', '额外扣除'),
       t_rent:
-        '<ul><li>填整份租约在课税年度内的租金，不是你那一份；上限会按租客人数和月数自动分摊。</li><li>要有书面并已加盖印花的租约，单位是你的主要居所。上限 100,000 按租住月数和租客人数分摊；夫妇同住只算一份上限，可协议分配，这里会选最省税的分法。</li><li>以下期间的租金不能扣：你或配偶持有香港住宅物业、住公屋、向亲属或自己控制的公司租住、雇主提供或资助住房。</li><li>年中买房搬入：租金只计买房之前的月份，之后计房贷利息，两项可以在同一年扣。</li><li>额外 20,000 只限与 2023 年 10 月 25 日或之后出生、未满 18 岁的子女连续同住最少 6 个月（税务局局长可接纳较短期间）；租金和房贷利息的额外扣除合计一生最多 19 个课税年度。</li></ul>' +
+        '<ul><li>填整份租约在课税年度内的租金，不是你那一份；上限会按租客人数和月数自动分摊。<span class="sumTip">可以输入算式，例如 14000*12。</span></li><li>要有书面并已加盖印花的租约，单位是你的主要居所。上限 100,000 按租住月数和租客人数分摊；夫妇同住只算一份上限，可协议分配，这里会选最省税的分法。</li><li>以下期间的租金不能扣：你或配偶持有香港住宅物业、住公屋、向亲属或自己控制的公司租住、雇主提供或资助住房。</li><li>年中买房搬入：租金只计买房之前的月份，之后计房贷利息，两项可以在同一年扣。</li><li>额外 20,000 只限与 2023 年 10 月 25 日或之后出生、未满 18 岁的子女连续同住最少 6 个月（税务局局长可接纳较短期间）；租金和房贷利息的额外扣除合计一生最多 19 个课税年度。</li></ul>' +
         A('https://www.ird.gov.hk/eng/tax/budget/eg_domestic_rent.htm', '租金计算例子') +
         A('https://www.ird.gov.hk/eng/tax/eg_ahli.htm', '年中由租房转供房例子') +
         A('https://www.ird.gov.hk/chi/faq/adc.htm', '额外扣除'),
@@ -1230,7 +1232,7 @@ body:has(#billDemo[open]){overflow:hidden}
         A('https://www.ird.gov.hk/eng/tax/eg_ahli.htm', 'Rent-then-mortgage example') +
         A('https://www.ird.gov.hk/eng/tax/adc.htm', 'Additional deduction'),
       t_rent:
-        "<ul><li>Enter the tax year's rent for the whole tenancy, not your share; the cap is split by tenants and months automatically.</li><li>You need a written, stamped tenancy for your main home. The 100,000 cap is pro-rated by months rented and split between tenants; a married couple living together share one cap and may divide it as they agree; the calculator picks the split that saves most.</li><li>No deduction for any period when you or your spouse owned Hong Kong residential property, lived in public rental housing, rented from a relative or a company you control, or had housing provided or subsidised by an employer.</li><li>Bought and moved in during the year? Rent counts only for the months before, mortgage interest after; you can claim both in the same year.</li><li>The extra 20,000 needs a child born on or after 25 October 2023, under 18, living with you for at least 6 continuous months (the Commissioner may accept a shorter period); the extra deduction for rent and mortgage interest together is limited to 19 years in a lifetime.</li></ul>" +
+        "<ul><li>Enter the tax year's rent for the whole tenancy, not your share; the cap is split by tenants and months automatically.<span class='sumTip'> Sums work too, e.g. 14000*12.</span></li><li>You need a written, stamped tenancy for your main home. The 100,000 cap is pro-rated by months rented and split between tenants; a married couple living together share one cap and may divide it as they agree; the calculator picks the split that saves most.</li><li>No deduction for any period when you or your spouse owned Hong Kong residential property, lived in public rental housing, rented from a relative or a company you control, or had housing provided or subsidised by an employer.</li><li>Bought and moved in during the year? Rent counts only for the months before, mortgage interest after; you can claim both in the same year.</li><li>The extra 20,000 needs a child born on or after 25 October 2023, under 18, living with you for at least 6 continuous months (the Commissioner may accept a shorter period); the extra deduction for rent and mortgage interest together is limited to 19 years in a lifetime.</li></ul>" +
         A('https://www.ird.gov.hk/eng/tax/budget/eg_domestic_rent.htm', 'Rent examples') +
         A('https://www.ird.gov.hk/eng/tax/eg_ahli.htm', 'Rent-then-mortgage example') +
         A('https://www.ird.gov.hk/eng/tax/adc.htm', 'Additional deduction'),
@@ -3133,7 +3135,9 @@ body:has(#billDemo[open]){overflow:hidden}
         don: 'donations deduction', ars: 'assisted reproduction deduction', kidlive: 'additional rent deduction for living with a child' }
     }
   };
-  const nbNum = v => { const s = norm(v).replace(/[^\d.]/g, ''); return s === '' ? null : Math.round(+s); };
+  // An amount in the tax bill window, read as on the main page: commas, spaces, HK$ and decimals are fine.
+  // '' is a blank and null is not an amount, so 36.789.00 or -500 is never read as some other figure.
+  const billAmount = v => { const s = norm(v).replace(/[,\s]/g, ''), m = /^(?:hk\$|\$)?(\d{1,12}(?:\.\d*)?|\.\d+)$/i.exec(s); return s === '' ? '' : m ? m[1] : null; };
   function noticeHTML(c, t) {
     const nm = k => { const m = /^p(60|55)([lx]?)$/.exec(k); return m ? t.par(t['a' + m[1]], m[2]) : t.lab[k]; };
     const one = (x, many) => x.k === 'inc' ? t.inc(Math.round(x.amt / 100) * 100) : t.no(nm(x.k)) + (x.amt && !many ? t.amt(x.amt) : '');
@@ -3163,8 +3167,9 @@ body:has(#billDemo[open]){overflow:hidden}
     setText($('nbProvL'), t.provL);
     setText($('nbHint'), t.hint);
     if (st === undefined) return;
-    const fin = nbNum($('nbFin').value), prov = nbNum($('nbProv').value);
-    setHTML($('nbOut'), st && fin != null ? noticeHTML(noticeCheck(st, fin, prov), t) : '');
+    const [fin, prov] = ['nbFin', 'nbProv'].map(id => billAmount($(id).value)), whole = v => v === '' ? null : Math.round(+v);
+    setHTML($('nbOut'), !st ? '' : fin === null || prov === null ? '<p>' + (BD[S.lang] || BD.yue).badNum + '</p>' :
+      fin !== '' ? noticeHTML(noticeCheck(st, whole(fin), whole(prov)), t) : '');
   }
 
   /* ================================================================
@@ -3834,7 +3839,8 @@ body:has(#billDemo[open]){overflow:hidden}
     for(const [i,k,v] of moved){const x=fold?{rent:$('d_rent'),n:$('h_m'),pre:$('h_pre')}[k]:document.querySelector('#leaseList input[data-lease="'+i+'"][data-field="'+k+'"]');if(x&&x.tagName==='INPUT'){x.value=v;flag(x);}}
     run();});
   $('rentManual').addEventListener('change',e=>{S.leaseMode=e.target.checked?'actual':(S.leases?.length>1||(partialYear()&&S.leases?.length)?'segments':'simple');sync();run();});
-  $('leaseList').addEventListener('input',e=>{const el=e.target;if(el.dataset.lease==null)return;if(el.tagName==='INPUT'&&flag(el)){run();return;}S.leases[+el.dataset.lease][el.dataset.field]=el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^0-9.]/g,'');$('leaseList').dataset.sig=leaseSig();run();});
+  $('leaseList').addEventListener('input',e=>{const el=e.target;if(el.dataset.lease==null)return;const set=v=>{S.leases[+el.dataset.lease][el.dataset.field]=v;$('leaseList').dataset.sig=leaseSig();run();};if(typeSum(el,set))return;if(el.tagName==='INPUT'&&flag(el)){run();return;}set(el.tagName==='SELECT'?el.value:norm(el.value).replace(/[^0-9.]/g,''));});
+  $('leaseList').addEventListener('focusout',e=>leaveSum(e.target));
   $('partMarriage').addEventListener('change',e=>{S.partMarriage=e.target.checked;advancedSync();run();});
   $('rentFixed').addEventListener('change',e=>{S.rentFixed=e.target.checked;advancedSync();run();});
   $('hliDirect').addEventListener('change',e=>{S.hliDirect=e.target.checked;advancedSync();run();});
@@ -3974,6 +3980,7 @@ body:has(#billDemo[open]){overflow:hidden}
   $('housingJobs').addEventListener('input', e => {
     const el = e.target, k = el.dataset.hbf, id = el.dataset.hbid;
     if (!k) return;
+    if (typeSum(el, v => { (S.hb[id] || (S.hb[id] = {}))[k] = v; housingSync(); run(); })) return;
     if (el.tagName === 'INPUT' && flag(el)) return render();
     const b = S.hb[id] || (S.hb[id] = {}), job = el.closest('.housing-job');
     b[k] = el.tagName === 'SELECT' ? el.value : norm(el.value).replace(/[^\d.]/g, '');
@@ -3996,7 +4003,7 @@ body:has(#billDemo[open]){overflow:hidden}
       if(k==='months')el.value=String(housingDuration(j));
     }
   }
-  $('housingJobs').addEventListener('focusout',e=>{const el=e.target,k=el.dataset.hbf;if(!k||el.tagName!=='INPUT'||el.getAttribute('aria-invalid')==='true')return;const v=(S.hb[el.dataset.hbid]||{})[k];if(k==='months')housingSync(true);else el.value=v==null||v===''?'':fIn(+v||0);markFields();});
+  $('housingJobs').addEventListener('focusout',e=>{const el=e.target,k=el.dataset.hbf;leaveSum(el);if(!k||el.tagName!=='INPUT'||el.getAttribute('aria-invalid')==='true')return;const v=(S.hb[el.dataset.hbid]||{})[k];if(k==='months')housingSync(true);else el.value=v==null||v===''?'':fIn(+v||0);markFields();});
   function vhSync() {
     listSync('vh');
     listSync('el');
@@ -4053,7 +4060,7 @@ body:has(#billDemo[open]){overflow:hidden}
   // editing 39,000 is not an error), then optional decimals. "1 2", "1,,2" and a lone "$" are rejected rather than
   // read as 12 or 0. Leaving the field rewrites it in standard form (fIn), so the figure used is always shown.
   const okNum = v => { const t = norm(v).trim(); return t === '' || (/^(?:hk\$|\$)?\s*(?:\d[\d,]*(?:\.\d*)?|\.\d+)$/i.test(t) && !/,,|,\./.test(t)); };
-  // Income fields accept a simple sum such as 35000*13 or 30000*12+50000. Parsed by hand: no eval.
+  // Income and rent fields accept a simple sum such as 35000*13 or 30000*12+50000. Parsed by hand: no eval.
   // Match one operand at a time. Never join adjacent numbers by stripping separators.
   const incomeNumber = /^(?:hk\$|\$)?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)\s*/i;
   const validIncome = v => {
@@ -4061,6 +4068,9 @@ body:has(#billDemo[open]){overflow:hidden}
     return !t || incomeNumber.exec(t)?.[0] === t;
   };
   const EXPR = ['inc_y', 'inc_y_s'];
+  // Rent is known by the month, so each box for rent paid takes a sum as well: the tenancy, its eligible months, every
+  // tenancy in the list, and the rent paid for employer housing.
+  const takesSum = el => EXPR.includes(el.id) || el.id === 'd_rent' || el.id === 'rentEligible' || el.dataset.field === 'rent' || el.dataset.hbf === 'own';
   const isExpr = v => /[+\-*/×÷()]|\d\s*x/i.test(norm(v));
   function calc(v) {
     const r = calcRaw(v);
@@ -4128,10 +4138,11 @@ body:has(#billDemo[open]){overflow:hidden}
         el.setAttribute('aria-describedby', [el.getAttribute('aria-describedby'), note.id].filter(Boolean).join(' '));
         errorFields.set(el, note);
       }
+      const eg = EXPR.includes(el.id) ? '35000*13' : '14000*12';
       const msg = el.id.startsWith('h_share') && !$('shareError').hidden ? $('shareError').textContent :
         el.id === 'h_res' ? ({yue: '請填大過 0、最多 100 嘅百分比，例如 50。', hans: '请输入大于 0、最多 100 的百分比，例如 50。', en: 'Enter a percentage above 0 and up to 100, for example 50.'})[S.lang] :
-        EXPR.includes(el.id) && isExpr(el.value) && calcRaw(el.value) > 1e12 ? L().numberLimit :
-        EXPR.includes(el.id) && isExpr(el.value) && !/^\s*-[\d.,\s]*$/.test(norm(el.value)) ? ({yue: '算式未打完或者結果係負數，例如 35000*13。', hans: '算式未完成或结果为负数，例如 35000*13。', en: 'Finish the sum; the result must not be negative, e.g. 35000*13.'})[S.lang] :
+        takesSum(el) && isExpr(el.value) && calcRaw(el.value) > 1e12 ? L().numberLimit :
+        takesSum(el) && isExpr(el.value) && !/^\s*-[\d.,\s]*$/.test(norm(el.value)) ? ({yue: '算式未打完或者結果係負數，例如 ' + eg + '。', hans: '算式未完成或结果为负数，例如 ' + eg + '。', en: 'Finish the sum; the result must not be negative, e.g. ' + eg + '.'})[S.lang] :
         Number(norm(el.value).replace(/[^\d.]/g,'')) > 1e12 ? L().numberLimit : L().numberError;
       if (note.textContent !== msg) note.textContent = msg;
     }
@@ -4165,19 +4176,29 @@ body:has(#billDemo[open]){overflow:hidden}
     else BAD.delete(el);
     return bad;
   };
+  // A sum being typed: use it once it parses; an unfinished one is only checked on leaving the field.
+  // Returns false when the box holds no sum, so the caller reads it as a plain amount.
+  function typeSum(el, accept) {
+    if (!takesSum(el) || !isExpr(el.value)) { PEND.delete(el); return false; }
+    const r = calc(el.value), t = norm(el.value),
+      unfinished = /[+\-*/×÷x(]\s*$/i.test(t) || (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length;
+    if (!Number.isFinite(r) && !unfinished) { flag(el); render(); return true; }
+    el.closest('.money')?.classList.remove('bad');
+    el.setAttribute('aria-invalid', 'false');
+    BAD.delete(el);
+    if (Number.isFinite(r)) { PEND.delete(el); accept(String(r)); }
+    else { PEND.add(el); render(); }
+    return true;
+  }
+  // Leaving the box: an unfinished entry becomes an error, a finished sum is replaced by its result.
+  function leaveSum(el) {
+    if (PEND.delete(el)) { flag(el); render(); }
+    else if (takesSum(el) && isExpr(el.value) && !BAD.has(el)) el.value = fIn(calc(el.value));
+  }
   for (const k of MONEY) {
     const el = $(k);
     el.addEventListener('input', () => {
-      if (EXPR.includes(k) && isExpr(el.value)) {
-        // A sum being typed: use it once it parses; an unfinished one is only checked on leaving the field.
-        const r = calc(el.value), t = norm(el.value),
-          unfinished = /[+\-*/×÷x(]\s*$/i.test(t) || (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length;
-        if (!Number.isFinite(r) && !unfinished) { flag(el); render(); return; }
-        { const m = el.closest('.money'); if (m) m.classList.remove('bad'); el.setAttribute('aria-invalid', 'false'); BAD.delete(el); }
-        if (Number.isFinite(r)) { PEND.delete(el); acceptInput(k, String(r)); run(); }
-        else { PEND.add(el); render(); }
-        return;
-      }
+      if (typeSum(el, v => { acceptInput(k, v); if (k === 'rentEligible') S.rentConfirmedContext = rentContext(S); run(); })) return;
       // An incomplete thousands group may still be in progress. Hold the previous result until valid.
       if (k.startsWith('inc_') && !validIncome(el.value) && /^(?:hk\$|\$)?\s*\d{1,3}(?:,\d{3})*,\d{0,2}$/i.test(norm(el.value).trim())) {
         PEND.add(el);
@@ -4187,7 +4208,6 @@ body:has(#billDemo[open]){overflow:hidden}
         render();
         return;
       }
-      PEND.delete(el);
       if (flag(el)) {
         render();
         return;
@@ -4205,8 +4225,7 @@ body:has(#billDemo[open]){overflow:hidden}
       run();
     });
     el.addEventListener('blur', () => {
-      if (PEND.delete(el)) flag(el);
-      if (EXPR.includes(k) && isExpr(el.value) && !Number.isFinite(calc(el.value))) flag(el);
+      leaveSum(el);
       sync();
       render();
     });
@@ -4296,10 +4315,12 @@ const dlg=$('billDemo'),fmt=n=>'HK$ '+f(n), row=(t,v)=>'<div><span>'+t+'</span><
 const line=(s,warn)=>'<p'+(warn?' class="warn"':'')+'>'+s+'</p>';
 const tx=()=>BD[S.lang]||BD.yue;
 let state,key,choice,edit,tab='est';
-// Amounts are read as on the main page: commas, spaces, HK$ and decimals are fine. '' is a blank and null is not an amount.
-const amount=id=>{const v=norm($(id).value).replace(/[,\s]/g,''),m=/^(?:hk\$|\$)?(\d{1,12}(?:\.\d*)?|\.\d+)$/i.exec(v);return v===''?'':m?m[1]:null};
+const amount=id=>billAmount($(id).value);
 // Income counts in whole dollars, cents dropped, as the main page does.
 const income=id=>{const v=amount(id);return v&&String(Math.floor(+v))};
+// The page's final-year inputs, and the same with the window's own income and tax paid; the bill, the notice check and the PDF use it.
+const take=()=>{state=finalBase(clone(S));key=JSON.stringify(S)};
+const billState=()=>({...state,year:FINAL,inc_y:income('bdIncome'),inc_y_s:state.mar==='married'?income('bdSpouse'):'0',c_paidK:choice,c_paid:choice==='y'?amount('bdPaid'):'0'});
 function texts(){
  const t=tx();
  [['bdKicker','kicker'],['bdTitle','title'],['bdIncL','inc'],['bdSelfL','self'],['bdSpouseL','spouse'],['bdQ','q'],['bdPaidL','paidL'],['bdDetS','detS'],['bdBasis','basis'],['bdReset','reset'],['bdPdf','pdf'],['bdDone','done']].forEach(([id,k])=>{$(id).textContent=t[k]});
@@ -4319,7 +4340,7 @@ function update(){
  $('bdPaidRow').hidden=choice!=='y';
  for(const el of $('bdChoices').children)el.setAttribute('aria-pressed',String(el.dataset.paid===choice));
  for(const el of dlg.querySelectorAll('.money input'))el.closest('.money').classList.toggle('filled',el.value.trim()!=='');
- const a=income('bdIncome'),b=married?income('bdSpouse'):'0',p=choice==='y'?amount('bdPaid'):'0';
+ const st=billState(),{inc_y:a,inc_y_s:b,c_paid:p}=st;
  $('bdSalary').textContent=fmt(+a+(+b))+(married?t.couple:'');
  $('bdNote').textContent=(!incomeEntered(state)&&a===DEF.inc_y?t.sample:'')+(S.forecastEditing?t.noteFc:t.note);
  // Asked only when the newborns could have been born in either year. No answer is assumed.
@@ -4332,12 +4353,11 @@ function update(){
  }
  if(tab==='chk'){
   if(!a||!b||late===null){noticeRender(null);setHTML($('nbOut'),'<p>'+(late===null?t.bornAsk:t.badNum)+'</p>');return}
-  noticeRender({...state,year:FINAL,inc_y:a,inc_y_s:b});return
+  noticeRender(st);return
  }
  $('bdPdf').disabled=true;const box=$('bdTotal');$('bdDetails').hidden=true;
  if(late===null){box.innerHTML=line(t.bornAsk);return}
  if(!a||!b||!p){box.innerHTML=line(p===''?t.needPaid:t.badNum,1);return}
- const st={...state,year:FINAL,inc_y:a,inc_y_s:b,c_paidK:choice,c_paid:p};
  const r=compute(FINAL,st),v=billCalc(r,st);
  if(v.invalid||r.home?.rent?.needsConfirmation||r.home?.hli?.needsConfirmation){box.innerHTML=line(t.checkDed,1);return}
  const split=!v.unknown&&v.i1!==null&&v.tot>0;
@@ -4346,8 +4366,11 @@ function update(){
  $('bdPdf').disabled=false;$('bdDetails').hidden=false;$('bdRows').innerHTML=row(t.rFin,r.tax)+(v.unknown||!+p?'':row(t.rPaid,-Number(p)))+row(t.rProv,v.prov)
 }
 function resetSheet(){
- state=finalBase(clone(S));key=JSON.stringify(S);edit=false;choice='u';
- $('bdIncome').value=String(Math.floor(num(state,'inc_y')));$('bdSpouse').value=String(Math.floor(num(state,'inc_y_s')));$('bdPaid').value='';$('nbFin').value='';$('nbProv').value='';
+ take();edit=false;
+ // The main page asks the same question about the same year (FINAL), so its answer is the starting point here. finalBase()
+ // keeps that year's own answer while a forecast is being edited.
+ choice=['n','y'].includes(state.c_paidK)?state.c_paidK:'u';
+ $('bdIncome').value=String(Math.floor(num(state,'inc_y')));$('bdSpouse').value=String(Math.floor(num(state,'inc_y_s')));$('bdPaid').value=choice==='y'?state.c_paid??'':'';$('nbFin').value='';$('nbProv').value='';
  $('bdDetails').open=false;update()
 }
 $('rCash').addEventListener('click',e=>{
@@ -4366,11 +4389,11 @@ const autoFocus=id=>{if(!window.matchMedia?.('(hover: none) and (pointer: coarse
 $('bdTabs').onclick=e=>{const v=e.target.dataset?.tab;if(v&&v!==tab){tab=v;update();dlg.querySelector('.bdBody').scrollTop=0;if(tab==='chk')autoFocus('nbFin')}};
 $('bdChoices').onclick=e=>{if(e.target.dataset.paid){choice=e.target.dataset.paid;update();if(choice==='y')autoFocus('bdPaid')}};
 // The answer is kept with the page's inputs, so the main page's exports use it too.
-$('bdBirthA').onclick=e=>{const v=e.target.dataset?.late;if(v==null)return;S.newLate={n:+v,of:newbornsToDate(S)};state=finalBase(clone(S));key=JSON.stringify(S);update()};
+$('bdBirthA').onclick=e=>{const v=e.target.dataset?.late;if(v==null)return;S.newLate={n:+v,of:newbornsToDate(S)};take();update()};
 $('bdPdf').onclick=()=>{
  update();if($('bdPdf').disabled)return;
  const t=tx();
- const st={...state,year:FINAL,inc_y:income('bdIncome'),inc_y_s:state.mar==='married'?income('bdSpouse'):'0',c_paidK:choice,c_paid:choice==='y'?amount('bdPaid'):'0'};
+ const st=billState();
  // The same PDF as the result panel's, for the final year, with the dialog's income and tax paid.
  const saved=S;
  try{S=st;const r=compute(FINAL,st);r._bill=billCalc(r,st);const Sh=sheet(r);
