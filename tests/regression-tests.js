@@ -1448,6 +1448,8 @@ check('CSP: images from this site and data: only (downloads use links, not image
   const bill=()=>{const s=w.hkSheet.sheet(),rows=[...(s.left||[]),...(s.right||[]),...(s.br||[])],i=rows.findIndex(r=>r.k==='h2'&&/稅單/.test(r.t));return i<0?[]:rows.slice(i)};
   const billTotal=()=>(bill().find(r=>r.k==='tot')?.a||'none').replace(/,/g,'');
 
+  click('#langSeg [data-v="yue"]');
+  click('#langSeg [data-v="yue"]');
   // 1. Forecast editing: 2025/26 income 600,000, 2026/27 forecast 300,000. The January bill is on the 600,000:
   // 600,000 − 18,000 − 132,000 = 450,000 → 58,500 − 3,000; 600,000 − 18,000 − 145,000 = 437,000 → 56,290.
   $('reset').click();year('2025/26');put('inc_y','600000');
@@ -1523,7 +1525,7 @@ check('CSP: images from this site and data: only (downloads use links, not image
   $('reset').click();plus('a_kid');const row=$('a_sp').closest('.row'),single=!row.classList.contains('hide');
   click('#mSeg [data-v="married"]');
   check('Single parent row: shown when single with a child, hidden when married','UI',{single,married:!row.classList.contains('hide')},{single:true,married:false});
-  $('reset').click();
+  $('reset').click();click('#langSeg [data-v="en"]');click('#langSeg [data-v="en"]');
 }
 // ---------- Year of marriage: each tenancy is split at the marriage. Before it, whoever signed claims as a single person
 // with their own ceiling; after it the couple shares one (IRD FAQ on domestic rent Q22-Q23; LegCo brief on the 2022 bill, part D(d)).
