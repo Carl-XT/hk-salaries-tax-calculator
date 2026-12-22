@@ -32,11 +32,38 @@ YEAR = {
     '2026/27': dict(basic=145000, married=290000, single_parent=145000, child=140000, newborn=140000,
                     parent60=55000, parent55=27500, elderly_cap=110000, reduction_cap=0),
 }
+# Earlier years (IRD table of allowances and rates; budget reductions). Checked by edge_cases_extended.py only, so the random
+# run below stays at the two current years. two_tier: 16% standard rate above 5M, from 2024/25. rent: domestic rent
+# deduction, from 2022/23. young_extra: extra 20,000 of housing deduction with a young child, and assisted reproduction, from 2024/25.
+OLD_YEAR = {
+    yr: dict(basic=132000, married=264000, single_parent=132000, child=child, newborn=child, parent60=50000, parent55=25000,
+             elderly_cap=100000, reduction_cap=red, two_tier=late, rent=rent, young_extra=late)
+    for yr, child, red, rent, late in (
+        ('2020/21', 120000, 10000, False, False), ('2021/22', 120000, 10000, False, False), ('2022/23', 120000, 6000, True, False),
+        ('2023/24', 130000, 3000, True, False), ('2024/25', 130000, 1500, True, True))
+}
 SIBLING, DISABLED_DEP, DISABILITY = 37500, 75000, 75000
 SELF_EDU, MPF_CAP, TVC_CAP, VHIS_CAP, HOUSING_CAP, HOUSING_KID, ARS_CAP = 100000, 18000, 60000, 8000, 100000, 20000, 100000
 
 
-def salaries_tax(net_income, allowances, red_cap):
+def tenancy_rent(tenancies, cap, married, wed):
+    """Rent over several tenancies: (yours before the marriage, the spouse's before the marriage, the shared rest).
+    Each tenancy counts up to the ceiling for its own months and is split between its tenants. In the year of marriage
+    the months before it belong to whoever signed, each under a single person's own ceiling (IRD domestic rent FAQ Q22-Q23)."""
+    before = {'me': 0.0, 'spouse': 0.0}; shared = 0.0
+    for t in tenancies:
+        signers = ('me', 'spouse') if married and t['who'] == 'both' else (t['who'] if married else 'me',)
+        tenants = len(signers) + t.get('others', 0)
+        first = t.get('before', 0) if married and wed else 0
+        monthly = t['amount'] / t['months']
+        for who in signers:
+            before[who] += min(monthly * first, HOUSING_CAP / 12 * first) / tenants
+        left = t['months'] - first
+        shared += min(monthly * left, cap / 12 * left) * len(signers) / tenants
+    return before['me'], before['spouse'], min(shared, cap)
+
+
+def salaries_tax(net_income, allowances, red_cap, two_tier=True):
     """Vectorised: net_income may be an array. Returns tax after reduction (whole dollars)."""
     ni = np.maximum(0.0, np.asarray(net_income, dtype=float))
     nci = np.maximum(0.0, ni - allowances)
@@ -44,7 +71,7 @@ def salaries_tax(net_income, allowances, red_cap):
     for rate in (0.02, 0.06, 0.10, 0.14):
         part = np.minimum(rest, 50000.0); prog += part * rate; rest -= part
     prog += rest * 0.17
-    standard = np.where(ni <= 5e6, ni * 0.15, 5e6 * 0.15 + (ni - 5e6) * 0.16)
+    standard = np.where((ni <= 5e6) | (not two_tier), ni * 0.15, 5e6 * 0.15 + (ni - 5e6) * 0.16)
     gross = np.floor(np.minimum(prog, standard) + 1e-6)
     return gross - np.minimum(gross, red_cap), gross
 
@@ -100,7 +127,7 @@ def family_amounts(c, Y):
 
 
 def household_tax(c, yr):
-    Y = YEAR[yr]; red = Y['reduction_cap']
+    Y = YEAR.get(yr) or OLD_YEAR[yr]; red = Y['reduction_cap']; tier = Y.get('two_tier', True)
     me = Earner(c['me']); sp = Earner(c['sp'])
     married = c['married']
     # Joint assessment needs income on both sides (IRD annuity_qp FAQ Q3); otherwise the earner claims
@@ -110,11 +137,14 @@ def household_tax(c, yr):
     child_block, per_person = family_amounts(c, Y)
     fam_total = child_block + sum(per_person)
     own_disability = DISABILITY if c['disabled_self'] else 0
-    cap_h = HOUSING_CAP + (HOUSING_KID if c['young_child'] else 0)
+    cap_h = HOUSING_CAP + (HOUSING_KID if c['young_child'] and Y.get('young_extra', True) else 0)
 
     # rent: household amount for the couple (one cap), freely divisible between spouses
-    rent = 0.0
-    if c['rent']['on']:
+    rent = rent_me = rent_sp = 0.0     # rent_me / rent_sp: rent before a marriage in the year, not divisible
+    if not Y.get('rent', True): pass
+    elif c['rent'].get('tenancies'):
+        rent_me, rent_sp, rent = tenancy_rent(c['rent']['tenancies'], cap_h, married, c.get('wed'))
+    elif c['rent']['on']:
         r = c['rent']; mine = 2 if (married and r['who'] == 'both') else 1
         share = mine / (mine + r['others'])
         rent = min(r['amount'] * share, cap_h * r['months'] / 12 * share)
@@ -130,7 +160,7 @@ def household_tax(c, yr):
     elderly = [(e[0] + (e[1] if married else 0), len(e) > 2 and bool(e[2])) for e in c['elderly']]
     eld_ded = [min(t, Y['elderly_cap']) for t, _ in elderly if t > 0]
     eld_dd = [DISABLED_DEP if d else 0 for t, d in elderly if t > 0]
-    ars = min(me.ars_paid + (sp.ars_paid if married else 0), ARS_CAP)
+    ars = min(me.ars_paid + (sp.ars_paid if married else 0), ARS_CAP) if Y.get('young_extra', True) else 0
     qdap_paid = me.qdap_paid + (sp.qdap_paid if married else 0)
 
     # donations: pooled between spouses (each claimant capped at 35% of own income less outgoings)
@@ -140,9 +170,9 @@ def household_tax(c, yr):
     if not spouse_earns:
         allow = (Y['married'] if married else Y['basic']) + fam_total + own_disability + sum(eld_dd)
         if not married and c['single_parent'] and c['kids'] > 0: allow += Y['single_parent']
-        conc = (earner.mpf + earner.own_conc + min(qdap_paid, earner.qdap_room) + min(don_paid, 0.35 * earner.donation_base) + rent + ars + hli_me + hli_sp +
+        conc = (earner.mpf + earner.own_conc + min(qdap_paid, earner.qdap_room) + min(don_paid, 0.35 * earner.donation_base) + rent + rent_me + rent_sp + ars + hli_me + hli_sp +
                 sum(min(t, VHIS_CAP) for t in vhis) + sum(eld_ded))
-        tax, gross = salaries_tax(earner.nai - conc, allow, red)
+        tax, gross = salaries_tax(earner.nai - conc, allow, red, tier)
         return float(tax), 'single' if not married else 'mpa'
 
     # ---- both spouses have income
@@ -158,8 +188,8 @@ def household_tax(c, yr):
     lo, hi = vh_lo + don_lo + q_lo, rent + vh_hi + ars + don_hi + q_hi
     x = np.arange(math.ceil(lo - 1e-9), math.floor(hi + 1e-9) + 1, dtype=float)
     if x.size == 0: x = np.array([lo])
-    base_me = me.nai - me.mpf - me.own_conc - hli_me
-    base_sp = sp.nai - sp.mpf - sp.own_conc - hli_sp
+    base_me = me.nai - me.mpf - me.own_conc - hli_me - rent_me
+    base_sp = sp.nai - sp.mpf - sp.own_conc - hli_sp - rent_sp
 
     fam_options = set()
     for child_to_me in ([True, False] if child_block else [True]):
@@ -170,14 +200,14 @@ def household_tax(c, yr):
         e_me = sum(d for d, a in zip(eld_ded, eld_assign) if a); e_sp = sum(eld_ded) - e_me
         dd_me = sum(d for d, a in zip(eld_dd, eld_assign) if a); dd_sp = sum(eld_dd) - dd_me
         for fam_me in fam_options:
-            t_me, _ = salaries_tax(base_me - e_me - x, Y['basic'] + fam_me + own_disability + dd_me, red)
-            t_sp, _ = salaries_tax(base_sp - e_sp - (pool - x), Y['basic'] + fam_total - fam_me + dd_sp, red)
+            t_me, _ = salaries_tax(base_me - e_me - x, Y['basic'] + fam_me + own_disability + dd_me, red, tier)
+            t_sp, _ = salaries_tax(base_sp - e_sp - (pool - x), Y['basic'] + fam_total - fam_me + dd_sp, red, tier)
             best_sep = min(best_sep, float((t_me + t_sp).min()))
 
     don_joint = min(don_paid, 0.35 * max(0, me.donation_base_raw + sp.donation_base_raw))
     set_off = min(me.excess_out, sp.nai) + min(sp.excess_out, me.nai)
-    joint_ni = (me.nai + sp.nai - set_off - me.mpf - sp.mpf - me.own_conc - sp.own_conc - q_tot - don_joint - rent - ars - hli_me - hli_sp - vh_total - sum(eld_ded))
-    t_joint, _ = salaries_tax(joint_ni, Y['married'] + fam_total + own_disability + sum(eld_dd), red)
+    joint_ni = (me.nai + sp.nai - set_off - me.mpf - sp.mpf - me.own_conc - sp.own_conc - q_tot - don_joint - rent - rent_me - rent_sp - ars - hli_me - hli_sp - vh_total - sum(eld_ded))
+    t_joint, _ = salaries_tax(joint_ni, Y['married'] + fam_total + own_disability + sum(eld_dd), red, tier)
     t_joint = float(t_joint)
     return (t_joint, 'joint') if t_joint < best_sep else (best_sep, 'sep')
 
@@ -254,6 +284,11 @@ def page_state(c):
         jobs.append(j)
     st['jobs'] = jobs
     if c.get('yearly'): st['incMode'] = 'y'
+    if c.get('wed'): st['partMarriage'] = True
+    if c['rent'].get('tenancies'):
+        st.update(on_rent=True, leaseMode='segments', leases=[
+            {'n': str(t['months']), 'rent': str(t['amount']), 'others': str(t.get('others', 0)), 'who': W[t['who']], 'pre': str(t.get('before', 0))}
+            for t in c['rent']['tenancies']])
     for e, x in ((c['me'], ''), (c['sp'], '_s')):
         if c.get('yearly'): st[f'inc_y{x}'] = str(e['annual'])
         st.update({f'inc_m{x}': str(e['monthly']), f'inc_n{x}': str(e['months']), f'inc_b{x}': str(e['bonus']),

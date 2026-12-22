@@ -1,4 +1,5 @@
-// Compares the page with the frozen baseline in tests/edge-cases.json (496 distinct cases × 2 years).
+// Compares the page with the frozen baseline in tests/edge-cases.json (496 distinct cases × 2 years, plus earlier years,
+// tenancy lists and the year of marriage for the years each is about).
 // No Python needed. Rebuild the baseline with: python3 tests/edge_cases_extended.py --write
 // Usage: node tests/edge-cases.js [index.html] (frozen checks)
 //        node tests/edge-cases.js --states states.json [index.html] (JSON bridge for independent Python checks)
@@ -25,7 +26,9 @@ if (statesMode) {
   if (pageErrors.length) { console.error('Page script error:\n' + pageErrors.join('\n')); process.exitCode = 2; }
 } else {
   const cases = JSON.parse(fs.readFileSync(path.join(__dirname, 'edge-cases.json'), 'utf8'));
-  if (cases.length !== 496 || cases.some(c => Object.keys(c.expected).sort().join(',') !== '2025/26,2026/27')) throw Error('Incomplete frozen baseline');
+  const recent = cases.filter(c => Object.keys(c.expected).sort().join(',') === '2025/26,2026/27'), rest = cases.filter(c => !recent.includes(c));
+  const years = new Set(rest.flatMap(c => Object.keys(c.expected)));
+  if (recent.length !== 496 || rest.length !== 78 || cases.some(c => !Object.keys(c.expected).length) || Object.keys(w.hkTax.Y).some(y => !years.has(y))) throw Error('Incomplete frozen baseline');
   const per = {}, fails = [];
   for (const c of cases)
     for (const yr of Object.keys(c.expected)) {
