@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 新增：頁面左上角標題前面加銀包圖標，同網站圖標一樣，但唔要深藍色底；頁首高度不變。
+- Added: the wallet from the site icon now sits before the title at the top left, without its navy tile. The header is no taller.
 - 新增：頁尾「分享計算器」旁邊加「加到桌面」。Chrome、Edge 等會直接彈出安裝提示；iPhone、Mac Safari、Firefox 同 App 內置瀏覽器冇呢個功能，撳咗會顯示嗰個瀏覽器嘅步驟，再撳一次收返。由圖標打開或者離線檔案唔會顯示呢個按鈕。冇用 Service Worker，每次打開都係最新版本。
 - Added: "Add to desktop" ("Add to home screen" on phones) next to "Share calculator" in the footer. Chrome, Edge and similar browsers open their install prompt; iPhone, Safari on Mac, Firefox and in-app browsers have none, so a press shows that browser's steps and a second press hides them. The button is absent when the page is opened from its icon or from a saved file. There is no service worker, so every opening loads the current version.
 - 修正：編輯 2026/27 預計資料時開稅單視窗，或者匯出報表，稅單錯用咗預計收入。而家用返 2025/26 填嘅資料計，視窗會寫明。例：今年收入 600,000、預計 300,000，稅單合計由錯嘅 14,420 改返做 111,790。

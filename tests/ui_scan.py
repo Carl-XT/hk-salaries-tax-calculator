@@ -671,6 +671,16 @@ async def add_to_desktop(b):
                 try:
                     await ctx.route(origin + '**', serve)
                     await pg.goto(origin + '?lang=' + lg)
+                    # The wallet before the title: on the page's left edge, centred on the title's first line, decorative,
+                    # and the header no taller than without it.
+                    h = await pg.evaluate("""()=>{const v=document.querySelector('.brand svg'),t=document.querySelector('.brand h1'),r=document.createRange();r.selectNodeContents(t);
+                      const l=r.getClientRects()[0],x=v.getBoundingClientRect(),top=document.querySelector('.top'),tall=top.offsetHeight;
+                      const m={left:x.left-document.querySelector('.ctl').getBoundingClientRect().left,off:(x.top+x.bottom)/2-(l.top+l.bottom)/2,gap:l.left-x.right,h:x.height,font:parseFloat(getComputedStyle(t).fontSize),
+                        lines:new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size,hidden:v.getAttribute('aria-hidden')};
+                      v.style.display='none';m.taller=tall-top.offsetHeight;v.style.display='';return m}""")
+                    if abs(h['left']) > 1 or abs(h['off']) > 2 or not 4 < h['gap'] < 16 or not .8 < h['h'] / h['font'] < 1.1 or h['hidden'] != 'true' or h['taller'] != 0 or (lg != 'en' and h['lines'] != 1):
+                        bad(f'title icon {lg}/{scheme}/{vw}: {h}')
+                    if vw in (393, 1280): await pg.screenshot(path=f'{OUT}/head_{lg}_{scheme}_{vw}.png')
                     await pg.locator('#addToDesktop').scroll_into_view_if_needed()
                     m = await pg.evaluate("""()=>{const q=i=>document.getElementById(i),a=q('shareCalculator'),b=q('addToDesktop'),x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),
                       st=e=>{const c=getComputedStyle(e);return [c.fontSize,c.color,c.backgroundColor,c.borderColor,c.borderRadius,c.paddingLeft].join('|')};

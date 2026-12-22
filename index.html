@@ -63,7 +63,10 @@ html:not(.ready) body{visibility:hidden;animation:reveal 0s 3s forwards!importan
   .top{padding-top:calc(clamp(18px,2.4vw,28px) + env(safe-area-inset-top,0px))}
 }
 .top .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
-.top h1{font-size:clamp(20px,3vw,31px);font-weight:700;line-height:1.2;min-height:1.2em;overflow-wrap:break-word}
+/* The site icon's wallet, without its navy tile, which would sink into this navy. Sized and placed on the title's first line. */
+.brand{display:flex;align-items:flex-start;gap:.36em;font-size:clamp(20px,3vw,31px)}
+.brand svg{flex:none;width:1.2em;height:.925em;margin-top:.14em}
+.top h1{flex:1;font-size:1em;font-weight:700;line-height:1.2;min-height:1.2em;overflow-wrap:break-word}
 @media(max-width:900px){.top h1{min-height:2.4em}}
 .top p{margin:6px 0 0;color:#b8c3de;max-width:40em;font-size:14px}
 .ctl{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
@@ -91,7 +94,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 </style>
 <header class="top">
   <div class="wrap">
-    <div>
+    <div class="brand">
+      <svg aria-hidden="true" viewBox="6.4 8.5 20.3 15.65"><rect x="6.4" y="9.95" width="19.2" height="14.2" rx="2.5" fill="#fff"/><rect x="7.1" y="8.5" width="14.25" height="2.55" rx="1.25" fill="#f0a6be"/><rect x="17.4" y="14.2" width="9.3" height="5.75" rx="1.75" fill="#f0a6be"/><circle cx="20.95" cy="17.05" r="1.07" fill="#d62e4e"/></svg>
       <h1 data-t="title">香港薪俸稅傻瓜式計算器</h1>
     </div>
     <div class="ctl">
