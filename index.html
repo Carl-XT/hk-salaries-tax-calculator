@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c0GOmWC3QT7PZyjwMtQc1lba3a2sg0L1NE6z4a2tmuw='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UM/EZRVTZsEPgL6Xdhedi3Ql+Fv+xoE1uYDaYvQxhlQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -63,7 +63,10 @@ html:not(.ready) body{visibility:hidden;animation:reveal 0s 3s forwards!importan
   .top{padding-top:calc(clamp(18px,2.4vw,28px) + env(safe-area-inset-top,0px))}
 }
 .top .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
-.top h1{font-size:clamp(20px,3vw,31px);font-weight:700;line-height:1.2;min-height:1.2em;overflow-wrap:break-word}
+/* The site icon's wallet, without its navy tile, which would sink into this navy. Sized and placed on the title's first line. */
+.brand{display:flex;align-items:flex-start;gap:.36em;font-size:clamp(20px,3vw,31px)}
+.brand svg{flex:none;width:1.2em;height:.925em;margin-top:.14em}
+.top h1{flex:1;font-size:1em;font-weight:700;line-height:1.2;min-height:1.2em;overflow-wrap:break-word}
 @media(max-width:900px){.top h1{min-height:2.4em}}
 .top p{margin:6px 0 0;color:#b8c3de;max-width:40em;font-size:14px}
 .ctl{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
@@ -91,7 +94,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 </style>
 <header class="top">
   <div class="wrap">
-    <div>
+    <div class="brand">
+      <svg aria-hidden="true" viewBox="6.4 8.5 20.3 15.65"><rect x="6.4" y="9.95" width="19.2" height="14.2" rx="2.5" fill="#fff"/><rect x="7.1" y="8.5" width="14.25" height="2.55" rx="1.25" fill="#f0a6be"/><rect x="17.4" y="14.2" width="9.3" height="5.75" rx="1.75" fill="#f0a6be"/><circle cx="20.95" cy="17.05" r="1.07" fill="#d62e4e"/></svg>
       <h1 data-t="title">香港薪俸稅傻瓜式計算器</h1>
     </div>
     <div class="ctl">
@@ -123,6 +127,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .footPrivacy{margin:12px 0 0;line-height:1.7}
 .footPrivacy a{white-space:nowrap}
 #releaseVersion{margin-inline-start:auto}
+#addToDesktop[hidden]{display:none}
 #shareStatus{display:block;overflow-wrap:anywhere}
 #shareStatus:not(:empty){margin-top:6px}
 @media(max-width:480px){#releaseVersion{margin-inline-start:0}}
@@ -717,6 +722,7 @@ body:has(#billDemo[open]){overflow:hidden}
   <div class="wrap"><div class="footInner">
     <div class="footActions">
       <button type="button" class="chip" id="shareCalculator">分享計算器</button>
+      <button type="button" class="chip" id="addToDesktop" hidden>加到桌面</button>
       <div class="footLinks">
         <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator" target="_blank" rel="noopener" id="repoLink">GitHub 原始碼</a>
         <a href="https://github.com/Carl-XT/hk-salaries-tax-calculator/issues" target="_blank" rel="noopener" id="feedbackLink">意見及報錯</a>
@@ -1439,6 +1445,15 @@ body:has(#billDemo[open]){overflow:hidden}
       shareCalculator: '分享計算器',
       shareCopied: '已複製網址',
       shareManual: '請手動複製網址：',
+      addDesk: '加到桌面',
+      addHow: {
+        app: '呢個 App 入面加唔到。請用 Safari 或者 Chrome 打開本頁再加。',
+        ios: '撳瀏覽器嘅「分享」（新版 Safari 喺頁面選單入面），再揀「加至主畫面」。',
+        mac: '喺頂部選單「檔案」揀「加至 Dock」。',
+        android: '打開瀏覽器選單，揀「加到主畫面」或者「安裝」。',
+        chromium: '喺瀏覽器選單揀「安裝」或者「建立捷徑」。如果已經加過，可以直接喺桌面打開。',
+        other: '呢個瀏覽器加唔到。請用 Chrome 或者 Edge 打開本頁再加。'
+      },
       mLab: y => y + ' 要交',
       a: {
         zero: '按你填嘅資料估算，<b>唔使交稅</b>。收到報稅表，仍然要交表。',
@@ -1578,6 +1593,15 @@ body:has(#billDemo[open]){overflow:hidden}
       shareCalculator: '分享计算器',
       shareCopied: '已复制网址',
       shareManual: '请手动复制网址：',
+      addDesk: '添加到桌面',
+      addHow: {
+        app: '在这个 App 里无法添加。请用 Safari 或 Chrome 打开本页再添加。',
+        ios: '点浏览器的“共享”（新版 Safari 在页面菜单里），再选“添加到主屏幕”。',
+        mac: '在顶部菜单“文件”中选“添加到程序坞”。',
+        android: '打开浏览器菜单，选“添加到主屏幕”或“安装”。',
+        chromium: '在浏览器菜单中选“安装”或“创建快捷方式”。如果已添加过，可直接在桌面打开。',
+        other: '这个浏览器无法添加。请用 Chrome 或 Edge 打开本页再添加。'
+      },
       mLab: y => y + ' 应缴',
       a: {
         zero: '根据你填写的资料估算，<b>无需缴税</b>。收到报税表仍要按时提交。',
@@ -1719,6 +1743,16 @@ body:has(#billDemo[open]){overflow:hidden}
       shareCalculator: 'Share calculator',
       shareCopied: 'Link copied',
       shareManual: 'Copy this link manually: ',
+      addDesk: 'Add to desktop',
+      addPhone: 'Add to home screen',
+      addHow: {
+        app: 'This app cannot add it. Open this page in Safari or Chrome, then add it.',
+        ios: 'Tap Share in your browser (in the page menu in newer Safari), then Add to Home Screen.',
+        mac: 'In the menu bar, choose File > Add to Dock.',
+        android: 'Open the browser menu, then choose Add to Home screen or Install.',
+        chromium: 'In the browser menu, choose Install or Create shortcut. If you added it before, open it from your desktop.',
+        other: 'This browser cannot add it. Open this page in Chrome or Edge, then add it.'
+      },
       mLab: y => 'Tax ' + y,
       a: {
         zero: 'Based on the figures entered, <b>no tax is payable</b>. You still need to file a return if you get one.',
@@ -3464,6 +3498,7 @@ body:has(#billDemo[open]){overflow:hidden}
     $('asOf').textContent = asOfText(lg);
     $('trustIrd').href = lg === 'en' ? 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm' : 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm';
     $('shareCalculator').textContent = L().shareCalculator;
+    $('addToDesktop').textContent = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) && L().addPhone || L().addDesk;
     $('shareStatus').textContent = '';
     // Anywhere but the live site (a saved file, or a copy hosted elsewhere) is treated as a copy that will not update.
     $('offlineNote').hidden = location.hostname === ONLINE_HOST;
@@ -4220,7 +4255,8 @@ body:has(#billDemo[open]){overflow:hidden}
   }
   $('rentReconfirm').addEventListener('click',()=>{S.rentConfirmedContext=rentContext(S);run();});
   // WeChat, Xiaohongshu, WhatsApp and similar in-app browsers may drop file downloads without an error.
-  if (/MicroMessenger|xhsdiscover|XiaoHongShu|WhatsApp|FBAN|FBAV|Instagram|Line\/|Weibo|DingTalk/i.test(navigator.userAgent)) {
+  const IN_APP = /MicroMessenger|xhsdiscover|XiaoHongShu|WhatsApp|FBAN|FBAV|Instagram|Line\/|Weibo|DingTalk/i.test(navigator.userAgent);
+  if (IN_APP) {
     $('inAppHint').hidden = false;
   }
 const BD = {
@@ -4462,6 +4498,38 @@ dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clie
       button.removeAttribute('aria-busy');
     }
   });
+  // Add to desktop or home screen. Only the browser can do it: Chrome, Edge and similar hand the page a prompt to open;
+  // in any other browser the button shows where that browser keeps the command. There is no service worker, so an added
+  // icon always opens the current page, never a stored old one.
+  {
+    const button = $('addToDesktop'), status = $('shareStatus');
+    let prompt = null;
+    const added = () => navigator.standalone === true || ['standalone', 'minimal-ui', 'fullscreen'].some(m => window.matchMedia?.('(display-mode: ' + m + ')')?.matches);
+    // Not for a file opened from disk, and not when the page was opened from its own icon.
+    button.hidden = !/^https?:$/.test(location.protocol) || added();
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; });
+    window.addEventListener('appinstalled', () => { prompt = null; status.textContent = ''; button.hidden = true; });
+    const how = () => {
+      const ua = navigator.userAgent, mac = /Macintosh/.test(ua);
+      if (IN_APP) return 'app';
+      // iPads report themselves as Macs, but have a touch screen.
+      if (/iPhone|iPad|iPod/.test(ua) || (mac && navigator.maxTouchPoints > 1)) return 'ios';
+      if (/Android/.test(ua)) return 'android';
+      if (/Chrome\/|Chromium\//.test(ua)) return 'chromium';
+      return mac && /Safari\//.test(ua) ? 'mac' : 'other';
+    };
+    button.addEventListener('click', async () => {
+      const text = L().addHow[how()], shown = status.textContent === text;
+      status.textContent = '';
+      if (prompt) {
+        // A prompt can be opened once; the browser sends a new one if it may be asked again.
+        const p = prompt;
+        prompt = null;
+        try { await p.prompt(); return; } catch {}
+      }
+      if (!shown) status.textContent = text;
+    });
+  }
   $('copy').addEventListener('click', async () => {
     if(document.body.classList.contains('stale')) return;
     const l = L(),

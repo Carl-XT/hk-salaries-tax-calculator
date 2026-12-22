@@ -646,6 +646,85 @@ async def bill_exports(b):
     finally:
         await ctx.close()
 
+async def add_to_desktop(b):
+    # The footer's "Add to desktop" sits beside Share in the same style, at every width and language, and the manifest
+    # lets Chromium offer its install prompt.
+    print('== Add to desktop: beside Share, steps, install prompt')
+    root = Path(__file__).resolve().parents[1]
+    html = Path(LOCAL_HTML or root / 'index.html').read_text(encoding='utf-8')
+    headers = site_headers()
+    headers['Content-Security-Policy'] = csp_hash.SOURCE.sub(f"script-src '{csp_hash.script_hash(html)}'", headers['Content-Security-Policy'])
+    manifest = {'text': (root / 'manifest.webmanifest').read_text(encoding='utf-8')}
+    origin = 'https://hksalarytax.pages.dev/'
+    async def serve(route):
+        name = route.request.url.split('?')[0][len(origin):]
+        if name == 'manifest.webmanifest':
+            await route.fulfill(status=200, headers=dict(headers, **{'Content-Type': 'application/manifest+json'}), body=manifest['text'])
+        elif name.endswith('.png'):
+            await route.fulfill(status=200, headers=dict(headers, **{'Content-Type': 'image/png'}), body=(root / name).read_bytes())
+        else:
+            await route.fulfill(status=200, headers=dict(headers, **{'Content-Type': 'text/html; charset=utf-8'}), body=html)
+    for lg in ['yue', 'hans', 'en']:
+        for scheme in ['light', 'dark']:
+            for vw in [320, 360, 393, 768, 1280]:
+                ctx, pg, errs = await new_page(b, vw, scheme, load=False)
+                try:
+                    await ctx.route(origin + '**', serve)
+                    await pg.goto(origin + '?lang=' + lg)
+                    # The wallet before the title: on the page's left edge, centred on the title's first line, decorative,
+                    # and the header no taller than without it.
+                    h = await pg.evaluate("""()=>{const v=document.querySelector('.brand svg'),t=document.querySelector('.brand h1'),r=document.createRange();r.selectNodeContents(t);
+                      const l=r.getClientRects()[0],x=v.getBoundingClientRect(),top=document.querySelector('.top'),tall=top.offsetHeight;
+                      const m={left:x.left-document.querySelector('.ctl').getBoundingClientRect().left,off:(x.top+x.bottom)/2-(l.top+l.bottom)/2,gap:l.left-x.right,h:x.height,font:parseFloat(getComputedStyle(t).fontSize),
+                        lines:new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size,hidden:v.getAttribute('aria-hidden')};
+                      v.style.display='none';m.taller=tall-top.offsetHeight;v.style.display='';return m}""")
+                    if abs(h['left']) > 1 or abs(h['off']) > 2 or not 4 < h['gap'] < 16 or not .8 < h['h'] / h['font'] < 1.1 or h['hidden'] != 'true' or h['taller'] != 0 or (lg != 'en' and h['lines'] != 1):
+                        bad(f'title icon {lg}/{scheme}/{vw}: {h}')
+                    if vw in (393, 1280): await pg.screenshot(path=f'{OUT}/head_{lg}_{scheme}_{vw}.png')
+                    await pg.locator('#addToDesktop').scroll_into_view_if_needed()
+                    # Buttons fade their colours for 140 ms. Share is there from the first paint and may still be fading in,
+                    # while the other starts hidden and does not fade, so compare them once both have settled.
+                    m = await pg.evaluate("""async()=>{const q=i=>document.getElementById(i),a=q('shareCalculator'),b=q('addToDesktop');
+                      await Promise.all([a,b].flatMap(e=>e.getAnimations()).map(t=>t.finished.catch(()=>0)));
+                      const x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),
+                      st=e=>{const c=getComputedStyle(e);return [c.fontSize,c.color,c.backgroundColor,c.borderColor,c.borderRadius,c.paddingLeft].join('|')};
+                      return {row:Math.abs(x.top-y.top)<1,tall:Math.abs(x.height-y.height)<1,gap:y.left-x.right,right:y.right,same:st(a)===st(b),styles:st(a)===st(b)?'':[st(a),st(b)],lines:y.height}}""")
+                    tag = f'add to desktop {lg}/{scheme}/{vw}'
+                    if not (m['row'] and m['tall'] and m['same'] and 0 < m['gap'] < 24 and m['right'] <= vw): bad(f'{tag}: not beside Share in the same style {m}')
+                    await pg.click('#addToDesktop')
+                    if not (await pg.inner_text('#shareStatus')).strip(): bad(f'{tag}: a press shows nothing')
+                    if await pg.evaluate('document.documentElement.scrollWidth>document.documentElement.clientWidth'): bad(f'{tag}: the page scrolls sideways')
+                    if vw in (393, 1280): await pg.screenshot(path=f'{OUT}/add_{lg}_{scheme}_{vw}.png')
+                    await pg.click('#addToDesktop')
+                    if (await pg.inner_text('#shareStatus')).strip(): bad(f'{tag}: a second press leaves the steps on screen')
+                    if errs: bad(f'{tag}: errors {set(errs)}')
+                finally:
+                    await ctx.close()
+    if BROWSER == 'chromium':
+        # What Chromium itself says about installing the site; the same manifest without display_override must be refused,
+        # or the browser build cannot judge it. A test window is private, which it reports as a reason of its own.
+        async def reasons():
+            ctx, pg, errs = await new_page(b, 1280, load=False)
+            try:
+                await ctx.route(origin + '**', serve)
+                await pg.goto(origin)
+                await pg.wait_for_function("!!document.querySelector('link[rel=manifest]')")
+                cdp = await ctx.new_cdp_session(pg)
+                await cdp.send('Page.enable')
+                got = await cdp.send('Page.getInstallabilityErrors')
+                return sorted(e['errorId'] for e in got.get('installabilityErrors', []) if e['errorId'] != 'in-incognito')
+            finally:
+                await ctx.close()
+        try:
+            now = await reasons()
+            manifest['text'] = re.sub(r'  "display_override".*\n', '', manifest['text'])
+            without = await reasons()
+            print(f'  Chromium install check: {now or "installable"}; without display_override: {without or "installable"}')
+            if without and now: bad(f'add to desktop: Chromium cannot install the site: {now}')
+            if not without: print('  (this Chromium build does not judge the manifest, so the install check says nothing)')
+        except Exception as e:
+            print('  Chromium install check not available in this build:', str(e)[:200])
+
 async def inactive_inputs(b):
     print('== Inactive invalid inputs')
     ctx, pg, errs = await new_page(b, 390, height=844)
@@ -993,7 +1072,7 @@ async def main():
         else: print('(layout matrix and tax bill window skipped)')
         await bill_keyboard(b)
         await controls(b); await edge_inputs(b)
-        await first_use(b); await inactive_inputs(b); await provisional_forecast(b); await privacy_session(b); await exports(b); await bill_exports(b)
+        await first_use(b); await inactive_inputs(b); await provisional_forecast(b); await privacy_session(b); await exports(b); await bill_exports(b); await add_to_desktop(b)
         await b.close()
     print('\nPROBLEMS:', len(problems)); [print(' -', x) for x in problems]
     return int(bool(problems))

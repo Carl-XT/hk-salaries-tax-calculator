@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- 新增：頁面左上角標題前面加銀包圖標，同網站圖標一樣，但唔要深藍色底；頁首高度不變。
+- Added: the wallet from the site icon now sits before the title at the top left, without its navy tile. The header is no taller.
+- 新增：頁尾「分享計算器」旁邊加「加到桌面」。Chrome、Edge 等會直接彈出安裝提示；iPhone、Mac Safari、Firefox 同 App 內置瀏覽器冇呢個功能，撳咗會顯示嗰個瀏覽器嘅步驟，再撳一次收返。由圖標打開或者離線檔案唔會顯示呢個按鈕。冇用 Service Worker，每次打開都係最新版本。
+- Added: "Add to desktop" ("Add to home screen" on phones) next to "Share calculator" in the footer. Chrome, Edge and similar browsers open their install prompt; iPhone, Safari on Mac, Firefox and in-app browsers have none, so a press shows that browser's steps and a second press hides them. The button is absent when the page is opened from its icon or from a saved file. There is no service worker, so every opening loads the current version.
 - 修正：編輯 2026/27 預計資料時開稅單視窗，或者匯出報表，稅單錯用咗預計收入。而家用返 2025/26 填嘅資料計，視窗會寫明。例：今年收入 600,000、預計 300,000，稅單合計由錯嘅 14,420 改返做 111,790。
 - Fixed: while a 2026/27 forecast was being edited, the tax bill window and the exported report worked out the bill from the forecast income. They now use the figures entered for 2025/26, and the window says so. Example: income 600,000 this year and 300,000 forecast gave a bill total of 14,420; it is now 111,790.
 - 修正：喺 2026/27 填咗新生 BB，稅單一律當佢喺 2025/26 已經出世，2026 年 4 月 1 日或之後先出世嘅就會計少咗稅。而家稅單視窗會問 BB 喺邊個年度出世（多過一個就問有幾多個），揀咗先計；對稅單、PDF、CSV、列印同複製都跟同一個答案，冇填新生 BB 就唔會問。由 2024/25 或更早年度開對稅單，嗰年嘅新生 BB 喺 2025/26 亦唔再當新生。
