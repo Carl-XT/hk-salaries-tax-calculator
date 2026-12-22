@@ -1771,7 +1771,7 @@ check('CSP: images from this site and data: only (downloads use links, not image
 {
   const money=n=>Number(n).toLocaleString('en-US');
   // Everything a reader can see or be shown: the page and its texts, without styles, comments and the rules themselves.
-  const text=html.replace(/<style>[\s\S]*?<\/style>/g,'').replace(/<!--[\s\S]*?-->/g,'').replace(/1\. TAX RULES[\s\S]*?2\. TEXT IN THREE LANGUAGES/,'')
+  const text=html.replace(/<style>[\s\S]*?<\/style>/g,'').replace(/1\. TAX RULES[\s\S]*?2\. TEXT IN THREE LANGUAGES/,'')
     .replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|\s)\/\/ .*$/gm,'');
   const caps=[...new Set([...Object.keys(C).filter(k=>k!=='donPct').map(k=>C[k]),C.home+C.homeKid,C.vhis*2,7100,1500].map(money))];
   const typed=t=>[...caps.filter(n=>new RegExp('(?<![\\d,])'+n+'(?![\\d,])').test(t)),...(t.includes(C.donPct*100+'%')?['donPct']:[])].join(' ')||'none';
@@ -1779,7 +1779,7 @@ check('CSP: images from this site and data: only (downloads use links, not image
   check('The check above finds a typed cap, whatever is around it','Source',{plain:typed("h_edu: '上限 100,000',"),inHtml:typed('<small>Cap HK$8,000 per person</small>'),percent:typed('上限係入息嘅 35%'),other:typed('10,000 or 1,100,000')},{plain:'100,000',inHtml:'8,000',percent:'donPct',other:'none'});
   const lang=l=>doc.querySelector('#langSeg [data-v="'+l+'"]').click(),year=y=>{$('yearSelect').value=y;fire($('yearSelect'),'change')};
   const words=()=>{const c=doc.body.cloneNode(true);c.querySelectorAll('script,style').forEach(e=>e.remove());return c.textContent;};
-  const at=k=>doc.querySelector('[data-t="'+k+'"]').textContent.replace(/[^\d,%]/g,''),tip=(k,n)=>doc.querySelector('[data-h="'+k+'"]').textContent.includes(n);
+  const at=k=>doc.querySelector('[data-t="'+k+'"]').textContent.match(/\d[\d,]*\d%?|\d%?/g)?.at(-1),tip=(k,n)=>doc.querySelector('[data-h="'+k+'"]').textContent.includes(n);
   $('reset').click();
   for(const l of ['yue','hans','en']) for(const y of Object.keys(Y)) {
     lang(l);year(y);
@@ -1787,7 +1787,7 @@ check('CSP: images from this site and data: only (downloads use links, not image
   }
   for(const l of ['yue','hans','en']) {
     lang(l);year('2025/26');
-    check('Caps shown beside the boxes: '+l,'IRD rates table',{dis:at('h_ddsub'),vhis:at('h_vhper'),tvc:at('h_tvc'),don:at('h_don'),edu:at('h_edu'),ars:at('h_ars'),kid:/20,000/.test(at('h_kidlive'))},{dis:'75,000',vhis:'8,000',tvc:'60,000',don:'35%',edu:'100,000',ars:'100,000',kid:true});
+    check('Caps shown beside the boxes: '+l,'IRD rates table',{dis:at('h_ddsub'),vhis:at('h_vhper'),tvc:at('h_tvc'),don:at('h_don'),edu:at('h_edu'),ars:at('h_ars'),kid:at('h_kidlive')},{dis:'75,000',vhis:'8,000',tvc:'60,000',don:'35%',edu:'100,000',ars:'100,000',kid:'20,000'});
     check('Caps shown in the explanations: '+l,'IRD rates table',{mpf:tip('t_mpf','1,500')&&tip('t_mpf','18,000')&&tip('t_mpf','7,100'),sib:tip('t_sib','37,500'),dis:tip('t_dis','75,000'),vhis:tip('t_vhis','8,000'),hli:tip('t_hli','20,000'),rent:tip('t_rent','100,000')&&tip('t_rent','20,000'),tvc:tip('t_tvc','60,000'),don:tip('t_don','35%'),ars:tip('t_ars','100,000')},{mpf:true,sib:true,dis:true,vhis:true,hli:true,rent:true,tvc:true,don:true,ars:true});
     // A cap that changes from one year shows its own figure in that year and the old one before it.
     Y['2026/27'].cap.tvc=70000;
