@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MKM1rOaQj33wEgty36UOnIrAwaJTPVcTUlHSfLSA+iw='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c0GOmWC3QT7PZyjwMtQc1lba3a2sg0L1NE6z4a2tmuw='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -4239,7 +4239,7 @@ const BD = {
     paidL: '已缴暂缴税', detS: '查看计算明细', basis: '暂缴税按上年度相同收入及扣除估算。实际金额及缴款日期以税单为准。',
     reset: '重设', pdf: '下载 PDF', done: '完成', couple: '（夫妇合计）', sample: '示例金额。', note: '家庭及扣除资料沿用主页，修改收入只影响本次估算。',
     needPaid: '请填写已缴暂缴税金额。', badNum: '请输入有效的金额。', noteFc: '按你填写的 '+FINAL+' 资料计算，不使用 '+PROV+' 预计资料。修改收入只影响本次估算。',
-    bornQ: '新生子女是 '+(PROV_END-1)+' 年 4 月 1 日或之后出生的吗？', bornN: '新生子女中，有几个是 '+(PROV_END-1)+' 年 4 月 1 日或之后出生的？', bornNo: '不是', bornYes: '是', bornAsk: '选择子女的出生时间后，才能计算税单。', bornSheet: '未选择新生子女在哪个年度出生，所以未计算税单。请点击“估算 '+PROV_END+' 年 1 月那张税单”选择。', checkDed: '请先核对上年度的扣除资料。',
+    bornQ: '新生婴儿是 '+(PROV_END-1)+' 年 4 月 1 日或之后出生的吗？', bornN: '新生婴儿中，有几个是 '+(PROV_END-1)+' 年 4 月 1 日或之后出生的？', bornNo: '不是', bornYes: '是', bornAsk: '选择婴儿的出生时间后，才能计算税单。', bornSheet: '未选择新生婴儿在哪个年度出生，所以未计算税单。请点击“估算 '+PROV_END+' 年 1 月那张税单”选择。', checkDed: '请先核对上年度的扣除资料。',
     totU: '税单合计（未扣已缴暂缴税）', refund: '预计退税', pay: '预计本次要交', hintU: '如已交过暂缴税，选择“有”再填写金额。',
     i1: '第一期 · '+PROV_END+' 年 1 月', i2: '第二期 · '+PROV_END+' 年 4 月', household: '夫妇合计，分期请参考各自的税单。',
     rFin: FINAL+' 最终税款', rPaid: '减去已缴暂缴税', rProv: PROV+' 暂缴税', stale: '请先核对主页输入。',
