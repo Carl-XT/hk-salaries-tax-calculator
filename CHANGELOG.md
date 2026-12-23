@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- 改動：結果區「多賺 1 萬」嗰行換成「每月稅後收入約」：全年收入減強積金同薪俸稅，再除 12；兩個人都有收入就合埋計。公司住所租值唔係現金，冇計入；租金、TVC 等開支未扣。算式寫喺計算明細最底。稅款計法、PDF、CSV 同複製內容不變。
+- Changed: monthly income after tax and MPF replaces the "Earn HK$10,000 more" line in the result panel: annual income less MPF and salaries tax, divided by 12, for both spouses together when both have income. Rental value of employer housing is not money received and is left out; rent, TVC and other spending are not taken off. The sum is spelt out at the end of the tax breakdown. Tax, PDF, CSV and copied text are unchanged.
+- 文件：README 頂部加上網站、版本、測試同授權四個 badge，代替原本手寫嘅版本號。
+- Docs: the README opens with website, release, tests and license badges in place of a typed version number.
 - 修正：夫婦分開評稅時每人各有一張評稅通知書，但「對一對」只得一格，填自己嗰張就會話稅局少收，計多咗都睇唔出。而家兩個人都有收入就每人一格，加埋先比較，並寫明計算器計出每人幾多；只填一格會提你填埋另一格。可能原因加咗「未揀合併評稅」（附補揀方法）同「免稅額由另一位申索」，以前兩樣都會寫成「收入可能多咗」。例：收入 700,000 同 500,000、供養一位 60 歲以上父母，你嗰張應該係 64,000；免稅額冇批就變 72,500，以前話少收 30,000，而家話多 8,500。
 - Fixed: a couple taxed separately have a notice of assessment each, but the notice check had one box. Entering your own notice said the IRD had charged less, even when it had charged too much. When both spouses have income there is now a box for each: the two are added up before comparing, the calculator's figure for each spouse is shown, and one box filled asks for the other. Joint assessment not chosen (with how to choose it now) and an allowance claimed by the other spouse are now possible causes; both used to be reported as higher income. Example: income of 700,000 and 500,000 with one parent aged 60 or above. Your notice should be 64,000, and 72,500 with the parent allowance refused. The check used to say 30,000 less; it now says 8,500 more.
 - 修正：同一年租樓又買樓，頁面叫人填買樓之前嘅月數，會計細咗租金上限。上限係按租約期攤分，所以成交之後未完約嘅月份都要計入月數。例（稅務局住宅租金 FAQ 第 38 題）：月租 10,000、租約全年有效、7 月 1 日成交，可以扣 30,000；照舊文字填只得 25,000。計法不變，改咗三種語言嘅說明。

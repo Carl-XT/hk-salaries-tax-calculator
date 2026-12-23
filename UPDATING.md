@@ -98,7 +98,7 @@ UI_BROWSER=webkit python3 tests/ui_scan.py
 表格、語言、主題只保留在目前頁面記憶體；開啟時移除本工具舊版儲存鍵，不清除同源其他資料。歷史快取恢復時重新載入。PDF、CSV、剪貼板及瀏覽器／作業系統自身的資料不屬自動清除範圍。
 
 正式發布：
-1. 核對 README、CHANGELOG 及頁尾版本一致。CHANGELOG 按發布版本整理，細節保留於 Git；純文件或細微修改不用另發 Release。
+1. 核對 CHANGELOG 及頁尾版本一致；README 的版本 badge 跟隨最新的 GitHub Release，不用手改。CHANGELOG 按發布版本整理，細節保留於 Git；純文件或細微修改不用另發 Release。
 2. 維持 `main` 的 PR 及必須通過 `Tax calculator checks` 的保護規則，不繞過 CI。單靠 workflow 不會阻止直接推送部署；管理設定須由有權限的人核實。
 3. Cloudflare Pages 的 `/download` 以 200 rewrite 指向同一份 HTML，下載檔名為 `HK-Salaries-Tax-Calculator.html`。不另建 HTML 副本。
 4. 每次合併後查看 [發布一致性檢查](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml)。普通公開網址 `/`、`/download` 與本次 `main` 的 `index.html` 必須逐位元組一致（記錄 SHA-256），同時核對 HTTP 狀態、內容類型、附件標頭及檔名。超時或不一致須檢查部署與快取，未通過不可宣稱新版已上線。

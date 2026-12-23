@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DYwYSATF3/RBNvNQ48RqJ9+42gqvInc3O6yIWvsztuQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RAaE7IuDGVHXwuHEJbOw4/qLjsnTMwS21RvR8dGRiU0='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>香港薪俸稅傻瓜式計算器 · Hong Kong Salaries Tax Calculator</title>
 <meta name="description" content="免費香港薪俸稅計算器，支援 2020/21 至 2026/27：比較分開及合併評稅，估算免稅額、扣除項目及下一張稅單，毋須登記，數字只在瀏覽器內計算。Free Hong Kong salaries tax calculator for 2020/21–2026/27; figures stay in your browser.">
 <link rel="alternate" hreflang="zh-HK" href="https://hksalarytax.pages.dev/">
@@ -532,7 +532,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
       <div><span data-t="st_eff">實際稅率</span><span class="num" id="rEff">0%</span></div>
       <div><span data-t="st_mon">月均稅款</span><span class="num" id="rMon">0</span></div>
       <div><span data-t="st_way">計法</span><span class="num" id="rWay" style="font-size:14px;white-space:normal"></span></div>
-      <div class="mg" id="rMg" hidden></div>
+      <div class="mg" id="rNet" hidden></div>
     </div>
     <div class="bar" id="rBar" role="img"></div>
     <div class="legend" id="rLeg"></div>
@@ -540,7 +540,7 @@ body.mar .row.two>.money.c2{display:flex}body.mar .row.two>.cell.c2,body.mar .co
     <p class="sub" id="inAppHint" hidden></p>
     <div class="cmp hide" id="rCmp"></div>
     <div class="cash" id="rCash"></div>
-    <details class="det" id="det"><summary data-t="detS">睇計算明細</summary><table class="sched" id="rTab"></table></details>
+    <details class="det" id="det"><summary data-t="detS">睇計算明細</summary><table class="sched" id="rTab"></table><p class="sub" id="rNetWhy" hidden></p></details>
     <div class="adv"><h3 data-t="advT">慳稅及繳稅提示</h3><p class="note" id="rPast"></p><ul id="rAdv"></ul></div>
   </div>
 </aside>
@@ -1448,7 +1448,8 @@ body.stale #mBig{opacity:.55}
   const D = {
     yue: {
       lab: (y, c) => y + ' 要交嘅薪俸稅' + (c ? '（夫婦加埋）' : ''),
-      mg: (you, d, pct) => (you ? '你' : '') + '多賺 1 萬：' + (d > 0 ? '多交 <b>HK$ ' + f(d) + '</b>（' + pct + '）' : '<b>稅款不變</b>'),
+      net: t => (t.two ? '兩人' : '') + '每月稅後收入約 <b>HK$ ' + f(t.month) + '</b>（已扣強積金）',
+      netWhy: (t, housing) => '每月稅後收入約 ' + f(t.month) + '：全年收入 ' + f(t.cash) + '，減強積金 ' + f(t.mpf) + ' 同薪俸稅 ' + f(t.tax) + '，再除 12。' + (housing ? '公司住所或者報銷租金冇計入。' : '') + '租金、TVC 等開支未扣。',
       red: (r, g) => '已經扣咗一次性寬減 ' + f(r) + '（寬減前 ' + f(g) + '）',
       nored: PROV+' 寬減未公布，當 0 計',
       numberError: '請填 0 或正數，例如 1200。', numberLimit: '請填一萬億或以下嘅數字。',
@@ -1592,7 +1593,8 @@ body.stale #mBig{opacity:.55}
     },
     hans: {
       lab: (y, c) => y + ' 要交的薪俸税' + (c ? '（夫妇合计）' : ''),
-      mg: (you, d, pct) => (you ? '你' : '') + '多赚 1 万：' + (d > 0 ? '多交 <b>HK$ ' + f(d) + '</b>（' + pct + '）' : '<b>税款不变</b>'),
+      net: t => (t.two ? '两人' : '') + '每月税后收入约 <b>HK$ ' + f(t.month) + '</b>（已扣强积金）',
+      netWhy: (t, housing) => '每月税后收入约 ' + f(t.month) + '：全年收入 ' + f(t.cash) + '，减强积金 ' + f(t.mpf) + ' 和薪俸税 ' + f(t.tax) + '，再除以 12。' + (housing ? '公司住所或报销租金未计入。' : '') + '租金、TVC 等开支未扣。',
       red: (r, g) => '已扣一次性减免 ' + f(r) + '（减免前 ' + f(g) + '）',
       nored: PROV+' 减免未公布，按 0 计',
       numberError: '请输入 0 或正数，例如 1200。', numberLimit: '请输入一万亿以内的数字。',
@@ -1736,7 +1738,8 @@ body.stale #mBig{opacity:.55}
     },
     en: {
       lab: (y, c) => 'Salaries tax for ' + y + (c ? ' (couple combined)' : ''),
-      mg: (you, d, pct) => (you ? 'If you earn' : 'Earn') + ' HK$10,000 more: ' + (d > 0 ? '<b>+HK$ ' + f(d) + '</b> tax (' + pct + ')' : '<b>no extra tax</b>'),
+      net: t => 'Monthly after tax and MPF: <b>~HK$ ' + f(t.month) + '</b>' + (t.two ? ' (both)' : ''),
+      netWhy: (t, housing) => 'Monthly income after tax and MPF is about ' + f(t.month) + ': annual income ' + f(t.cash) + ', less MPF ' + f(t.mpf) + ' and salaries tax ' + f(t.tax) + ', divided by 12.' + (housing ? ' Employer housing or rent reimbursement is not counted.' : '') + ' Rent, TVC and other spending are not taken off.',
       red: (r, g) => 'After the one-off reduction of ' + f(r) + ' (' + f(g) + ' before)',
       nored: 'Any '+PROV+' reduction is not yet announced; taken as nil',
       numberError: 'Enter zero or a positive number, for example 1200.', numberLimit: 'Enter a number no greater than one trillion.',
@@ -2937,15 +2940,13 @@ body.stale #mBig{opacity:.55}
   };
   const rentEstimateNote = () => ({yue:'僱主住所月份及租金分攤係估算；請按實際租約合約期、合資格租金及日數核對（不足一個月按比例計）。',hans:'雇主住所月份及租金分摊为估算；请按实际租约合同期、合资格租金及日数核对（不足一个月按比例计算）。',en:'Employer-housing months and rent apportionment are estimates. Check the actual contractual period, eligible rent and days (prorate incomplete months).'})[S.lang];
   const careAmbiguity = () => ({yue:'請喺院舍記錄選明每位重複長者係咪傷殘，並核對第 2 步人數；未確認前結果只供預覽，唔可以匯出。',hans:'请在院舍记录选择每位重叠长者是否伤残，并核对第 2 步人数；确认前结果仅供预览，不可导出。',en:'Specify disability status for each overlapping care-home resident and check the Step 2 counts. The result is a preview and cannot be exported until resolved.'})[S.lang] || '';
-  // Extra tax payable (after any one-off reduction) if the taxpayer, not the spouse, had 10,000 more income,
-  // with every deduction and allowance as entered. Same engine and year, so the standard-rate switch, the
-  // reduction cap and a change between separate and joint assessment are all included. Added as other
-  // income so that MPF and employer-housing rental value stay as entered.
-  const MORE = 10000;
-  function moreTax(yr, st, r) {
-    r = r || compute(yr, st);
-    const t = compute(yr, Object.assign({}, st, {inc_other: String(num(st, 'inc_other') + MORE)}));
-    return Math.max(0, Math.round(leastTax(t) - leastTax(r)));
+  // Average monthly money left after the employee's own mandatory MPF and salaries tax, for everyone whose income is in r.
+  // Rental value is a notional figure, not money received, so it is left out; the tax on it is still paid.
+  function monthlyNet(st, r) {
+    const two = r.si > 0, mpfOf = x => st['mpfMan' + x] ? num(st, 'd_mpf' + x) : r['mpfA' + x];
+    const cash = r.cash + r.other + (two ? r.spCash + r.spOther : 0),
+      mpf = mpfOf(r.spouseOnly ? '_s' : '') + (two ? mpfOf('_s') : 0);
+    return { two, cash, mpf, tax: r.tax, month: Math.max(0, (cash - mpf - r.tax) / 12) };
   }
   // The rate on the next dollar of net chargeable income (standard rate when that applies), under year yr's rules.
   function marginal(p, yr) {
@@ -3514,12 +3515,11 @@ body.stale #mBig{opacity:.55}
     $('rEff').textContent = (totInc ? (r.tax / totInc) * 100 : 0).toFixed(1) + '%';
     $('rMon').textContent = f(r.tax / 12);
     $('rWay').textContent = assessmentMethod(r, l);
-    // Hidden until there is income to add to; the result is a whole-dollar sum, so one decimal at most.
-    $('rMg').hidden = !(r.inc + r.si > 0);
-    if (r.inc + r.si > 0) {
-      const d = moreTax(S.year, S, r), pc = d / MORE * 100;
-      setHTML($('rMg'), l.mg(S.mar === 'married', d, (Number.isInteger(pc) ? pc : pc.toFixed(1)) + '%'));
-    }
+    // What is left each month; hidden until there is income. The sum is spelt out under the tax breakdown.
+    const net = monthlyNet(S, r);
+    $('rNet').hidden = $('rNetWhy').hidden = !net.cash;
+    setHTML($('rNet'), l.net(net));
+    $('rNetWhy').textContent = l.netWhy(net, r.rv > 0 || r.spRv > 0);
     const gI = r.way === 'joint' ? r.inc + r.si : r.inc,
       aU = p.useStd ? 0 : Math.min(p.allow, p.NI);
     const segs = [
@@ -4797,7 +4797,7 @@ dlg.onclick=e=>{if(e.target===dlg){const a=dlg.getBoundingClientRect();if(e.clie
   for (const k of ONS)
     if (!('on_' + k in S) && (num(S, 'd_' + k) > 0 || num(S, 'd_' + k + '_s') > 0 || (k==='tvc'&&(num(S,'d_qdap')+num(S,'d_qdap_s')>0)))) S['on_' + k] = true;
   if (ONS.some(k => S['on_' + k])) $('c3').open = true;
-  window.hkTax = { compute, Y, C, billCalc, moreTax, noticeCheck };
+  window.hkTax = { compute, Y, C, billCalc, noticeCheck };
   /* ================================================================
    9. EXPORT: PDF, CSV, print
    ================================================================ */
