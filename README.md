@@ -2,7 +2,9 @@
 
 Hong Kong Salaries Tax Calculator, Made Easy
 
-2020/21–2026/27 · v1.1.1 · [MIT License](LICENSE)
+[![website](https://img.shields.io/website?url=https%3A%2F%2Fhksalarytax.pages.dev&label=website&up_message=online&down_message=offline)](https://hksalarytax.pages.dev) [![release](https://img.shields.io/github/v/release/Carl-XT/hk-salaries-tax-calculator?label=release)](https://github.com/Carl-XT/hk-salaries-tax-calculator/releases/latest) [![tests](https://img.shields.io/github/actions/workflow/status/Carl-XT/hk-salaries-tax-calculator/ci.yml?branch=main&label=tests)](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml?query=branch%3Amain) [![license](https://img.shields.io/github/license/Carl-XT/hk-salaries-tax-calculator?label=license)](LICENSE)
+
+2020/21–2026/27
 
 **直接使用：[粵語](https://hksalarytax.pages.dev/?lang=yue) · [簡體中文](https://hksalarytax.pages.dev/?lang=hans) · [English](https://hksalarytax.pages.dev/?lang=en)**
 
@@ -36,7 +38,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 
 | 你可能想知道 | 計算器可以幫你做甚麼 |
 | --- | --- |
-| 我今年要交多少稅？ | 輸入收入，即時查看稅款、實際稅率、月均稅款、多賺 1 萬要多交多少稅和計算明細；強積金也可以自動估算。 |
+| 我今年要交多少稅？ | 輸入收入，即時查看稅款、實際稅率、月均稅款、每月稅後收入和計算明細；強積金也可以自動估算。 |
 | 我還有甚麼可以扣稅？ | 按你填寫的情況提示可能適用的扣除及估算慳稅金額，例如租金、自願醫保、TVC 和進修開支。 |
 | 結婚後怎樣評稅比較划算？ | 比較夫婦分開及合併評稅，在支援範圍內比較合資格申索方案。 |
 | 稅局是不是收多了？ | 把評稅通知書上的稅款（可加暫繳稅）填入結果卡「稅單」區按鈕打開的視窗中「收到咗：對一對」一頁，與你填寫的資料比較，列出可能沒有批的免稅額或扣除、反推應課稅入息實額，並提示反對期限。夫婦分開評稅時兩張通知書一起填，亦會指出可能沒有選擇合併評稅，或免稅額由另一方申索。 |
@@ -180,7 +182,7 @@ Hong Kong Salaries Tax Calculator, Made Easy
 | --- | --- | --- |
 | 填寫方式 | 按入息、扣除及免稅額的專業表格填寫 | 預設填全年總入息、按生活情況展開相關項目 |
 | 強積金 | 輸入符合資格的供款金額 | 自動估算，可按糧單修正 |
-| 結果 | 按表格提交計算 | 即時更新稅款、實際稅率、月均稅款、多賺 1 萬要多交多少稅及分項明細 |
+| 結果 | 按表格提交計算 | 即時更新稅款、實際稅率、月均稅款、每月稅後收入及分項明細 |
 | 夫婦評稅 | 支援夫婦資料及評稅計算 | 自動比較分開及合併評稅；複雜分配可能是近似值 |
 | 稅務規劃 | 官方計算及適用的追溯評稅工具 | 暫繳稅、下年度情境試算、有條件的節稅提示及對照稅單 |
 | 使用體驗 | 傳統稅務表格 | 手機及桌面版、三語、深色模式、本機匯出 PDF/CSV |
@@ -277,7 +279,7 @@ There is no backend collecting tax data (partly because I have no budget for one
 
 | What you want to know | What the calculator does |
 | --- | --- |
-| How much tax do I owe? | Enter your income and see a live estimate, effective tax rate, monthly average, breakdown and estimated MPF. |
+| How much tax do I owe? | Enter your income and see a live estimate, effective tax rate, monthly average tax, approximate monthly income after tax and MPF, breakdown and estimated MPF. |
 | Am I missing any deductions? | See conditional tips and estimated savings for potentially applicable deductions. |
 | How should married couples be assessed? | Compare separate and joint assessment and eligible claim allocations within the supported scope. |
 | Did the IRD charge me too much? | Enter the tax on your notice of assessment (and optionally the provisional tax) in the "Got it: check" tab of the window that the result card's "Tax bill" button opens, to compare it with your entries: it lists allowances or deductions that may not have been granted, works back to net chargeable income and gives the objection deadline. A couple taxed separately enter both notices; it also says when joint assessment may not have been chosen or an allowance may have been claimed by the other spouse. |
@@ -417,7 +419,7 @@ This project is meant to make tax rules easier to navigate, not to replace the [
 | --- | --- | --- |
 | Inputs | Tax-form categories and fields | Annual income first; relevant sections expand on demand |
 | MPF | Enter eligible contributions | Estimate automatically; override from payslips |
-| Results | Submit form for computation | Live tax estimate, effective rate, monthly average and breakdown |
+| Results | Submit form for computation | Live tax estimate, effective rate, monthly average tax, approximate monthly income after tax and MPF and breakdown |
 | Married couples | Household inputs and assessment calculations | Compares separate and joint assessment; complex allocations may be approximate |
 | Planning | Official computation, including applicable relating-back tools | Provisional tax scenarios and conditional tax-saving tips |
 | Interface | Traditional tax form | Responsive layout, three languages, dark mode, local PDF/CSV exports |
