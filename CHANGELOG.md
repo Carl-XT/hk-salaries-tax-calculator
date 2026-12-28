@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- 自動化：每星期一自動將計算器嘅稅率、免稅額、扣除上限同寬減，同稅務局及積金局網頁逐項比較。全部一樣先會更新頁面嘅資料日期，並且要通過全部測試先上線；有一項唔同或者讀唔到網頁，就乜都唔改，由 GitHub 發電郵通知。自動改動只限日期。頁面同計法不變。
-- Automated: every Monday the calculator's rates, allowances, deduction caps and one-off reductions are compared with the IRD and MPFA pages. The data date moves only when everything matches and all tests pass. If a figure differs or a page cannot be read, nothing changes and GitHub sends an email. Only the date can ever be changed this way. The page and its calculations are unchanged.
+- 自動化：每日自動將計算器嘅稅率、免稅額、扣除上限同寬減，同稅務局及積金局網頁逐項比較。星期一全部一樣先會更新頁面嘅資料日期，並且要通過全部測試先上線；有一項唔同或者讀唔到網頁，就乜都唔改，由 GitHub 發電郵通知。自動改動只限日期。頁面同計法不變。
+- Automated: every day the calculator's rates, allowances, deduction caps and one-off reductions are compared with the IRD and MPFA pages. On Mondays the data date moves, only when everything matches and all tests pass. If a figure differs or a page cannot be read, nothing changes and GitHub sends an email. Only the date can ever be changed this way. The page and its calculations are unchanged.
 - 改動：結果區「多賺 1 萬」嗰行換成「每月稅後收入約」：全年收入減強積金同薪俸稅，再除 12；兩個人都有收入就合埋計。公司住所租值唔係現金，冇計入；租金、TVC 等開支未扣。算式寫喺計算明細最底。稅款計法、PDF、CSV 同複製內容不變。
 - Changed: monthly income after tax and MPF replaces the "Earn HK$10,000 more" line in the result panel: annual income less MPF and salaries tax, divided by 12, for both spouses together when both have income. Rental value of employer housing is not money received and is left out; rent, TVC and other spending are not taken off. The sum is spelt out at the end of the tax breakdown. Tax, PDF, CSV and copied text are unchanged.
 - 文件：README 頂部加上網站、版本、測試同授權四個 badge，代替原本手寫嘅版本號。

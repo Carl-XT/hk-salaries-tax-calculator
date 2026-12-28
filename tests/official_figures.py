@@ -1,6 +1,6 @@
 """Compare every figure in the calculator's tax rules with the official pages that publish it.
 
-Runs weekly from .github/workflows/rules-freshness.yml. Only when it passes may the workflow move DATA_AS_OF
+Runs daily from .github/workflows/rules-freshness.yml. Only when it passes may the Monday run move DATA_AS_OF
 (tests/data_date.py), so nothing here counts as a match unless it was read and is equal: a page that cannot be
 read, a sentence or table line that is missing or worded differently, and a line the script does not know all fail.
 
@@ -15,6 +15,7 @@ After a yearly update, edit COLUMNS and the "Year of Assessment" lines below to 
 """
 import copy
 import html as htmllib
+import http.client
 import json
 import os
 import re
@@ -33,7 +34,7 @@ DONATIONS = "https://www.ird.gov.hk/eng/faq/acd.htm"
 MPF = "https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees"
 NAMES = {TABLE: "稅務局免稅額、扣除及稅率表", HOLDOVER: "稅務局暫繳稅緩繳 FAQ", HOUSING: "稅務局居所福利",
          DONATIONS: "稅務局慈善捐款 FAQ", MPF: "積金局僱員供款"}
-WAITS = (0, 20, 60, 120)  # seconds before each try; the MPFA site sometimes times out
+WAITS = (0, 30, 120, 300, 600)  # seconds before each round of tries; the MPFA site sometimes times out
 
 # Columns of the IRD table and the years each one covers.
 COLUMNS = [("2020/21", "2021/22"), ("2022/23",), ("2023/24",), ("2024/25", "2025/26"), ("2026/27",)]
@@ -206,26 +207,40 @@ def expected_sentences(f: dict):
 # ---------- reading and comparing
 
 class Unreadable(Exception):
-    pass
+    """final: refused, moved or gone, so asking again is pointless."""
+    def __init__(self, reason: str, final: bool = False):
+        super().__init__(reason)
+        self.final = final
 
 
 def download(url: str) -> bytes:
-    reason = ""
-    for wait in WAITS:
+    request = urllib.request.Request(url, headers={"User-Agent": "HKSalaryTax-rates-check/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=40) as response:
+            if response.url != url:
+                raise Unreadable(f"網址轉去了 {response.url}", final=True)
+            return response.read(8_000_000)
+    except urllib.error.HTTPError as error:
+        raise Unreadable(f"HTTP {error.code}", final=error.code < 500)
+    except (OSError, http.client.HTTPException) as error:
+        raise Unreadable(str(error) or type(error).__name__)
+
+
+def read_pages(read=None, waits=WAITS):
+    """Every page's text. Pages that fail are tried again in later rounds. Returns (pages, {url: Unreadable})."""
+    pages, failed = {}, {}
+    for wait in waits:
+        left = [url for url in NAMES if url not in pages and not (url in failed and failed[url].final)]
+        if not left:
+            break
         time.sleep(wait)
-        try:
-            request = urllib.request.Request(url, headers={"User-Agent": "HKSalaryTax-rates-check/1.0"})
-            with urllib.request.urlopen(request, timeout=40) as response:
-                if response.url != url:
-                    raise Unreadable(f"網址轉去了 {response.url}")
-                return response.read(8_000_000)
-        except urllib.error.HTTPError as error:
-            reason = f"HTTP {error.code}"
-            if error.code < 500:  # refused or gone: asking again is pointless
-                break
-        except OSError as error:
-            reason = str(error)
-    raise Unreadable(reason)
+        for url in left:
+            try:
+                pages[url] = (read or page_text)(url)
+                failed.pop(url, None)
+            except Unreadable as error:
+                failed[url] = error
+    return pages, failed
 
 
 def squash(text: str) -> str:
@@ -272,10 +287,11 @@ def compare_sentence(what: str, sentence: str, text: str) -> list:
 
 
 def check(f: dict, pages: dict) -> list:
-    """Every difference between the calculator and the page texts, as (page, message)."""
-    problems = [(TABLE, p) for p in compare_table(f, pages[TABLE])]
+    """Every difference between the calculator and the pages that were read, as (page, message)."""
+    problems = [(TABLE, p) for p in compare_table(f, pages[TABLE])] if TABLE in pages else []
     for url, what, sentence in expected_sentences(f):
-        problems += [(url, p) for p in compare_sentence(what, sentence, pages[url])]
+        if url in pages:
+            problems += [(url, p) for p in compare_sentence(what, sentence, pages[url])]
     return problems
 
 
@@ -320,9 +336,17 @@ def self_test(f: dict, pages: dict) -> int:
         tried += 1
         if not check(changed, pages):
             missed.append(f"calculator {'.'.join(map(str, path))}: {value} -> {node[path[-1]]}")
-    altered = []
-    for url in pages:
-        altered.append((url, "empty page", ""))
+    def down(url):
+        def read(asked):
+            if asked == url:
+                raise Unreadable("timed out")
+            return pages[asked]
+        return read
+    for url in pages:  # a page that stays down is reported as unread, never passed over
+        tried += 1
+        if list(read_pages(down(url), (0, 0))[1]) != [url]:
+            missed.append(f"{NAMES[url]}: page down")
+    altered = [(url, "empty page", "") for url in pages]
     lines = pages[TABLE].splitlines()
     for i, line in enumerate(lines):
         altered.append((TABLE, f"line removed: {line[:60]}", "\n".join(lines[:i] + lines[i + 1:])))
@@ -349,8 +373,16 @@ def self_test(f: dict, pages: dict) -> int:
     return len(missed)
 
 
+def output_title(title: str) -> None:
+    """Becomes the name of the workflow's result job, which is what the email about a failed run shows."""
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+            out.write(f"title={title}\n")
+
+
 def report(title: str, problems: list) -> None:
     """Plain output, plus a GitHub annotation and the run's summary page."""
+    output_title(title)
     print(f"FAIL: {title}")
     for url, text in problems:
         print(f"- {NAMES[url]} {url}\n  {text}")
@@ -366,25 +398,23 @@ def report(title: str, problems: list) -> None:
 
 def main(argv) -> int:
     figures = calculator_figures(HTML.read_text(encoding="utf-8"))
-    pages, unread = {}, []
-    for url in NAMES:
-        try:
-            pages[url] = page_text(url)
-        except Unreadable as error:
-            unread.append((url, f"讀不到這一頁：{error}"))
-    if unread:
-        report("有官方網頁讀不到，沒有更新日期", unread)
-        return 1
+    pages, failed = read_pages()
+    # What could be read is compared even when another page is down, so a changed figure is never hidden by an outage.
     problems = check(figures, pages)
+    unread = [(url, f"讀不到這一頁：{error}") for url, error in failed.items()]
     if problems:
-        report("官方數字或寫法與計算器不同，沒有更新日期", problems)
+        report("官方網頁的數字或寫法與計算器不同", problems + unread)
+        return 1
+    if unread:
+        report("有官方網頁讀不到，數字未必有變", unread)
         return 1
     edition = next((m.group() for line in pages[TABLE].splitlines() if line.startswith("Note:") and (m := EDITION.search(line))), "?")
     print(f"PASS: the whole IRD table (edition {edition}) and {len(expected_sentences(figures))} statements on "
           f"{len(NAMES) - 1} other official pages match the calculator, {next(iter(figures['years']))} to {figures['PROV']}.")
     if "--self-test" in argv and self_test(figures, pages):
-        report("核對程式的自我測試不通過，沒有更新日期", [(TABLE, "有假的改動沒有被發現，詳情見記錄。")])
+        report("核對程式的自我測試不通過", [(TABLE, "有假的改動沒有被發現，詳情見記錄。")])
         return 1
+    output_title("官方網頁的數字與計算器相同")
     return 0
 
 

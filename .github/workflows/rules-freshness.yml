@@ -1,25 +1,29 @@
-name: Weekly rate check and data date
+name: Daily rate check, Monday data date
 
-# Every Monday: compare the calculator's rates, allowances and caps with the official pages. If everything matches,
-# move the data date (DATA_AS_OF) to today, run the full CI on that change and merge it. Nothing else is ever changed:
-# tests/data_date.py --verify refuses a commit that touches more than the date and the CSP hash that follows from it.
-# If a figure differs, a page cannot be read or the yearly update is due, the run fails, the site stays as it is and
-# GitHub emails the owner. Never runs on pull requests, so a due update does not block other merges.
+# Every day: compare the calculator's rates, allowances and caps with the official pages. If a figure differs or a page
+# cannot be read, the run fails, the site stays as it is and GitHub emails the owner; the job "Result" names which.
+# On Mondays (and when started by hand), if everything matches: move the data date (DATA_AS_OF) to today, run the full
+# CI on that change, merge it and check the live site. Nothing else is ever changed: tests/data_date.py --verify refuses
+# a commit that touches more than the date and the CSP hash that follows from it.
+# Never runs on pull requests, so a due update does not block other merges.
 on:
   schedule:
-    - cron: '23 2 * * 1'
+    # Two lines so that a run knows which it is even when GitHub starts it hours late, after midnight in Hong Kong.
+    - cron: '23 2 * * 1' # Monday: check, then move the date
+    - cron: '23 2 * * 0,2-6' # other days: check only
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: weekly-rate-check
+  group: rate-check
   cancel-in-progress: false
 
 jobs:
   freshness:
     name: Tax data is current
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '23 2 * * 1'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -27,13 +31,15 @@ jobs:
       - name: Check FINAL/PROV, HOLDOVER_DUE and DATA_AS_OF
         run: python3 tests/rules_freshness.py
 
-  figures:
-    # Reads outside pages, so it gets no write permission. The job below gets only the day.
-    name: Figures match the official pages
+  compare:
+    # Reads outside pages, so it gets no write permission. The jobs below get only the outcome and the day.
+    name: Compare with the official pages
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 50
     outputs:
       day: ${{ steps.day.outputs.day }}
+      outcome: ${{ steps.figures.outcome }}
+      title: ${{ steps.figures.outputs.title }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -47,11 +53,26 @@ jobs:
         id: day
         run: echo "day=$(TZ=Asia/Hong_Kong date +%F)" >> "$GITHUB_OUTPUT"
       - name: Compare with the IRD and MPFA pages
+        id: figures
+        continue-on-error: true # the next job fails instead, under a name that says why
         run: python3 tests/official_figures.py --self-test
+
+  result:
+    # The email about a failed run lists job names, so this one tells an unreadable page from a changed figure.
+    name: ${{ needs.compare.outputs.title || '核對程式出錯，未能核對' }}
+    needs: compare
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Details are on the run's summary page
+        env:
+          OUTCOME: ${{ needs.compare.outputs.outcome }}
+        run: test "$OUTCOME" = success
 
   publish:
     name: Update the data date
-    needs: [freshness, figures]
+    needs: [freshness, compare, result] # skipped with freshness on the other days
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
@@ -62,7 +83,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       BASE: main
-      DAY: ${{ needs.figures.outputs.day }}
+      DAY: ${{ needs.compare.outputs.day }}
       BRANCH: data-date-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -84,7 +105,7 @@ jobs:
         if: steps.change.outputs.sha
         run: |
           git push origin "$BRANCH"
-          gh pr create --base "$BASE" --head "$BRANCH" --title "Rates checked $DAY, no change" --body "Weekly automatic check: every figure compared by tests/official_figures.py matches the official pages, so the data date moves to $DAY. Only the date and the CSP hash change."
+          gh pr create --base "$BASE" --head "$BRANCH" --title "Rates checked $DAY, no change" --body "Automatic Monday check: every figure compared by tests/official_figures.py matches the official pages, so the data date moves to $DAY. Only the date and the CSP hash change."
       - name: Run the full CI on it
         if: steps.change.outputs.sha
         env:

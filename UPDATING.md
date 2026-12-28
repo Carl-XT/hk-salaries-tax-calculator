@@ -21,8 +21,8 @@
 1. 從最新 `main` 建立分支。先確定問題及預期結果，再修改；將樣式整理、純重構及稅務規則變更分開。CSS 須保留 cascade 及 media queries 的作用。
 2. 稅務規則以《稅務條例》及稅務局指引為準，核對生效年度及資格，不提前計入未立法措施。
    改動 `<script>` 內任何內容（包括簡體中文及英文文案）後，執行 `python3 tests/csp_hash.py --write` 更新 CSP 雜湊；未更新時 CI 會失敗並提示這條指令。在 GitHub 網頁直接改文案亦適用。
-   `DATA_AS_OF` 由每星期的自動核對更新（見下面「每星期自動核對」）。人手重新核對稅率及免稅額（包括確認沒有變更）後，執行 `python3 tests/data_date.py 2027-01-04`（換成核對當日），它會一併更新頁尾日期及 CSP 雜湊。這個日期會顯示在頁面頂部及 PDF／CSV 附註；離線版不會自動更新，用戶只能靠這個日期判斷資料是否過時。頁尾的 `<span id="asOf">` 是同一日期（供沒有執行 JavaScript 的搜尋引擎讀取），回歸測試會檢查兩者一致。
-   每年切換 `FINAL`／`PROV` 時，按稅務局[暫繳稅緩繳 FAQ](https://www.ird.gov.hk/chi/faq/hpt.htm) 更新 `HOLDOVER_DUE` 的第一期及第二期申請限期。每星期執行的 `tests/rules_freshness.py`（`rules-freshness.yml`）會在 PROV 結束年份的 6 月 1 日後、`HOLDOVER_DUE` 不屬於現行稅單或 `DATA_AS_OF` 超過 200 日時失敗，作為更新提醒；它不在 pull request 上執行。
+   `DATA_AS_OF` 由每星期一的自動核對更新（見下面「每日自動核對」）。人手重新核對稅率及免稅額（包括確認沒有變更）後，執行 `python3 tests/data_date.py 2027-01-04`（換成核對當日），它會一併更新頁尾日期及 CSP 雜湊。這個日期會顯示在頁面頂部及 PDF／CSV 附註；離線版不會自動更新，用戶只能靠這個日期判斷資料是否過時。頁尾的 `<span id="asOf">` 是同一日期（供沒有執行 JavaScript 的搜尋引擎讀取），回歸測試會檢查兩者一致。
+   每年切換 `FINAL`／`PROV` 時，按稅務局[暫繳稅緩繳 FAQ](https://www.ird.gov.hk/chi/faq/hpt.htm) 更新 `HOLDOVER_DUE` 的第一期及第二期申請限期。每星期一執行的 `tests/rules_freshness.py`（`rules-freshness.yml`）會在 PROV 結束年份的 6 月 1 日後、`HOLDOVER_DUE` 不屬於現行稅單或 `DATA_AS_OF` 超過 200 日時失敗，作為更新提醒；它不在 pull request 上執行。
    頁面文字中的現行年度（包括稅單及預算案月份）跟隨 `FINAL`、`PROV` 及由 `PROV` 推算的 `PROV_END` 自動更新。新增文案時不要直接輸入年度：JavaScript 字串用這些常數，HTML 及 `data-t`／`data-h` 文案用 `{FINAL}`、`{PROV}`、`{PROV_END}`；回歸測試會找出直接輸入的年度。仍須人手更新的只有 `<meta>` 描述及 JSON-LD 的支援年度範圍、`llms.txt` 的年度、稅務局官方計算器連結（`k6` 及結果下面的 `trustIrd`），以及新生嬰兒免稅額等規則沿革說明。每星期的 `tests/rules_freshness.py` 會在這些年度落後於 `PROV` 時提醒。
    `Y` 的每個年度須寫明 `standardTier`、`adc`、`rentEnabled`、`arsEnabled` 四個開關，測試會檢查。扣除上限預設取 `C`；某年度起上限改變時，在該年度及其後年度加 `cap: { … }` 覆蓋，不要直接改 `C`，否則會連帶改變過往年度的結果。
    說明文字不要直接輸入上限：寫上限的名稱，例如 `{tvc}`、`{home}`（可用的名稱見 `C` 及 `fillText()`），頁面會按所選年度填入金額；建議文字按 `PROV` 填入。回歸測試會找出直接輸入的上限。標準稅率及稅階仍寫在文字內，改動時須人手更新。
@@ -69,23 +69,23 @@ UI_BROWSER=webkit python3 tests/ui_scan.py
 | `style_diff.py` | 兩版 HTML 逐個元素（連 `::before`／`::after`）比較 computed style，覆蓋 6 個闊度、深淺色及兩種語言；需 Playwright。屬性按名稱排序後才比較，有差異會再讀三次，逐項屬性相同的不計。純 CSS 整理應顯示零差異。CI 於 pull request 與 main 比較，只作參考。 |
 | `page_diff.py` | 兩版 HTML 跑同一批步驟，逐步比較頁面資料、全部文字、輸入值、錯誤提示、PDF、CSV、列印及複製內容：三種語言、所有年度、每個金額框的正常及錯誤輸入，另加隨機操作（包括稅單視窗）；需 Playwright。純整理應顯示零差異。CI 於 pull request 與 main 比較，只作參考。 |
 | `rules_freshness.py` | 不需依賴：每週檢查 `FINAL`／`PROV`、`HOLDOVER_DUE` 及 `DATA_AS_OF` 是否過期；只於排程及手動執行。 |
-| `official_figures.py` | 需 poppler-utils 及 Node：每週把 TAX RULES 的每個數字與稅務局及積金局網頁比較；`--self-test` 逐個改動計算器數字、官方表格的每行及每個數字，確認全部會被發現。只於排程及手動執行。 |
+| `official_figures.py` | 需 poppler-utils 及 Node：每日把 TAX RULES 的每個數字與稅務局及積金局網頁比較；`--self-test` 逐個改動計算器數字、官方表格的每行及每個數字，確認全部會被發現。只於排程及手動執行。 |
 | `data_date.py` | 只更新 `DATA_AS_OF`、頁尾日期及 CSP 雜湊；`--verify` 確認 commit 沒有改動其他內容。`run_workflow.sh` 供同一個 workflow 啟動及等候 CI。 |
 
 只有在獨立核對通過且明確需要更新合法預期結果時，才使用 `python3 tests/edge_cases_extended.py --write` 重建凍結基準。不得以新版程式自己的輸出作為預期答案。測試失敗或不完整須回傳非零退出碼。
 
 測試覆蓋不代表所有情境已驗證。獨立隨機引擎未全面覆蓋僱主住所、非均等業權、配偶傷殘、QDAP 等特殊組合；這些另有專項案例，仍應以官方例子補足。真實 Safari 及微信內置瀏覽器仍需實機驗證。
 
-## 每星期自動核對
+## 每日自動核對
 
-`.github/workflows/rules-freshness.yml` 預定每星期一 02:23 UTC（香港時間 10:23）執行，GitHub 繁忙時可能遲數小時；亦可在 Actions 頁面人手執行。
+`.github/workflows/rules-freshness.yml` 預定每日 02:23 UTC（香港時間 10:23）比較數字，GitHub 繁忙時可能遲數小時。只有星期一及在 Actions 頁面人手執行時，才會更新日期。
 
-1. `rules_freshness.py` 檢查年度是否過期；`official_figures.py` 比較以下官方網頁：
+1. `official_figures.py` 比較以下官方網頁（星期一另由 `rules_freshness.py` 檢查年度是否過期）：
    - 稅務局[免稅額、扣除及稅率表（PAM 61）](https://www.ird.gov.hk/eng/pdf/pam61e.pdf)：除版本月份外，全文逐字比較，包括各年度免稅額、扣除上限、稅階、標準稅率及一次性寬減。
    - 稅務局[緩繳 FAQ](https://www.ird.gov.hk/eng/faq/hpt.htm)的申請限期、[居所福利](https://www.ird.gov.hk/eng/tax/ere_house.htm)的 10%／8%／4%、[捐款 FAQ](https://www.ird.gov.hk/eng/faq/acd.htm) 的 $100 下限。
    - 積金局[僱員供款](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)的 5% 及有關入息上下限。
-2. 全部相符才把日期改為當日，經 pull request 執行完整 CI，通過後合併，再核對正式網站。自動改動只限日期及 CSP 雜湊，`data_date.py --verify` 會拒絕其他改動。
-3. 數字不同、網頁讀不到、找不到原來的句子或表格多了少了任何一行，都會失敗：網站及日期不變，GitHub 發電郵通知，執行紀錄列出兩邊的內容。核實後才人手修改計算器或 `official_figures.py`。
+2. 星期一全部相符，才把日期改為當日，經 pull request 執行完整 CI，通過後合併，再核對正式網站。自動改動只限日期及 CSP 雜湊，`data_date.py --verify` 會拒絕其他改動。
+3. 數字不同、網頁讀不到、找不到原來的句子或表格多了少了任何一行，都會失敗：網站及日期不變，GitHub 發電郵通知，執行紀錄列出兩邊的內容。電郵內失敗的工作名稱會分開「官方網頁的數字或寫法與計算器不同」及「有官方網頁讀不到，數字未必有變」；讀不到的網頁會先在約 18 分鐘內重試四次。未處理前每日都會再通知。核實後才人手修改計算器或 `official_figures.py`。
 
 不會自動核對的內容：申索資格（例如年齡、同住期間、合資格子女的出生日期）、評稅方法、說明文字、搜尋引擎描述，以及未立法或只在施政報告、預算案提出的建議。日期只代表上述數字相符。
 
