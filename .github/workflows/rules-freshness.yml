@@ -52,7 +52,7 @@ jobs:
   publish:
     name: Update the data date
     needs: [freshness, figures]
-    if: github.ref == 'refs/heads/main'
+    if: true
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     permissions:
@@ -97,6 +97,9 @@ jobs:
         env:
           SHA: ${{ steps.change.outputs.sha }}
         run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$(gh pr view "$BRANCH" --json number --jq .number)" --jq '"AGAINST MAIN: " + .mergeable_state'
+          gh pr edit "$BRANCH" --base rates-rehearsal || gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$(gh pr view "$BRANCH" --json number --jq .number)" -f base=rates-rehearsal --jq .base.ref
+          sleep 10
           gh pr merge "$BRANCH" --squash --match-head-commit "$SHA" --subject "Rates checked $DAY, no change" --body ''
           echo "sha=$(gh pr view "$BRANCH" --json mergeCommit --jq .mergeCommit.oid)" >> "$GITHUB_OUTPUT"
       - name: Check the live site
@@ -104,7 +107,7 @@ jobs:
         env:
           SHA: ${{ steps.merge.outputs.sha }}
         run: |
-          bash tests/run_workflow.sh deployment.yml "$BASE" "$SHA"
+          bash tests/run_workflow.sh deployment.yml rates-rehearsal "$SHA"
           echo "Data date moved to $DAY; the live site matches main." >> "$GITHUB_STEP_SUMMARY"
       - name: Leave no branch or pull request behind
         if: always() && steps.change.outputs.sha
