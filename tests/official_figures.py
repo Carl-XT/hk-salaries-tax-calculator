@@ -31,7 +31,7 @@ TABLE = "https://www.ird.gov.hk/eng/pdf/pam61e.pdf"
 HOLDOVER = "https://www.ird.gov.hk/eng/faq/hpt.htm"
 HOUSING = "https://www.ird.gov.hk/eng/tax/ere_house.htm"
 DONATIONS = "https://www.ird.gov.hk/eng/faq/acd.htm"
-MPF = "https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees"
+MPF = "https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees-missing-page-test"
 NAMES = {TABLE: "稅務局免稅額、扣除及稅率表", HOLDOVER: "稅務局暫繳稅緩繳 FAQ", HOUSING: "稅務局居所福利",
          DONATIONS: "稅務局慈善捐款 FAQ", MPF: "積金局僱員供款"}
 WAITS = (0, 30, 120, 300, 600)  # seconds before each round of tries; the MPFA site sometimes times out
