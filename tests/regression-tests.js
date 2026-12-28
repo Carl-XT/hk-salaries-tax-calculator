@@ -34,11 +34,15 @@ for (const [query, expected] of [['en', 'en'], ['yue', 'zh-HK'], ['hans', 'zh-Ha
 
 // Each language version names its own address as canonical, and the footer's date line carries the data date, the
 // test record and the IRD calculator for that language.
+// The date comes from DATA_AS_OF, because the weekly check moves it (tests/data_date.py). The wording is typed here.
+const [asOfYear, asOfMonth, asOfDay] = html.match(/const DATA_AS_OF = '(\d{4}-\d{2}-\d{2})'/)[1].split('-').map(Number);
+const asOfZh = `${asOfYear} 年 ${asOfMonth} 月 ${asOfDay} 日`;
+const asOfEn = `${asOfDay} ${['January','February','March','April','May','June','July','August','September','October','November','December'][asOfMonth - 1]} ${asOfYear}`;
 for (const [query, canonical, trust, ird] of [
-  ['', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 28 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=yue', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 28 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', '税率及免税额资料更新至 2026 年 12 月 28 日 · 已用税务局例子核对 · 用税务局计算器核对', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', 'Tax rates and allowances checked up to 28 December 2026 · Tested against IRD examples · Cross-check with the IRD calculator', 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
+  ['', 'https://hksalarytax.pages.dev/', `稅率及免稅額資料更新至 ${asOfZh} · 已用稅務局例子核對 · 用稅務局計算器對數`, 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=yue', 'https://hksalarytax.pages.dev/', `稅率及免稅額資料更新至 ${asOfZh} · 已用稅務局例子核對 · 用稅務局計算器對數`, 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', `税率及免税额资料更新至 ${asOfZh} · 已用税务局例子核对 · 用税务局计算器核对`, 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', `Tax rates and allowances checked up to ${asOfEn} · Tested against IRD examples · Cross-check with the IRD calculator`, 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
   const page = new JSDOM(html, {url: 'https://calculator.test/' + query, runScripts: 'dangerously', pretendToBeVisual: true}), d = page.window.document;
   check('Search tags and footer date line: ' + (query || 'no lang'), 'Page startup',
     {canonical: [...d.querySelectorAll('link[rel=canonical]')].map(l => l.href).join(), hreflang: d.querySelectorAll('link[rel=alternate][hreflang]').length, trust: d.getElementById('asOfLine').textContent.replace(/\s+/g, ' ').trim(), ird: d.getElementById('trustIrd').href},
@@ -1025,8 +1029,8 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
   $('reset').click();
   const asOf=$('asOf').textContent, m=/(\d{4}) 年 (\d{1,2}) 月 (\d{1,2}) 日/.exec(asOf);
   check('Data date shown at the top','UI',{shown:!!m},{shown:true});
-  const when=m?new Date(+m[1],+m[2]-1,+m[3]):null;
-  check('Data date is a real date, not in the future','UI',{ok:!!when&&when<=new Date()&&when.getDate()===+m[3]},{ok:true});
+  const when=m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):null; // compared with the date in Hong Kong
+  check('Data date is a real date, not in the future','UI',{ok:!!when&&when.getTime()<=Date.now()+8*3600e3&&when.getUTCDate()===+m[3]},{ok:true});
   check('Data date is the last export note','UI',{last:w.hkSheet.sheet().notes.at(-1)},{last:asOf});
   check('Test copy says it does not update','UI',{hidden:$('offlineNote').hidden,text:/唔會自動更新/.test($('offlineNote').textContent)&&/hksalarytax\.pages\.dev/.test($('offlineNote').textContent)},{hidden:false,text:true});
   doc.querySelector('#langSeg [data-v="en"]').click();

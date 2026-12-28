@@ -1,7 +1,10 @@
-name: Yearly tax data reminder
+name: Weekly rate check and data date
 
-# Fails (and GitHub emails the owner) when the dated tax data in index.html is due for its yearly update.
-# Weekly only, never on pull requests, so a due update does not block other merges.
+# Every Monday: compare the calculator's rates, allowances and caps with the official pages. If everything matches,
+# move the data date (DATA_AS_OF) to today, run the full CI on that change and merge it. Nothing else is ever changed:
+# tests/data_date.py --verify refuses a commit that touches more than the date and the CSP hash that follows from it.
+# If a figure differs, a page cannot be read or the yearly update is due, the run fails, the site stays as it is and
+# GitHub emails the owner. Never runs on pull requests, so a due update does not block other merges.
 on:
   schedule:
     - cron: '23 2 * * 1'
@@ -9,6 +12,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: weekly-rate-check
+  cancel-in-progress: false
 
 jobs:
   freshness:
@@ -19,3 +26,88 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check FINAL/PROV, HOLDOVER_DUE and DATA_AS_OF
         run: python3 tests/rules_freshness.py
+
+  figures:
+    # Reads outside pages, so it gets no write permission. The job below gets only the day.
+    name: Figures match the official pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      day: ${{ steps.day.outputs.day }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Install pdftotext
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+      - name: Hong Kong date
+        id: day
+        run: echo "day=$(TZ=Asia/Hong_Kong date +%F)" >> "$GITHUB_OUTPUT"
+      - name: Compare with the IRD and MPFA pages
+        run: python3 tests/official_figures.py --self-test
+
+  publish:
+    name: Update the data date
+    needs: [freshness, figures]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: write # push the branch and merge it
+      pull-requests: write # main only takes pull requests
+      actions: write # start the CI and the live-site check: GitHub does not start them for this token's own pushes
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASE: main
+      DAY: ${{ needs.figures.outputs.day }}
+      BRANCH: data-date-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Change the date
+        id: change
+        run: |
+          python3 tests/data_date.py "$DAY"
+          if git diff --quiet; then
+            echo "The page already says $DAY: nothing to publish." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git commit -am "Rates checked $DAY, no change"
+          python3 tests/data_date.py "$DAY" --verify "$GITHUB_SHA"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Open the pull request
+        if: steps.change.outputs.sha
+        run: |
+          git push origin "$BRANCH"
+          gh pr create --base "$BASE" --head "$BRANCH" --title "Rates checked $DAY, no change" --body "Weekly automatic check: every figure compared by tests/official_figures.py matches the official pages, so the data date moves to $DAY. Only the date and the CSP hash change."
+      - name: Run the full CI on it
+        if: steps.change.outputs.sha
+        env:
+          SHA: ${{ steps.change.outputs.sha }}
+        run: bash tests/run_workflow.sh ci.yml "$BRANCH" "$SHA"
+      - name: Merge
+        # The rules on main still apply: the required check must have passed and main must not have moved.
+        id: merge
+        if: steps.change.outputs.sha
+        env:
+          SHA: ${{ steps.change.outputs.sha }}
+        run: |
+          gh pr merge "$BRANCH" --squash --match-head-commit "$SHA" --subject "Rates checked $DAY, no change" --body ''
+          echo "sha=$(gh pr view "$BRANCH" --json mergeCommit --jq .mergeCommit.oid)" >> "$GITHUB_OUTPUT"
+      - name: Check the live site
+        if: steps.merge.outputs.sha
+        env:
+          SHA: ${{ steps.merge.outputs.sha }}
+        run: |
+          bash tests/run_workflow.sh deployment.yml "$BASE" "$SHA"
+          echo "Data date moved to $DAY; the live site matches main." >> "$GITHUB_STEP_SUMMARY"
+      - name: Leave no branch or pull request behind
+        if: always() && steps.change.outputs.sha
+        run: |
+          gh pr close "$BRANCH" 2>/dev/null || true
+          git push origin --delete "$BRANCH" 2>/dev/null || true
