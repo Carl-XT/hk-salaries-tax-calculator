@@ -484,9 +484,21 @@ For calculation errors, please include the year, anonymised test inputs, expecte
 
 ## 測試與維護 · Testing & maintenance
 
-這個項目不是算出幾個看似合理的數字就算完成。測試包括官方例子、HKICPA M14（2024 年 12 月至 2026 年 6 月）歷屆試題的數值基準、邊界個案、獨立引擎重算、故意植入錯誤的變異測試，以及瀏覽器介面和匯出檢查。包括 4,356 組夫妻收入及傷殘父母身份的獨立枚舉測試、5,000 組歷史年度獨立比較，以及 50 組大家庭收入情境（每組比較 12,800 種離散合法分配）。歷屆試題的指定申索分配與自動慳稅方案分開測試，亦涵蓋官方多份租約示例、年中婚姻變動及已核實住宅扣除。
+測試包括官方例子、HKICPA M14 試題（2023 年 6 月、2024 年 12 月至 2026 年 6 月，以及 2026 年題庫）、邊界個案，以及瀏覽器介面和匯出檢查。另有一個獨立引擎重算稅款，也會故意植入錯誤，看測試能否發現。
 
-Testing includes official worked examples, numerical benchmarks derived from HKICPA M14 exam answers (Dec 2024–Jun 2026), boundary cases, independent-engine comparisons, mutation checks, and browser and export checks. A further 4,356 combinations independently enumerate lawful family allocations for mixed co-resident and non-co-resident disabled parents. Specified claims are tested separately from automatic tax optimisation. Includes 50 large-household income scenarios (12,800 discrete lawful allocations per scenario), 5,000 independent historical-year comparisons, official sequential-tenancy examples and individual claims in years of marital change; eligible couples marrying during the year can compare full-year incomes using verified housing claims; other marital-transition scenarios remain limited. Passing these tests is not a guarantee of correctness for every taxpayer.
+- 4,356 組夫妻收入及傷殘父母身份
+- 5,000 組歷史年度比較
+- 50 組大家庭收入情境，每組比較 12,800 種分配
+
+通過測試不代表每個人的情況都一定正確。
+
+Tests cover official worked examples, HKICPA M14 exam questions (June 2023, December 2024 to June 2026, and the 2026 question bank), boundary cases, and browser interface and export checks. A separate engine also recalculates the tax, and errors are planted on purpose to see whether the tests catch them.
+
+- 4,356 combinations of couples' incomes and disabled parents' status
+- 5,000 comparisons for earlier years
+- 50 large-household income scenarios, each comparing 12,800 allocations
+
+Passing the tests does not mean the result is right for everyone's situation.
 
 [最新 CI 紀錄 / CI results](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/ci.yml) · [發佈一致性檢查 / Deployment parity](https://github.com/Carl-XT/hk-salaries-tax-calculator/actions/workflows/deployment.yml) · [更新紀錄 / Changelog](CHANGELOG.md) · [維護指南 / Maintenance guide](UPDATING.md) · [測試源碼 / Test suite](tests/)
 
