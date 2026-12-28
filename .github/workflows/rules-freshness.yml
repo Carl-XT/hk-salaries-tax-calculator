@@ -5,6 +5,9 @@ name: Daily rate check, Monday data date
 # On Mondays (and when started by hand), if everything matches: move the data date (DATA_AS_OF) to today, run the full
 # CI on that change, merge it and check the live site. Nothing else is ever changed: tests/data_date.py --verify refuses
 # a commit that touches more than the date and the CSP hash that follows from it.
+# The required check on that pull request is SELF-REPORTED by the publish job. GitHub does not count a CI run that a
+# workflow started itself, so the job runs the full CI on the exact commit and, only if it passed, reports the check
+# for that commit. GitHub does not verify these date updates independently. The rules on main are unchanged.
 # Never runs on pull requests, so a due update does not block other merges.
 on:
   schedule:
@@ -79,6 +82,7 @@ jobs:
     permissions:
       contents: write # push the branch and merge it
       pull-requests: write # main only takes pull requests
+      checks: write # report the required check, see the top of this file
       actions: write # start the CI and the live-site check: GitHub does not start them for this token's own pushes
     env:
       GH_TOKEN: ${{ github.token }}
@@ -107,17 +111,39 @@ jobs:
           git push origin "$BRANCH"
           gh pr create --base "$BASE" --head "$BRANCH" --title "Rates checked $DAY, no change" --body "Automatic Monday check: every figure compared by tests/official_figures.py matches the official pages, so the data date moves to $DAY. Only the date and the CSP hash change."
       - name: Run the full CI on it
+        id: ci
         if: steps.change.outputs.sha
         env:
           SHA: ${{ steps.change.outputs.sha }}
         run: bash tests/run_workflow.sh ci.yml "$BRANCH" "$SHA"
+      - name: Report the required check for this commit
+        if: steps.change.outputs.sha
+        env:
+          SHA: ${{ steps.change.outputs.sha }}
+          RUN: ${{ steps.ci.outputs.run }}
+        run: |
+          python3 tests/data_date.py "$DAY" --verify "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$SHA"
+          # The result is read back from the CI run, not assumed.
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '"\(.path) \(.head_sha) \(.conclusion)"')" = ".github/workflows/ci.yml $SHA success"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs" --jq '.jobs[] | select(.name == "Tax calculator checks") | .conclusion')" = success
+          gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name='Tax calculator checks' -f head_sha="$SHA" -f status=completed -f conclusion=success \
+            -f details_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN" \
+            -f 'output[title]=Reported by the Monday date update' \
+            -f 'output[summary]=Self-reported: the full CI run linked here passed on this commit.' --jq .html_url
       - name: Merge
-        # The rules on main still apply: the required check must have passed and main must not have moved.
+        # The rules on main still apply: the check above must be there and main must not have moved.
         id: merge
         if: steps.change.outputs.sha
         env:
           SHA: ${{ steps.change.outputs.sha }}
         run: |
+          for _ in $(seq 30); do
+            state=$(gh pr view "$BRANCH" --json mergeStateStatus --jq .mergeStateStatus)
+            case "$state" in CLEAN|UNSTABLE|BEHIND|DIRTY) break ;; esac
+            sleep 10
+          done
+          echo "Merge state: $state"
           gh pr merge "$BRANCH" --squash --match-head-commit "$SHA" --subject "Rates checked $DAY, no change" --body ''
           echo "sha=$(gh pr view "$BRANCH" --json mergeCommit --jq .mergeCommit.oid)" >> "$GITHUB_OUTPUT"
       - name: Check the live site

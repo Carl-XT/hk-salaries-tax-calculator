@@ -10,5 +10,6 @@ for _ in $(seq 30); do
   [ -n "$id" ] && break
 done
 [ -n "$id" ] || { echo "FAIL: $file did not start on $commit"; exit 1; }
+echo "run=$id" >> "$GITHUB_OUTPUT"
 echo "$file: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id"
 gh run watch "$id" --interval 20 --exit-status > /dev/null
