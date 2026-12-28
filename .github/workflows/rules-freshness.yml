@@ -76,7 +76,7 @@ jobs:
   publish:
     name: Update the data date
     needs: [freshness, compare, result] # skipped with freshness on the other days
-    if: github.ref == 'refs/heads/main'
+    if: true
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     permissions:
@@ -144,8 +144,7 @@ jobs:
             sleep 10
           done
           echo "Merge state: $state"
-          gh pr merge "$BRANCH" --squash --match-head-commit "$SHA" --subject "Rates checked $DAY, no change" --body ''
-          echo "sha=$(gh pr view "$BRANCH" --json mergeCommit --jq .mergeCommit.oid)" >> "$GITHUB_OUTPUT"
+          echo 'Rehearsal: stops here, not merged.'
       - name: Check the live site
         if: steps.merge.outputs.sha
         env:
