@@ -32,9 +32,14 @@ HOLDOVER = "https://www.ird.gov.hk/eng/faq/hpt.htm"
 HOUSING = "https://www.ird.gov.hk/eng/tax/ere_house.htm"
 DONATIONS = "https://www.ird.gov.hk/eng/faq/acd.htm"
 MPF = "https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees"
+TREASURY = "https://www.fstb.gov.hk/en/financial_ser/MPF-system.htm"
 NAMES = {TABLE: "稅務局免稅額、扣除及稅率表", HOLDOVER: "稅務局暫繳稅緩繳 FAQ", HOUSING: "稅務局居所福利",
-         DONATIONS: "稅務局慈善捐款 FAQ", MPF: "積金局僱員供款"}
-WAITS = (0, 30, 120, 300, 600)  # seconds before each round of tries; the MPFA site sometimes times out
+         DONATIONS: "稅務局慈善捐款 FAQ", MPF: "積金局僱員供款",
+         TREASURY: "財庫局強積金制度"}
+# Each figure needs one page that was read. The MPF figures have two official pages, because the MPFA site often does
+# not answer GitHub's machines; whichever of the two can be read must match.
+GROUPS = [(TABLE,), (HOLDOVER,), (HOUSING,), (DONATIONS,), (MPF, TREASURY)]
+WAITS = (0, 30, 120, 300, 600)  # seconds before each round of tries
 
 # Columns of the IRD table and the years each one covers.
 COLUMNS = [("2020/21", "2021/22"), ("2022/23",), ("2023/24",), ("2024/25", "2025/26"), ("2026/27",)]
@@ -201,6 +206,9 @@ def expected_sentences(f: dict):
         (MPF, "強積金供款率", f"mandatory contributions of [[{pct(rules['mpfRate'])}]] of the employee’s relevant income"),
         (MPF, "強積金有關入息上下限",
          f"For monthly paid employees, the current minimum and maximum relevant income levels are $[[{money(rules['mpfMin'])}]] and $[[{money(rules['mpfMax'])}]] respectively."),
+        (TREASURY, "強積金供款率及有關入息上下限",
+         f"regular mandatory contributions to an MPF scheme calculated at [[{pct(rules['mpfRate'])}]] of the relevant income of the employee / self-employed persons, "
+         f"subject to the statutory minimum and maximum relevant income levels which stand at $[[{money(rules['mpfMin'])}]] and $[[{money(rules['mpfMax'])}]] respectively for monthly paid employees."),
     ]
 
 
@@ -227,10 +235,11 @@ def download(url: str) -> bytes:
 
 
 def read_pages(read=None, waits=WAITS):
-    """Every page's text. Pages that fail are tried again in later rounds. Returns (pages, {url: Unreadable})."""
+    """Every page's text; pages of a group with none read are tried again in later rounds. Returns (pages, {url: Unreadable})."""
     pages, failed = {}, {}
     for wait in waits:
-        left = [url for url in NAMES if url not in pages and not (url in failed and failed[url].final)]
+        left = [url for group in GROUPS if not any(url in pages for url in group)
+                for url in group if not (url in failed and failed[url].final)]
         if not left:
             break
         time.sleep(wait)
@@ -241,6 +250,11 @@ def read_pages(read=None, waits=WAITS):
             except Unreadable as error:
                 failed[url] = error
     return pages, failed
+
+
+def unread(pages: dict, failed: dict) -> list:
+    """Groups of which no page could be read."""
+    return [(url, f"讀不到這一頁：{failed[url]}") for group in GROUPS if not any(url in pages for url in group) for url in group]
 
 
 def squash(text: str) -> str:
@@ -336,16 +350,16 @@ def self_test(f: dict, pages: dict) -> int:
         tried += 1
         if not check(changed, pages):
             missed.append(f"calculator {'.'.join(map(str, path))}: {value} -> {node[path[-1]]}")
-    def down(url):
+    def down(urls):
         def read(asked):
-            if asked == url:
+            if asked in urls or asked not in pages:
                 raise Unreadable("timed out")
             return pages[asked]
         return read
-    for url in pages:  # a page that stays down is reported as unread, never passed over
+    for group in GROUPS:  # figures whose pages all stay down are reported as unread, never passed over
         tried += 1
-        if list(read_pages(down(url), (0, 0))[1]) != [url]:
-            missed.append(f"{NAMES[url]}: page down")
+        if not unread(*read_pages(down(group), (0, 0))):
+            missed.append(f"{NAMES[group[0]]}: page down")
     altered = [(url, "empty page", "") for url in pages]
     lines = pages[TABLE].splitlines()
     for i, line in enumerate(lines):
@@ -355,6 +369,8 @@ def self_test(f: dict, pages: dict) -> int:
             digit = str((int(m.group()) + 1) % 10)
             altered.append((TABLE, f"digit {m.start()} in: {line[:60]}", "\n".join(lines[:i] + [line[:m.start()] + digit + line[m.end():]] + lines[i + 1:])))
     for url, what, sentence in expected_sentences(f):
+        if url not in pages:
+            continue
         plain = sentence.replace("[[", "").replace("]]", "")
         altered.append((url, what + " removed", pages[url].replace(plain, "")))
         for m in re.finditer(r"\[\[(.*?)\]\]", sentence):
@@ -401,16 +417,18 @@ def main(argv) -> int:
     pages, failed = read_pages()
     # What could be read is compared even when another page is down, so a changed figure is never hidden by an outage.
     problems = check(figures, pages)
-    unread = [(url, f"讀不到這一頁：{error}") for url, error in failed.items()]
+    missing = unread(pages, failed)
+    for url, error in failed.items():
+        print(f"Not read: {NAMES[url]} {url} ({error})")
     if problems:
-        report("官方網頁的數字或寫法與計算器不同", problems + unread)
+        report("官方網頁的數字或寫法與計算器不同", problems + missing)
         return 1
-    if unread:
-        report("有官方網頁讀不到，數字未必有變", unread)
+    if missing:
+        report("有官方網頁讀不到，數字未必有變", missing)
         return 1
     edition = next((m.group() for line in pages[TABLE].splitlines() if line.startswith("Note:") and (m := EDITION.search(line))), "?")
-    print(f"PASS: the whole IRD table (edition {edition}) and {len(expected_sentences(figures))} statements on "
-          f"{len(NAMES) - 1} other official pages match the calculator, {next(iter(figures['years']))} to {figures['PROV']}.")
+    print(f"PASS: the whole IRD table (edition {edition}) and {sum(url in pages for url, _, _ in expected_sentences(figures))} statements on "
+          f"{len(pages) - 1} other official pages match the calculator, {next(iter(figures['years']))} to {figures['PROV']}.")
     if "--self-test" in argv and self_test(figures, pages):
         report("核對程式的自我測試不通過", [(TABLE, "有假的改動沒有被發現，詳情見記錄。")])
         return 1

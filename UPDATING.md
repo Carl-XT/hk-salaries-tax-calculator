@@ -83,7 +83,7 @@ UI_BROWSER=webkit python3 tests/ui_scan.py
 1. `official_figures.py` 比較以下官方網頁（星期一另由 `rules_freshness.py` 檢查年度是否過期）：
    - 稅務局[免稅額、扣除及稅率表（PAM 61）](https://www.ird.gov.hk/eng/pdf/pam61e.pdf)：除版本月份外，全文逐字比較，包括各年度免稅額、扣除上限、稅階、標準稅率及一次性寬減。
    - 稅務局[緩繳 FAQ](https://www.ird.gov.hk/eng/faq/hpt.htm)的申請限期、[居所福利](https://www.ird.gov.hk/eng/tax/ere_house.htm)的 10%／8%／4%、[捐款 FAQ](https://www.ird.gov.hk/eng/faq/acd.htm) 的 $100 下限。
-   - 積金局[僱員供款](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)的 5% 及有關入息上下限。
+   - 積金局[僱員供款](https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees)或財庫局[強積金制度](https://www.fstb.gov.hk/en/financial_ser/MPF-system.htm)的 5% 及有關入息上下限：積金局網站有時不回應 GitHub 的機器，所以兩頁讀到其中一頁就可以，讀到的都必須相符。
 2. 星期一全部相符，才把日期改為當日，經 pull request 執行完整 CI，通過後合併，再核對正式網站。自動改動只限日期及 CSP 雜湊，`data_date.py --verify` 會拒絕其他改動。GitHub 不承認 workflow 自己啟動的 CI，所以必需檢查「Tax calculator checks」由同一個 workflow 在完整 CI 通過後，為該 commit 自行申報；GitHub 沒有獨立核實這一類日期更新。`main` 的保護規則不變。
 3. 數字不同、網頁讀不到、找不到原來的句子或表格多了少了任何一行，都會失敗：網站及日期不變，GitHub 發電郵通知，執行紀錄列出兩邊的內容。電郵內失敗的工作名稱會分開「官方網頁的數字或寫法與計算器不同」及「有官方網頁讀不到，數字未必有變」；讀不到的網頁會先在約 18 分鐘內重試四次。未處理前每日都會再通知。核實後才人手修改計算器或 `official_figures.py`。
 
