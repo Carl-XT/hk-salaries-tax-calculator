@@ -486,6 +486,8 @@ For calculation errors, please include the year, anonymised test inputs, expecte
 
 測試包括官方例子、HKICPA M14 試題（2023 年 6 月、2024 年 12 月至 2026 年 6 月，以及 2026 年題庫）、邊界個案，以及瀏覽器介面和匯出檢查。另有一個獨立引擎重算稅款，也會故意植入錯誤，看測試能否發現。
 
+網頁用的稅率、免稅額和上限每天自動與稅務局及強積金的官方網頁比對。只有全部相符，星期一才會自動更新資料日期。
+
 - 4,356 組夫妻收入及傷殘父母身份
 - 5,000 組歷史年度比較
 - 50 組大家庭收入情境，每組比較 12,800 種分配
@@ -493,6 +495,8 @@ For calculation errors, please include the year, anonymised test inputs, expecte
 通過測試不代表每個人的情況都一定正確。
 
 Tests cover official worked examples, HKICPA M14 exam questions (June 2023, December 2024 to June 2026, and the 2026 question bank), boundary cases, and browser interface and export checks. A separate engine also recalculates the tax, and errors are planted on purpose to see whether the tests catch them.
+
+The rates, allowances and caps on the page are compared automatically every day with the official IRD and MPF pages. The data date moves on Mondays, and only if everything matches.
 
 - 4,356 combinations of couples' incomes and disabled parents' status
 - 5,000 comparisons for earlier years
