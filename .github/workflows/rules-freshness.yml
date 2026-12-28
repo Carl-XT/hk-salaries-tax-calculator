@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: rate-check
+  group: rate-test-page2
   cancel-in-progress: false
 
 jobs:

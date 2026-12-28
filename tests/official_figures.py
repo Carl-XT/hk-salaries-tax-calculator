@@ -29,7 +29,7 @@ from pathlib import Path
 HTML = Path(__file__).resolve().parent.parent / "index.html"
 TABLE = "https://www.ird.gov.hk/eng/pdf/pam61e.pdf"
 HOLDOVER = "https://www.ird.gov.hk/eng/faq/hpt.htm"
-HOUSING = "https://www.ird.gov.hk/eng/tax/ere_house.htm"
+HOUSING = "https://www.ird.gov.hk/eng/tax/ere_house_missing_test.htm"
 DONATIONS = "https://www.ird.gov.hk/eng/faq/acd.htm"
 MPF = "https://www.mpfa.org.hk/en/MPF-system/mandatory-contributions/employees"
 TREASURY = "https://www.fstb.gov.hk/en/financial_ser/MPF-system.htm"
