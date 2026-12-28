@@ -32,6 +32,10 @@
 - Tests: the regression checks reject a cap typed in a sentence, and confirm that a cap changed for one year changes that year's text only.
 - 測試：新增 `tests/page_diff.py`，喺兩版頁面跑同一批步驟，比較資料、文字、錯誤提示、PDF、CSV、列印同複製內容。CI 喺 pull request 會同 main 比較；呢步只作參考。
 - Tests: new `tests/page_diff.py` runs the same steps on two copies of the page and compares inputs, text, errors, PDF, CSV, print and copied text. On pull requests CI compares against main; the step is informational.
+- 測試：回歸測試加入三條 HKICPA M14 題目嘅數字（2023 年 6 月第 6(b) 題、2026 年題庫第 19(b) 同 (c) 題）。頁面不變。
+- Tests: three more HKICPA M14 figures in the regression tests (June 2023 Q6(b), 2026 question bank Q19(b) and (c)). The page is unchanged.
+- 資料：2026 年 12 月 28 日再用稅務局網頁核對 2025/26 同 2026/27 嘅稅率、稅階、標準稅率、免稅額、扣除上限、2025/26 寬減同暫繳稅緩繳限期，全部冇變；施政報告建議嘅第二名及其後子女免稅額 160,000 仲未立法，照舊未計入。`DATA_AS_OF` 同頁尾日期改為 2026-12-28。
+- Data: re-checked the 2025/26 and 2026/27 rates, bands, standard rate, allowances, deduction caps, the 2025/26 reduction and the provisional tax holdover deadlines against IRD pages on 28 December 2026; nothing changed. The proposed HK$160,000 child allowance for second and later children is not yet law and is still left out. `DATA_AS_OF` and the footer date are now 2026-12-28.
 
 ## v1.1.1 · 2026-12-22
 

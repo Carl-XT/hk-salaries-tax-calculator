@@ -35,10 +35,10 @@ for (const [query, expected] of [['en', 'en'], ['yue', 'zh-HK'], ['hans', 'zh-Ha
 // Each language version names its own address as canonical, and the footer's date line carries the data date, the
 // test record and the IRD calculator for that language.
 for (const [query, canonical, trust, ird] of [
-  ['', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 22 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=yue', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 22 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', '税率及免税额资料更新至 2026 年 12 月 22 日 · 已用税务局例子核对 · 用税务局计算器核对', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
-  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', 'Tax rates and allowances checked up to 22 December 2026 · Tested against IRD examples · Cross-check with the IRD calculator', 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
+  ['', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 28 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=yue', 'https://hksalarytax.pages.dev/', '稅率及免稅額資料更新至 2026 年 12 月 28 日 · 已用稅務局例子核對 · 用稅務局計算器對數', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=hans', 'https://hksalarytax.pages.dev/?lang=hans', '税率及免税额资料更新至 2026 年 12 月 28 日 · 已用税务局例子核对 · 用税务局计算器核对', 'https://www.ird.gov.hk/chi/ese/st_comp_2026_27/cstcfrm.htm'],
+  ['?lang=en', 'https://hksalarytax.pages.dev/?lang=en', 'Tax rates and allowances checked up to 28 December 2026 · Tested against IRD examples · Cross-check with the IRD calculator', 'https://www.ird.gov.hk/eng/ese/st_comp_2026_27_budget/stc.htm']]) {
   const page = new JSDOM(html, {url: 'https://calculator.test/' + query, runScripts: 'dangerously', pretendToBeVisual: true}), d = page.window.document;
   check('Search tags and footer date line: ' + (query || 'no lang'), 'Page startup',
     {canonical: [...d.querySelectorAll('link[rel=canonical]')].map(l => l.href).join(), hreflang: d.querySelectorAll('link[rel=alternate][hreflang]').length, trust: d.getElementById('asOfLine').textContent.replace(/\s+/g, ' ').trim(), ird: d.getElementById('trustIrd').href},
@@ -497,6 +497,14 @@ check('Part months: 20,000 for 2.5 months is 50,000 with MPF 2,500', 'Pro rata',
    const hi={...ch,on_rent:false,on_hli:true,d_hli:200000,h_hwho:'b'};
    check('Home loan additional deduction follows ownership and election','IRD adc; separate elections',{both:compute('2025/26',{...hi,kidElection:'both'}).home.hli.hh,one:compute('2025/26',hi).home.hli.hh},{both:120000,one:110000});
    check('Joint VHIS: third-party co-holders and two family co-holders','IRO s.26K(2); IRD VHIS FAQ',{outside:dsum(compute('2025/26',{...b,inc_y:1000000,on_vhis:true,vh:[{jointTotal:12000,jointHolders:2}]}),'vhis'),family:dsum(compute('2025/26',{...couple,vh:[{jointTotal:18000,jointHolders:3,jointFamily:2}]}),'vhis')},{outside:6000,family:12000});
+   // Added from the 2023 sitting and the 2026 question bank: figures only.
+   const alone=st({incMode:'y',d_mpf:0});
+   const ray=compute('2024/25',{...alone,inc_y:1020000});
+   check('HKICPA PQB 2026 Q19(b): single employee, one-off reduction','HKICPA M14 question bank 2026',{nci:ray.p.nci,gross:ray.gross,tax:ray.tax},{nci:888000,gross:132960,tax:131460});
+   const rayLess=compute('2024/25',{...alone,inc_y:1020000,on_exp:true,d_exp:265});
+   check('HKICPA PQB 2026 Q19(c): foreign tax that gets no credit is deducted','HKICPA M14 question bank 2026; tax before any credit',{nci:rayLess.p.nci,gross:rayLess.gross,tax:rayLess.tax},{nci:887735,gross:132914,tax:131414});
+   const flat=compute('2021/22',{...alone,inc_y:1400000,hb:{0:{type:.1,months:7,income:900000}}});
+   check('HKICPA Jun 2023 Q6(b): employer flat for 7 months','HKICPA M14 Jun 2023 suggested answer; rental value on that period only',{rv:flat.rv,inc:flat.inc},{rv:90000,inc:1490000});
    // Keep the production historical rule table intact.
  }
 
